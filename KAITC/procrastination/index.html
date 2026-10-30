@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#060906">
+<title>KAITC // PROCRASTINATION TIMER</title>
+<style>
+:root{
+  --bg:#050705;--panel:#0b100b;--panel2:#101710;--text:#f2fff1;--muted:#879587;
+  --green:#79ff39;--green2:#b8ff9b;--line:#1d2b1d;--danger:#ff5d68;--yellow:#ffe66d;
+  --shadow:0 0 0 1px rgba(121,255,57,.09),0 20px 70px rgba(0,0,0,.4);
+}
+body.light{
+  --bg:#f2f6f0;--panel:#fff;--panel2:#edf4ea;--text:#0a120a;--muted:#536153;
+  --green:#3aa916;--green2:#2b810f;--line:#cfd9cb;--danger:#d92735;--yellow:#9c7600;
+  --shadow:0 0 0 1px rgba(56,168,18,.13),0 18px 50px rgba(22,40,20,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;background:radial-gradient(circle at 50% -8%,rgba(121,255,57,.08),transparent 38%),var(--bg);
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  transition:background .25s,color .25s;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{width:min(1120px,calc(100% - 28px));margin:auto}
+header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:.88rem;font-weight:950;letter-spacing:.09em}
+.logo b{color:var(--green)}
+.theme{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 14px;font-weight:900;font-size:.75rem}
+.hero{text-align:center;padding:55px 0 30px}
+.kicker{font-size:.74rem;color:var(--green);font-weight:950;letter-spacing:.2em}
+h1{font-size:clamp(2.9rem,7vw,6.6rem);line-height:.9;letter-spacing:-.065em;margin:15px 0 20px}
+.subtitle{max-width:650px;margin:auto;color:var(--muted);font-size:1rem}
+.alert{display:inline-block;margin-top:18px;color:var(--danger);border:1px solid rgba(255,93,104,.25);background:rgba(255,93,104,.05);border-radius:11px;padding:9px 12px;font-size:.72rem;font-weight:900}
+.green{color:var(--green);text-shadow:0 0 28px rgba(121,255,57,.22)}
+.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:23px;box-shadow:var(--shadow)}
+.setup{padding:25px}
+.label{display:block;color:var(--muted);font-size:.7rem;font-weight:950;letter-spacing:.14em;margin-bottom:9px}
+h2{font-size:1.05rem;margin:0 0 17px}
+input[type=text]{
+  width:100%;padding:15px;border-radius:13px;border:1px solid var(--line);outline:0;
+  background:var(--bg);color:var(--text);font-size:1rem;
+}
+input[type=text]:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(121,255,57,.1)}
+.primary,.secondary{
+  border-radius:13px;padding:14px 17px;font-weight:950;letter-spacing:.025em;transition:.18s transform,.18s filter;
+}
+.primary{border:0;background:var(--green);color:#071006;box-shadow:0 0 25px rgba(121,255,57,.13)}
+.secondary{border:1px solid var(--line);background:transparent;color:var(--text)}
+.primary:hover,.secondary:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.start{width:100%;margin-top:11px}
+.timer-card{margin-top:18px;padding:25px;display:none}
+.timer-card.active{display:block}
+.timer-top{display:flex;justify-content:space-between;gap:15px;align-items:start}
+.task-label{font-size:.66rem;color:var(--muted);font-weight:950;letter-spacing:.13em}
+.task{font-size:1.15rem;font-weight:900;margin-top:5px;word-break:break-word}
+.session-state{font-size:.68rem;color:var(--green);font-weight:950;white-space:nowrap}
+.clock{text-align:center;font-variant-numeric:tabular-nums;font-size:clamp(4rem,12vw,8.2rem);font-weight:950;letter-spacing:-.075em;line-height:1;margin:34px 0 26px;text-shadow:0 0 35px rgba(121,255,57,.12)}
+.timer-actions{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:9px}
+.engine{margin-top:18px;padding:22px}
+.engine-title{display:flex;justify-content:space-between;align-items:center}
+.engine-title h2{margin:0}
+.message{font-size:clamp(1.15rem,2.5vw,1.7rem);font-weight:900;line-height:1.2;margin:18px 0 8px}
+.message-sub{color:var(--muted);font-size:.86rem}
+.meter-head{display:flex;justify-content:space-between;margin-top:24px;font-size:.68rem;font-weight:950;color:var(--muted);letter-spacing:.1em}
+.meter{height:11px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.fill{height:100%;width:87%;background:var(--green);box-shadow:0 0 16px rgba(121,255,57,.38);transition:width .7s ease}
+.meter-caption{margin-top:8px;font-size:.73rem;font-weight:900;color:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.panel{padding:21px}
+.big-btn{width:100%;min-height:68px;font-size:1rem}
+.break-output{min-height:55px;margin-top:11px;padding:14px;border-radius:13px;background:var(--bg);border:1px solid var(--line);font-weight:800;line-height:1.4}
+.chaos-row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:17px;margin-top:18px}
+.switch{position:relative;width:46px;height:25px;display:block}
+.switch input{display:none}
+.switch span{position:absolute;inset:0;border-radius:99px;background:#273027;transition:.2s}
+.switch span:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;background:#a3ada3;transition:.2s}
+.switch input:checked+span{background:var(--green)}
+.switch input:checked+span:before{transform:translateX(21px);background:#071006}
+.stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.stat{padding:7px 9px;border-radius:9px;border:1px solid var(--line);font-size:.64rem;color:var(--muted);font-weight:900}
+.achievement-list{display:grid;gap:8px}
+.achievement{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);opacity:.45}
+.achievement.unlocked{opacity:1;border-color:rgba(121,255,57,.35);box-shadow:inset 3px 0 0 var(--green)}
+.achievement b{display:block;font-size:.76rem}
+.achievement span{display:block;color:var(--muted);font-size:.68rem;margin-top:3px}
+.summary{display:none;margin-top:18px;padding:23px}
+.summary.show{display:block}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}
+.summary-stat{padding:13px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.summary-stat small{display:block;color:var(--muted);font-size:.61rem;font-weight:900;letter-spacing:.08em}
+.summary-stat strong{display:block;margin-top:4px;font-size:1rem}
+.verdict{margin-top:12px;padding:15px;border-radius:13px;border:1px solid rgba(121,255,57,.22);background:rgba(121,255,57,.045);font-weight:900}
+footer{text-align:center;padding:40px 0 28px;color:var(--muted);font-size:.73rem;line-height:1.8}
+footer strong{color:var(--text)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:11px 15px;border-radius:12px;font-size:.74rem;font-weight:950;z-index:10;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.pulse{animation:pulse .45s ease}
+@keyframes pulse{50%{transform:scale(.985);opacity:.7}}
+@media(max-width:760px){
+ .app{width:min(100% - 18px,620px)} header{height:64px}.hero{padding:42px 0 27px}
+ .timer-actions{grid-template-columns:1fr 1fr}.timer-actions button:last-child{grid-column:1/-1}
+ .grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr 1fr}
+ .timer-card,.setup,.engine,.panel,.summary{padding:19px}
+}
+@media(max-width:410px){.summary-grid{grid-template-columns:1fr}.clock{font-size:4rem}.alert{font-size:.65rem}}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">KAITC <b>//</b> PRODUCTIVITY LAB</div>
+  <button class="theme" id="themeBtn">☀️ LIGHT</button>
+</header>
+
+<main>
+<section class="hero">
+  <div class="kicker">KAITC // 005</div>
+  <h1><span class="green">PROCRASTINATION</span> TIMER</h1>
+  <p class="subtitle">«A productivity timer designed to convince you that you have worked hard enough.»</p>
+  <div class="alert">⚠ This system has been shown to reduce productivity by approximately 100%.</div>
+</section>
+
+<section class="card setup" id="setup">
+  <h2>WHAT ARE YOU SUPPOSED TO BE DOING?</h2>
+  <input id="taskInput" type="text" placeholder="«Study mathematics...»" maxlength="140">
+  <button class="primary start" id="start">START NOT WORKING</button>
+</section>
+
+<section class="card timer-card" id="timerCard">
+  <div class="timer-top">
+    <div><div class="task-label">CURRENT TASK</div><div class="task" id="task">—</div></div>
+    <div class="session-state" id="state">● RUNNING</div>
+  </div>
+  <div class="clock" id="clock">00:00:00</div>
+  <div class="timer-actions">
+    <button class="secondary" id="pause">PAUSE</button>
+    <button class="secondary" id="reset">RESET</button>
+    <button class="primary" id="working">I'M ACTUALLY WORKING</button>
+  </div>
+</section>
+
+<section class="card engine" id="engine" style="display:none">
+  <div class="engine-title"><h2>THE ANTI-PRODUCTIVITY ENGINE</h2><span class="session-state">ONLINE</span></div>
+  <div class="message" id="message">You've already been working for 10 seconds.</div>
+  <div class="message-sub" id="messageSub">That's basically a minute in student time.</div>
+  <div class="meter-head"><span>PRODUCTIVITY LEVEL</span><span id="prodPct">87%</span></div>
+  <div class="meter"><div class="fill" id="prodFill"></div></div>
+  <div class="meter-caption" id="prodCaption">Surprisingly productive</div>
+</section>
+
+<section class="grid" id="tools" style="display:none">
+  <div class="card panel">
+    <label class="label">DISTRACTION PROTOCOL</label>
+    <button class="primary big-btn" id="distract">DISTRACT ME</button>
+    <div class="break-output" id="distractionOutput">No distractions detected. This is suspicious.</div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="card panel">
+    <label class="label">EMERGENCY BREAK SYSTEM</label>
+    <button class="secondary big-btn" id="break">I NEED A BREAK</button>
+    <div class="break-output" id="breakOutput">Your break suggestion will appear here.</div>
+    <div class="chaos-row">
+      <div><strong>CHAOS MODE</strong><div style="font-size:.68rem;color:var(--muted);margin-top:3px">Make the laboratory less trustworthy.</div></div>
+      <label class="switch"><input id="chaos" type="checkbox"><span></span></label>
+    </div>
+  </div>
+</section>
+
+<section class="card panel" id="giveup" style="display:none;margin-top:18px">
+  <button class="secondary big-btn" id="giveUp">GIVE UP</button>
+</section>
+
+<section class="card panel" id="achievements" style="display:none;margin-top:18px">
+  <label class="label">FAKE ACHIEVEMENTS</label>
+  <div class="achievement-list" id="achievementList"></div>
+</section>
+
+<section class="card summary" id="summary">
+  <h2>YOUR SESSION</h2>
+  <div class="summary-grid">
+    <div class="summary-stat"><small>TASK</small><strong id="sumTask">—</strong></div>
+    <div class="summary-stat"><small>TIME WORKED</small><strong id="sumTime">00:00</strong></div>
+    <div class="summary-stat"><small>TIME WASTED</small><strong id="sumWaste">00:00</strong></div>
+    <div class="summary-stat"><small>PRODUCTIVITY</small><strong id="sumProd">0%</strong></div>
+    <div class="summary-stat"><small>DISTRACTIONS</small><strong id="sumDist">0</strong></div>
+  </div>
+  <div class="verdict" id="verdict">Final verdict: You tried.</div>
+</section>
+</main>
+
+<footer>
+  <strong>KAITC // This timer was designed to make you less productive.</strong><br>
+  No productivity was harmed during development.
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const messages=[
+  [0,"The procrastination engine is warming up.","Try not to accomplish anything too quickly."],
+  [10,"You've already been working for 10 seconds.","That's basically a minute in student time."],
+  [30,"You've been working for 30 seconds.","Honestly? That's pretty impressive."],
+  [60,"You've worked for a whole minute.","You deserve a tiny break."],
+  [120,"TWO MINUTES?!","You are becoming dangerously productive."],
+  [300,"You've been working for five minutes.","Your productivity levels are becoming concerning."],
+  [600,"TEN MINUTES.","Please remember that burnout is real."],
+  [900,"You've done enough.","Nobody expects this much effort from you."],
+  [1200,"Okay, seriously.","Go drink some water."],
+  [1800,"You've been productive for half an hour.","This is getting out of hand."],
+  [3600,"ONE HOUR?!","Close the laptop. We both know where this is going."]
+];
+const reactions=["You actually worked. Respect.","Not bad. Could've been worse.","You were productive by accident.","You spent more time procrastinating than working.","Absolutely cooked.","The assignment remains unfinished.","You fought bravely and accomplished almost nothing.","Your productivity has been forwarded to the authorities."];
+const distractionMessages=["You have been distracted. Congratulations.","You just lost 37 seconds.","Think about pigeons.","What if fish had jobs?","Check your fridge.","You should probably open YouTube.","Consider the ceiling. It has been there this whole time.","Open another browser tab. You deserve it.","You have discovered absolutely nothing useful.","Imagine being productive right now. Weird."];
+const breaks=["Stare at the ceiling for 4 minutes.","Get water. Forget why you went to the kitchen.","Check one notification.","Check another notification.","Suddenly it's been 40 minutes.","Stretch your legs.","Search “why do cats do that?”","Think about your life choices.","Open another browser tab.","Walk around dramatically for no reason."];
+const chaosWarnings=["⚠ PIGEON DISTRACTION DETECTED","⚠ CURRENT BRAIN CELL COUNT: 2","⚠ ASSIGNMENT COMPLETION: EMOTIONALLY 87%","⚠ WINDOWS OPEN: 37","⚠ PRODUCTIVITY VIBES: QUESTIONABLE"];
+const achievementDefs=[
+ [0,"🟢 YOU STARTED","You actually began working."],
+ [30,"🟢 30 SECONDS OF PRODUCTIVITY","Historic achievement."],
+ [60,"🟢 ONE WHOLE MINUTE","Your family is proud."],
+ [300,"🟢 FIVE MINUTES","This is getting serious."],
+ [600,"🟢 10 MINUTES","Suspicious behavior detected."],
+ [1800,"🟢 30 MINUTES","You may be the chosen one."],
+ [3600,"🟢 ONE HOUR","TOUCH GRASS IMMEDIATELY."]
+];
+let running=false,paused=false,startStamp=0,elapsed=0,pausedTotal=0,pausedAt=0,distractions=0,lastMessage=-1,sessionTask="",timerId=null;
+
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function format(sec){
+ sec=Math.max(0,Math.floor(sec));let h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+ return [h,m,s].map((x,i)=>i===0?String(x).padStart(2,"0"):String(x).padStart(2,"0")).join(":");
+}
+function showToast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1500)}
+function getProductivity(sec){
+ if(sec<60)return Math.min(100,87+sec*.15);
+ if(sec<300)return 96-(sec-60)*.03;
+ if(sec<600)return 89-(sec-300)*.12;
+ if(sec<1800)return 53-(sec-600)*.025;
+ return Math.max(2,23-(sec-1800)*.008);
+}
+function caption(p){
+ if(p>=90)return "Suspiciously productive";
+ if(p>=75)return "Dangerously productive";
+ if(p>=55)return "Normal";
+ if(p>=30)return "Losing focus";
+ if(p>=10)return "Severely distracted";
+ return "Absolutely cooked";
+}
+function updateEngine(sec){
+ let idx=0;
+ for(let i=0;i<messages.length;i++)if(sec>=messages[i][0])idx=i;
+ if(idx!==lastMessage){
+   lastMessage=idx;$("message").textContent=messages[idx][1];$("messageSub").textContent=messages[idx][2];
+   $("engine").classList.add("pulse");setTimeout(()=>$("engine").classList.remove("pulse"),450);
+ }
+ let p=Math.max(0,Math.min(100,getProductivity(sec)));
+ $("prodPct").textContent=Math.round(p)+"%";$("prodFill").style.width=p+"%";$("prodCaption").textContent=caption(p);
+ renderAchievements(sec);
+ if($("chaos").checked && Math.random()<.012) chaosEvent();
+}
+function renderAchievements(sec){
+ const list=$("achievementList");
+ list.innerHTML=achievementDefs.map(a=>`<div class="achievement ${sec>=a[0]?"unlocked":""}">
+   <b>${a[1]}</b><span>${a[2]}</span>
+ </div>`).join("");
+}
+function tick(){
+ if(!running||paused)return;
+ elapsed=Math.floor((Date.now()-startStamp)/1000)-pausedTotal;
+ $("clock").textContent=format(elapsed);updateEngine(elapsed);
+}
+function start(){
+ let t=$("taskInput").value.trim()||"Absolutely nothing";
+ sessionTask=t;running=true;paused=false;elapsed=0;pausedTotal=0;distractions=0;lastMessage=-1;
+ startStamp=Date.now();
+ $("task").textContent=t;$("setup").style.display="none";$("timerCard").classList.add("active");
+ ["engine","tools","giveup","achievements"].forEach(id=>$(id).style.display=id==="engine"?"block":"block");
+ $("summary").classList.remove("show");$("state").textContent="● RUNNING";$("pause").textContent="PAUSE";
+ $("distractionOutput").textContent="No distractions detected. This is suspicious.";
+ $("stats").innerHTML="";tick();clearInterval(timerId);timerId=setInterval(tick,250);
+ showToast("PRODUCTIVITY HAS BEEN SUCCESSFULLY AVOIDED");
+}
+function pause(){
+ if(!running)return;
+ if(!paused){paused=true;pausedAt=Date.now();$("state").textContent="Ⅱ PAUSED";$("pause").textContent="RESUME"}
+ else{pausedTotal+=Math.floor((Date.now()-pausedAt)/1000);paused=false;$("state").textContent="● RUNNING";$("pause").textContent="PAUSE";tick()}
+}
+function stopSession(){
+ if(!running)return;
+ tick();running=false;paused=false;clearInterval(timerId);
+ $("state").textContent="■ TERMINATED";
+ const p=Math.max(0,Math.min(100,Math.round(getProductivity(elapsed))));
+ $("sumTask").textContent=sessionTask;$("sumTime").textContent=format(elapsed);
+ $("sumWaste").textContent=format(Math.round(elapsed*(1-p/100)));$("sumProd").textContent=p+"%";
+ $("sumDist").textContent=distractions;$("verdict").textContent="Final verdict: "+pick(reactions);
+ $("summary").classList.add("show");$("summary").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function reset(){
+ running=false;paused=false;clearInterval(timerId);elapsed=0;pausedTotal=0;distractions=0;lastMessage=-1;
+ $("setup").style.display="block";$("timerCard").classList.remove("active");
+ ["engine","tools","giveup","achievements"].forEach(id=>$(id).style.display="none");
+ $("summary").classList.remove("show");$("taskInput").value="";$("clock").textContent="00:00:00";
+ $("distractionOutput").textContent="No distractions detected. This is suspicious.";
+ $("breakOutput").textContent="Your break suggestion will appear here.";showToast("SYSTEM RESET");
+}
+function chaosEvent(){
+ const s=pick(chaosWarnings);$("distractionOutput").textContent=s;$("distractionOutput").classList.add("pulse");
+ setTimeout(()=>$("distractionOutput").classList.remove("pulse"),500);
+ if(Math.random()<.25)$("distract").textContent=pick(["DISTRACT ME","DO NOT CLICK","CLICK FOR NO REASON","WASTE TIME"]);
+}
+$("start").onclick=start;
+$("taskInput").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
+$("pause").onclick=pause;
+$("reset").onclick=reset;
+$("working").onclick=()=>showToast("DENIED. YOU ARE PROCRASTINATING.");
+$("distract").onclick=()=>{
+ if(!running)return;
+ distractions++;
+ const lost=17+Math.floor(Math.random()*42);
+ let choices=distractionMessages;
+ if(distractions%3===0) choices=[...distractionMessages,"You just lost "+lost+" seconds. Excellent."];
+ $("distractionOutput").textContent=pick(choices);
+ $("stats").innerHTML=`<span class="stat">TIME WASTED: ~${lost}s</span><span class="stat">DISTRACTIONS: ${distractions}</span>`;
+ if($("chaos").checked&&Math.random()<.4)chaosEvent();
+};
+$("break").onclick=()=>{$("breakOutput").textContent=pick(breaks);if($("chaos").checked&&Math.random()<.4)chaosEvent()};
+$("giveUp").onclick=()=>{if(confirm("Are you sure?")){stopSession();showToast("PRODUCTIVITY SESSION TERMINATED")}else showToast("CONTINUING AGAINST YOUR BETTER JUDGMENT")};
+function setTheme(light){
+  document.body.classList.toggle("light", light);
+  const btn = $("themeBtn");
+  btn.textContent = light ? "🌙 DARK" : "☀️ LIGHT";
+  btn.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+  try {
+    localStorage.setItem("kaitcProcrastinationTheme", light ? "light" : "dark");
+  } catch (e) {}
+}
+
+$("themeBtn").addEventListener("click", function(){
+  setTheme(!document.body.classList.contains("light"));
+});
+
+let savedTheme = null;
+try {
+  savedTheme = localStorage.getItem("kaitcProcrastinationTheme");
+} catch (e) {}
+
+setTheme(savedTheme === "light");
+</script>
+</body>
+</html>

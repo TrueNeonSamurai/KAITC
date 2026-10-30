@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#050805" />
+<meta name="description" content="KAITC // 047 — Draw a perfect square around the dot." />
+<title>KAITC // 047 — DRAW A PERFECT SQUARE</title>
+<style>
+  /* ======================================================================
+     KAITC THEME SYSTEM
+     Dark = canonical KAITC. Light = the same system in daylight.
+     ====================================================================== */
+
+  :root{
+    /* accent green as RGB triplet so alpha variants follow the theme */
+    --g:  25, 255, 91;
+    --g2: 50, 237, 102;
+
+    /* semantic tokens */
+    --bg:            #050805;
+    --bg-a:          #0D160D;
+    --bg-b:          #050805;
+    --bg-c:          #020402;
+
+    --surface:       #0B110B;
+    --surface-2:     #0D160D;
+
+    --text:          #DFF7E4;
+    --text-muted:    #BFE9C8;
+
+    --border:        rgba(var(--g), .28);
+    --border-strong: rgba(var(--g), .55);
+    --border-hair:   rgba(var(--g), .18);
+
+    --accent:        #19FF5B;
+    --accent-strong: #32ED66;
+    --accent-soft:   rgba(25,255,91,.12);
+
+    --hdr-a: #0B110B;
+    --hdr-b: #050805;
+
+    --again-hover: #12250f;
+
+    --ov-a: rgba(5,8,5,.92);
+    --ov-b: rgba(5,8,5,.80);
+    --ov-c: rgba(5,8,5,0);
+
+    --glow-big:   0 0 44px rgba(var(--g),.26);
+    --glow-err:   0 0 30px rgba(var(--g),.22);
+    --glow-btn:   0 0 0 1px rgba(var(--g),.14), 0 0 26px rgba(var(--g),.16);
+
+    --dot-glow:  rgba(25,255,91,0.06);
+    --dot-mid:   rgba(25,255,91,0.12);
+    --dot-core:  #19FF5B;
+    --dot-inner: #E5FFEC;
+
+    --shade: rgba(0,0,0,.35);
+  }
+
+  body.light{
+    /* deep KAITC green on off-white — same language, daylight */
+    --g:  11, 143, 50;
+    --g2: 8, 122, 42;
+
+    --bg:            #F4F7F2;
+    --bg-a:          #FFFFFF;
+    --bg-b:          #F4F7F2;
+    --bg-c:          #E8EEE6;
+
+    --surface:       #FFFFFF;
+    --surface-2:     #E8EEE6;
+
+    --text:          #071108;
+    --text-muted:    #35503A;
+
+    --border:        rgba(var(--g), .38);
+    --border-strong: rgba(var(--g), .70);
+    --border-hair:   rgba(var(--g), .24);
+
+    --accent:        #0B8F32;
+    --accent-strong: #087A2A;
+    --accent-soft:   #D8F2DC;
+
+    --hdr-a: #FFFFFF;
+    --hdr-b: #EDF3EC;
+
+    --again-hover: #D8F2DC;
+
+    --ov-a: rgba(244,247,242,.95);
+    --ov-b: rgba(244,247,242,.84);
+    --ov-c: rgba(244,247,242,0);
+
+    --glow-big:   0 0 26px rgba(var(--g),.16);
+    --glow-err:   0 0 22px rgba(var(--g),.14);
+    --glow-btn:   0 0 0 1px rgba(var(--g),.16), 0 0 22px rgba(var(--g),.14);
+
+    --dot-glow:  rgba(11,143,50,0.10);
+    --dot-mid:   rgba(11,143,50,0.20);
+    --dot-core:  #0B8F32;
+    --dot-inner: #FFFFFF;
+
+    --shade: rgba(11,143,50,.10);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html, body{ height:100%; }
+
+  body{
+    background:
+      radial-gradient(1200px 760px at 50% -12%,
+        var(--bg-a) 0%, var(--bg-b) 52%, var(--bg-c) 100%);
+    color:var(--text);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column;
+    min-height:100dvh;
+    overflow:hidden;
+    overscroll-behavior:none;
+    transition:background-color .28s ease, color .28s ease;
+  }
+
+  /* ---------------- HEADER ---------------- */
+
+  .hdr{
+    flex:0 0 auto;
+    padding:9px 16px 10px;
+    border-bottom:2px solid var(--border-hair);
+    background:linear-gradient(180deg, var(--hdr-a) 0%, var(--hdr-b) 100%);
+    position:relative; z-index:3;
+    transition:background .28s ease, border-color .28s ease;
+  }
+
+  .row1{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .brand{
+    font-size:15px; font-weight:800; letter-spacing:.07em;
+    color:var(--accent); white-space:nowrap;
+    transition:color .28s ease;
+  }
+  .brand .sl{ color:rgba(var(--g),.40); margin:0 1px; }
+  .brand .n { color:var(--accent-strong); }
+
+  .best{
+    margin-left:auto;
+    font-size:11.5px; font-weight:600; letter-spacing:.14em;
+    color:rgba(var(--g),.72);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+    transition:color .28s ease;
+  }
+
+  /* shared topbar button */
+  .topbtn{
+    flex:0 0 auto;
+    width:30px; height:30px;
+    display:flex; align-items:center; justify-content:center;
+    padding:0;
+    background:transparent;
+    border:1px solid var(--border);
+    border-radius:7px;
+    color:var(--accent);
+    cursor:pointer;
+    transition:background .18s ease, border-color .18s ease,
+               color .28s ease, box-shadow .18s ease;
+  }
+  .topbtn:hover{
+    background:var(--accent-soft);
+    border-color:var(--border-strong);
+  }
+  .topbtn:active{ transform:translateY(1px); }
+  .topbtn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .topbtn svg{ display:block; }
+
+  /* mute icon states */
+  .mute .ic-on{ display:block; }
+  .mute .ic-off{ display:none; }
+  .mute.muted .ic-on{ display:none; }
+  .mute.muted .ic-off{ display:block; }
+
+  /* theme icon states — sun in dark (click → light), moon in light */
+  .theme .ic-sun{ display:block; }
+  .theme .ic-moon{ display:none; }
+  body.light .theme .ic-sun{ display:none; }
+  body.light .theme .ic-moon{ display:block; }
+
+  .row2{
+    display:flex; align-items:baseline; gap:12px; margin-top:3px;
+  }
+
+  .title{
+    font-size:12.5px; font-weight:600; letter-spacing:.20em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    transition:color .28s ease;
+  }
+
+  .tag{
+    margin-left:auto;
+    font-size:9.5px; font-weight:600; letter-spacing:.16em;
+    color:rgba(var(--g),.34);
+    white-space:nowrap;
+    transition:color .28s ease;
+  }
+
+  @media (max-width:640px){
+    .hdr{ padding:8px 12px 9px; }
+    .brand{ font-size:13px; }
+    .best{ font-size:10.5px; letter-spacing:.10em; }
+    .title{ font-size:10.5px; letter-spacing:.14em; }
+    .tag{ display:none; }
+    .topbtn{ width:34px; height:34px; border-radius:8px; }
+  }
+
+  /* ---------------- STAGE ---------------- */
+
+  .stage{
+    position:relative;
+    flex:1 1 auto; min-height:0;
+    touch-action:none;
+    user-select:none; -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    overflow:hidden;
+  }
+
+  canvas{
+    display:block;
+    width:100%; height:100%;
+    touch-action:none;
+    cursor:crosshair;
+  }
+
+  .hint{
+    position:absolute;
+    left:50%; bottom:14px;
+    transform:translateX(-50%);
+    font-size:10px; font-weight:600;
+    letter-spacing:.18em; text-transform:uppercase;
+    color:rgba(var(--g),.52);
+    pointer-events:none; white-space:nowrap;
+    transition:opacity .22s ease, color .28s ease;
+  }
+  .hint.hidden{ opacity:0; }
+
+  /* ---------------- RESULT ---------------- */
+
+  .result{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:9px; padding:22px;
+    text-align:center;
+    pointer-events:none;
+    opacity:0; visibility:hidden;
+    transition:opacity .18s ease, visibility .18s, background .28s ease;
+    background:radial-gradient(circle at 50% 50%,
+      var(--ov-a) 0%,
+      var(--ov-b) 38%,
+      var(--ov-c) 74%);
+  }
+  .result.show{ opacity:1; visibility:visible; }
+
+  .big{
+    font-size:clamp(54px, 15vw, 116px);
+    font-weight:800; line-height:.94;
+    letter-spacing:-.045em;
+    color:var(--accent);
+    font-variant-numeric:tabular-nums;
+    text-shadow:var(--glow-big);
+    transition:color .28s ease, text-shadow .28s ease;
+  }
+  .big .pct{
+    font-size:.40em; font-weight:700;
+    color:var(--accent-strong); letter-spacing:0;
+    margin-left:.05em; text-shadow:none;
+  }
+
+  .msg{
+    font-size:14.5px; line-height:1.35;
+    color:var(--text-muted); max-width:34ch;
+    letter-spacing:.01em;
+    transition:color .28s ease;
+  }
+
+  .msg.errmsg{
+    font-size:clamp(21px, 5.4vw, 30px);
+    font-weight:700; letter-spacing:.01em;
+    color:var(--accent); max-width:22ch;
+    text-shadow:var(--glow-err);
+    transition:color .28s ease, text-shadow .28s ease;
+  }
+
+  .sub{
+    font-size:10.5px; font-weight:600;
+    letter-spacing:.20em; text-transform:uppercase;
+    color:rgba(var(--g),.60);
+    min-height:13px;
+    transition:color .28s ease;
+  }
+
+  .again{
+    pointer-events:auto;
+    margin-top:8px;
+    padding:11px 26px;
+    font-family:inherit;
+    font-size:12.5px; font-weight:700;
+    letter-spacing:.18em;
+    color:var(--accent);
+    background:var(--surface-2);
+    border:2px solid var(--border-strong);
+    border-radius:10px;
+    cursor:pointer;
+    transition:background .18s ease, border-color .18s ease,
+               color .28s ease, box-shadow .18s ease, transform .07s ease;
+  }
+  .again:hover{
+    background:var(--again-hover);
+    border-color:var(--accent);
+    box-shadow:var(--glow-btn);
+  }
+  .again:active{ transform:translateY(1px); }
+  .again:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration:.001ms !important; animation-duration:.001ms !important; }
+  }
+
+  /* ============ FREDOKA FONT ============ */
+
+  @font-face {
+    font-family: "Fredoka";
+    src: url("./Fredoka.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  body {
+    font-family: "Fredoka", "Segoe UI", sans-serif;
+  }
+
+  /* Prevent cramped headings */
+  h1 {
+    letter-spacing: -1px;
+    line-height: 0.95;
+  }
+
+  .logo,
+  .section-head h2,
+  .featured-body h3,
+  .card h3,
+  .about h2,
+  .patch-title {
+    letter-spacing: normal;
+  }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="row1">
+    <div class="brand"><span class="k">KAITC</span><span class="sl">//</span><span class="n">047</span></div>
+    <div class="best" id="best">BEST —</div>
+
+    <button class="topbtn theme" id="theme" type="button"
+            aria-label="Toggle theme" aria-pressed="false">
+      <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+
+    <button class="topbtn mute" id="mute" type="button"
+            aria-label="Toggle sound" aria-pressed="false">
+      <svg class="ic-on" width="15" height="15" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      <svg class="ic-off" width="15" height="15" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="22" y1="9" x2="16" y2="15"/>
+        <line x1="16" y1="9" x2="22" y2="15"/>
+      </svg>
+    </button>
+  </div>
+  <div class="row2">
+    <h1 class="title">DRAW A PERFECT SQUARE</h1>
+    <div class="tag">GEOMETRY EXPERIMENT</div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <canvas id="c" aria-label="Drawing area. Draw one closed square around the dot."></canvas>
+  <div class="hint" id="hint">DRAW A SQUARE AROUND THE DOT &middot; RELEASE TO SCORE</div>
+
+  <div class="result" id="result" aria-live="polite">
+    <div class="big" id="big"><span id="num">0.0</span><span class="pct">%</span></div>
+    <div class="msg" id="msg"></div>
+    <div class="sub" id="sub"></div>
+    <button class="again" id="again" type="button">TRY AGAIN</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================================================================
+     ELEMENTS / STATE
+     ====================================================================== */
+
+  var canvas   = document.getElementById('c');
+  var ctx      = canvas.getContext('2d');
+  var stage    = document.getElementById('stage');
+  var hintEl   = document.getElementById('hint');
+  var resultEl = document.getElementById('result');
+  var bigEl    = document.getElementById('big');
+  var numEl    = document.getElementById('num');
+  var msgEl    = document.getElementById('msg');
+  var subEl    = document.getElementById('sub');
+  var bestEl   = document.getElementById('best');
+  var againBtn = document.getElementById('again');
+  var muteBtn  = document.getElementById('mute');
+  var themeBtn = document.getElementById('theme');
+  var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+  var W = 1, H = 1, DPR = 1;
+
+  var state     = 'idle';
+  var points    = [];    // {x, y, q}
+  var activeId  = null;
+  var resultAt  = 0;
+  var animToken = 0;
+
+  var reduceMotion = !!(window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ======================================================================
+     THEME — KAITC standard dark/light system
+     ====================================================================== */
+
+  var THEME_KEY = 'kaitc-theme';
+  var theme = 'dark';
+
+  /* 1. explicit saved choice wins  2. otherwise follow the OS  3. else dark */
+  (function pickInitialTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+    if (saved === 'light' || saved === 'dark') { theme = saved; return; }
+    try {
+      if (window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: light)').matches) {
+        theme = 'light';
+      }
+    } catch (e) {}
+  })();
+
+  var DOT = {
+    glow:  'rgba(25,255,91,0.06)',
+    mid:   'rgba(25,255,91,0.12)',
+    core:  '#19FF5B',
+    inner: '#E5FFEC'
+  };
+
+  var isLight    = false;   // read by the renderer for glow tuning
+  var glowAlpha  = 0.13;
+
+  function refreshDotColors() {
+    var cs = getComputedStyle(document.body);
+    var g  = cs.getPropertyValue('--dot-glow').trim();
+    var m  = cs.getPropertyValue('--dot-mid').trim();
+    var c  = cs.getPropertyValue('--dot-core').trim();
+    var i  = cs.getPropertyValue('--dot-inner').trim();
+    if (g) DOT.glow  = g;
+    if (m) DOT.mid   = m;
+    if (c) DOT.core  = c;
+    if (i) DOT.inner = i;
+  }
+
+  function applyTheme() {
+    var light = (theme === 'light');
+    isLight = light;
+
+    document.body.classList.toggle('light', light);
+
+    themeBtn.setAttribute('aria-pressed', String(light));
+    themeBtn.setAttribute('aria-label',
+      light ? 'Switch to dark theme' : 'Switch to light theme');
+    themeBtn.setAttribute('title',
+      light ? 'Switch to dark theme' : 'Switch to light theme');
+
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', light ? '#F4F7F2' : '#050805');
+    }
+
+    glowAlpha = light ? 0.17 : 0.13;
+
+    refreshDotColors();
+    buildPalette();   // heatmap palette follows the theme's contrast needs
+    render();
+  }
+
+  themeBtn.addEventListener('click', function () {
+    theme = (theme === 'light') ? 'dark' : 'light';
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    applyTheme();
+  });
+
+  /* follow the OS only while the user has never made an explicit choice */
+  try {
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      var onScheme = function (ev) {
+        var saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (saved === 'light' || saved === 'dark') return;
+        theme = ev.matches ? 'light' : 'dark';
+        applyTheme();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onScheme);
+      else if (mq.addListener) mq.addListener(onScheme);
+    }
+  } catch (e) {}
+
+  /* ======================================================================
+     AUDIO — tiny synthesized blips, no assets
+     ====================================================================== */
+
+  var audioCtx = null;
+  var soundOn  = true;
+
+  function initAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} }
+      return;
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    } catch (e) { audioCtx = null; }
+  }
+
+  function tone(freq, dur, type, vol, delay) {
+    if (!audioCtx || !soundOn) return;
+    type  = type || 'sine';
+    vol   = (vol == null) ? 0.06 : vol;
+    delay = delay || 0;
+
+    var t0  = audioCtx.currentTime + delay;
+    var osc = audioCtx.createOscillator();
+    var g   = audioCtx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  }
+
+  function playStart() { tone(180, 0.05, 'sine', 0.035); }
+
+  function playError() {
+    tone(150, 0.10, 'triangle', 0.045);
+    tone(110, 0.16, 'triangle', 0.045, 0.07);
+  }
+
+  function playResult(score) {
+    if (score >= 92) {
+      tone(523.25, 0.20, 'sine', 0.055, 0.00);
+      tone(659.25, 0.20, 'sine', 0.055, 0.07);
+      tone(783.99, 0.30, 'sine', 0.055, 0.14);
+    } else if (score >= 78) {
+      tone(440.00, 0.20, 'sine', 0.055, 0.00);
+      tone(554.37, 0.24, 'sine', 0.055, 0.08);
+    } else if (score >= 60) {
+      tone(392.00, 0.22, 'sine', 0.050, 0.00);
+    } else if (score >= 40) {
+      tone(311.13, 0.18, 'triangle', 0.045, 0.00);
+    } else {
+      tone(233.08, 0.14, 'triangle', 0.045, 0.00);
+      tone(174.61, 0.20, 'triangle', 0.045, 0.08);
+    }
+  }
+
+  muteBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    muteBtn.classList.toggle('muted', !soundOn);
+    muteBtn.setAttribute('aria-pressed', String(!soundOn));
+    if (soundOn) {
+      initAudio();
+      tone(660, 0.07, 'sine', 0.05);
+    }
+  });
+
+  /* ======================================================================
+     PERSONAL BEST
+     ====================================================================== */
+
+  var BEST_KEY = 'kaitc047.best';
+  var best = 0;
+  try {
+    var stored = parseFloat(localStorage.getItem(BEST_KEY));
+    if (isFinite(stored) && stored > 0) best = stored;
+  } catch (e) {}
+
+  function renderBest() {
+    bestEl.textContent = best > 0 ? 'BEST ' + best.toFixed(1) + '%' : 'BEST —';
+  }
+
+  /* ======================================================================
+     CANVAS SIZING
+     ====================================================================== */
+
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width));
+    H = Math.max(1, Math.round(r.height));
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width  = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    render();
+  }
+
+  /* ======================================================================
+     COLOUR MAPPING — red → orange → yellow → KAITC green
+     Two stop-sets so the heatmap keeps identical meaning and legibility
+     on both the dark and the light background.
+     ====================================================================== */
+
+  var COLOR_STOPS_DARK = [
+    [0.00, 255,  40,  40],
+    [0.25, 255,  90,  30],
+    [0.50, 255, 165,  30],
+    [0.75, 224, 220,  40],
+    [1.00,  25, 255,  91]
+  ];
+
+  /* daylight-safe: same hue journey, deeper values so it reads on off-white */
+  var COLOR_STOPS_LIGHT = [
+    [0.00, 214,  40,  40],
+    [0.25, 214,  78,  22],
+    [0.50, 190, 118,   0],
+    [0.75, 148, 138,  12],
+    [1.00,  11, 143,  50]
+  ];
+
+  var LEVELS = 24;
+  var PALETTE = new Array(LEVELS);
+
+  function qualityColor(q, stops) {
+    if (q < 0) q = 0; else if (q > 1) q = 1;
+    for (var i = 0; i < stops.length - 1; i++) {
+      var a = stops[i];
+      var b = stops[i + 1];
+      if (q <= b[0]) {
+        var t = (q - a[0]) / (b[0] - a[0]);
+        var r  = Math.round(a[1] + (b[1] - a[1]) * t);
+        var g  = Math.round(a[2] + (b[2] - a[2]) * t);
+        var bl = Math.round(a[3] + (b[3] - a[3]) * t);
+        return 'rgb(' + r + ',' + g + ',' + bl + ')';
+      }
+    }
+    return isLight ? 'rgb(11,143,50)' : 'rgb(25,255,91)';
+  }
+
+  function buildPalette() {
+    var stops = isLight ? COLOR_STOPS_LIGHT : COLOR_STOPS_DARK;
+    for (var i = 0; i < LEVELS; i++) {
+      PALETTE[i] = qualityColor(i / (LEVELS - 1), stops);
+    }
+  }
+
+  /* initial build (applyTheme() rebuilds it at boot) */
+  buildPalette();
+
+  /* ======================================================================
+     LIVE QUALITY — rolling arc-length window, single + two-segment fit
+     ====================================================================== */
+
+  function rmsLine(pts, from, to) {
+    var n = to - from;
+    if (n < 2) return 0;
+
+    var p0 = pts[from];
+    var p1 = pts[to - 1];
+    var dx = p1.x - p0.x, dy = p1.y - p0.y;
+    var len = Math.sqrt(dx * dx + dy * dy);
+
+    if (len < 0.5) {
+      var cx = 0, cy = 0, i;
+      for (i = from; i < to; i++) { cx += pts[i].x; cy += pts[i].y; }
+      cx /= n; cy /= n;
+      var s = 0;
+      for (i = from; i < to; i++) {
+        var ddx = pts[i].x - cx, ddy = pts[i].y - cy;
+        s += ddx * ddx + ddy * ddy;
+      }
+      return Math.sqrt(s / n);
+    }
+
+    var ux = dx / len, uy = dy / len;
+    var acc = 0;
+    for (var k = from; k < to; k++) {
+      var px = pts[k].x - p0.x, py = pts[k].y - p0.y;
+      var perp = px * (-uy) + py * ux;
+      acc += perp * perp;
+    }
+    return Math.sqrt(acc / n);
+  }
+
+  function computeLiveQuality(pts, maxLen) {
+    var total = pts.length;
+    if (total < 6) return 1;
+
+    var start = total - 1;
+    var len = 0;
+    while (start > 0 && len < maxLen) {
+      var dx = pts[start].x - pts[start - 1].x;
+      var dy = pts[start].y - pts[start - 1].y;
+      len += Math.sqrt(dx * dx + dy * dy);
+      start--;
+    }
+
+    var m = total - start;
+    if (m < 5) return 1;
+
+    var sm = new Array(m);
+    for (var i = 0; i < m; i++) {
+      var sx = 0, sy = 0, c = 0;
+      for (var d = -1; d <= 1; d++) {
+        var j = start + i + d;
+        if (j < 0 || j >= total) continue;
+        sx += pts[j].x; sy += pts[j].y; c++;
+      }
+      sm[i] = { x: sx / c, y: sy / c };
+    }
+
+    var pathLen = 0;
+    for (var k = 1; k < m; k++) {
+      var ddx = sm[k].x - sm[k - 1].x;
+      var ddy = sm[k].y - sm[k - 1].y;
+      pathLen += Math.sqrt(ddx * ddx + ddy * ddy);
+    }
+    if (pathLen < 12) return 1;
+
+    var r1 = rmsLine(sm, 0, m);
+
+    var minS = Math.max(3, Math.floor(m * 0.20));
+    var maxS = m - minS;
+    var r2 = r1;
+    for (var s = minS; s <= maxS; s++) {
+      var ra = rmsLine(sm, 0, s);
+      var rb = rmsLine(sm, s, m);
+      var t = (ra * s + rb * (m - s)) / m;
+      if (t < r2) r2 = t;
+    }
+
+    function norm(r) {
+      var v = r / pathLen;
+      var q = Math.exp(-Math.pow(v / 0.09, 1.8));
+      if (q < 0) q = 0;
+      if (q > 1) q = 1;
+      return q;
+    }
+
+    return Math.max(norm(r1), norm(r2));
+  }
+
+  /* ======================================================================
+     RENDERING — per-segment colouring
+     ====================================================================== */
+
+  var dirty = false;
+
+  function requestRender() {
+    if (dirty) return;
+    dirty = true;
+    requestAnimationFrame(function () {
+      dirty = false;
+      render();
+    });
+  }
+
+  function drawTargetDot() {
+    var cx = W / 2;
+    var cy = H / 2;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.fillStyle = DOT.glow;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+    ctx.fillStyle = DOT.mid;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = DOT.core;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.6, 0, Math.PI * 2);
+    ctx.fillStyle = DOT.inner;
+    ctx.fill();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    drawTargetDot();
+
+    var n = points.length;
+    if (n < 2) return;
+
+    var segCount = n - 1;
+    var segLevels = new Uint8Array(segCount);
+
+    for (var i = 0; i < segCount; i++) {
+      var q = (points[i].q + points[i + 1].q) * 0.5;
+      if (q < 0) q = 0; else if (q > 1) q = 1;
+      segLevels[i] = (q * (LEVELS - 1) + 0.5) | 0;
+    }
+
+    var groups = [];
+    var gi = 0;
+    while (gi < segCount) {
+      var lv = segLevels[gi];
+      var gj = gi + 1;
+      while (gj < segCount && segLevels[gj] === lv) gj++;
+      groups.push({ s: gi, e: gj, lv: lv });
+      gi = gj;
+    }
+
+    ctx.lineJoin = 'round';
+    ctx.lineCap  = 'round';
+
+    // glow pass
+    ctx.globalAlpha = glowAlpha;
+    ctx.lineWidth   = 11;
+    for (var g1 = 0; g1 < groups.length; g1++) {
+      var grp1 = groups[g1];
+      ctx.strokeStyle = PALETTE[grp1.lv];
+      ctx.beginPath();
+      ctx.moveTo(points[grp1.s].x, points[grp1.s].y);
+      for (var k1 = grp1.s + 1; k1 <= grp1.e; k1++) {
+        ctx.lineTo(points[k1].x, points[k1].y);
+      }
+      ctx.stroke();
+    }
+
+    // main line
+    ctx.globalAlpha = 1;
+    ctx.lineWidth   = 3.5;
+    for (var g2 = 0; g2 < groups.length; g2++) {
+      var grp2 = groups[g2];
+      ctx.strokeStyle = PALETTE[grp2.lv];
+      ctx.beginPath();
+      ctx.moveTo(points[grp2.s].x, points[grp2.s].y);
+      for (var k2 = grp2.s + 1; k2 <= grp2.e; k2++) {
+        ctx.lineTo(points[k2].x, points[k2].y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  /* ======================================================================
+     POINTER INPUT
+     ====================================================================== */
+
+  function localPt(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    if (state === 'result') {
+      if (Date.now() - resultAt < 320) return;
+      reset();
+    }
+    if (state !== 'idle') return;
+    if (activeId !== null) return;
+
+    initAudio();
+    playStart();
+
+    activeId = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+
+    state  = 'drawing';
+    var p0 = localPt(e);
+    points = [{ x: p0.x, y: p0.y, q: 1 }];
+
+    hintEl.classList.add('hidden');
+    e.preventDefault();
+    requestRender();
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (state !== 'drawing' || e.pointerId !== activeId) return;
+    e.preventDefault();
+
+    var list;
+    if (typeof e.getCoalescedEvents === 'function') {
+      var ce = e.getCoalescedEvents();
+      list = (ce && ce.length) ? ce : [e];
+    } else {
+      list = [e];
+    }
+
+    var last = points[points.length - 1];
+    var addedFrom = points.length;
+
+    for (var i = 0; i < list.length; i++) {
+      var p = localPt(list[i]);
+      var dx = p.x - last.x;
+      var dy = p.y - last.y;
+      if (dx * dx + dy * dy < 2.0) continue;
+      points.push({ x: p.x, y: p.y, q: 1 });
+      last = p;
+    }
+
+    if (points.length > addedFrom) {
+      var maxLen = Math.min(W, H) * 0.18;
+      if (maxLen < 60)  maxLen = 60;
+      if (maxLen > 160) maxLen = 160;
+
+      var q = computeLiveQuality(points, maxLen);
+
+      for (var k = addedFrom; k < points.length; k++) {
+        points[k].q = q;
+      }
+
+      requestRender();
+    }
+  });
+
+  function endStroke(e) {
+    if (state !== 'drawing' || e.pointerId !== activeId) return;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    activeId = null;
+    finish();
+  }
+
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+
+  /* ======================================================================
+     GEOMETRY HELPERS (final scoring)
+     ====================================================================== */
+
+  var RESAMPLE_N = 180;
+
+  function resample(pts, n) {
+    var cum = [0];
+    for (var i = 1; i < pts.length; i++) {
+      cum.push(cum[i - 1] + Math.hypot(
+        pts[i].x - pts[i - 1].x,
+        pts[i].y - pts[i - 1].y
+      ));
+    }
+    var total = cum[cum.length - 1];
+    var out = [];
+    if (!(total > 0)) {
+      for (var q = 0; q < n; q++) out.push({ x: pts[0].x, y: pts[0].y });
+      return out;
+    }
+    var j = 0;
+    for (var k = 0; k < n; k++) {
+      var target = total * k / n;
+      while (j < cum.length - 2 && cum[j + 1] < target) j++;
+      var seg = cum[j + 1] - cum[j];
+      var t = seg > 0 ? (target - cum[j]) / seg : 0;
+      if (t < 0) t = 0;
+      if (t > 1) t = 1;
+      out.push({
+        x: pts[j].x + (pts[j + 1].x - pts[j].x) * t,
+        y: pts[j].y + (pts[j + 1].y - pts[j].y) * t
+      });
+    }
+    return out;
+  }
+
+  function smoothLoop(pts, w) {
+    var n = pts.length;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var sx = 0, sy = 0, c = 0;
+      for (var d = -w; d <= w; d++) {
+        var j = ((i + d) % n + n) % n;
+        sx += pts[j].x; sy += pts[j].y; c++;
+      }
+      out.push({ x: sx / c, y: sy / c });
+    }
+    return out;
+  }
+
+  function fail(code, message) {
+    return { error: code, msg: message };
+  }
+
+  function analyze(raw) {
+    var pts = [];
+    for (var i = 0; i < raw.length; i++) {
+      var p = raw[i];
+      if (!pts.length) { pts.push(p); continue; }
+      var lp = pts[pts.length - 1];
+      if (Math.hypot(p.x - lp.x, p.y - lp.y) > 0.8) pts.push(p);
+    }
+
+    if (pts.length < 8) return fail('TOO SHORT', 'That is not a square.');
+
+    var pathLen = 0;
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (var a = 0; a < pts.length; a++) {
+      var q = pts[a];
+      if (a > 0) pathLen += Math.hypot(q.x - pts[a - 1].x, q.y - pts[a - 1].y);
+      if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x;
+      if (q.y < minY) minY = q.y; if (q.y > maxY) maxY = q.y;
+    }
+
+    var bw = maxX - minX, bh = maxY - minY;
+    var size = Math.max(bw, bh);
+
+    if (pathLen < 100 || size < 25) {
+      return fail('TOO SHORT', 'That is not a square.');
+    }
+    var minSize = Math.max(40, Math.min(W, H) * 0.06);
+    if (size < minSize) {
+      return fail('TOO SMALL', 'Give it some room.');
+    }
+
+    var gap = Math.hypot(
+      pts[0].x - pts[pts.length - 1].x,
+      pts[0].y - pts[pts.length - 1].y
+    );
+    var closureRatio = gap / pathLen;
+    if (closureRatio > 0.18) {
+      return fail('NOT CLOSED', 'Close the square.');
+    }
+
+    var bboxPerim = 2 * (bw + bh);
+    if (bboxPerim > 0 && (pathLen / bboxPerim) > 2.2) {
+      return fail('SCRIBBLE', 'What happened?');
+    }
+
+    var loop = pts.slice();
+    loop.push({ x: pts[0].x, y: pts[0].y });
+
+    var R = resample(loop, RESAMPLE_N);
+    R = smoothLoop(R, 1);
+    var N = R.length;
+
+    var k = Math.max(3, Math.round(N * 0.05));
+    var T = new Float64Array(N);
+    var turnSum = 0;
+
+    for (var t1 = 0; t1 < N; t1++) {
+      var pa = R[(t1 - k + N) % N];
+      var pb = R[t1];
+      var pc = R[(t1 + k) % N];
+
+      var v1x = pb.x - pa.x, v1y = pb.y - pa.y;
+      var v2x = pc.x - pb.x, v2y = pc.y - pb.y;
+
+      var cross = v1x * v2y - v1y * v2x;
+      var dot   = v1x * v2x + v1y * v2y;
+      var ang = Math.atan2(cross, dot);
+      T[t1] = ang;
+      turnSum += ang;
+    }
+
+    var orient = turnSum < 0 ? -1 : 1;
+    for (var t2 = 0; t2 < N; t2++) T[t2] *= orient;
+
+    var peaks = [];
+    for (var p1 = 0; p1 < N; p1++) {
+      var pv = T[(p1 - 1 + N) % N];
+      var cv = T[p1];
+      var nv = T[(p1 + 1) % N];
+      if (cv >= pv && cv > nv && cv > 0.08) peaks.push(p1);
+    }
+    peaks.sort(function (x, y) { return T[y] - T[x]; });
+
+    var corners = [];
+    var minSep = N * 0.16;
+    for (var pk = 0; pk < peaks.length; pk++) {
+      var cand = peaks[pk];
+      var ok = true;
+      for (var cj = 0; cj < corners.length; cj++) {
+        var d2 = Math.abs(cand - corners[cj]);
+        if (d2 > N / 2) d2 = N - d2;
+        if (d2 < minSep) { ok = false; break; }
+      }
+      if (ok) corners.push(cand);
+      if (corners.length === 4) break;
+    }
+
+    for (var ci = 0; ci < corners.length; ci++) {
+      var centre = corners[ci];
+      var bestIdx = centre;
+      var bestVal = T[centre];
+      for (var dd = -k; dd <= k; dd++) {
+        var jj = ((centre + dd) % N + N) % N;
+        if (T[jj] > bestVal) { bestVal = T[jj]; bestIdx = jj; }
+      }
+      corners[ci] = bestIdx;
+    }
+
+    var conc = 0.15;
+    if (corners.length === 4) {
+      var cs = 0;
+      for (var ck = 0; ck < 4; ck++) cs += Math.max(0, T[corners[ck]]);
+      conc = cs / (2 * Math.PI);
+    }
+
+    var cidx;
+    if (corners.length === 4) {
+      cidx = corners.slice().sort(function (x, y) { return x - y; });
+    } else {
+      cidx = [
+        0,
+        Math.round(N * 0.25) % N,
+        Math.round(N * 0.50) % N,
+        Math.round(N * 0.75) % N
+      ];
+      conc = Math.min(conc, 0.30);
+    }
+
+    var C = [];
+    for (var cq = 0; cq < 4; cq++) C.push(R[cidx[cq]]);
+
+    var L = [];
+    for (var s1 = 0; s1 < 4; s1++) {
+      var sa = C[s1];
+      var sb = C[(s1 + 1) % 4];
+      L.push(Math.hypot(sb.x - sa.x, sb.y - sa.y));
+    }
+
+    var meanL = (L[0] + L[1] + L[2] + L[3]) / 4;
+    var varL = 0;
+    for (var s2 = 0; s2 < 4; s2++) varL += (L[s2] - meanL) * (L[s2] - meanL);
+    varL /= 4;
+    var cv = meanL > 0 ? Math.sqrt(varL) / meanL : 1;
+    var S_equal = Math.exp(-Math.pow(cv / 0.14, 1.3));
+
+    var devSum = 0;
+    for (var a1 = 0; a1 < 4; a1++) {
+      var qp = C[(a1 + 3) % 4];
+      var qq = C[a1];
+      var qr = C[(a1 + 1) % 4];
+
+      var ax = qp.x - qq.x, ay = qp.y - qq.y;
+      var bx = qr.x - qq.x, by = qr.y - qq.y;
+
+      var na = Math.hypot(ax, ay) || 1e-9;
+      var nb = Math.hypot(bx, by) || 1e-9;
+
+      var cosv = (ax * bx + ay * by) / (na * nb);
+      if (cosv >  1) cosv =  1;
+      if (cosv < -1) cosv = -1;
+
+      var deg = Math.acos(cosv) * 180 / Math.PI;
+      devSum += Math.abs(deg - 90);
+    }
+    var meanDev = devSum / 4;
+    var S_right = Math.exp(-Math.pow(meanDev / 16, 1.35));
+
+    var stSum = 0, stCount = 0;
+    for (var q1 = 0; q1 < 4; q1++) {
+      var ia = cidx[q1];
+      var ib = cidx[(q1 + 1) % 4];
+      var span = ((ib - ia) % N + N) % N;
+      if (span < 8) continue;
+
+      var trim = Math.max(2, Math.floor(span * 0.20));
+      if (span - 2 * trim < 3) continue;
+
+      var e0 = R[(ia + trim) % N];
+      var e1 = R[(ia + span - trim) % N];
+
+      var ex = e1.x - e0.x;
+      var ey = e1.y - e0.y;
+      var chord = Math.hypot(ex, ey);
+      if (chord < 4) continue;
+
+      var ss = 0, cnt = 0;
+      for (var u = trim; u <= span - trim; u++) {
+        var pp = R[(ia + u) % N];
+        var px = pp.x - e0.x;
+        var py = pp.y - e0.y;
+        var dist = Math.abs(px * ey - py * ex) / chord;
+        ss += dist * dist;
+        cnt++;
+      }
+      if (!cnt) continue;
+      stSum += Math.sqrt(ss / cnt) / chord;
+      stCount++;
+    }
+    var stDev = stCount > 0 ? stSum / stCount : 0.5;
+    var S_straight = Math.exp(-Math.pow(stDev / 0.038, 1.8));
+
+    var S_close = Math.exp(-Math.pow(closureRatio / 0.10, 1.3));
+
+    var cornerNorm = (conc - 0.25) / 0.65;
+    if (cornerNorm < 0) cornerNorm = 0;
+    if (cornerNorm > 1) cornerNorm = 1;
+    var S_corner = 0.02 + 0.98 * cornerNorm;
+
+    var score = 100
+      * Math.pow(S_equal,    0.22)
+      * Math.pow(S_right,    0.25)
+      * Math.pow(S_straight, 0.18)
+      * Math.pow(S_corner,   0.25)
+      * Math.pow(S_close,    0.10);
+
+    if (!isFinite(score)) score = 0;
+    if (score < 0)   score = 0;
+    if (score > 100) score = 100;
+
+    return { score: score };
+  }
+
+  /* ======================================================================
+     RESULT DISPLAY
+     ====================================================================== */
+
+  function message(s) {
+    if (s >= 98) return 'Suspiciously perfect.';
+    if (s >= 95) return 'KAITC approves.';
+    if (s >= 90) return 'That was aggressively square.';
+    if (s >= 85) return 'Pretty square.';
+    if (s >= 78) return 'Not bad.';
+    if (s >= 68) return 'Almost geometric.';
+    if (s >= 55) return 'The rectangle allegations are serious.';
+    if (s >= 42) return 'That corner fought back.';
+    if (s >= 28) return 'Geometry has opinions.';
+    if (s >= 14) return 'You were close. Ish.';
+    return 'That is not a square.';
+  }
+
+  function animateScore(target) {
+    var token = ++animToken;
+    if (reduceMotion) {
+      numEl.textContent = target.toFixed(1);
+      return;
+    }
+    var t0 = performance.now();
+    var dur = 500;
+    function step(now) {
+      if (token !== animToken) return;
+      var t = (now - t0) / dur;
+      if (t > 1) t = 1;
+      var eased = 1 - Math.pow(1 - t, 3);
+      numEl.textContent = (target * eased).toFixed(1);
+      if (t < 1) requestAnimationFrame(step);
+      else numEl.textContent = target.toFixed(1);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function showResult(res) {
+    resultEl.classList.add('show');
+    hintEl.classList.add('hidden');
+
+    if (res.error) {
+      animToken++;
+      bigEl.style.display = 'none';
+      msgEl.classList.add('errmsg');
+      msgEl.textContent = res.msg;
+      subEl.textContent = '';
+      playError();
+      return;
+    }
+
+    bigEl.style.display = '';
+    msgEl.classList.remove('errmsg');
+    msgEl.textContent = message(res.score);
+
+    var isNewBest = false;
+    if (res.score > best) {
+      best = res.score;
+      isNewBest = true;
+      try { localStorage.setItem(BEST_KEY, best.toFixed(1)); } catch (e) {}
+      renderBest();
+    }
+    subEl.textContent = isNewBest
+      ? 'NEW PERSONAL BEST'
+      : ('BEST ' + best.toFixed(1) + '%');
+
+    animateScore(res.score);
+    playResult(res.score);
+  }
+
+  function finish() {
+    state = 'result';
+    resultAt = Date.now();
+    var res = analyze(points);
+    render();
+    showResult(res);
+  }
+
+  /* ======================================================================
+     RESET
+     ====================================================================== */
+
+  function reset() {
+    animToken++;
+    state    = 'idle';
+    points   = [];
+    activeId = null;
+
+    resultEl.classList.remove('show');
+    bigEl.style.display = '';
+    msgEl.classList.remove('errmsg');
+    msgEl.textContent = '';
+    subEl.textContent = '';
+    hintEl.classList.remove('hidden');
+
+    render();
+  }
+
+  againBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    reset();
+  });
+
+  /* ======================================================================
+     KEYBOARD
+     ====================================================================== */
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      if (state === 'result') { e.preventDefault(); reset(); }
+    } else if (e.key === 'Escape') {
+      if (state === 'drawing') {
+        if (activeId !== null) {
+          try { canvas.releasePointerCapture(activeId); } catch (err) {}
+        }
+        activeId = null;
+        state = 'idle';
+        points = [];
+        hintEl.classList.remove('hidden');
+        render();
+      }
+    }
+  });
+
+  /* ======================================================================
+     BOOT
+     ====================================================================== */
+
+  renderBest();
+  applyTheme();   // applies saved/OS theme + reads dot colours + rebuilds palette
+
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () { resize(); });
+    ro.observe(stage);
+  } else {
+    window.addEventListener('resize', resize);
+  }
+  window.addEventListener('orientationchange', function () { setTimeout(resize, 140); });
+
+  requestAnimationFrame(resize);
+
+})();
+</script>
+</body>
+</html>

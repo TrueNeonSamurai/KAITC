@@ -1,0 +1,3503 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KAITC // 033 — THE NETWORK</title>
+<style>
+/* ============================================================
+   KAITC // 033 — THE NETWORK
+   ============================================================ */
+:root{
+  --bg:#050805; --bg2:#020402; --card:#0B110B; --panel:#0D160D;
+  --line:#1d3a26; --line2:#2a5636;
+  --green:#19FF5B; --green2:#32ED66; --ongreen:#04180a;
+  --text:#d8f6e0; --muted:#7ea88c; --dim:#5b7a66;
+  --danger:#ff5c5c; --warn:#ffcc44; --info:#5cc8ff;
+  --radius:12px;
+  --glow:0 0 12px rgba(25,255,91,.22);
+  --shadow:0 6px 24px rgba(0,0,0,.55);
+}
+[data-theme="light"]{
+  --bg:#eef4ef; --bg2:#e3ece6; --card:#ffffff; --panel:#f7fbf8;
+  --line:#c2d8c9; --line2:#9dbfa9;
+  --green:#0f8f3a; --green2:#12a844; --ongreen:#ffffff;
+  --text:#0c1a11; --muted:#4c6b58; --dim:#6a8776;
+  --danger:#c62828; --warn:#9a6a00; --info:#0b6fa4;
+  --glow:0 0 10px rgba(15,143,58,.15);
+  --shadow:0 6px 20px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Segoe UI","Segoe UI Web",Tahoma,Geneva,Verdana,sans-serif;
+  font-size:14px; line-height:1.4;
+  overflow:hidden;
+  -webkit-text-size-adjust:100%;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;}
+::-webkit-scrollbar-thumb:hover{background:var(--green);}
+
+#app{display:flex;flex-direction:column;height:100dvh;height:100vh;}
+
+/* ---------------- TOP BAR ---------------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 12px;background:linear-gradient(180deg,var(--panel),var(--card));
+  border-bottom:3px solid var(--line2);flex:0 0 auto;position:relative;z-index:60;
+}
+.topbar::after{
+  content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;
+  background:repeating-linear-gradient(90deg,var(--green) 0 14px,transparent 14px 28px);
+  opacity:.35;pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;}
+.logo{
+  font-weight:800;letter-spacing:.5px;color:var(--green);
+  font-size:15px;white-space:nowrap;text-shadow:var(--glow);
+}
+.logo b{color:var(--muted);}
+.title{font-weight:700;font-size:15px;letter-spacing:1.5px;white-space:nowrap;}
+.tag{color:var(--muted);font-size:11px;letter-spacing:.6px;white-space:nowrap;}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+
+/* ---------------- BUTTONS ---------------- */
+.chip{
+  background:var(--card);border:2px solid var(--line2);color:var(--text);
+  padding:6px 11px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:600;
+  letter-spacing:.4px;transition:.13s;white-space:nowrap;
+}
+.chip:hover{border-color:var(--green);color:var(--green);}
+.chip:active{transform:translateY(1px);}
+.chip.active{background:var(--green);color:var(--ongreen);border-color:var(--green);box-shadow:var(--glow);}
+.chip:disabled{opacity:.4;cursor:not-allowed;}
+.chip.sm{padding:4px 8px;font-size:11px;}
+.icon-btn{
+  background:var(--card);border:2px solid var(--line2);border-radius:9px;
+  padding:5px 9px;cursor:pointer;font-size:15px;line-height:1;transition:.13s;
+}
+.icon-btn:hover{border-color:var(--green);box-shadow:var(--glow);}
+.btn{
+  background:var(--card);border:2px solid var(--line2);color:var(--text);
+  padding:7px 10px;border-radius:9px;cursor:pointer;font-weight:600;font-size:12px;
+  transition:.13s;width:100%;text-align:center;
+}
+.btn:hover{border-color:var(--green);color:var(--green);}
+.btn:active{transform:translateY(1px);}
+.btn.primary{background:var(--green);color:var(--ongreen);border-color:var(--green);}
+.btn.primary:hover{background:var(--green2);border-color:var(--green2);color:var(--ongreen);}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ---------------- LAYOUT ---------------- */
+.main{flex:1 1 auto;display:grid;grid-template-columns:250px 1fr 370px;min-height:0;}
+.panel{
+  background:var(--bg2);overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;
+}
+.panel.left{border-right:2px solid var(--line);}
+.panel.right{border-left:2px solid var(--line);}
+.sec{border-bottom:2px solid var(--line);padding:10px;}
+.sec:last-child{border-bottom:none;}
+.sec h3{
+  margin:0 0 8px;font-size:11px;letter-spacing:1.4px;color:var(--green);
+  font-weight:800;text-transform:uppercase;display:flex;align-items:center;gap:6px;
+}
+.sec h3::before{content:"";width:6px;height:6px;background:var(--green);border-radius:2px;box-shadow:var(--glow);}
+
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.dev-btn{
+  background:var(--card);border:2px solid var(--line2);border-radius:10px;
+  padding:8px 4px;cursor:pointer;text-align:center;transition:.13s;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.dev-btn:hover{border-color:var(--green);box-shadow:var(--glow);transform:translateY(-1px);}
+.dev-btn:active{transform:translateY(0);}
+.dev-btn .di{font-size:18px;line-height:1;}
+.dev-btn .dl{font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--muted);}
+.dev-btn:hover .dl{color:var(--green);}
+
+.tool-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.stack{display:flex;flex-direction:column;gap:6px;}
+
+/* ---------------- STAGE ---------------- */
+.stage{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg);}
+.stage-toolbar{
+  display:flex;align-items:center;gap:6px;padding:6px 8px;flex-wrap:wrap;
+  background:var(--panel);border-bottom:2px solid var(--line);flex:0 0 auto;
+}
+.canvas{
+  position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
+  touch-action:none;cursor:grab;
+  background:
+    linear-gradient(rgba(25,255,91,.045) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(25,255,91,.045) 1px,transparent 1px) 0 0/40px 40px,
+    radial-gradient(circle at 50% 40%,rgba(25,255,91,.05),transparent 62%),
+    var(--bg);
+}
+[data-theme="light"] .canvas{
+  background:
+    linear-gradient(rgba(15,143,58,.07) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(15,143,58,.07) 1px,transparent 1px) 0 0/40px 40px,
+    var(--bg);
+}
+.canvas.panning{cursor:grabbing;}
+.world{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;}
+.links{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+.lnk{stroke:var(--line2);stroke-width:3;stroke-linecap:round;transition:stroke .15s;}
+.lnk.up{stroke:#2f7a45;}
+[data-theme="light"] .lnk.up{stroke:#7fb894;}
+.lnk.down{stroke:var(--danger);stroke-dasharray:7 6;opacity:.75;}
+.lnk.degraded{stroke:var(--warn);stroke-dasharray:3 5;}
+.lnk.hl{stroke:var(--green);stroke-width:5;filter:drop-shadow(0 0 6px var(--green));}
+.lnk-hit{stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer;}
+.nodes{position:absolute;left:0;top:0;}
+.packets{position:absolute;left:0;top:0;pointer-events:none;}
+
+.node{
+  position:absolute;transform:translate(-50%,-50%);
+  min-width:76px;padding:7px 9px 6px;border-radius:12px;
+  background:var(--card);border:2px solid var(--line2);
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
+  transition:border-color .13s,box-shadow .13s;box-shadow:var(--shadow);
+}
+.node:hover{border-color:var(--green2);}
+.node.selected{border-color:var(--green);box-shadow:0 0 0 2px rgba(25,255,91,.22),var(--glow);}
+.node.connecting{border-color:var(--warn);box-shadow:0 0 0 3px rgba(255,204,68,.2);}
+.node.dragging{cursor:grabbing;z-index:30;}
+.node.type-router{border-radius:6px;}
+.node.type-switch{border-radius:4px;}
+.node.type-cloud{border-radius:22px;}
+.node.type-firewall{border-radius:6px;border-style:double;border-width:4px;}
+.node.type-server{border-radius:8px;}
+.node .node-icon{font-size:19px;line-height:1.05;}
+.node .node-name{font-size:11px;font-weight:800;letter-spacing:.3px;white-space:nowrap;}
+.node .node-sub{font-size:9.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.node .node-dot{
+  position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;
+  border:2px solid var(--card);
+}
+.node-dot.ok{background:var(--green);box-shadow:0 0 6px var(--green);}
+.node-dot.warn{background:var(--warn);}
+.node-dot.down{background:var(--danger);}
+
+.pkt{
+  position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 10px var(--green);pointer-events:none;
+}
+.pkt.arp{background:var(--warn);box-shadow:0 0 10px var(--warn);}
+.pkt.tcp{background:var(--info);box-shadow:0 0 10px var(--info);}
+.pkt.udp{background:#c07cff;box-shadow:0 0 10px #c07cff;}
+.pkt.fail{background:var(--danger);box-shadow:0 0 10px var(--danger);}
+
+.statusbar{
+  display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+  padding:5px 10px;background:var(--panel);border-top:2px solid var(--line);
+  font-size:11px;color:var(--muted);flex:0 0 auto;
+}
+.statusbar b{color:var(--green);font-variant-numeric:tabular-nums;}
+.health-bar{width:74px;height:7px;background:var(--line);border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;}
+.health-bar i{display:block;height:100%;background:var(--green);}
+
+.canvas-hint{
+  position:absolute;left:10px;bottom:10px;font-size:11px;color:var(--dim);
+  background:rgba(0,0,0,.35);padding:4px 8px;border-radius:7px;pointer-events:none;
+  border:1px solid var(--line);
+}
+[data-theme="light"] .canvas-hint{background:rgba(255,255,255,.7);}
+
+/* ---------------- RIGHT PANEL TABS ---------------- */
+.tabs{display:flex;gap:3px;padding:6px;background:var(--panel);border-bottom:2px solid var(--line);flex-wrap:wrap;flex:0 0 auto;}
+.tab{
+  flex:1 1 auto;background:transparent;border:2px solid transparent;color:var(--muted);
+  padding:5px 6px;border-radius:8px;cursor:pointer;font-size:10.5px;font-weight:800;
+  letter-spacing:.6px;transition:.13s;white-space:nowrap;
+}
+.tab:hover{color:var(--green);}
+.tab.active{background:var(--card);border-color:var(--green);color:var(--green);}
+.tabpane{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;}
+.tabpane.active{display:block;}
+
+/* ---------------- INSPECTOR ---------------- */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px;margin-bottom:8px;}
+.kv .k{color:var(--muted);white-space:nowrap;}
+.kv .v{font-weight:600;word-break:break-word;font-variant-numeric:tabular-nums;}
+.card{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;}
+.card h4{margin:0 0 6px;font-size:10.5px;letter-spacing:1px;color:var(--green);text-transform:uppercase;}
+.field{display:flex;flex-direction:column;gap:2px;margin-bottom:6px;}
+.field label{font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-weight:700;}
+.field input,.field select{
+  background:var(--bg2);border:2px solid var(--line2);border-radius:8px;
+  padding:6px 8px;font-size:12px;outline:none;width:100%;
+}
+.field input:focus,.field select:focus{border-color:var(--green);box-shadow:var(--glow);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+table.tbl{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;}
+table.tbl th{
+  text-align:left;color:var(--muted);font-size:9.5px;letter-spacing:.7px;
+  text-transform:uppercase;padding:3px 4px;border-bottom:1px solid var(--line);
+}
+table.tbl td{padding:3px 4px;border-bottom:1px solid var(--line);word-break:break-all;}
+table.tbl tr:last-child td{border-bottom:none;}
+.empty{color:var(--dim);font-size:11.5px;font-style:italic;padding:6px 0;text-align:center;}
+.pill{display:inline-block;padding:1px 6px;border-radius:20px;font-size:9.5px;font-weight:800;letter-spacing:.4px;}
+.pill.up{background:rgba(25,255,91,.15);color:var(--green);border:1px solid var(--green);}
+.pill.down{background:rgba(255,92,92,.14);color:var(--danger);border:1px solid var(--danger);}
+.pill.warn{background:rgba(255,204,68,.14);color:var(--warn);border:1px solid var(--warn);}
+
+/* ---------------- TERMINAL ---------------- */
+.term{
+  background:#010401;color:#b9ffcf;font-family:"Consolas","Courier New",monospace;
+  font-size:12px;padding:8px;border-radius:10px;border:2px solid var(--line);
+  height:100%;min-height:280px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
+  line-height:1.45;
+}
+[data-theme="light"] .term{background:#0b1a10;color:#c8ffd9;}
+.term .tl-in{color:#7ea88c;}
+.term .tl-err{color:#ff8a8a;}
+.term .tl-ok{color:#19FF5B;}
+.term .tl-warn{color:#ffd166;}
+.term-input-row{display:flex;gap:6px;align-items:center;margin-top:6px;}
+.term-input-row input{
+  flex:1;background:var(--bg2);border:2px solid var(--line2);border-radius:8px;
+  padding:7px 9px;outline:none;font-family:"Consolas","Courier New",monospace;font-size:12.5px;
+}
+.term-input-row input:focus{border-color:var(--green);box-shadow:var(--glow);}
+
+/* ---------------- LOG ---------------- */
+.logbox{font-size:11px;font-variant-numeric:tabular-nums;}
+.logrow{display:flex;gap:6px;padding:3px 5px;border-bottom:1px solid var(--line);align-items:baseline;}
+.logrow .lt{color:var(--dim);flex:0 0 auto;font-size:10px;}
+.logrow .lk{flex:0 0 auto;font-weight:800;font-size:9.5px;letter-spacing:.5px;min-width:74px;}
+.logrow .lm{color:var(--text);word-break:break-word;}
+.lk.ARP{color:var(--warn);} .lk.ICMP{color:var(--green);} .lk.TCP{color:var(--info);}
+.lk.UDP{color:#c07cff;} .lk.DNS{color:#ff9de2;} .lk.DHCP{color:#7ef0d0;}
+.lk.SYS{color:var(--muted);} .lk.DROP{color:var(--danger);} .lk.ROUTE{color:var(--green2);}
+
+/* ---------------- DIAG ---------------- */
+.diagrow{display:flex;gap:7px;padding:6px;border-radius:8px;margin-bottom:5px;font-size:11.5px;border:1px solid var(--line);background:var(--card);}
+.diagrow.err{border-color:var(--danger);}
+.diagrow.warn{border-color:var(--warn);}
+.diagrow.ok{border-color:var(--green);}
+.diagrow .di{flex:0 0 auto;}
+
+/* ---------------- LEARN ---------------- */
+.learn-item{background:var(--card);border:2px solid var(--line);border-radius:10px;margin-bottom:6px;overflow:hidden;}
+.learn-item summary{padding:8px 10px;cursor:pointer;font-weight:700;font-size:12px;color:var(--green);list-style:none;}
+.learn-item summary::-webkit-details-marker{display:none;}
+.learn-item summary::before{content:"▸ ";color:var(--muted);}
+.learn-item[open] summary::before{content:"▾ ";}
+.learn-item p{margin:0;padding:0 10px 9px;font-size:11.5px;color:var(--muted);line-height:1.55;}
+
+/* ---------------- MODAL ---------------- */
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;z-index:200;padding:14px;
+}
+.modal.open{display:flex;}
+.modal-box{
+  background:var(--panel);border:3px solid var(--line2);border-radius:16px;
+  max-width:640px;width:100%;max-height:86vh;overflow-y:auto;padding:16px;box-shadow:var(--shadow);
+}
+.modal-box h2{margin:0 0 4px;font-size:15px;letter-spacing:1.4px;color:var(--green);}
+.modal-box .sub{color:var(--muted);font-size:11.5px;margin-bottom:12px;}
+.chal{
+  background:var(--card);border:2px solid var(--line);border-radius:11px;
+  padding:10px;margin-bottom:8px;cursor:pointer;transition:.13s;
+}
+.chal:hover{border-color:var(--green);}
+.chal.active{border-color:var(--green);box-shadow:var(--glow);}
+.chal .ct{font-weight:800;font-size:12.5px;margin-bottom:3px;}
+.chal .cd{font-size:11.5px;color:var(--muted);line-height:1.45;}
+.chal .cs{margin-top:6px;font-size:11px;font-weight:700;}
+.chal .cs.pass{color:var(--green);}
+.chal .cs.fail{color:var(--danger);}
+
+/* ---------------- MOBILE TABS ---------------- */
+.mobile-tabs{display:none;}
+.mobile-only{display:none;}
+
+/* ---------------- RESPONSIVE ---------------- */
+@media (max-width:900px){
+  .main{display:flex;flex-direction:column;}
+  .panel.left,.panel.right{
+    flex:0 0 auto;max-height:46vh;border:none;border-top:2px solid var(--line2);
+  }
+  .panel.left{display:none;}
+  .panel.right{display:none;}
+  .panel.left.open,.panel.right.open{display:flex;}
+  .stage{flex:1 1 auto;min-height:220px;}
+  .mobile-tabs{
+    display:flex;gap:3px;padding:5px;background:var(--panel);
+    border-top:2px solid var(--line2);flex:0 0 auto;overflow-x:auto;
+  }
+  .mobile-tabs .mtab{
+    flex:1 0 auto;background:transparent;border:2px solid transparent;color:var(--muted);
+    padding:7px 9px;border-radius:9px;font-size:11px;font-weight:800;letter-spacing:.5px;
+    cursor:pointer;white-space:nowrap;
+  }
+  .mobile-tabs .mtab.active{background:var(--card);border-color:var(--green);color:var(--green);}
+  .mobile-only{display:inline-block;}
+  .topbar{padding:6px 9px;}
+  .tag{display:none;}
+  .title{font-size:13px;}
+  .logo{font-size:13px;}
+  .chip{padding:5px 8px;font-size:11px;}
+  .dev-grid{grid-template-columns:repeat(4,1fr);}
+  .dev-btn .dl{font-size:9px;}
+  .canvas-hint{display:none;}
+}
+@media (max-width:400px){
+  .dev-grid{grid-template-columns:repeat(3,1fr);}
+  .statusbar{gap:8px;font-size:10px;}
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">KAITC <b>//</b> 033</span>
+      <span class="title">THE NETWORK</span>
+      <span class="tag">«CONNECT. ROUTE. DEBUG.»</span>
+    </div>
+    <div class="top-actions">
+      <button class="chip active" id="btnSandbox">SANDBOX</button>
+      <button class="chip" id="btnChallenges">CHALLENGES</button>
+      <button class="chip" id="btnLevel">BEGINNER</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- ================= LEFT PANEL ================= -->
+    <aside class="panel left" id="leftPanel">
+      <div class="sec">
+        <h3>Devices</h3>
+        <div class="dev-grid" id="devPalette"></div>
+      </div>
+
+      <div class="sec">
+        <h3>Tools</h3>
+        <div class="tool-row">
+          <button class="chip active" data-tool="select" id="toolSelect">✥ SELECT</button>
+          <button class="chip" data-tool="connect" id="toolConnect">🔗 CONNECT</button>
+          <button class="chip" data-tool="delete" id="toolDelete">🗑 DELETE</button>
+          <button class="chip" data-tool="inspect" id="toolInspect">🔍 INSPECT</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Presets</h3>
+        <div class="stack">
+          <select id="presetSel" class="btn" style="text-align:left;">
+            <option value="demo">DEMO LAN + ROUTER</option>
+            <option value="basic">BASIC LAN (2 PCs + SWITCH)</option>
+            <option value="home">HOME NETWORK</option>
+            <option value="two">TWO SUBNETS</option>
+            <option value="multi">MULTI-ROUTER</option>
+            <option value="empty">EMPTY LAB</option>
+          </select>
+          <button class="btn primary" id="btnLoadPreset">LOAD PRESET</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>Network</h3>
+        <div class="stack">
+          <button class="btn" id="btnPing">📶 PING…</button>
+          <button class="btn" id="btnTrace">🧭 TRACEROUTE…</button>
+          <button class="btn" id="btnBreak">⚠ BREAK NETWORK</button>
+          <div class="row2">
+            <button class="btn" id="btnExport">⬇ EXPORT</button>
+            <button class="btn" id="btnImport">⬆ IMPORT</button>
+          </div>
+          <button class="btn danger" id="btnClear">✖ CLEAR NETWORK</button>
+          <button class="btn danger" id="btnReset">↺ RESET LAB</button>
+          <input type="file" id="fileInput" accept=".json,application/json" style="display:none;">
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>History</h3>
+        <div class="row2">
+          <button class="btn" id="btnUndo">↶ UNDO</button>
+          <button class="btn" id="btnRedo">↷ REDO</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= STAGE ================= -->
+    <section class="stage">
+      <div class="stage-toolbar">
+        <button class="chip sm" id="btnZoomIn">＋</button>
+        <button class="chip sm" id="btnZoomOut">－</button>
+        <button class="chip sm" id="btnFit">⤢ FIT</button>
+        <button class="chip sm" id="btnResetView">⌂ RESET VIEW</button>
+        <span style="width:8px"></span>
+        <select id="speedSel" class="chip sm" style="padding:4px 6px;">
+          <option value="slow">🐢 SLOW</option>
+          <option value="normal" selected>▶ NORMAL</option>
+          <option value="fast">⚡ FAST</option>
+          <option value="instant">⏩ INSTANT</option>
+        </select>
+        <span style="flex:1"></span>
+        <button class="chip sm" id="btnQuickPing">PING PC-01 → SERVER</button>
+      </div>
+
+      <div class="canvas" id="canvas">
+        <div class="world" id="world">
+          <svg class="links" id="linkLayer"></svg>
+          <div class="nodes" id="nodeLayer"></div>
+          <div class="packets" id="packetLayer"></div>
+        </div>
+        <div class="canvas-hint" id="canvasHint">Drag nodes · Scroll to zoom · Drag background to pan</div>
+      </div>
+
+      <div class="statusbar" id="statusbar"></div>
+    </section>
+
+    <!-- ================= RIGHT PANEL ================= -->
+    <aside class="panel right" id="rightPanel">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="inspect">INSPECT</button>
+        <button class="tab" data-tab="packet">PACKET</button>
+        <button class="tab" data-tab="terminal">TERMINAL</button>
+        <button class="tab" data-tab="log">LOG</button>
+        <button class="tab" data-tab="diag">DIAG</button>
+        <button class="tab" data-tab="learn">LEARN</button>
+      </div>
+
+      <div class="tabpane active" id="pane-inspect"></div>
+
+      <div class="tabpane" id="pane-packet"></div>
+
+      <div class="tabpane" id="pane-terminal">
+        <div style="padding:8px;display:flex;flex-direction:column;height:100%;min-height:0;">
+          <div class="card" style="margin-bottom:6px;">
+            <div class="kv" style="margin:0;">
+              <span class="k">TERMINAL DEVICE</span>
+              <span class="v" id="termDevName">— none selected —</span>
+            </div>
+          </div>
+          <div class="term" id="termOut"></div>
+          <div class="term-input-row">
+            <input id="termIn" placeholder="type 'help' …" autocomplete="off" spellcheck="false">
+            <button class="chip sm" id="termRun">RUN</button>
+            <button class="chip sm" id="termClear">CLR</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="pane-log">
+        <div style="padding:8px;">
+          <div class="row2" style="margin-bottom:6px;">
+            <select id="logFilter" class="chip sm" style="padding:5px;">
+              <option value="ALL">ALL EVENTS</option>
+              <option value="ARP">ARP</option>
+              <option value="ICMP">ICMP</option>
+              <option value="TCP">TCP</option>
+              <option value="UDP">UDP</option>
+              <option value="DNS">DNS</option>
+              <option value="DHCP">DHCP</option>
+              <option value="ROUTE">ROUTE</option>
+              <option value="DROP">DROPS</option>
+              <option value="SYS">SYSTEM</option>
+            </select>
+            <div class="row2">
+              <button class="chip sm" id="logPause">⏸ PAUSE</button>
+              <button class="chip sm" id="logClear">CLR</button>
+            </div>
+          </div>
+          <div class="logbox" id="logBox"></div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="pane-diag">
+        <div style="padding:8px;">
+          <button class="btn primary" id="btnDiag" style="margin-bottom:8px;">▶ RUN NETWORK DIAGNOSTICS</button>
+          <div id="diagOut"></div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="pane-learn">
+        <div style="padding:8px;" id="learnOut"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ================= MOBILE TABS ================= -->
+  <nav class="mobile-tabs" id="mobileTabs">
+    <button class="mtab active" data-m="canvas">CANVAS</button>
+    <button class="mtab" data-m="devices">DEVICES</button>
+    <button class="mtab" data-m="inspect">INSPECT</button>
+    <button class="mtab" data-m="terminal">TERM</button>
+    <button class="mtab" data-m="log">LOG</button>
+    <button class="mtab" data-m="diag">DIAG</button>
+    <button class="mtab" data-m="learn">LEARN</button>
+  </nav>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2 id="modalTitle">TITLE</h2>
+    <div class="sub" id="modalSub">subtitle</div>
+    <div id="modalBody"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button class="btn" id="modalClose" style="flex:1;">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   KAITC // 033 — THE NETWORK
+   Single-file browser network simulation laboratory.
+   ============================================================ */
+
+/* ------------------------------------------------------------------
+   0. SMALL UTILITIES
+------------------------------------------------------------------ */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+let _uidc = 1;
+function uid(p){ return p + (_uidc++).toString(36) + Math.floor(Math.random()*46656).toString(36); }
+function rndMac(){
+  let s = '02';
+  for (let i=0;i<5;i++) s += ':' + Math.floor(Math.random()*256).toString(16).toUpperCase().padStart(2,'0');
+  return s;
+}
+function clamp(v,a,b){ return Math.max(a, Math.min(b,v)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function nowStr(){
+  const d = new Date();
+  return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+}
+
+/* ------------------------------------------------------------------
+   1. IPv4 / SUBNET MATH  (real calculations, no hard-coding)
+------------------------------------------------------------------ */
+function ipToInt(s){
+  if (typeof s !== 'string') return null;
+  const parts = s.trim().split('.');
+  if (parts.length !== 4) return null;
+  let n = 0;
+  for (const p of parts){
+    if (!/^\d{1,3}$/.test(p)) return null;
+    const v = parseInt(p,10);
+    if (v < 0 || v > 255) return null;
+    n = (n * 256) + v;
+  }
+  return n >>> 0;
+}
+function intToIp(n){ n = n >>> 0; return ((n>>>24)&255)+'.'+((n>>>16)&255)+'.'+((n>>>8)&255)+'.'+(n&255); }
+function prefixToMask(p){
+  if (p <= 0) return 0;
+  if (p >= 32) return 0xFFFFFFFF >>> 0;
+  return (0xFFFFFFFF << (32 - p)) >>> 0;
+}
+function maskToPrefix(maskStr){
+  const n = ipToInt(maskStr);
+  if (n === null) return null;
+  let c = 0, seenZero = false;
+  for (let i=31;i>=0;i--){
+    const bit = (n >>> i) & 1;
+    if (bit === 1){ if (seenZero) return null; c++; }
+    else seenZero = true;
+  }
+  return c;
+}
+function parseMaskInput(str){
+  if (str === null || str === undefined) return null;
+  let s = String(str).trim();
+  if (s === '') return null;
+  if (s.startsWith('/')) s = s.slice(1);
+  if (/^\d{1,2}$/.test(s)){
+    const p = parseInt(s,10);
+    if (p < 0 || p > 32) return null;
+    return prefixToMask(p);
+  }
+  const n = ipToInt(s);
+  if (n === null) return null;
+  if (maskToPrefix(s) === null) return null;
+  return n;
+}
+function sameSubnet(ipA, maskStr, ipB){
+  const a = ipToInt(ipA), b = ipToInt(ipB), m = ipToInt(maskStr);
+  if (a === null || b === null || m === null) return false;
+  return ((a & m) >>> 0) === ((b & m) >>> 0);
+}
+function networkAddr(ip, mask){ const a=ipToInt(ip),m=ipToInt(mask); if(a===null||m===null) return null; return intToIp((a & m)>>>0); }
+function broadcastAddr(ip, mask){ const a=ipToInt(ip),m=ipToInt(mask); if(a===null||m===null) return null; return intToIp(((a & m) | (~m >>> 0))>>>0); }
+function usableHosts(mask){
+  const p = maskToPrefix(mask);
+  if (p === null) return 0;
+  if (p >= 31) return 0;
+  return Math.pow(2, 32-p) - 2;
+}
+function prefixOf(ip, mask){
+  const p = maskToPrefix(mask);
+  return p === null ? '?' : p;
+}
+
+/* ------------------------------------------------------------------
+   2. DEVICE TYPES
+------------------------------------------------------------------ */
+const DEVICE_TYPES = {
+  pc:      { label:'PC',          icon:'💻', ifaces:2, nameBase:'PC',     ports:false },
+  client:  { label:'Client',      icon:'📱', ifaces:2, nameBase:'CLIENT', ports:false },
+  server:  { label:'Server',      icon:'🖥️', ifaces:2, nameBase:'SERVER', ports:false },
+  switch:  { label:'Switch',      icon:'🔀', ifaces:8, nameBase:'SWITCH', ports:true  },
+  router:  { label:'Router',      icon:'🌐', ifaces:4, nameBase:'ROUTER', ports:false },
+  ap:      { label:'Access Point',icon:'📡', ifaces:4, nameBase:'AP',     ports:true  },
+  firewall:{ label:'Firewall',    icon:'🔥', ifaces:4, nameBase:'FW',     ports:false },
+  cloud:   { label:'Internet',    icon:'☁️', ifaces:4, nameBase:'CLOUD',  ports:false }
+};
+const L2_TYPES = ['switch','ap'];
+const L3_TYPES = ['router','firewall','cloud'];
+const HOST_TYPES = ['pc','client','server'];
+
+/* ------------------------------------------------------------------
+   3. NETWORK STATE
+------------------------------------------------------------------ */
+const NET = {
+  devices: [],
+  links: [],
+  dns: [],            // [{name, ip}]
+  events: [],         // bounded log
+  packets: [],        // bounded recent packets
+};
+
+let selectedDeviceId = null;
+let selectedPacketId = null;
+let connectSourceId = null;
+let tool = 'select';
+let speedMode = 'normal';
+let logPaused = false;
+let beginnerMode = false;
+let activeChallenge = null;
+
+const view = { x: 0, y: 0, k: 1 };
+let canvasEl, worldEl, linkLayer, nodeLayer, packetLayer;
+
+/* ------------------------------------------------------------------
+   4. LOOKUPS
+------------------------------------------------------------------ */
+function getDevice(id){ return NET.devices.find(d => d.id === id) || null; }
+function getIface(dev, id){ return dev ? (dev.interfaces.find(i => i.id === id) || null) : null; }
+function linkById(id){ return NET.links.find(l => l.id === id) || null; }
+function linkOfIface(ifaceId){ return NET.links.find(l => l.a.iface === ifaceId || l.b.iface === ifaceId) || null; }
+function otherEnd(link, ifaceId){
+  return (link.a.iface === ifaceId) ? link.b : link.a;
+}
+function isL2(d){ return L2_TYPES.includes(d.type); }
+function isL3(d){ return L3_TYPES.includes(d.type); }
+function devicesWithIP(ip){ return NET.devices.filter(d => d.interfaces.some(i => i.ip === ip)); }
+function firstIP(dev){
+  const i = dev.interfaces.find(x => x.ip && x.status === 'up') || dev.interfaces.find(x => x.ip);
+  return i ? i.ip : null;
+}
+
+/* ------------------------------------------------------------------
+   5. DEVICE / LINK CREATION
+------------------------------------------------------------------ */
+function nextName(type){
+  const base = DEVICE_TYPES[type].nameBase;
+  let i = 1;
+  while (NET.devices.some(d => d.name === base + '-' + pad2(i))) i++;
+  return base + '-' + pad2(i);
+}
+function makeInterface(dev, idx, isPort){
+  return {
+    id: uid('if'),
+    name: isPort ? ('p' + (idx+1)) : ('eth' + idx),
+    mac: rndMac(),
+    ip: '',
+    mask: '255.255.255.0',
+    status: 'up',
+    isPort: !!isPort
+  };
+}
+function defaultServices(type){
+  if (type === 'server'){
+    return [
+      { port:80,  proto:'TCP', name:'HTTP',  on:true  },
+      { port:443, proto:'TCP', name:'HTTPS', on:true  },
+      { port:22,  proto:'TCP', name:'SSH',   on:true  },
+      { port:53,  proto:'UDP', name:'DNS',   on:false },
+      { port:23,  proto:'TCP', name:'TELNET',on:false }
+    ];
+  }
+  return [];
+}
+function createDevice(type, x, y, name){
+  const def = DEVICE_TYPES[type];
+  const dev = {
+    id: uid('d'),
+    type,
+    name: name || nextName(type),
+    x: (x === undefined ? 0 : x),
+    y: (y === undefined ? 0 : y),
+    interfaces: [],
+    routes: [],
+    arp: {},
+    macTable: {},
+    gateway: '',
+    dns: '',
+    services: defaultServices(type),
+    firewall: [],
+    firewallDefault: 'allow',
+    dhcp: { enabled:false, start:'', end:'', mask:'255.255.255.0', gateway:'', dns:'' },
+    leases: [],
+    stats: { sent:0, recv:0, dropped:0, bytes:0 }
+  };
+  const isPort = def.ports;
+  for (let i=0;i<def.ifaces;i++) dev.interfaces.push(makeInterface(dev, i, isPort));
+  NET.devices.push(dev);
+  return dev;
+}
+function freeIface(dev){
+  return dev.interfaces.find(i => !linkOfIface(i.id)) || null;
+}
+function connectDevices(aId, bId, ifAId, ifBId){
+  const a = getDevice(aId), b = getDevice(bId);
+  if (!a || !b || a.id === b.id) return { ok:false, msg:'Invalid devices.' };
+  if (NET.links.length >= 200) return { ok:false, msg:'Link limit reached (200).' };
+  let ia = ifAId ? getIface(a, ifAId) : freeIface(a);
+  let ib = ifBId ? getIface(b, ifBId) : freeIface(b);
+  if (!ia || !ib) return { ok:false, msg:'No free interface available on one of the devices.' };
+  if (linkOfIface(ia.id) || linkOfIface(ib.id)) return { ok:false, msg:'Interface already in use.' };
+  const link = {
+    id: uid('l'),
+    a: { dev: a.id, iface: ia.id },
+    b: { dev: b.id, iface: ib.id },
+    status: 'up',
+    latency: 1,
+    loss: 0,
+    bandwidth: '1 Gbps'
+  };
+  NET.links.push(link);
+  return { ok:true, link };
+}
+function removeDevice(id){
+  const d = getDevice(id);
+  if (!d) return;
+  NET.links = NET.links.filter(l => l.a.dev !== id && l.b.dev !== id);
+  NET.devices = NET.devices.filter(x => x.id !== id);
+  if (selectedDeviceId === id) selectedDeviceId = null;
+  if (connectSourceId === id) connectSourceId = null;
+}
+function removeLink(id){
+  NET.links = NET.links.filter(l => l.id !== id);
+}
+
+/* ------------------------------------------------------------------
+   6. EVENT LOG
+------------------------------------------------------------------ */
+function logEv(kind, text, proto){
+  if (logPaused) return;
+  NET.events.push({ t: nowStr(), kind: kind, text: text, proto: proto || kind });
+  if (NET.events.length > 700) NET.events.splice(0, NET.events.length - 700);
+  scheduleLogRender();
+}
+let _logTimer = null;
+function scheduleLogRender(){
+  if (_logTimer) return;
+  _logTimer = setTimeout(() => { _logTimer = null; renderLog(); }, 90);
+}
+
+/* ------------------------------------------------------------------
+   7. THE SIMULATION ENGINE
+------------------------------------------------------------------ */
+
+/* --- switch MAC learning --- */
+function learnMac(sw, mac, ifaceId){
+  if (!sw || !mac) return;
+  if (!sw.macTable) sw.macTable = {};
+  sw.macTable[mac] = ifaceId;
+}
+
+/* --- L2 walk: flood/forward frames through switches --- */
+function l2Walk(startDev, startIfaceId, dstMac){
+  const results = [];
+  const startIface = getIface(startDev, startIfaceId);
+  if (!startIface) return results;
+  const q = [{ dev: startDev, iface: startIface, path: [] }];
+  const seen = new Set();
+  let guard = 0;
+  while (q.length && guard++ < 500){
+    const cur = q.shift();
+    const link = linkOfIface(cur.iface.id);
+    if (!link) continue;
+    if (link.status !== 'up') continue;
+    const other = otherEnd(link, cur.iface.id);
+    const nd = getDevice(other.dev);
+    if (!nd) continue;
+    const nif = getIface(nd, other.iface);
+    if (!nif || nif.status !== 'up') continue;
+
+    const leg = {
+      linkId: link.id,
+      fromDev: cur.dev.id, fromIface: cur.iface.id,
+      toDev: nd.id, toIface: nif.id
+    };
+    const path = cur.path.concat([leg]);
+    const key = nd.id + '|' + nif.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    if (isL2(nd)){
+      let egress;
+      const knownPort = dstMac ? nd.macTable[dstMac] : null;
+      if (knownPort && knownPort !== nif.id){
+        const ei = nd.interfaces.find(i => i.id === knownPort && i.status === 'up');
+        egress = ei ? [ei] : nd.interfaces.filter(i => i.id !== nif.id && i.status === 'up');
+      } else {
+        egress = nd.interfaces.filter(i => i.id !== nif.id && i.status === 'up');
+      }
+      for (const e of egress){
+        if (linkOfIface(e.id)) q.push({ dev: nd, iface: e, path: path });
+      }
+    } else {
+      results.push({ dev: nd, iface: nif, path: path });
+    }
+  }
+  return results;
+}
+
+/* --- Learn MACs along a walked path --- */
+function learnPathMacs(srcMac, path, dstMac){
+  for (let i=0;i<path.length;i++){
+    const leg = path[i];
+    const d = getDevice(leg.toDev);
+    if (!d || !isL2(d)) continue;
+    learnMac(d, srcMac, leg.toIface);
+    const next = path[i+1];
+    if (next && next.fromDev === d.id){
+      learnMac(d, dstMac, next.fromIface);
+    }
+  }
+}
+
+/* --- ARP resolution --- */
+function arpResolve(dev, ifaceId, targetIP){
+  const results = l2Walk(dev, ifaceId, null);
+  const found = results.find(r => r.iface.ip === targetIP);
+  if (!found) return { ok:false };
+  const myIface = getIface(dev, ifaceId);
+  learnPathMacs(myIface ? myIface.mac : '', found.path, found.iface.mac);
+  dev.arp[targetIP] = found.iface.mac;
+  found.dev.arp[myIface ? myIface.ip : ''] = myIface ? myIface.mac : '';
+  return { ok:true, dev: found.dev, iface: found.iface, path: found.path };
+}
+
+function l2Resolve(startDev, startIfaceId, targetIP, dstMac){
+  const results = l2Walk(startDev, startIfaceId, dstMac);
+  const found = results.find(r => r.iface.ip === targetIP);
+  if (!found) return { ok:false };
+  return { ok:true, dev: found.dev, iface: found.iface, path: found.path };
+}
+
+/* --- Routing table construction --- */
+function buildRoutingTable(dev){
+  const rt = [];
+  for (const i of dev.interfaces){
+    if (i.ip && i.mask && ipToInt(i.ip) !== null && maskToPrefix(i.mask) !== null){
+      const net = intToIp((ipToInt(i.ip) & ipToInt(i.mask)) >>> 0);
+      rt.push({ dest: net, mask: i.mask, nextHop: null, ifaceId: i.id, kind: 'connected' });
+    }
+  }
+  for (const r of (dev.routes || [])){
+    rt.push({ dest: r.dest, mask: r.mask, nextHop: r.nextHop || null, ifaceId: r.ifaceId || null, kind: 'static', id: r.id });
+  }
+  if (dev.gateway && ipToInt(dev.gateway) !== null){
+    rt.push({ dest: '0.0.0.0', mask: '0.0.0.0', nextHop: dev.gateway, ifaceId: null, kind: 'default' });
+  }
+  return rt;
+}
+
+/* --- Forwarding decision --- */
+function forwardDecision(dev, dstIP){
+  const dstInt = ipToInt(dstIP);
+  if (dstInt === null) return { ok:false, reason:'INVALID_IP' };
+  const upIfaces = dev.interfaces.filter(i => i.status === 'up' && i.ip && ipToInt(i.ip) !== null);
+
+  // directly connected?
+  for (const i of upIfaces){
+    if (sameSubnet(i.ip, i.mask, dstIP)){
+      const l = linkOfIface(i.id);
+      if (!l) return { ok:false, reason:'NO_LINK' };
+      if (l.status !== 'up') return { ok:false, reason:'LINK_DOWN' };
+      return { ok:true, iface:i, nextHopIP: dstIP, onLink:true };
+    }
+  }
+
+  // routing table lookup (longest prefix match)
+  const rt = buildRoutingTable(dev);
+  let best = null, bestP = -1;
+  for (const r of rt){
+    const d = ipToInt(r.dest), m = ipToInt(r.mask);
+    if (d === null || m === null) continue;
+    if (((dstInt & m) >>> 0) === ((d & m) >>> 0)){
+      const p = maskToPrefix(r.mask);
+      if (p === null) continue;
+      if (p > bestP){ bestP = p; best = r; }
+    }
+  }
+  if (!best) return { ok:false, reason:'NO_ROUTE' };
+
+  let iface = best.ifaceId ? getIface(dev, best.ifaceId) : null;
+  let nextHop = best.nextHop;
+
+  if (!iface && nextHop){
+    iface = upIfaces.find(i => sameSubnet(i.ip, i.mask, nextHop)) || null;
+  }
+  if (!iface && nextHop){
+    // fall back: any interface that can reach the next hop
+    iface = dev.interfaces.find(i => i.status === 'up' && sameSubnet(i.ip, i.mask, nextHop)) || null;
+  }
+  if (!iface) return { ok:false, reason:'NO_ROUTE_IFACE' };
+  if (iface.status !== 'up') return { ok:false, reason:'IFACE_DOWN' };
+  const l = linkOfIface(iface.id);
+  if (!l) return { ok:false, reason:'NO_LINK' };
+  if (l.status !== 'up') return { ok:false, reason:'LINK_DOWN' };
+
+  return { ok:true, iface: iface, nextHopIP: nextHop || dstIP, onLink: false };
+}
+
+/* --- Firewall --- */
+function firewallCheck(dev, opts){
+  const proto = (opts.protocol || 'ICMP').toUpperCase();
+  const port = (opts.port === undefined || opts.port === null) ? null : String(opts.port);
+  for (const rule of (dev.firewall || [])){
+    const rp = (rule.proto || 'ANY').toUpperCase();
+    if (rp !== 'ANY' && rp !== proto) continue;
+    if (rule.port !== undefined && rule.port !== null && rule.port !== ''){
+      if (port === null) continue;
+      if (String(rule.port) !== port) continue;
+    }
+    return { allow: rule.action === 'allow', rule: rule };
+  }
+  return { allow: dev.firewallDefault !== 'deny', rule: null };
+}
+
+/* --- MAIN PACKET SIMULATION --- */
+function simulateSend(srcDev, dstIP, opts){
+  opts = opts || {};
+  const R = {
+    ok: false, reason: '', legs: [], hops: [], devices: [srcDev],
+    latency: 0, proto: (opts.protocol || 'ICMP').toUpperCase(),
+    srcIP: null, ttl: opts.ttl || 64, events: [], blockedBy: null
+  };
+  if (!srcDev) { R.reason = 'NO_SOURCE'; return R; }
+  if (ipToInt(dstIP) === null) { R.reason = 'INVALID_IP'; return R; }
+
+  let current = srcDev;
+  let ttl = opts.ttl || 64;
+  const guard = new Set();
+
+  for (let step = 0; step < 40; step++){
+    // 1. Destination?
+    const own = current.interfaces.find(i => i.status === 'up' && i.ip === dstIP);
+    if (own){
+      R.ok = true; R.reason = 'DELIVERED';
+      if (current.id !== srcDev.id) R.hops.push(current);
+      R.devices.push(current);
+      return R;
+    }
+
+    // 2. Firewall (only for transit devices)
+    if (current.type === 'firewall' && current.id !== srcDev.id){
+      const fw = firewallCheck(current, opts);
+      if (!fw.allow){
+        R.reason = 'FIREWALL_DROP';
+        R.blockedBy = current;
+        return R;
+      }
+    }
+
+    // 3. Forwarding decision
+    const dec = forwardDecision(current, dstIP);
+    if (!dec.ok){ R.reason = dec.reason; return R; }
+
+    if (current.id === srcDev.id && !R.srcIP) R.srcIP = dec.iface.ip;
+
+    // 4. TTL decrement at L3 transit devices
+    if (isL3(current) && current.id !== srcDev.id){
+      ttl--;
+      if (ttl <= 0){ R.reason = 'TTL_EXPIRED'; return R; }
+    }
+
+    // 5. ARP if needed
+    let nextMac = current.arp[dec.nextHopIP];
+    if (!nextMac){
+      const a = arpResolve(current, dec.iface.id, dec.nextHopIP);
+      if (!a.ok){ R.reason = 'NO_ARP_REPLY'; return R; }
+      nextMac = a.iface.mac;
+      R.events.push({ kind:'ARP', text: 'ARP REQUEST  ' + current.name + ' → broadcast   who has ' + dec.nextHopIP + '?' });
+      R.events.push({ kind:'ARP', text: 'ARP REPLY    ' + a.dev.name + ' → ' + current.name + '   ' + dec.nextHopIP + ' is at ' + nextMac });
+    }
+
+    // 6. L2 delivery
+    const found = l2Resolve(current, dec.iface.id, dec.nextHopIP, nextMac);
+    if (!found.ok){ R.reason = 'UNREACHABLE_L2'; return R; }
+
+    const myIface = getIface(current, dec.iface.id);
+    learnPathMacs(myIface ? myIface.mac : '', found.path, nextMac);
+
+    for (const leg of found.path){
+      R.legs.push(leg);
+      const lk = linkById(leg.linkId);
+      R.latency += lk ? (lk.latency || 1) : 1;
+      // packet loss on this link
+      if (lk && lk.loss > 0 && Math.random() * 100 < lk.loss){
+        R.reason = 'LINK_LOSS';
+        R.lossLink = lk.id;
+        return R;
+      }
+    }
+
+    current = found.dev;
+    if (current.id !== srcDev.id && isL3(current)) R.hops.push(current);
+
+    if (guard.has(current.id)){ R.reason = 'ROUTING_LOOP'; return R; }
+    guard.add(current.id);
+  }
+  R.reason = 'TOO_MANY_HOPS';
+  return R;
+}
+
+function reasonText(r){
+  const map = {
+    'DELIVERED':'Delivered',
+    'NO_ROUTE':'Destination host unreachable (no route to host)',
+    'NO_ROUTE_IFACE':'Destination host unreachable (no usable interface)',
+    'IFACE_DOWN':'Interface is down',
+    'NO_LINK':'No physical link',
+    'LINK_DOWN':'Link is down',
+    'NO_ARP_REPLY':'Destination host unreachable (ARP failed)',
+    'UNREACHABLE_L2':'Destination host unreachable (no L2 path)',
+    'FIREWALL_DROP':'Packet filtered by firewall',
+    'TTL_EXPIRED':'TTL expired in transit',
+    'INVALID_IP':'Invalid IP address',
+    'ROUTING_LOOP':'Routing loop detected',
+    'TOO_MANY_HOPS':'Too many hops',
+    'LINK_LOSS':'Packet lost on link (simulated loss)',
+    'NO_SOURCE':'No source device'
+  };
+  return map[r] || r;
+}
+
+/* --- Target resolution (hostname or IP) --- */
+function resolveTarget(target){
+  const t = String(target || '').trim();
+  if (ipToInt(t) !== null) return { ip: t };
+  const rec = NET.dns.find(r => r.name.toLowerCase() === t.toLowerCase());
+  if (rec) return { ip: rec.ip, name: rec.name };
+  return { ip: null };
+}
+
+/* --- PING --- */
+function doPing(srcDev, target, opts){
+  opts = opts || {};
+  const resolved = resolveTarget(target);
+  if (!resolved.ip) return { ok:false, error:'Unknown host or invalid IP: ' + target, sim:null };
+  const dstIP = resolved.ip;
+
+  const out = simulateSend(srcDev, dstIP, { protocol:'ICMP', port:null, ttl:64 });
+  if (!out.ok){
+    return { ok:false, error: reasonText(out.reason), sim: out, dstIP: dstIP };
+  }
+  if (!out.srcIP){
+    return { ok:false, error:'Source device has no IP address configured.', sim: out, dstIP: dstIP };
+  }
+  const dstDev = out.devices[out.devices.length - 1];
+  const back = simulateSend(dstDev, out.srcIP, { protocol:'ICMP', port:null, ttl:64 });
+
+  const total = out.latency + back.latency;
+  if (!back.ok){
+    return { ok:false, error:'Reply path failed: ' + reasonText(back.reason), sim: out, back: back, dstIP: dstIP };
+  }
+  return { ok:true, dstIP: dstIP, time: total, ttl: out.ttl, sim: out, back: back, hops: out.hops };
+}
+
+/* --- TRACEROUTE --- */
+function doTraceroute(srcDev, target){
+  const resolved = resolveTarget(target);
+  if (!resolved.ip) return { ok:false, error:'Unknown host or invalid IP: ' + target };
+  const out = simulateSend(srcDev, resolved.ip, { protocol:'ICMP', ttl:64 });
+  const hops = [srcDev].concat(out.hops || []);
+  const last = out.devices[out.devices.length-1];
+  if (out.ok && last && !hops.includes(last)) hops.push(last);
+  return { ok: out.ok, reason: out.reason, hops: hops, sim: out, dstIP: resolved.ip };
+}
+
+/* --- DHCP --- */
+function dhcpRequest(dev){
+  if (!dev) return { ok:false, msg:'No device selected.' };
+  let iface = dev.interfaces.find(i => i.status === 'up' && !i.ip);
+  if (!iface) iface = dev.interfaces.find(i => i.status === 'up');
+  if (!iface) return { ok:false, msg:'No active interface.' };
+
+  const eps = l2Walk(dev, iface.id, null);
+  const server = eps.find(e => e.dev.type === 'router' && e.dev.dhcp && e.dev.dhcp.enabled && e.dev.dhcp.start);
+  if (!server) return { ok:false, msg:'No DHCP server found on this L2 segment.' };
+
+  const cfg = server.dev.dhcp;
+  const start = ipToInt(cfg.start), end = ipToInt(cfg.end);
+  if (start === null || end === null || end < start) return { ok:false, msg:'DHCP pool is misconfigured.' };
+
+  const used = new Set();
+  for (const d of NET.devices) for (const i of d.interfaces) if (i.ip) used.add(i.ip);
+  for (const l of (server.dev.leases || [])) used.add(l.ip);
+
+  let assigned = null;
+  for (let n = start; n <= end && n - start < 2048; n++){
+    const ip = intToIp(n >>> 0);
+    if (!used.has(ip)){ assigned = ip; break; }
+  }
+  if (!assigned) return { ok:false, msg:'DHCP pool exhausted.' };
+
+  iface.ip = assigned;
+  iface.mask = cfg.mask || '255.255.255.0';
+  dev.gateway = cfg.gateway || '';
+  dev.dns = cfg.dns || '';
+  server.dev.leases = server.dev.leases || [];
+  server.dev.leases.push({ mac: iface.mac, ip: assigned, name: dev.name });
+  return { ok:true, ip: assigned, mask: iface.mask, gateway: dev.gateway, dns: dev.dns, server: server.dev };
+}
+
+/* --- DNS --- */
+function dnsLookup(name){
+  const rec = NET.dns.find(r => r.name.toLowerCase() === String(name).toLowerCase());
+  return rec || null;
+}
+
+/* ------------------------------------------------------------------
+   8. PACKET ANIMATION
+------------------------------------------------------------------ */
+const SPEED_MULT = { slow: 0.4, normal: 1, fast: 2.6, instant: 0 };
+const BASE_LEG_MS = 420;
+const activeAnims = [];
+
+function centerOf(devId){
+  const d = getDevice(devId);
+  return d ? { x: d.x, y: d.y } : { x: 0, y: 0 };
+}
+
+function animateRoute(legs, proto, cb){
+  if (!legs || !legs.length){ if (cb) cb(); return; }
+  const mult = SPEED_MULT[speedMode];
+  if (mult === 0){ if (cb) cb(); return; }
+
+  const pts = [];
+  pts.push(centerOf(legs[0].fromDev));
+  for (const l of legs) pts.push(centerOf(l.toDev));
+
+  const el = document.createElement('div');
+  el.className = 'pkt ' + (proto || 'icmp').toLowerCase();
+  packetLayer.appendChild(el);
+
+  const totalMs = legs.length * BASE_LEG_MS / mult;
+  const startT = performance.now();
+
+  const anim = { el, done: false };
+  activeAnims.push(anim);
+
+  function frame(now){
+    const t = clamp((now - startT) / totalMs, 0, 1);
+    const segs = pts.length - 1;
+    const pos = t * segs;
+    const si = Math.min(Math.floor(pos), segs - 1);
+    const frac = pos - si;
+    const a = pts[si], b = pts[si + 1] || pts[si];
+    el.style.left = (a.x + (b.x - a.x) * frac) + 'px';
+    el.style.top  = (a.y + (b.y - a.y) * frac) + 'px';
+    if (t < 1 && !anim.done){
+      anim.raf = requestAnimationFrame(frame);
+    } else {
+      anim.done = true;
+      if (el.parentNode) el.remove();
+      const idx = activeAnims.indexOf(anim);
+      if (idx >= 0) activeAnims.splice(idx, 1);
+      if (cb) cb();
+    }
+  }
+  anim.raf = requestAnimationFrame(frame);
+}
+
+function animateFailure(legs, cb){
+  const mult = SPEED_MULT[speedMode];
+  const run = () => {
+    if (!legs || !legs.length){ if (cb) cb(); return; }
+    const el = document.createElement('div');
+    el.className = 'pkt fail';
+    const last = legs[legs.length - 1];
+    const c = centerOf(last.toDev);
+    el.style.left = c.x + 'px';
+    el.style.top = c.y + 'px';
+    packetLayer.appendChild(el);
+    setTimeout(() => {
+      if (el.parentNode) el.remove();
+      if (cb) cb();
+    }, mult === 0 ? 0 : 420 / mult);
+  };
+  if (mult === 0){ run(); } else { setTimeout(run, 0); }
+}
+
+/* ------------------------------------------------------------------
+   9. PACKET RECORDS
+------------------------------------------------------------------ */
+function recordPacket(rec){
+  NET.packets.unshift(rec);
+  if (NET.packets.length > 40) NET.packets.length = 40;
+  selectedPacketId = rec.id;
+  renderPacketPane();
+}
+
+/* ------------------------------------------------------------------
+   10. RENDERING — CANVAS
+------------------------------------------------------------------ */
+function applyView(){
+  worldEl.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.k + ')';
+}
+function screenToWorld(cx, cy){
+  const r = canvasEl.getBoundingClientRect();
+  return { x: (cx - r.left - view.x) / view.k, y: (cy - r.top - view.y) / view.k };
+}
+
+function renderLinks(){
+  let html = '';
+  for (const l of NET.links){
+    const a = getDevice(l.a.dev), b = getDevice(l.b.dev);
+    if (!a || !b) continue;
+    const cls = l.status === 'up' ? 'up' : (l.status === 'degraded' ? 'degraded' : 'down');
+    const hl = (highlightLinks.has(l.id) ? ' hl' : '');
+    html += '<line class="lnk-hit" data-link="' + l.id + '" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/>';
+    html += '<line class="lnk ' + cls + hl + '" data-link="' + l.id + '" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/>';
+  }
+  linkLayer.innerHTML = html;
+}
+let highlightLinks = new Set();
+
+function deviceSubtitle(d){
+  if (isL2(d)){
+    const used = d.interfaces.filter(i => linkOfIface(i.id)).length;
+    return used + '/' + d.interfaces.length + ' ports';
+  }
+  const i = d.interfaces.find(x => x.ip);
+  return i ? (i.ip + '/' + prefixOf(i.ip, i.mask)) : 'no IP';
+}
+function deviceStatusClass(d){
+  const anyUp = d.interfaces.some(i => i.status === 'up' && linkOfIface(i.id));
+  const anyIP = d.interfaces.some(i => i.ip);
+  if (!anyUp) return 'down';
+  if (!anyIP && !isL2(d)) return 'warn';
+  return 'ok';
+}
+function renderNodes(){
+  const seen = new Set();
+  for (const d of NET.devices){
+    seen.add(d.id);
+    let el = nodeLayer.querySelector('[data-id="' + d.id + '"]');
+    if (!el){
+      el = document.createElement('div');
+      el.dataset.id = d.id;
+      el.innerHTML = '<div class="node-dot"></div><div class="node-icon"></div><div class="node-name"></div><div class="node-sub"></div>';
+      nodeLayer.appendChild(el);
+    }
+    el.className = 'node type-' + d.type
+      + (selectedDeviceId === d.id ? ' selected' : '')
+      + (connectSourceId === d.id ? ' connecting' : '');
+    el.style.left = d.x + 'px';
+    el.style.top = d.y + 'px';
+    el.querySelector('.node-icon').textContent = DEVICE_TYPES[d.type].icon;
+    el.querySelector('.node-name').textContent = d.name;
+    el.querySelector('.node-sub').textContent = deviceSubtitle(d);
+    el.querySelector('.node-dot').className = 'node-dot ' + deviceStatusClass(d);
+  }
+  Array.from(nodeLayer.children).forEach(el => {
+    if (!seen.has(el.dataset.id)) el.remove();
+  });
+}
+
+function renderCanvas(){
+  renderLinks();
+  renderNodes();
+}
+
+/* ------------------------------------------------------------------
+   11. STATUS BAR
+------------------------------------------------------------------ */
+function networkHealth(){
+  const total = NET.devices.length;
+  if (total === 0) return { pct: 100, detail: 'empty network' };
+  // largest connected component
+  const adj = {};
+  NET.devices.forEach(d => adj[d.id] = []);
+  NET.links.forEach(l => {
+    if (l.status !== 'up') return;
+    if (adj[l.a.dev]) adj[l.a.dev].push(l.b.dev);
+    if (adj[l.b.dev]) adj[l.b.dev].push(l.a.dev);
+  });
+  const visited = new Set();
+  let largest = 0;
+  for (const d of NET.devices){
+    if (visited.has(d.id)) continue;
+    let n = 0;
+    const st = [d.id];
+    visited.add(d.id);
+    while (st.length){
+      const cur = st.pop(); n++;
+      for (const nb of (adj[cur] || [])) if (!visited.has(nb)){ visited.add(nb); st.push(nb); }
+    }
+    largest = Math.max(largest, n);
+  }
+  const connectedRatio = largest / total;
+  const linkUp = NET.links.length ? NET.links.filter(l => l.status === 'up').length / NET.links.length : 1;
+  const pct = Math.round(100 * (0.65 * connectedRatio + 0.35 * linkUp));
+  return { pct, detail: 'reachable ' + Math.round(connectedRatio*100) + '% · links up ' + Math.round(linkUp*100) + '%' };
+}
+function renderStatus(){
+  const h = networkHealth();
+  const totalSent = NET.devices.reduce((s,d) => s + (d.stats.sent||0), 0);
+  const totalRecv = NET.devices.reduce((s,d) => s + (d.stats.recv||0), 0);
+  const totalDrop = NET.devices.reduce((s,d) => s + (d.stats.dropped||0), 0);
+  const bytes = NET.devices.reduce((s,d) => s + (d.stats.bytes||0), 0);
+  const upLinks = NET.links.filter(l => l.status === 'up').length;
+  const isolated = NET.devices.filter(d => !d.interfaces.some(i => linkOfIface(i.id) && linkOfIface(i.id).status === 'up')).length;
+
+  $('#statusbar').innerHTML =
+    '<span>DEVICES <b>' + NET.devices.length + '</b></span>' +
+    '<span>LINKS <b>' + upLinks + '</b>/' + NET.links.length + '</span>' +
+    '<span>ISOLATED <b>' + isolated + '</b></span>' +
+    '<span>SENT <b>' + totalSent + '</b></span>' +
+    '<span>RECV <b>' + totalRecv + '</b></span>' +
+    '<span>DROPPED <b>' + totalDrop + '</b></span>' +
+    '<span>BYTES <b>' + bytes + '</b></span>' +
+    '<span title="Health = 65% connected-component ratio + 35% link-up ratio">HEALTH <b>' + h.pct + '%</b> <span class="health-bar"><i style="width:' + h.pct + '%"></i></span></span>';
+}
+
+/* ------------------------------------------------------------------
+   12. LOG PANE
+------------------------------------------------------------------ */
+function renderLog(){
+  const filt = $('#logFilter') ? $('#logFilter').value : 'ALL';
+  const box = $('#logBox');
+  if (!box) return;
+  let rows = NET.events.slice(-260);
+  if (filt !== 'ALL') rows = rows.filter(e => e.kind === filt || (filt === 'DROP' && e.kind === 'DROP'));
+  if (!rows.length){
+    box.innerHTML = '<div class="empty">No events yet. Send a packet to see live traffic.</div>';
+    return;
+  }
+  box.innerHTML = rows.map(e =>
+    '<div class="logrow"><span class="lt">' + esc(e.t) + '</span>' +
+    '<span class="lk ' + esc(e.kind) + '">' + esc(e.kind) + '</span>' +
+    '<span class="lm">' + esc(e.text) + '</span></div>'
+  ).join('');
+  box.parentElement.scrollTop = 0;
+}
+
+/* ------------------------------------------------------------------
+   13. INSPECTOR
+------------------------------------------------------------------ */
+function renderInspector(){
+  const pane = $('#pane-inspect');
+  const d = getDevice(selectedDeviceId);
+  if (!d){
+    pane.innerHTML = '<div style="padding:14px;"><div class="empty">No device selected.<br><br>Tap a device on the canvas to inspect it, or add one from the DEVICES palette.</div></div>';
+    $('#termDevName').textContent = '— none selected —';
+    return;
+  }
+  $('#termDevName').textContent = d.name;
+
+  let h = '';
+  h += '<div style="padding:8px;">';
+
+  /* ---- general ---- */
+  h += '<div class="card"><h4>General</h4><div class="kv">';
+  h += '<span class="k">TYPE</span><span class="v">' + DEVICE_TYPES[d.type].icon + ' ' + esc(DEVICE_TYPES[d.type].label) + '</span>';
+  h += '<span class="k">HOSTNAME</span><span class="v">' + esc(d.name) + '</span>';
+  h += '<span class="k">ID</span><span class="v" style="font-size:10px">' + esc(d.id) + '</span>';
+  h += '<span class="k">STATUS</span><span class="v"><span class="pill ' + (deviceStatusClass(d)==='ok'?'up':(deviceStatusClass(d)==='warn'?'warn':'down')) + '">' + deviceStatusClass(d).toUpperCase() + '</span></span>';
+  h += '</div>';
+  h += '<div class="field"><label>Rename device</label><input id="inspName" value="' + esc(d.name) + '"></div>';
+  h += '<div class="row2"><button class="btn" id="inspConnect">🔗 CONNECT TO…</button><button class="btn danger" id="inspDelete">🗑 DELETE</button></div>';
+  h += '</div>';
+
+  /* ---- host config ---- */
+  if (HOST_TYPES.includes(d.type)){
+    h += '<div class="card"><h4>Network Configuration</h4>';
+    for (const i of d.interfaces){
+      h += '<div style="border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px;">';
+      h += '<div class="kv" style="margin-bottom:5px;"><span class="k">' + esc(i.name) + '</span><span class="v" style="font-size:10px">' + esc(i.mac) + '</span></div>';
+      h += '<div class="row3">';
+      h += '<div class="field"><label>IPv4</label><input data-cfg="ip" data-if="' + i.id + '" value="' + esc(i.ip) + '" placeholder="192.168.1.10"></div>';
+      h += '<div class="field"><label>Mask</label><input data-cfg="mask" data-if="' + i.id + '" value="' + esc(i.mask) + '" placeholder="/24"></div>';
+      h += '<div class="field"><label>State</label><select data-cfg="status" data-if="' + i.id + '"><option value="up"' + (i.status==='up'?' selected':'') + '>UP</option><option value="down"' + (i.status==='down'?' selected':'') + '>DOWN</option></select></div>';
+      h += '</div></div>';
+    }
+    h += '<div class="row2"><div class="field"><label>Default gateway</label><input data-cfg="gateway" value="' + esc(d.gateway) + '" placeholder="192.168.1.1"></div>';
+    h += '<div class="field"><label>DNS server</label><input data-cfg="dns" value="' + esc(d.dns) + '" placeholder="8.8.8.8"></div></div>';
+    h += '<div class="row2"><button class="btn" id="inspDhcp">📡 DHCP REQUEST</button><button class="btn" id="inspPing">📶 PING…</button></div>';
+    h += '</div>';
+  }
+
+  /* ---- router / firewall / cloud ---- */
+  if (isL3(d)){
+    h += '<div class="card"><h4>Interfaces</h4>';
+    for (const i of d.interfaces){
+      const l = linkOfIface(i.id);
+      const peer = l ? getDevice(otherEnd(l, i.id).dev) : null;
+      h += '<div style="border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px;">';
+      h += '<div class="kv" style="margin-bottom:4px;">';
+      h += '<span class="k">' + esc(i.name) + '</span><span class="v" style="font-size:10px">' + esc(i.mac) + '</span>';
+      h += '<span class="k">LINK</span><span class="v">' + (peer ? esc(peer.name) : '<span style="color:var(--dim)">not connected</span>') + '</span>';
+      h += '<span class="k">COUNTERS</span><span class="v" style="font-size:10px">tx ' + (i.tx||0) + ' / rx ' + (i.rx||0) + '</span>';
+      h += '</div>';
+      h += '<div class="row3">';
+      h += '<div class="field"><label>IPv4</label><input data-cfg="ip" data-if="' + i.id + '" value="' + esc(i.ip) + '" placeholder="10.0.0.1"></div>';
+      h += '<div class="field"><label>Mask</label><input data-cfg="mask" data-if="' + i.id + '" value="' + esc(i.mask) + '"></div>';
+      h += '<div class="field"><label>State</label><select data-cfg="status" data-if="' + i.id + '"><option value="up"' + (i.status==='up'?' selected':'') + '>UP</option><option value="down"' + (i.status==='down'?' selected':'') + '>DOWN</option></select></div>';
+      h += '</div></div>';
+    }
+    h += '</div>';
+
+    /* routing table */
+    h += '<div class="card"><h4>Routing Table</h4>';
+    const rt = buildRoutingTable(d);
+    if (!rt.length) h += '<div class="empty">No routes.</div>';
+    else {
+      h += '<table class="tbl"><tr><th>Destination</th><th>Mask</th><th>Next hop</th><th>Type</th><th></th></tr>';
+      for (const r of rt){
+        h += '<tr><td>' + esc(r.dest) + '</td><td>' + esc(r.mask) + '</td><td>' + (r.nextHop ? esc(r.nextHop) : 'DIRECT') + '</td><td>' + esc(r.kind) + '</td>';
+        h += '<td>' + (r.kind === 'static' ? '<button class="chip sm" data-delroute="' + r.id + '">✖</button>' : '') + '</td></tr>';
+      }
+      h += '</table>';
+    }
+    h += '</div>';
+
+    /* add static route */
+    h += '<div class="card"><h4>Add Static Route</h4>';
+    h += '<div class="row2"><div class="field"><label>Destination</label><input id="rtDest" placeholder="192.168.2.0"></div>';
+    h += '<div class="field"><label>Mask / Prefix</label><input id="rtMask" placeholder="/24"></div></div>';
+    h += '<div class="row2"><div class="field"><label>Next hop</label><input id="rtGw" placeholder="10.0.0.2"></div>';
+    h += '<div class="field"><label>Interface</label><select id="rtIf"><option value="">auto</option>';
+    for (const i of d.interfaces) h += '<option value="' + i.id + '">' + esc(i.name) + '</option>';
+    h += '</select></div></div>';
+    h += '<button class="btn primary" id="rtAdd">＋ ADD ROUTE</button>';
+    h += '</div>';
+
+    /* DHCP server */
+    h += '<div class="card"><h4>DHCP Server</h4>';
+    h += '<div class="field"><label>Enabled</label><select data-cfg="dhcpEnabled"><option value="0"' + (!d.dhcp.enabled?' selected':'') + '>OFF</option><option value="1"' + (d.dhcp.enabled?' selected':'') + '>ON</option></select></div>';
+    h += '<div class="row2"><div class="field"><label>Pool start</label><input data-cfg="dhcpStart" value="' + esc(d.dhcp.start) + '" placeholder="192.168.1.100"></div>';
+    h += '<div class="field"><label>Pool end</label><input data-cfg="dhcpEnd" value="' + esc(d.dhcp.end) + '" placeholder="192.168.1.150"></div></div>';
+    h += '<div class="row2"><div class="field"><label>Mask</label><input data-cfg="dhcpMask" value="' + esc(d.dhcp.mask) + '"></div>';
+    h += '<div class="field"><label>Gateway</label><input data-cfg="dhcpGw" value="' + esc(d.dhcp.gateway) + '"></div></div>';
+    if (d.leases && d.leases.length){
+      h += '<div style="margin-top:6px;"><table class="tbl"><tr><th>MAC</th><th>IP</th><th>Host</th></tr>';
+      for (const l of d.leases) h += '<tr><td>' + esc(l.mac) + '</td><td>' + esc(l.ip) + '</td><td>' + esc(l.name) + '</td></tr>';
+      h += '</table></div>';
+    }
+    h += '</div>';
+
+    /* firewall */
+    h += '<div class="card"><h4>Firewall Rules</h4>';
+    if (!d.firewall.length) h += '<div class="empty">No rules — default policy applies.</div>';
+    else {
+      h += '<table class="tbl"><tr><th>Action</th><th>Proto</th><th>Port</th><th></th></tr>';
+      d.firewall.forEach((r, idx) => {
+        h += '<tr><td>' + esc(r.action.toUpperCase()) + '</td><td>' + esc(r.proto) + '</td><td>' + esc(r.port || 'any') + '</td>';
+        h += '<td><button class="chip sm" data-delrule="' + idx + '">✖</button></td></tr>';
+      });
+      h += '</table>';
+    }
+    h += '<div class="row3" style="margin-top:6px;">';
+    h += '<div class="field"><label>Action</label><select id="fwAction"><option value="allow">ALLOW</option><option value="block">BLOCK</option></select></div>';
+    h += '<div class="field"><label>Proto</label><select id="fwProto"><option>ANY</option><option>ICMP</option><option>TCP</option><option>UDP</option><option>DNS</option><option>DHCP</option></select></div>';
+    h += '<div class="field"><label>Port</label><input id="fwPort" placeholder="any"></div>';
+    h += '</div>';
+    h += '<div class="field"><label>Default policy</label><select data-cfg="fwDefault"><option value="allow"' + (d.firewallDefault!=='deny'?' selected':'') + '>ALLOW</option><option value="deny"' + (d.firewallDefault==='deny'?' selected':'') + '>DENY</option></select></div>';
+    h += '<button class="btn primary" id="fwAdd">＋ ADD RULE</button>';
+    h += '</div>';
+  }
+
+  /* ---- switch / AP ---- */
+  if (isL2(d)){
+    h += '<div class="card"><h4>Ports</h4><table class="tbl"><tr><th>Port</th><th>State</th><th>Connected to</th></tr>';
+    for (const i of d.interfaces){
+      const l = linkOfIface(i.id);
+      const peer = l ? getDevice(otherEnd(l, i.id).dev) : null;
+      h += '<tr><td>' + esc(i.name) + '</td>';
+      h += '<td><select data-cfg="status" data-if="' + i.id + '"><option value="up"' + (i.status==='up'?' selected':'') + '>UP</option><option value="down"' + (i.status==='down'?' selected':'') + '>DOWN</option></select></td>';
+      h += '<td>' + (peer ? esc(peer.name) : '<span style="color:var(--dim)">—</span>') + '</td></tr>';
+    }
+    h += '</table></div>';
+
+    h += '<div class="card"><h4>MAC Address Table</h4>';
+    const entries = Object.entries(d.macTable || {});
+    if (!entries.length) h += '<div class="empty">Table empty — no frames learned yet.</div>';
+    else {
+      h += '<table class="tbl"><tr><th>MAC</th><th>Port</th></tr>';
+      for (const [mac, portId] of entries){
+        const p = getIface(d, portId);
+        h += '<tr><td>' + esc(mac) + '</td><td>' + esc(p ? p.name : '?') + '</td></tr>';
+      }
+      h += '</table>';
+    }
+    h += '</div>';
+  }
+
+  /* ---- ARP ---- */
+  if (!isL2(d)){
+    h += '<div class="card"><h4>ARP Cache</h4>';
+    const arpEntries = Object.entries(d.arp || {});
+    if (!arpEntries.length) h += '<div class="empty">ARP cache empty.</div>';
+    else {
+      h += '<table class="tbl"><tr><th>IP Address</th><th>MAC Address</th></tr>';
+      for (const [ip, mac] of arpEntries) h += '<tr><td>' + esc(ip) + '</td><td>' + esc(mac) + '</td></tr>';
+      h += '</table>';
+    }
+    h += '<button class="btn" id="arpClear" style="margin-top:6px;">CLEAR ARP CACHE</button>';
+    h += '</div>';
+  }
+
+  /* ---- services ---- */
+  if (d.services && d.services.length){
+    h += '<div class="card"><h4>Services / Ports</h4><table class="tbl"><tr><th>Port</th><th>Service</th><th>Proto</th><th>State</th></tr>';
+    d.services.forEach((s, idx) => {
+      h += '<tr><td>' + s.port + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.proto) + '</td>';
+      h += '<td><select data-svc="' + idx + '"><option value="1"' + (s.on?' selected':'') + '>ON</option><option value="0"' + (!s.on?' selected':'') + '>OFF</option></select></td></tr>';
+    });
+    h += '</table></div>';
+  }
+
+  /* ---- traffic ---- */
+  h += '<div class="card"><h4>Traffic Counters</h4><div class="kv">';
+  h += '<span class="k">PACKETS SENT</span><span class="v">' + (d.stats.sent||0) + '</span>';
+  h += '<span class="k">PACKETS RECEIVED</span><span class="v">' + (d.stats.recv||0) + '</span>';
+  h += '<span class="k">PACKETS DROPPED</span><span class="v">' + (d.stats.dropped||0) + '</span>';
+  h += '<span class="k">BYTES</span><span class="v">' + (d.stats.bytes||0) + '</span>';
+  h += '</div></div>';
+
+  h += '</div>';
+  pane.innerHTML = h;
+  attachInspectorEvents(d);
+}
+
+function attachInspectorEvents(d){
+  const nameIn = $('#inspName');
+  if (nameIn){
+    nameIn.addEventListener('change', () => {
+      const v = nameIn.value.trim();
+      if (v) { d.name = v; snapshot('rename'); renderAll(); }
+    });
+  }
+  const del = $('#inspDelete');
+  if (del) del.addEventListener('click', () => {
+    if (confirm('Delete ' + d.name + '?')){ snapshot('delete'); removeDevice(d.id); renderAll(); }
+  });
+  const con = $('#inspConnect');
+  if (con) con.addEventListener('click', () => {
+    setTool('connect');
+    connectSourceId = d.id;
+    renderNodes();
+    toast('Select the second device to connect.');
+  });
+  const pin = $('#inspPing');
+  if (pin) pin.addEventListener('click', () => openPingDialog(d.id));
+  const dch = $('#inspDhcp');
+  if (dch) dch.addEventListener('click', () => {
+    const r = dhcpRequest(d);
+    if (r.ok){
+      logEv('DHCP', 'DHCP ACK  ' + d.name + ' leased ' + r.ip + ' from ' + r.server.name);
+      toast('DHCP: ' + r.ip);
+      renderAll();
+    } else {
+      logEv('DHCP', 'DHCP FAILED  ' + d.name + ': ' + r.msg);
+      toast('DHCP failed: ' + r.msg);
+    }
+  });
+
+  // config inputs
+  $$('#pane-inspect [data-cfg]').forEach(el => {
+    el.addEventListener('change', () => {
+      const key = el.dataset.cfg;
+      const ifId = el.dataset.if;
+      if (ifId){
+        const i = getIface(d, ifId);
+        if (!i) return;
+        if (key === 'ip' || key === 'mask'){
+          const v = el.value.trim();
+          if (key === 'ip' && v !== '' && ipToInt(v) === null){
+            toast('Invalid IPv4 address: ' + v); el.value = i.ip; return;
+          }
+          if (key === 'mask' && v !== ''){
+            const m = parseMaskInput(v);
+            if (m === null){ toast('Invalid subnet mask: ' + v); el.value = i.mask; return; }
+            i.mask = intToIp(m);
+          } else i.ip = v;
+        } else if (key === 'status'){
+          i.status = el.value;
+        }
+      } else {
+        if (key === 'gateway'){
+          const v = el.value.trim();
+          if (v && ipToInt(v) === null){ toast('Invalid gateway'); el.value = d.gateway; return; }
+          d.gateway = v;
+        } else if (key === 'dns'){
+          const v = el.value.trim();
+          if (v && ipToInt(v) === null){ toast('Invalid DNS address'); el.value = d.dns; return; }
+          d.dns = v;
+        } else if (key === 'dhcpEnabled'){ d.dhcp.enabled = el.value === '1'; }
+        else if (key === 'dhcpStart'){ d.dhcp.start = el.value.trim(); }
+        else if (key === 'dhcpEnd'){ d.dhcp.end = el.value.trim(); }
+        else if (key === 'dhcpMask'){ d.dhcp.mask = el.value.trim(); }
+        else if (key === 'dhcpGw'){ d.dhcp.gateway = el.value.trim(); }
+        else if (key === 'fwDefault'){ d.firewallDefault = el.value; }
+      }
+      snapshot('config');
+      renderAll();
+    });
+  });
+
+  $$('#pane-inspect [data-svc]').forEach(el => {
+    el.addEventListener('change', () => {
+      const idx = parseInt(el.dataset.svc, 10);
+      if (d.services[idx]) d.services[idx].on = el.value === '1';
+      snapshot('service');
+      renderAll();
+    });
+  });
+
+  $$('#pane-inspect [data-delroute]').forEach(el => {
+    el.addEventListener('click', () => {
+      const rid = el.dataset.delroute;
+      d.routes = d.routes.filter(r => r.id !== rid);
+      logEv('ROUTE', 'STATIC ROUTE REMOVED on ' + d.name, 'ROUTE');
+      snapshot('route');
+      renderAll();
+    });
+  });
+
+  $$('#pane-inspect [data-delrule]').forEach(el => {
+    el.addEventListener('click', () => {
+      d.firewall.splice(parseInt(el.dataset.delrule, 10), 1);
+      logEv('SYS', 'FIREWALL RULE REMOVED on ' + d.name);
+      snapshot('firewall');
+      renderAll();
+    });
+  });
+
+  const rtAdd = $('#rtAdd');
+  if (rtAdd) rtAdd.addEventListener('click', () => {
+    const dest = $('#rtDest').value.trim();
+    const maskRaw = $('#rtMask').value.trim();
+    const gw = $('#rtGw').value.trim();
+    const ifaceId = $('#rtIf').value;
+    const destInt = ipToInt(dest);
+    const maskInt = parseMaskInput(maskRaw);
+    if (destInt === null){ toast('Invalid destination network: ' + dest); return; }
+    if (maskInt === null){ toast('Invalid mask / prefix: ' + maskRaw); return; }
+    if (gw && ipToInt(gw) === null){ toast('Invalid next hop: ' + gw); return; }
+    if (!gw && !ifaceId){ toast('A route needs either a next hop or an interface.'); return; }
+    const maskStr = intToIp(maskInt);
+    if (ifaceId && !gw){
+      const i = getIface(d, ifaceId);
+      if (!i || !i.ip || !sameSubnet(i.ip, i.mask, dest)){
+        toast('Directly-connected route requires the destination to be on the interface subnet.');
+        return;
+      }
+    }
+    d.routes.push({ id: uid('r'), dest: intToIp(destInt), mask: maskStr, nextHop: gw || null, ifaceId: ifaceId || null });
+    logEv('ROUTE', 'STATIC ROUTE ADDED on ' + d.name + ': ' + intToIp(destInt) + '/' + maskToPrefix(maskStr) + (gw ? ' via ' + gw : ' directly'), 'ROUTE');
+    snapshot('route');
+    renderAll();
+  });
+
+  const fwAdd = $('#fwAdd');
+  if (fwAdd) fwAdd.addEventListener('click', () => {
+    const action = $('#fwAction').value;
+    const proto = $('#fwProto').value;
+    const port = $('#fwPort').value.trim();
+    if (port && !/^\d{1,5}$/.test(port)){ toast('Port must be a number.'); return; }
+    d.firewall.push({ action, proto, port: port || '' });
+    logEv('SYS', 'FIREWALL RULE ADDED on ' + d.name + ': ' + action.toUpperCase() + ' ' + proto + (port ? ' ' + port : ''));
+    snapshot('firewall');
+    renderAll();
+  });
+
+  const arpClear = $('#arpClear');
+  if (arpClear) arpClear.addEventListener('click', () => {
+    d.arp = {};
+    logEv('SYS', 'ARP CACHE CLEARED on ' + d.name);
+    renderAll();
+  });
+}
+
+/* ------------------------------------------------------------------
+   14. PACKET PANE
+------------------------------------------------------------------ */
+function renderPacketPane(){
+  const pane = $('#pane-packet');
+  if (!pane) return;
+  const p = NET.packets.find(x => x.id === selectedPacketId) || NET.packets[0];
+  let h = '<div style="padding:8px;">';
+  if (!p){
+    h += '<div class="empty">No packets yet.<br><br>Use PING or TRACEROUTE, or the terminal, to send a real packet through the simulation.</div></div>';
+    pane.innerHTML = h;
+    return;
+  }
+  h += '<div class="card"><h4>Packet ' + esc(p.id.slice(-6)) + '</h4><div class="kv">';
+  h += '<span class="k">SOURCE</span><span class="v">' + esc(p.srcName) + '</span>';
+  h += '<span class="k">DESTINATION</span><span class="v">' + esc(p.dstName) + '</span>';
+  h += '<span class="k">PROTOCOL</span><span class="v">' + esc(p.protocol) + '</span>';
+  h += '<span class="k">SRC IP</span><span class="v">' + esc(p.srcIP || '—') + '</span>';
+  h += '<span class="k">DST IP</span><span class="v">' + esc(p.dstIP || '—') + '</span>';
+  h += '<span class="k">TTL</span><span class="v">' + esc(p.ttl) + '</span>';
+  h += '<span class="k">SIZE</span><span class="v">' + esc(p.size) + ' bytes</span>';
+  h += '<span class="k">STATUS</span><span class="v"><span class="pill ' + (p.ok?'up':'down') + '">' + esc(p.statusText) + '</span></span>';
+  h += '<span class="k">LATENCY</span><span class="v">' + p.latency + ' ms</span>';
+  h += '<span class="k">HOPS</span><span class="v">' + p.hopCount + '</span>';
+  h += '</div></div>';
+
+  /* header viewer */
+  h += '<div class="card"><h4>Header View (simplified)</h4>';
+  if (p.protocol === 'ARP'){
+    h += '<div class="kv">';
+    h += '<span class="k">SENDER IP</span><span class="v">' + esc(p.srcIP || '—') + '</span>';
+    h += '<span class="k">SENDER MAC</span><span class="v">' + esc(p.srcMac || '—') + '</span>';
+    h += '<span class="k">TARGET IP</span><span class="v">' + esc(p.dstIP || '—') + '</span>';
+    h += '<span class="k">TARGET MAC</span><span class="v">' + esc(p.dstMac || '—') + '</span>';
+    h += '</div>';
+  } else {
+    h += '<div class="kv">';
+    h += '<span class="k">ETH SRC</span><span class="v">' + esc(p.srcMac || '—') + '</span>';
+    h += '<span class="k">ETH DST</span><span class="v">' + esc(p.dstMac || '—') + '</span>';
+    h += '<span class="k">IP SRC</span><span class="v">' + esc(p.srcIP || '—') + '</span>';
+    h += '<span class="k">IP DST</span><span class="v">' + esc(p.dstIP || '—') + '</span>';
+    h += '<span class="k">TTL</span><span class="v">' + esc(p.ttl) + '</span>';
+    h += '<span class="k">PROTO</span><span class="v">' + esc(p.protocol) + '</span>';
+    if (p.srcPort) h += '<span class="k">SRC PORT</span><span class="v">' + esc(p.srcPort) + '</span>';
+    if (p.dstPort) h += '<span class="k">DST PORT</span><span class="v">' + esc(p.dstPort) + '</span>';
+    h += '</div>';
+  }
+  h += '</div>';
+
+  /* route */
+  h += '<div class="card"><h4>Simulated Route</h4>';
+  if (p.route && p.route.length){
+    h += '<div style="font-size:11.5px;line-height:1.7;">';
+    p.route.forEach((name, i) => {
+      h += '&nbsp;' + (i+1) + '. ' + esc(name) + (i < p.route.length-1 ? '<br>&nbsp;&nbsp;&nbsp;↓' : '');
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="empty">No route recorded.</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><h4>Recent Packets</h4>';
+  h += '<table class="tbl"><tr><th>Time</th><th>Proto</th><th>Path</th><th>Status</th></tr>';
+  for (const q of NET.packets.slice(0, 14)){
+    h += '<tr style="cursor:pointer" data-pkt="' + q.id + '"><td>' + esc(q.time) + '</td><td>' + esc(q.protocol) + '</td>';
+    h += '<td>' + esc(q.srcName) + '→' + esc(q.dstName) + '</td>';
+    h += '<td><span class="pill ' + (q.ok?'up':'down') + '">' + esc(q.statusText) + '</span></td></tr>';
+  }
+  h += '</table></div>';
+
+  h += '</div>';
+  pane.innerHTML = h;
+  $$('#pane-packet [data-pkt]').forEach(el => {
+    el.addEventListener('click', () => {
+      selectedPacketId = el.dataset.pkt;
+      const q = NET.packets.find(x => x.id === selectedPacketId);
+      if (q && q.legs){
+        highlightLinks = new Set(q.legs.map(l => l.linkId));
+        renderLinks();
+        setTimeout(() => { highlightLinks = new Set(); renderLinks(); }, 2600);
+      }
+      renderPacketPane();
+    });
+  });
+}
+
+/* ------------------------------------------------------------------
+   15. DIAGNOSTICS
+------------------------------------------------------------------ */
+function runDiagnostics(){
+  const out = [];
+  const ipMap = {};
+
+  // duplicate IPs
+  for (const d of NET.devices){
+    for (const i of d.interfaces){
+      if (!i.ip) continue;
+      if (ipToInt(i.ip) === null){
+        out.push({ lvl:'err', t: d.name + ' / ' + i.name + ' has an invalid IP address: "' + i.ip + '"' });
+        continue;
+      }
+      const key = i.ip;
+      ipMap[key] = ipMap[key] || [];
+      ipMap[key].push(d.name + '/' + i.name);
+    }
+  }
+  for (const [ip, list] of Object.entries(ipMap)){
+    if (list.length > 1){
+      out.push({ lvl:'err', t: 'Duplicate IP address ' + ip + ' used by: ' + list.join(', ') });
+    }
+  }
+
+  for (const d of NET.devices){
+    const linked = d.interfaces.filter(i => linkOfIface(i.id));
+    const upLinked = d.interfaces.filter(i => { const l = linkOfIface(i.id); return l && l.status === 'up'; });
+
+    if (!linked.length){
+      out.push({ lvl:'warn', t: d.name + ' is isolated — no physical connections.' });
+    } else if (!upLinked.length){
+      out.push({ lvl:'err', t: d.name + ' has no active links (all links down).' });
+    }
+
+    if (HOST_TYPES.includes(d.type)){
+      const ips = d.interfaces.filter(i => i.ip);
+      if (!ips.length) out.push({ lvl:'err', t: d.name + ' has no IPv4 address configured.' });
+      if (ips.length && !d.gateway){
+        const needsGw = NET.devices.some(o => o.id !== d.id && o.interfaces.some(x => x.ip && !sameSubnet(ips[0].ip, ips[0].mask, x.ip)));
+        if (needsGw) out.push({ lvl:'warn', t: d.name + ' has no default gateway but other subnets exist.' });
+      }
+      if (d.gateway){
+        if (ipToInt(d.gateway) === null) out.push({ lvl:'err', t: d.name + ' has an invalid gateway "' + d.gateway + '".' });
+        else if (ips.length && !sameSubnet(ips[0].ip, ips[0].mask, d.gateway))
+          out.push({ lvl:'err', t: d.name + ' gateway ' + d.gateway + ' is not on the same subnet as ' + ips[0].ip + '/' + prefixOf(ips[0].ip, ips[0].mask) + '.' });
+      }
+      for (const i of d.interfaces){
+        if (i.ip && i.status === 'up'){
+          const net = networkAddr(i.ip, i.mask);
+          const bc = broadcastAddr(i.ip, i.mask);
+          if (net && ipToInt(i.ip) === ipToInt(net)) out.push({ lvl:'warn', t: d.name + ' ' + i.name + ' uses the network address ' + i.ip + '.' });
+          if (bc && ipToInt(i.ip) === ipToInt(bc)) out.push({ lvl:'warn', t: d.name + ' ' + i.name + ' uses the broadcast address ' + i.ip + '.' });
+        }
+      }
+    }
+
+    if (isL3(d)){
+      const ips = d.interfaces.filter(i => i.ip);
+      if (!ips.length && d.type !== 'cloud') out.push({ lvl:'warn', t: d.name + ' has no configured interfaces.' });
+      for (const i of d.interfaces){
+        if (i.ip && i.status === 'up' && !linkOfIface(i.id))
+          out.push({ lvl:'warn', t: d.name + ' ' + i.name + ' (' + i.ip + ') is configured but not connected.' });
+      }
+      if (d.type === 'router'){
+        const hasDefault = d.routes.some(r => r.mask === '0.0.0.0') || (buildRoutingTable(d).some(r => r.kind === 'default'));
+        const subnets = new Set(ips.map(i => networkAddr(i.ip, i.mask)));
+        if (subnets.size > 1 && !d.routes.length)
+          out.push({ lvl:'warn', t: d.name + ' has ' + subnets.size + ' subnets but no static routes. Remote networks may be unreachable.' });
+      }
+    }
+
+    if (d.type === 'firewall'){
+      const blocks = d.firewall.filter(r => r.action === 'block');
+      if (blocks.length) out.push({ lvl:'warn', t: d.name + ' has ' + blocks.length + ' blocking rule(s) — traffic may be filtered.' });
+      if (d.firewallDefault === 'deny' && !d.firewall.some(r => r.action === 'allow'))
+        out.push({ lvl:'err', t: d.name + ' default policy is DENY with no ALLOW rules — all traffic dropped.' });
+    }
+
+    for (const i of d.interfaces){
+      if (i.status === 'down' && linkOfIface(i.id))
+        out.push({ lvl:'err', t: d.name + ' ' + i.name + ' is administratively DOWN but a cable is attached.' });
+    }
+  }
+
+  for (const l of NET.links){
+    if (l.status !== 'up'){
+      const a = getDevice(l.a.dev), b = getDevice(l.b.dev);
+      out.push({ lvl:'warn', t: 'Link ' + (a?a.name:'?') + ' ↔ ' + (b?b.name:'?') + ' is ' + l.status.toUpperCase() + '.' });
+    }
+  }
+
+  if (!out.length) out.push({ lvl:'ok', t: 'No problems detected. The network topology looks healthy.' });
+  else {
+    const errs = out.filter(o => o.lvl === 'err').length;
+    if (!errs) out.unshift({ lvl:'ok', t: 'No critical errors. ' + out.length + ' advisory item(s).' });
+  }
+
+  const box = $('#diagOut');
+  box.innerHTML = out.map(o =>
+    '<div class="diagrow ' + o.lvl + '"><span class="di">' +
+    (o.lvl === 'err' ? '⛔' : o.lvl === 'warn' ? '⚠️' : '✅') +
+    '</span><span>' + esc(o.t) + '</span></div>'
+  ).join('');
+  logEv('SYS', 'DIAGNOSTICS: ' + out.length + ' finding(s)');
+}
+
+/* ------------------------------------------------------------------
+   16. TERMINAL
+------------------------------------------------------------------ */
+const TERM = { lines: [], hist: [], histIdx: -1 };
+
+function termPrint(text, cls){
+  TERM.lines.push({ text: text, cls: cls || '' });
+  if (TERM.lines.length > 400) TERM.lines.splice(0, TERM.lines.length - 400);
+  const out = $('#termOut');
+  if (!out) return;
+  out.innerHTML = TERM.lines.map(l =>
+    '<div class="' + l.cls + '">' + esc(l.text) + '</div>'
+  ).join('');
+  out.scrollTop = out.scrollHeight;
+}
+
+function termPrompt(){
+  const d = getDevice(selectedDeviceId);
+  return '[' + (d ? d.name : 'NO-DEVICE') + '] > ';
+}
+
+function runTerminal(raw){
+  const cmd = String(raw || '').trim();
+  if (!cmd) return;
+  termPrint(termPrompt() + cmd, 'tl-in');
+  TERM.hist.push(cmd);
+  TERM.histIdx = TERM.hist.length;
+
+  const parts = cmd.split(/\s+/);
+  const c = parts[0].toLowerCase();
+  const args = parts.slice(1);
+  const dev = getDevice(selectedDeviceId);
+
+  const needDev = () => {
+    if (!dev){ termPrint('No device selected. Select a device on the canvas first.', 'tl-err'); return true; }
+    return false;
+  };
+
+  switch (c){
+    case 'help':
+      termPrint(
+        'KAITC // 033 — SIMULATED NETWORK TERMINAL\n' +
+        'Commands operate on the currently selected device.\n\n' +
+        '  help                     show this help\n' +
+        '  clear                    clear the terminal\n' +
+        '  ipconfig | ifconfig      show interface configuration\n' +
+        '  ping <ip|host>           send simulated ICMP echo\n' +
+        '  traceroute <ip|host>     trace the simulated route\n' +
+        '  arp [clear]              show / clear the ARP cache\n' +
+        '  route [print]            show the routing table\n' +
+        '  route add <net> <mask> <gw>   add a static route\n' +
+        '  route del <net>          remove a static route\n' +
+        '  nslookup <name>          resolve a hostname\n' +
+        '  netstat                  interface + traffic counters\n' +
+        '  mac                      show the switch MAC table\n' +
+        '  dhcp                     request a DHCP lease\n' +
+        '  ip <iface> <ip>/<pfx>    configure an interface\n' +
+        '  hostname <name>          rename the device\n' +
+        '  firewall                 show firewall rules', '');
+      break;
+
+    case 'clear':
+      TERM.lines = [];
+      $('#termOut').innerHTML = '';
+      break;
+
+    case 'ipconfig': case 'ifconfig': {
+      if (needDev()) break;
+      termPrint('INTERFACE CONFIGURATION — ' + dev.name);
+      for (const i of dev.interfaces){
+        const l = linkOfIface(i.id);
+        const peer = l ? getDevice(otherEnd(l, i.id).dev) : null;
+        termPrint('  ' + i.name + '   MAC ' + i.mac + '   ' + i.status.toUpperCase());
+        termPrint('     IPv4 ' + (i.ip || 'unassigned') + (i.ip ? '  MASK /' + prefixOf(i.ip, i.mask) : ''));
+        if (i.ip){
+          termPrint('     NET ' + networkAddr(i.ip, i.mask) + '  BCAST ' + broadcastAddr(i.ip, i.mask) + '  HOSTS ' + usableHosts(i.mask));
+        }
+        termPrint('     LINK ' + (peer ? peer.name : 'none'));
+      }
+      if (!isL2(dev)){
+        termPrint('  DEFAULT GATEWAY ' + (dev.gateway || 'none'));
+        termPrint('  DNS SERVER      ' + (dev.dns || 'none'));
+      }
+      break;
+    }
+
+    case 'ping': {
+      if (needDev()) break;
+      if (!args[0]){ termPrint('usage: ping <ip|hostname>', 'tl-err'); break; }
+      const r = doPing(dev, args[0]);
+      if (r.ok){
+        termPrint('PING ' + args[0] + ' (' + r.dstIP + ')');
+        termPrint('Reply from ' + r.dstIP + ': bytes=64 time=' + r.time + 'ms TTL=' + r.ttl, 'tl-ok');
+        termPrint('--- 1 packet transmitted, 1 received, 0% loss ---', 'tl-ok');
+        // animate
+        if (r.sim && r.sim.legs.length) animateRoute(r.sim.legs, 'icmp');
+      } else {
+        termPrint('PING ' + args[0]);
+        termPrint('Request failed: ' + r.error, 'tl-err');
+        if (r.sim && r.sim.legs) animateFailure(r.sim.legs);
+      }
+      break;
+    }
+
+    case 'traceroute': case 'tracert': {
+      if (needDev()) break;
+      if (!args[0]){ termPrint('usage: traceroute <ip|hostname>', 'tl-err'); break; }
+      const r = doTraceroute(dev, args[0]);
+      termPrint('TRACEROUTE to ' + (r.dstIP || args[0]));
+      r.hops.forEach((h, i) => {
+        const ip = firstIP(h) || '—';
+        termPrint('  ' + (i+1) + '   ' + h.name + '   ' + ip);
+      });
+      if (r.ok){
+        termPrint('Trace complete. Destination reached.', 'tl-ok');
+        if (r.sim && r.sim.legs.length) animateRoute(r.sim.legs, 'icmp');
+      } else {
+        termPrint('Trace incomplete: ' + reasonText(r.reason), 'tl-err');
+      }
+      break;
+    }
+
+    case 'arp': {
+      if (needDev()) break;
+      if (args[0] === 'clear' || args[0] === '-d'){
+        dev.arp = {};
+        termPrint('ARP cache cleared.', 'tl-ok');
+        logEv('SYS', 'ARP CACHE CLEARED on ' + dev.name);
+        renderInspector();
+        break;
+      }
+      termPrint('ARP CACHE — ' + dev.name);
+      const e = Object.entries(dev.arp || {});
+      if (!e.length) termPrint('  (empty)');
+      else e.forEach(([ip, mac]) => termPrint('  ' + ip.padEnd(16) + mac));
+      break;
+    }
+
+    case 'route': {
+      if (needDev()) break;
+      if (args[0] === 'add'){
+        const [net, maskRaw, gw] = args.slice(1);
+        if (!net || !maskRaw){ termPrint('usage: route add <network> <mask|/prefix> <gateway>', 'tl-err'); break; }
+        const ni = ipToInt(net), mi = parseMaskInput(maskRaw);
+        if (ni === null){ termPrint('Invalid network address: ' + net, 'tl-err'); break; }
+        if (mi === null){ termPrint('Invalid mask: ' + maskRaw, 'tl-err'); break; }
+        if (gw && ipToInt(gw) === null){ termPrint('Invalid gateway: ' + gw, 'tl-err'); break; }
+        dev.routes.push({ id: uid('r'), dest: intToIp(ni), mask: intToIp(mi), nextHop: gw || null, ifaceId: null });
+        termPrint('Route added: ' + intToIp(ni) + '/' + maskToPrefix(intToIp(mi)) + (gw ? ' via ' + gw : ' directly'), 'tl-ok');
+        logEv('ROUTE', 'STATIC ROUTE ADDED on ' + dev.name + ': ' + net + ' via ' + (gw||'direct'), 'ROUTE');
+        snapshot('route'); renderAll();
+        break;
+      }
+      if (args[0] === 'del' || args[0] === 'delete'){
+        const net = args[1];
+        if (!net){ termPrint('usage: route del <network>', 'tl-err'); break; }
+        const before = dev.routes.length;
+        dev.routes = dev.routes.filter(r => r.dest !== net);
+        termPrint(dev.routes.length < before ? 'Route removed.' : 'No matching static route.', before === dev.routes.length ? 'tl-err' : 'tl-ok');
+        logEv('ROUTE', 'STATIC ROUTE REMOVED on ' + dev.name, 'ROUTE');
+        snapshot('route'); renderAll();
+        break;
+      }
+      const rt = buildRoutingTable(dev);
+      termPrint('ROUTING TABLE — ' + dev.name);
+      termPrint('  DESTINATION      MASK             NEXT HOP         TYPE');
+      if (!rt.length) termPrint('  (no routes)');
+      for (const r of rt){
+        termPrint('  ' + String(r.dest).padEnd(17) + String(r.mask).padEnd(17) +
+                  String(r.nextHop || 'DIRECT').padEnd(17) + r.kind);
+      }
+      break;
+    }
+
+    case 'nslookup': {
+      if (!args[0]){ termPrint('usage: nslookup <hostname>', 'tl-err'); break; }
+      const rec = dnsLookup(args[0]);
+      if (rec){
+        termPrint('Server:  simulated-dns');
+        termPrint('Name:    ' + rec.name);
+        termPrint('Address: ' + rec.ip, 'tl-ok');
+        logEv('DNS', 'DNS QUERY  ' + (dev ? dev.name : '?') + ' → ' + rec.name + ' = ' + rec.ip);
+      } else {
+        termPrint('*** ' + args[0] + ' can not be found: NXDOMAIN', 'tl-err');
+        logEv('DNS', 'DNS QUERY FAILED for ' + args[0]);
+      }
+      break;
+    }
+
+    case 'netstat': {
+      if (needDev()) break;
+      termPrint('INTERFACE STATISTICS — ' + dev.name);
+      termPrint('  IFACE   STATE   TX        RX        DROPS');
+      for (const i of dev.interfaces){
+        termPrint('  ' + String(i.name).padEnd(8) + String(i.status).padEnd(8) +
+                  String(i.tx||0).padEnd(10) + String(i.rx||0).padEnd(10) + String(i.drops||0));
+      }
+      termPrint('  TOTAL SENT     ' + (dev.stats.sent||0));
+      termPrint('  TOTAL RECEIVED ' + (dev.stats.recv||0));
+      termPrint('  TOTAL DROPPED  ' + (dev.stats.dropped||0));
+      break;
+    }
+
+    case 'mac': {
+      if (needDev()) break;
+      if (!isL2(dev)){ termPrint('This device is not a switch. MAC table unavailable.', 'tl-err'); break; }
+      termPrint('MAC ADDRESS TABLE — ' + dev.name);
+      termPrint('  MAC ADDRESS         PORT');
+      const en = Object.entries(dev.macTable || {});
+      if (!en.length) termPrint('  (empty — no frames learned)');
+      else en.forEach(([mac, portId]) => {
+        const p = getIface(dev, portId);
+        termPrint('  ' + mac.padEnd(20) + (p ? p.name : '?'));
+      });
+      break;
+    }
+
+    case 'dhcp': {
+      if (needDev()) break;
+      const r = dhcpRequest(dev);
+      if (r.ok){
+        termPrint('DHCPDISCOVER → DHCPOFFER from ' + r.server.name, '');
+        termPrint('DHCPREQUEST  → DHCPACK', '');
+        termPrint('  IP address   : ' + r.ip, 'tl-ok');
+        termPrint('  Subnet mask  : ' + r.mask);
+        termPrint('  Gateway      : ' + (r.gateway || 'none'));
+        termPrint('  DNS          : ' + (r.dns || 'none'));
+        logEv('DHCP', 'DHCP ACK  ' + dev.name + ' leased ' + r.ip);
+        renderAll();
+      } else {
+        termPrint('DHCP failed: ' + r.msg, 'tl-err');
+        logEv('DHCP', 'DHCP FAILED  ' + dev.name + ': ' + r.msg);
+      }
+      break;
+    }
+
+    case 'ip': {
+      if (needDev()) break;
+      const [ifName, addr] = args;
+      if (!ifName || !addr){ termPrint('usage: ip <iface> <address>/<prefix>', 'tl-err'); break; }
+      const iface = dev.interfaces.find(i => i.name === ifName);
+      if (!iface){ termPrint('No such interface: ' + ifName, 'tl-err'); break; }
+      const [ipPart, pfxPart] = addr.split('/');
+      if (ipToInt(ipPart) === null){ termPrint('Invalid IP address: ' + ipPart, 'tl-err'); break; }
+      iface.ip = ipPart;
+      if (pfxPart !== undefined){
+        const m = parseMaskInput('/' + pfxPart);
+        if (m === null){ termPrint('Invalid prefix: /' + pfxPart, 'tl-err'); break; }
+        iface.mask = intToIp(m);
+      }
+      termPrint('Configured ' + ifName + ' = ' + iface.ip + '/' + prefixOf(iface.ip, iface.mask), 'tl-ok');
+      snapshot('config'); renderAll();
+      break;
+    }
+
+    case 'hostname': {
+      if (needDev()) break;
+      if (!args[0]){ termPrint('usage: hostname <name>', 'tl-err'); break; }
+      const old = dev.name;
+      dev.name = args[0];
+      termPrint('Hostname changed: ' + old + ' → ' + dev.name, 'tl-ok');
+      snapshot('rename'); renderAll();
+      break;
+    }
+
+    case 'firewall': case 'fw': {
+      if (needDev()) break;
+      termPrint('FIREWALL RULES — ' + dev.name + '  (default: ' + (dev.firewallDefault === 'deny' ? 'DENY' : 'ALLOW') + ')');
+      if (!dev.firewall.length) termPrint('  (no rules)');
+      else dev.firewall.forEach((r, i) => termPrint('  ' + (i+1) + '. ' + r.action.toUpperCase() + ' ' + r.proto + (r.port ? ' ' + r.port : ' any')));
+      break;
+    }
+
+    default:
+      termPrint("Unknown command: '" + c + "'. Type 'help' for the command list.", 'tl-err');
+  }
+}
+
+/* ------------------------------------------------------------------
+   17. CHALLENGES
+------------------------------------------------------------------ */
+const CHALLENGES = [
+  {
+    id: 'c1',
+    title: 'CHALLENGE 1 — CONNECT THE PCs',
+    brief: 'Two PCs already have IP addresses on the same subnet but are not physically connected. Connect them (directly, or through a switch) so they can ping each other.',
+    setup(){ clearNetwork();
+      const a = createDevice('pc', -220, -60); a.name = 'PC-01'; a.interfaces[0].ip = '192.168.1.10';
+      const b = createDevice('pc',  220, -60); b.name = 'PC-02'; b.interfaces[0].ip = '192.168.1.11';
+      createDevice('switch', 0, 60);
+      fitView();
+    },
+    check(){
+      const pcs = NET.devices.filter(d => d.type === 'pc');
+      if (pcs.length < 2) return { pass:false, msg:'Two PCs are required.' };
+      const r = simulateSend(pcs[0], '192.168.1.11', { protocol:'ICMP' });
+      if (!r.ok) return { pass:false, msg:'Ping failed: ' + reasonText(r.reason) };
+      return { pass:true, msg:'PC-01 → PC-02 reachable. Well done.' };
+    }
+  },
+  {
+    id: 'c2',
+    title: 'CHALLENGE 2 — ROUTER REQUIRED',
+    brief: 'Two PCs sit on different subnets (192.168.1.0/24 and 192.168.2.0/24) with a router in between. Configure the router interfaces and the PC gateways so the PCs can ping each other.',
+    setup(){
+      clearNetwork();
+      const a = createDevice('pc', -420, -60); a.name = 'PC-01'; a.interfaces[0].ip = '192.168.1.10';
+      const s1 = createDevice('switch', -230, -60); s1.name = 'SWITCH-01';
+      const r  = createDevice('router', 0, -60); r.name = 'ROUTER-01';
+      const s2 = createDevice('switch', 230, -60); s2.name = 'SWITCH-02';
+      const b  = createDevice('pc', 420, -60); b.name = 'PC-02'; b.interfaces[0].ip = '192.168.2.10';
+      connectDevices(a.id, s1.id);
+      connectDevices(s1.id, r.id);
+      connectDevices(r.id, s2.id);
+      connectDevices(s2.id, b.id);
+      fitView();
+    },
+    check(){
+      const a = NET.devices.find(d => d.name === 'PC-01');
+      const b = NET.devices.find(d => d.name === 'PC-02');
+      if (!a || !b) return { pass:false, msg:'PC-01 / PC-02 missing.' };
+      const r = simulateSend(a, '192.168.2.10', { protocol:'ICMP' });
+      if (!r.ok) return { pass:false, msg:'Still unreachable: ' + reasonText(r.reason) };
+      return { pass:true, msg:'Inter-subnet routing works. PC-01 → PC-02 reachable.' };
+    }
+  },
+  {
+    id: 'c3',
+    title: 'CHALLENGE 3 — FIND THE FAULT',
+    brief: 'This network contains exactly one broken configuration. Run the diagnostics, find the fault, and fix it so the PC can reach the server.',
+    setup(){
+      clearNetwork();
+      const pc = createDevice('pc', -420, 0); pc.name = 'PC-01'; pc.interfaces[0].ip = '192.168.1.10'; pc.gateway = '192.168.1.1';
+      const sw = createDevice('switch', -210, 0); sw.name = 'SWITCH-01';
+      const r  = createDevice('router', 0, 0); r.name = 'ROUTER-01';
+      r.interfaces[0].ip = '192.168.1.1'; r.interfaces[0].mask = '255.255.255.0';
+      r.interfaces[1].ip = '10.0.0.1';    r.interfaces[1].mask = '255.255.255.0';
+      const srv = createDevice('server', 230, 0); srv.name = 'SERVER-01'; srv.interfaces[0].ip = '10.0.0.20'; srv.gateway = '10.0.0.1';
+      connectDevices(pc.id, sw.id);
+      connectDevices(sw.id, r.id);
+      connectDevices(r.id, srv.id);
+      // THE FAULT: server is on the wrong subnet mask
+      srv.interfaces[0].mask = '255.255.0.0';
+      fitView();
+    },
+    check(){
+      const pc = NET.devices.find(d => d.name === 'PC-01');
+      const srv = NET.devices.find(d => d.name === 'SERVER-01');
+      if (!pc || !srv) return { pass:false, msg:'Devices missing.' };
+      const r = simulateSend(pc, '10.0.0.20', { protocol:'ICMP' });
+      if (!r.ok) return { pass:false, msg:'Still broken: ' + reasonText(r.reason) };
+      return { pass:true, msg:'Fault fixed — SERVER-01 reachable.' };
+    }
+  },
+  {
+    id: 'c4',
+    title: 'CHALLENGE 4 — FIREWALL',
+    brief: 'A firewall sits between the PC and the server. Add rules so that TCP 443 (HTTPS) is allowed, but ICMP is blocked. Then verify: ping must fail, HTTPS must pass.',
+    setup(){
+      clearNetwork();
+      const pc = createDevice('pc', -400, 0); pc.name = 'PC-01'; pc.interfaces[0].ip = '192.168.1.10'; pc.gateway = '192.168.1.1';
+      const fw = createDevice('firewall', -150, 0); fw.name = 'FW-01';
+      fw.interfaces[0].ip = '192.168.1.1'; fw.interfaces[0].mask = '255.255.255.0';
+      fw.interfaces[1].ip = '10.0.0.1';    fw.interfaces[1].mask = '255.255.255.0';
+      const srv = createDevice('server', 150, 0); srv.name = 'SERVER-01'; srv.interfaces[0].ip = '10.0.0.20'; srv.gateway = '10.0.0.1';
+      connectDevices(pc.id, fw.id);
+      connectDevices(fw.id, srv.id);
+      fitView();
+    },
+    check(){
+      const pc = NET.devices.find(d => d.name === 'PC-01');
+      const fw = NET.devices.find(d => d.name === 'FW-01');
+      if (!pc || !fw) return { pass:false, msg:'Devices missing.' };
+      const icmp = simulateSend(pc, '10.0.0.20', { protocol:'ICMP' });
+      const tcp  = simulateSend(pc, '10.0.0.20', { protocol:'TCP', port:443 });
+      if (icmp.ok) return { pass:false, msg:'ICMP is still getting through — add a BLOCK ICMP rule.' };
+      if (!tcp.ok) return { pass:false, msg:'TCP 443 is blocked — add an ALLOW TCP 443 rule.' };
+      return { pass:true, msg:'Firewall policy correct: ICMP blocked, TCP 443 allowed.' };
+    }
+  },
+  {
+    id: 'c5',
+    title: 'CHALLENGE 5 — MULTI-ROUTER',
+    brief: 'Build a valid path across three routers. Configure interfaces, gateways and static routes so PC-01 can ping SERVER-01 across the whole chain.',
+    setup(){
+      clearNetwork();
+      const pc = createDevice('pc', -600, 0); pc.name = 'PC-01'; pc.interfaces[0].ip = '192.168.1.10'; pc.gateway = '192.168.1.1';
+      const r1 = createDevice('router', -380, 0); r1.name = 'R1';
+      r1.interfaces[0].ip = '192.168.1.1'; r1.interfaces[0].mask = '255.255.255.0';
+      const r2 = createDevice('router', -140, 0); r2.name = 'R2';
+      const r3 = createDevice('router', 100, 0);  r3.name = 'R3';
+      const srv = createDevice('server', 340, 0); srv.name = 'SERVER-01';
+      connectDevices(pc.id, r1.id);
+      connectDevices(r1.id, r2.id);
+      connectDevices(r2.id, r3.id);
+      connectDevices(r3.id, srv.id);
+      fitView();
+    },
+    check(){
+      const pc = NET.devices.find(d => d.name === 'PC-01');
+      if (!pc) return { pass:false, msg:'PC-01 missing.' };
+      const srv = NET.devices.find(d => d.name === 'SERVER-01');
+      const ip = srv ? firstIP(srv) : null;
+      if (!ip) return { pass:false, msg:'SERVER-01 has no IP address yet.' };
+      const r = simulateSend(pc, ip, { protocol:'ICMP' });
+      if (!r.ok) return { pass:false, msg:'Unreachable: ' + reasonText(r.reason) };
+      if ((r.hops || []).length < 3) return { pass:false, msg:'Reached, but fewer than 3 routers were used.' };
+      return { pass:true, msg:'Multi-router path verified through ' + r.hops.length + ' routers.' };
+    }
+  },
+  {
+    id: 'c6',
+    title: 'CHALLENGE 6 — DNS',
+    brief: 'Make the hostname "web.local" resolve to the server\'s real address. Add the DNS record, then use nslookup / ping web.local from the PC.',
+    setup(){
+      clearNetwork();
+      NET.dns = [];
+      const pc = createDevice('pc', -400, 0); pc.name = 'PC-01'; pc.interfaces[0].ip = '192.168.1.10'; pc.gateway = '192.168.1.1';
+      const sw = createDevice('switch', -200, 0); sw.name = 'SWITCH-01';
+      const r  = createDevice('router', 20, 0); r.name = 'ROUTER-01';
+      r.interfaces[0].ip = '192.168.1.1'; r.interfaces[0].mask = '255.255.255.0';
+      r.interfaces[1].ip = '10.0.0.1';    r.interfaces[1].mask = '255.255.255.0';
+      const srv = createDevice('server', 250, 0); srv.name = 'SERVER-01'; srv.interfaces[0].ip = '10.0.0.20'; srv.gateway = '10.0.0.1';
+      connectDevices(pc.id, sw.id);
+      connectDevices(sw.id, r.id);
+      connectDevices(r.id, srv.id);
+      NET.dns.push({ name: 'web.local', ip: '10.0.0.20' });
+      fitView();
+    },
+    check(){
+      const rec = dnsLookup('web.local');
+      if (!rec) return { pass:false, msg:'No DNS record for web.local.' };
+      const pc = NET.devices.find(d => d.name === 'PC-01');
+      if (!pc) return { pass:false, msg:'PC-01 missing.' };
+      const r = doPing(pc, 'web.local');
+      if (!r.ok) return { pass:false, msg:'DNS resolves to ' + rec.ip + ' but the ping failed: ' + r.error };
+      return { pass:true, msg:'web.local resolves to ' + rec.ip + ' and is reachable.' };
+    }
+  }
+];
+
+function openChallenges(){
+  const body = $('#modalBody');
+  $('#modalTitle').textContent = 'CHALLENGES';
+  $('#modalSub').textContent = 'Objectives are evaluated against the live simulator state.';
+  let h = '';
+  for (const c of CHALLENGES){
+    h += '<div class="chal' + (activeChallenge === c.id ? ' active' : '') + '" data-chal="' + c.id + '">';
+    h += '<div class="ct">' + esc(c.title) + '</div>';
+    h += '<div class="cd">' + esc(c.brief) + '</div>';
+    h += '</div>';
+  }
+  h += '<button class="btn primary" id="chalCheck" style="margin-top:8px;">✔ CHECK OBJECTIVE</button>';
+  h += '<div id="chalResult" style="margin-top:8px;font-size:12px;"></div>';
+  body.innerHTML = h;
+
+  $$('#modalBody [data-chal]').forEach(el => {
+    el.addEventListener('click', () => {
+      const c = CHALLENGES.find(x => x.id === el.dataset.chal);
+      if (!c) return;
+      activeChallenge = c.id;
+      c.setup();
+      logEv('SYS', 'CHALLENGE LOADED: ' + c.title);
+      renderAll();
+      openChallenges();
+      setMobilePanel('canvas');
+    });
+  });
+
+  const chk = $('#chalCheck');
+  if (chk) chk.addEventListener('click', () => {
+    const c = CHALLENGES.find(x => x.id === activeChallenge);
+    const out = $('#chalResult');
+    if (!c){ out.innerHTML = '<span class="cs fail">Select a challenge first.</span>'; return; }
+    const r = c.check();
+    out.innerHTML = '<div class="cs ' + (r.pass ? 'pass' : 'fail') + '">' +
+      (r.pass ? '✅ PASS — ' : '❌ NOT YET — ') + esc(r.msg) + '</div>';
+    logEv('SYS', 'CHALLENGE CHECK: ' + c.title + ' → ' + (r.pass ? 'PASS' : 'FAIL'));
+  });
+
+  $('#modal').classList.add('open');
+}
+
+/* ------------------------------------------------------------------
+   18. PRESETS
+------------------------------------------------------------------ */
+function clearNetwork(){
+  NET.devices = [];
+  NET.links = [];
+  NET.dns = [];
+  NET.events = [];
+  NET.packets = [];
+  selectedDeviceId = null;
+  connectSourceId = null;
+  selectedPacketId = null;
+  highlightLinks = new Set();
+}
+
+function loadPreset(name){
+  clearNetwork();
+  if (name === 'empty'){
+    fitView();
+    logEv('SYS', 'Empty lab loaded.');
+    return;
+  }
+  if (name === 'basic'){
+    const a = createDevice('pc', -260, -80); a.name = 'PC-01'; a.interfaces[0].ip = '192.168.1.10';
+    const sw = createDevice('switch', 0, -80); sw.name = 'SWITCH-01';
+    const b = createDevice('pc', 260, -80); b.name = 'PC-02'; b.interfaces[0].ip = '192.168.1.11';
+    connectDevices(a.id, sw.id);
+    connectDevices(sw.id, b.id);
+  }
+  else if (name === 'home'){
+    const r = createDevice('router', 0, -40); r.name = 'ROUTER-01';
+    r.interfaces[0].ip = '192.168.1.1'; r.interfaces[0].mask = '255.255.255.0';
+    r.interfaces[1].ip = '203.0.113.2'; r.interfaces[1].mask = '255.255.255.0';
+    r.dhcp.enabled = true; r.dhcp.start = '192.168.1.100'; r.dhcp.end = '192.168.1.150';
+    r.dhcp.mask = '255.255.255.0'; r.dhcp.gateway = '192.168.1.1';
+    const pc = createDevice('pc', -260, -140); pc.name = 'PC-01'; pc.interfaces[0].ip = '192.168.1.10'; pc.gateway = '192.168.1.1';
+    const ph = createDevice('client', -260, 60); ph.name = 'PHONE-01'; ph.interfaces[0].ip = '192.168.1.11'; ph.gateway = '192.168.1.1';
+    const ap = createDevice('ap', -130, -40); ap.name = 'AP-01';
+    const cloud = createDevice('cloud', 280, -40); cloud.name = 'CLOUD-01';
+    cloud.interfaces[0].ip = '203.0.113.1'; cloud.interfaces[0].mask = '255.255.255.0';
+    connectDevices(pc.id, r.id);
+    connectDevices(ph.id, ap.id);
+    connectDevices(ap.id, r.id);
+    connectDevices(r.id, cloud.id);
+  }
+  else if (name === 'two'){
+    const pc = createDevice('pc', -560, -60); pc.name = 'PC-01'; pc.interfaces[0].ip = '192.168.1.10'; pc.gateway = '192.168.1.1';
+    const s1 = createDevice('switch', -360, -60); s1.name = 'SWITCH-01';
+    const r  = createDevice('router', -140, -60); r.name = 'ROUTER-01';
+    r.interfaces[0].ip = '192.168.1.1'; r.interfaces[0].mask = '255.255.255.0';
+    r.interfaces[1].ip = '192.168.2.1'; r.interfaces[1].mask = '255.255.255.0';
+    const s2 = createDevice('switch', 100, -60); s2.name = 'SWITCH-02';
+    const srv = createDevice('server', 320, -60); srv.name = 'SERVER-01'; srv.interfaces[0].ip = '192.168.2.20'; srv.gateway = '192.168.2.1';
+    connectDevices(pc.id, s1.id);
+    connectDevices(s1.id, r.id);
+    connectDevices(r.id, s2.id);
+    connectDevices(s2.id, srv.id);
+  }
+  else if (name === 'multi'){
+    const pc = createDevice('pc', -700, -60); pc.name = 'PC-01'; pc.interfaces[0].ip = '192.168.1.10'; pc.gateway = '192.168.1.1';
+    const s1 = createDevice('switch', -540, -60); s1.name = 'SWITCH-01';
+    const r1 = createDevice('router', -340, -60); r1.name = 'R1';
+    r1.interfaces[0].ip = '192.168.1.1'; r1.interfaces[0].mask = '255.255.255.0';
+    r1.interfaces[1].ip = '10.0.0.1';    r1.interfaces[1].mask = '255.255.255.0';
+    const r2 = createDevice('router', -100, -60); r2.name = 'R2';
+    r2.interfaces[0].ip = '10.0.0.2';    r2.interfaces[0].mask = '255.255.255.0';
+    r2.interfaces[1].ip = '10.0.1.1';    r2.interfaces[1].mask = '255.255.255.0';
+    const r3 = createDevice('router', 140, -60); r3.name = 'R3';
+    r3.interfaces[0].ip = '10.0.1.2';    r3.interfaces[0].mask = '255.255.255.0';
+    r3.interfaces[1].ip = '192.168.2.1'; r3.interfaces[1].mask = '255.255.255.0';
+    const s2 = createDevice('switch', 350, -60); s2.name = 'SWITCH-02';
+    const srv = createDevice('server', 550, -60); srv.name = 'SERVER-01'; srv.interfaces[0].ip = '192.168.2.20'; srv.gateway = '192.168.2.1';
+    connectDevices(pc.id, s1.id);
+    connectDevices(s1.id, r1.id);
+    connectDevices(r1.id, r2.id);
+    connectDevices(r2.id, r3.id);
+    connectDevices(r3.id, s2.id);
+    connectDevices(s2.id, srv.id);
+    r1.routes.push({ id: uid('r'), dest:'192.168.2.0', mask:'255.255.255.0', nextHop:'10.0.0.2', ifaceId:null });
+    r2.routes.push({ id: uid('r'), dest:'192.168.1.0', mask:'255.255.255.0', nextHop:'10.0.0.1', ifaceId:null });
+    r2.routes.push({ id: uid('r'), dest:'192.168.2.0', mask:'255.255.255.0', nextHop:'10.0.1.2', ifaceId:null });
+    r3.routes.push({ id: uid('r'), dest:'192.168.1.0', mask:'255.255.255.0', nextHop:'10.0.1.1', ifaceId:null });
+  }
+  else { // demo
+    const pc1 = createDevice('pc', -260, -140); pc1.name = 'PC-01'; pc1.interfaces[0].ip = '192.168.1.10'; pc1.gateway = '192.168.1.1';
+    const pc2 = createDevice('pc', -260, 0);    pc2.name = 'PC-02'; pc2.interfaces[0].ip = '192.168.1.11'; pc2.gateway = '192.168.1.1';
+    const pc3 = createDevice('pc', -260, 140);  pc3.name = 'PC-03'; pc3.interfaces[0].ip = '192.168.1.12'; pc3.gateway = '192.168.1.1';
+    const sw  = createDevice('switch', 0, 0);   sw.name = 'SWITCH-01';
+    const r   = createDevice('router', 260, 0); r.name = 'ROUTER-01';
+    r.interfaces[0].ip = '192.168.1.1'; r.interfaces[0].mask = '255.255.255.0';
+    r.interfaces[1].ip = '10.0.0.1';    r.interfaces[1].mask = '255.255.255.0';
+    r.dhcp.enabled = true; r.dhcp.start = '192.168.1.100'; r.dhcp.end = '192.168.1.150';
+    r.dhcp.mask = '255.255.255.0'; r.dhcp.gateway = '192.168.1.1';
+    const srv = createDevice('server', 520, 0); srv.name = 'SERVER-01'; srv.interfaces[0].ip = '10.0.0.20'; srv.gateway = '10.0.0.1';
+    connectDevices(pc1.id, sw.id);
+    connectDevices(pc2.id, sw.id);
+    connectDevices(pc3.id, sw.id);
+    connectDevices(sw.id, r.id);
+    connectDevices(r.id, srv.id);
+    NET.dns.push({ name:'server.local', ip:'10.0.0.20' });
+    NET.dns.push({ name:'router.local', ip:'192.168.1.1' });
+  }
+  fitView();
+  renderAll();
+  logEv('SYS', 'PRESET LOADED: ' + name.toUpperCase());
+  snapshot('preset');
+}
+
+/* ------------------------------------------------------------------
+   19. UNDO / REDO
+------------------------------------------------------------------ */
+let undoStack = [];
+let redoStack = [];
+const MAX_HISTORY = 40;
+
+function serializeNetwork(){
+  return {
+    v: 1,
+    devices: NET.devices.map(d => ({
+      id:d.id, type:d.type, name:d.name, x:d.x, y:d.y,
+      interfaces: d.interfaces.map(i => ({ id:i.id, name:i.name, mac:i.mac, ip:i.ip, mask:i.mask, status:i.status, isPort:!!i.isPort, tx:i.tx||0, rx:i.rx||0, drops:i.drops||0 })),
+      routes: (d.routes||[]).map(r => ({ id:r.id, dest:r.dest, mask:r.mask, nextHop:r.nextHop, ifaceId:r.ifaceId })),
+      arp: Object.assign({}, d.arp),
+      macTable: Object.assign({}, d.macTable),
+      gateway: d.gateway, dns: d.dns,
+      services: (d.services||[]).map(s => ({ port:s.port, proto:s.proto, name:s.name, on:s.on })),
+      firewall: (d.firewall||[]).map(r => ({ action:r.action, proto:r.proto, port:r.port })),
+      firewallDefault: d.firewallDefault,
+      dhcp: Object.assign({}, d.dhcp),
+      leases: (d.leases||[]).slice(),
+      stats: Object.assign({}, d.stats)
+    })),
+    links: NET.links.map(l => ({ id:l.id, a:Object.assign({},l.a), b:Object.assign({},l.b), status:l.status, latency:l.latency, loss:l.loss, bandwidth:l.bandwidth })),
+    dns: NET.dns.map(r => ({ name:r.name, ip:r.ip }))
+  };
+}
+
+function snapshot(label){
+  try{
+    const s = JSON.stringify(serializeNetwork());
+    if (undoStack.length && undoStack[undoStack.length-1].data === s) return;
+    undoStack.push({ data:s, label: label || 'change' });
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack = [];
+  }catch(e){ /* ignore */ }
+}
+
+function applySnapshot(data){
+  const n = JSON.parse(data);
+  NET.devices = n.devices.map(d => ({
+    id:d.id, type:d.type, name:d.name, x:d.x, y:d.y,
+    interfaces: d.interfaces.map(i => ({ id:i.id, name:i.name, mac:i.mac, ip:i.ip, mask:i.mask, status:i.status, isPort:!!i.isPort, tx:i.tx||0, rx:i.rx||0, drops:i.drops||0 })),
+    routes: (d.routes||[]).map(r => Object.assign({}, r)),
+    arp: Object.assign({}, d.arp || {}),
+    macTable: Object.assign({}, d.macTable || {}),
+    gateway: d.gateway || '', dns: d.dns || '',
+    services: (d.services||[]).map(s => Object.assign({}, s)),
+    firewall: (d.firewall||[]).map(r => Object.assign({}, r)),
+    firewallDefault: d.firewallDefault || 'allow',
+    dhcp: Object.assign({ enabled:false, start:'', end:'', mask:'255.255.255.0', gateway:'', dns:'' }, d.dhcp || {}),
+    leases: (d.leases||[]).slice(),
+    stats: Object.assign({ sent:0, recv:0, dropped:0, bytes:0 }, d.stats || {})
+  }));
+  NET.links = n.links.map(l => ({ id:l.id, a:Object.assign({},l.a), b:Object.assign({},l.b), status:l.status, latency:l.latency, loss:l.loss, bandwidth:l.bandwidth }));
+  NET.dns = (n.dns || []).map(r => Object.assign({}, r));
+  if (selectedDeviceId && !getDevice(selectedDeviceId)) selectedDeviceId = null;
+  if (connectSourceId && !getDevice(connectSourceId)) connectSourceId = null;
+}
+
+function undo(){
+  if (!undoStack.length){ toast('Nothing to undo.'); return; }
+  const cur = JSON.stringify(serializeNetwork());
+  const prev = undoStack.pop();
+  redoStack.push({ data: cur, label: prev.label });
+  applySnapshot(prev.data);
+  renderAll();
+  toast('Undo: ' + prev.label);
+}
+function redo(){
+  if (!redoStack.length){ toast('Nothing to redo.'); return; }
+  const cur = JSON.stringify(serializeNetwork());
+  const nx = redoStack.pop();
+  undoStack.push({ data: cur, label: nx.label });
+  applySnapshot(nx.data);
+  renderAll();
+  toast('Redo: ' + nx.label);
+}
+
+/* ------------------------------------------------------------------
+   20. IMPORT / EXPORT
+------------------------------------------------------------------ */
+function exportNetwork(){
+  const data = JSON.stringify(serializeNetwork(), null, 2);
+  const blob = new Blob([data], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kaitc-033-network.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  logEv('SYS', 'NETWORK EXPORTED');
+  toast('Network exported as JSON.');
+}
+
+function importNetwork(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const n = JSON.parse(String(reader.result));
+      if (!n || typeof n !== 'object' || !Array.isArray(n.devices) || !Array.isArray(n.links))
+        throw new Error('Missing devices[] or links[].');
+      for (const d of n.devices){
+        if (!d.id || !d.type || !DEVICE_TYPES[d.type]) throw new Error('Invalid device type: ' + (d && d.type));
+        if (!Array.isArray(d.interfaces)) throw new Error('Device ' + d.id + ' has no interfaces array.');
+        for (const i of d.interfaces){
+          if (i.ip && ipToInt(i.ip) === null) throw new Error('Invalid IP "' + i.ip + '" on ' + d.id);
+          if (i.mask && parseMaskInput(i.mask) === null) throw new Error('Invalid mask "' + i.mask + '" on ' + d.id);
+        }
+      }
+      const ids = new Set(n.devices.map(d => d.id));
+      for (const l of n.links){
+        if (!l.a || !l.b || !ids.has(l.a.dev) || !ids.has(l.b.dev))
+          throw new Error('Link references a missing device.');
+      }
+      snapshot('import');
+      applySnapshot(JSON.stringify(n));
+      renderAll();
+      fitView();
+      logEv('SYS', 'NETWORK IMPORTED');
+      toast('Network imported successfully.');
+    }catch(err){
+      logEv('SYS', 'IMPORT FAILED: ' + err.message);
+      toast('Import failed: ' + err.message);
+    }
+  };
+  reader.onerror = () => toast('Could not read the file.');
+  reader.readAsText(file);
+}
+
+/* ------------------------------------------------------------------
+   21. BREAK NETWORK
+------------------------------------------------------------------ */
+function breakNetwork(){
+  const faults = [];
+  const links = NET.links.filter(l => l.status === 'up');
+  const routers = NET.devices.filter(d => d.type === 'router' || d.type === 'firewall');
+  const hosts = NET.devices.filter(d => HOST_TYPES.includes(d.type));
+
+  if (links.length) faults.push(() => {
+    const l = links[Math.floor(Math.random()*links.length)];
+    l.status = 'down';
+    const a = getDevice(l.a.dev), b = getDevice(l.b.dev);
+    logEv('SYS', 'FAULT INJECTED: link ' + (a?a.name:'?') + ' ↔ ' + (b?b.name:'?') + ' went DOWN');
+    return 'A link was disconnected.';
+  });
+  if (routers.length) faults.push(() => {
+    const r = routers[Math.floor(Math.random()*routers.length)];
+    const withIp = r.interfaces.filter(i => i.ip);
+    if (!withIp.length) return null;
+    const i = withIp[Math.floor(Math.random()*withIp.length)];
+    i.status = 'down';
+    logEv('SYS', 'FAULT INJECTED: ' + r.name + ' ' + i.name + ' shut down');
+    return r.name + ' ' + i.name + ' was shut down.';
+  });
+  if (routers.length) faults.push(() => {
+    const r = routers.find(x => (x.routes||[]).length);
+    if (!r) return null;
+    const idx = Math.floor(Math.random()*r.routes.length);
+    const removed = r.routes.splice(idx,1)[0];
+    logEv('ROUTE', 'FAULT INJECTED: static route removed on ' + r.name);
+    return 'A static route was removed from ' + r.name + '.';
+  });
+  if (hosts.length) faults.push(() => {
+    const h = hosts[Math.floor(Math.random()*hosts.length)];
+    const i = h.interfaces.find(x => x.ip);
+    if (!i) return null;
+    const m = parseMaskInput(i.mask);
+    if (m === null) return null;
+    const p = maskToPrefix(i.mask);
+    const np = (p >= 24) ? 16 : (p + 4);
+    i.mask = intToIp(prefixToMask(np));
+    logEv('SYS', 'FAULT INJECTED: subnet mask changed on ' + h.name + ' ' + i.name);
+    return h.name + ' has a wrong subnet mask (' + i.mask + ').';
+  });
+  if (hosts.length > 1) faults.push(() => {
+    const a = hosts[Math.floor(Math.random()*hosts.length)];
+    const b = hosts.find(x => x.id !== a.id && x.interfaces.some(i => i.ip));
+    if (!b) return null;
+    const ia = a.interfaces.find(x => x.ip);
+    const ib = b.interfaces.find(x => x.ip);
+    if (!ia || !ib) return null;
+    ia.ip = ib.ip;
+    logEv('SYS', 'FAULT INJECTED: duplicate IP address ' + ib.ip);
+    return 'Duplicate IP address ' + ib.ip + ' on ' + a.name + ' and ' + b.name + '.';
+  });
+  if (routers.length) faults.push(() => {
+    const r = routers[Math.floor(Math.random()*routers.length)];
+    r.firewall.push({ action:'block', proto:'ICMP', port:'' });
+    logEv('SYS', 'FAULT INJECTED: ICMP blocked on ' + r.name);
+    return r.name + ' now blocks ICMP.';
+  });
+  const sw = NET.devices.filter(d => d.type === 'switch');
+  if (sw.length) faults.push(() => {
+    const s = sw[Math.floor(Math.random()*sw.length)];
+    const connected = s.interfaces.filter(i => linkOfIface(i.id));
+    if (!connected.length) return null;
+    const p = connected[Math.floor(Math.random()*connected.length)];
+    p.status = 'down';
+    logEv('SYS', 'FAULT INJECTED: port ' + p.name + ' shut down on ' + s.name);
+    return s.name + ' port ' + p.name + ' was shut down.';
+  });
+
+  if (!faults.length){ toast('Not enough network to break. Build something first.'); return; }
+
+  // shuffle and try until one succeeds
+  for (let i=0;i<12;i++){
+    const f = faults[Math.floor(Math.random()*faults.length)];
+    const msg = f();
+    if (msg){
+      snapshot('break');
+      renderAll();
+      toast('⚠ ' + msg + ' Run diagnostics and fix it!');
+      return;
+    }
+  }
+  toast('Could not inject a fault with the current topology.');
+}
+
+/* ------------------------------------------------------------------
+   22. TOASTS
+------------------------------------------------------------------ */
+let toastEl = null;
+function toast(msg){
+  if (!toastEl){
+    toastEl = document.createElement('div');
+    toastEl.style.cssText = 'position:fixed;left:50%;bottom:78px;transform:translateX(-50%);' +
+      'background:var(--card);border:2px solid var(--green);color:var(--text);padding:9px 14px;' +
+      'border-radius:11px;font-size:12px;z-index:500;box-shadow:var(--shadow);max-width:88vw;text-align:center;' +
+      'transition:opacity .3s;';
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = msg;
+  toastEl.style.opacity = '1';
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => { toastEl.style.opacity = '0'; }, 2600);
+}
+
+/* ------------------------------------------------------------------
+   23. PING / TRACEROUTE DIALOGS
+------------------------------------------------------------------ */
+function deviceOptions(sel){
+  return NET.devices.filter(d => HOST_TYPES.includes(d.type) || d.type === 'router' || d.type === 'firewall')
+    .map(d => '<option value="' + d.id + '"' + (sel === d.id ? ' selected' : '') + '>' + esc(d.name) + '</option>').join('');
+}
+
+function openPingDialog(preSrc){
+  const src = preSrc || selectedDeviceId || (NET.devices[0] && NET.devices[0].id);
+  const dstCandidates = NET.devices.filter(d => d.id !== src && (HOST_TYPES.includes(d.type)));
+  $('#modalTitle').textContent = 'PING';
+  $('#modalSub').textContent = 'Sends a real simulated ICMP echo request through the topology.';
+  $('#modalBody').innerHTML =
+    '<div class="field"><label>Source device</label><select id="pgSrc">' + deviceOptions(src) + '</select></div>' +
+    '<div class="field"><label>Destination (IP or hostname)</label><input id="pgDst" list="pgList" placeholder="192.168.1.20"></div>' +
+    '<datalist id="pgList">' + dstCandidates.map(d => {
+      const ip = firstIP(d);
+      return ip ? '<option value="' + esc(ip) + '">' + esc(d.name) + '</option>' : '';
+    }).join('') + NET.dns.map(r => '<option value="' + esc(r.name) + '">' + esc(r.ip) + '</option>').join('') + '</datalist>' +
+    '<div id="pgOut" style="margin-top:8px;font-size:12px;"></div>' +
+    '<button class="btn primary" id="pgRun" style="margin-top:8px;">▶ SEND PING</button>';
+
+  $('#modal').classList.add('open');
+  $('#pgRun').addEventListener('click', () => {
+    const sid = $('#pgSrc').value;
+    const target = $('#pgDst').value.trim();
+    const out = $('#pgOut');
+    if (!target){ out.innerHTML = '<span style="color:var(--danger)">Enter a destination.</span>'; return; }
+    const d = getDevice(sid);
+    const r = doPing(d, target);
+    if (r.ok){
+      out.innerHTML = '<div style="color:var(--green)">Reply from ' + esc(r.dstIP) + ': bytes=64 time=' + r.time + 'ms TTL=' + r.ttl + '</div>';
+      logEv('ICMP', 'ICMP ECHO  ' + d.name + ' → ' + r.dstIP);
+      logEv('ICMP', 'ICMP REPLY ' + r.dstIP + ' → ' + d.name);
+    } else {
+      out.innerHTML = '<div style="color:var(--danger)">' + esc(r.error) + '</div>';
+      logEv('DROP', 'ICMP FAILED  ' + d.name + ' → ' + target + ': ' + r.error);
+    }
+    recordPacket(makePacketRecord(d, target, 'ICMP', r));
+    if (r.ok && r.sim && r.sim.legs.length) animateRoute(r.sim.legs, 'icmp');
+    else if (r.sim && r.sim.legs) animateFailure(r.sim.legs);
+    renderStatus();
+    renderInspector();
+    renderPacketPane();
+  });
+}
+
+function makePacketRecord(srcDev, target, proto, result){
+  const ok = !!(result && result.ok);
+  const sim = result ? (result.sim || null) : null;
+  const legs = sim ? sim.legs : [];
+  const routeNames = [];
+  if (legs.length){
+    routeNames.push((getDevice(legs[0].fromDev) || srcDev).name);
+    for (const l of legs){
+      const d = getDevice(l.toDev);
+      if (d) routeNames.push(d.name);
+    }
+  }
+  const srcIface = srcDev ? srcDev.interfaces.find(i => i.ip) : null;
+  return {
+    id: uid('pkt'),
+    time: nowStr(),
+    srcName: srcDev ? srcDev.name : '?',
+    dstName: (result && result.dstIP) ? result.dstIP : target,
+    protocol: proto,
+    srcIP: sim ? sim.srcIP : (srcIface ? srcIface.ip : ''),
+    dstIP: result && result.dstIP ? result.dstIP : (ipToInt(target) !== null ? target : ''),
+    srcMac: srcIface ? srcIface.mac : '',
+    dstMac: srcDev && sim && sim.srcIP ? (srcDev.arp[sim.srcIP] || '') : '',
+    ttl: sim ? sim.ttl : 64,
+    size: proto === 'ICMP' ? 64 : (proto === 'ARP' ? 42 : 74),
+    ok: ok,
+    statusText: ok ? 'DELIVERED' : (result && result.error ? result.error.slice(0, 28) : 'FAILED'),
+    latency: result && result.time ? result.time : (sim ? sim.latency : 0),
+    hopCount: routeNames.length,
+    route: routeNames,
+    legs: legs
+  };
+}
+
+function openTraceDialog(preSrc){
+  const src = preSrc || selectedDeviceId || (NET.devices[0] && NET.devices[0].id);
+  const dstCandidates = NET.devices.filter(d => d.id !== src && HOST_TYPES.includes(d.type));
+  $('#modalTitle').textContent = 'TRACEROUTE';
+  $('#modalSub').textContent = 'Hops are derived from the actual simulated forwarding decisions.';
+  $('#modalBody').innerHTML =
+    '<div class="field"><label>Source device</label><select id="tgSrc">' + deviceOptions(src) + '</select></div>' +
+    '<div class="field"><label>Destination (IP or hostname)</label><input id="tgDst" list="tgList" placeholder="10.0.0.20"></div>' +
+    '<datalist id="tgList">' + dstCandidates.map(d => {
+      const ip = firstIP(d);
+      return ip ? '<option value="' + esc(ip) + '">' + esc(d.name) + '</option>' : '';
+    }).join('') + '</datalist>' +
+    '<div id="tgOut" style="margin-top:8px;font-size:12px;"></div>' +
+    '<button class="btn primary" id="tgRun" style="margin-top:8px;">▶ RUN TRACEROUTE</button>';
+
+  $('#modal').classList.add('open');
+  $('#tgRun').addEventListener('click', () => {
+    const sid = $('#tgSrc').value;
+    const target = $('#tgDst').value.trim();
+    const out = $('#tgOut');
+    if (!target){ out.innerHTML = '<span style="color:var(--danger)">Enter a destination.</span>'; return; }
+    const d = getDevice(sid);
+    const r = doTraceroute(d, target);
+    let h = '<div style="font-family:Consolas,monospace;">';
+    r.hops.forEach((hop, i) => {
+      const ip = firstIP(hop) || '—';
+      h += '<div>' + (i+1) + '&nbsp;&nbsp;' + esc(hop.name) + '&nbsp;&nbsp;' + esc(ip) + '</div>';
+    });
+    h += '</div>';
+    if (!r.ok) h += '<div style="color:var(--danger);margin-top:6px;">' + esc(reasonText(r.reason)) + '</div>';
+    else h += '<div style="color:var(--green);margin-top:6px;">Trace complete.</div>';
+    out.innerHTML = h;
+    logEv('ICMP', 'TRACEROUTE ' + d.name + ' → ' + target + ' (' + r.hops.length + ' hops)');
+    if (r.sim && r.sim.legs.length){
+      highlightLinks = new Set(r.sim.legs.map(l => l.linkId));
+      renderLinks();
+      animateRoute(r.sim.legs, 'icmp', () => {
+        setTimeout(() => { highlightLinks = new Set(); renderLinks(); }, 1200);
+      });
+    }
+  });
+}
+
+/* ------------------------------------------------------------------
+   24. LEARNING PANEL
+------------------------------------------------------------------ */
+const LEARN_ITEMS = [
+  ['What is an IP address?', 'An IPv4 address is a 32-bit number written as four octets (0–255), e.g. 192.168.1.10. It identifies a device on a network so packets can be delivered to it.'],
+  ['What is a MAC address?', 'A MAC address is a 48-bit hardware identifier burned into a network interface, written as six hex pairs, e.g. 02:4A:91:7C:22:F0. It is used inside a single local network segment (Layer 2).'],
+  ['What is a subnet?', 'A subnet is a range of IP addresses that share the same network prefix. The subnet mask decides which part of the address is the network and which part is the host. 192.168.1.10/24 and 192.168.1.20/24 are on the same subnet; 192.168.2.10/24 is not.'],
+  ['What does a switch do?', 'A switch forwards Ethernet frames inside one local network. It learns which MAC address lives on which port by watching the source address of incoming frames, then forwards frames only out of the correct port.'],
+  ['What does a router do?', 'A router connects different IP subnets. It receives a packet, looks up the destination in its routing table, picks the best matching route (longest prefix), and forwards the packet out of the right interface to the next hop.'],
+  ['What is ARP?', 'ARP (Address Resolution Protocol) finds the MAC address that belongs to a given IP address on the local subnet. The sender broadcasts "who has 192.168.1.1?" and the owner replies with its MAC address.'],
+  ['What is DNS?', 'DNS translates human-readable names such as server.local into IP addresses. A resolver asks a DNS server, which answers with the matching address record.'],
+  ['What is DHCP?', 'DHCP automatically hands out IP configuration (address, mask, gateway, DNS) to clients. A client broadcasts a request and a DHCP server replies with a lease.'],
+  ['What is a packet?', 'A packet is a small unit of data with a header. The header carries the source and destination addresses, the protocol, and a TTL that prevents packets from looping forever.'],
+  ['What is a port?', 'A port number (0–65535) identifies a service on a device. HTTP is 80, HTTPS is 443, DNS is 53, SSH is 22. A connection to a closed port fails.'],
+  ['What is a firewall?', 'A firewall inspects packets against a rule list and either allows or blocks them. Rules usually match on protocol and port. This simulator applies rules at the exact point the packet reaches the firewall.'],
+  ['What is latency?', 'Latency is the time a packet takes to travel across a path. Here it is the sum of the configured latency of every link the packet actually crosses — it is calculated, not random.'],
+  ['What is TTL?', 'TTL (Time To Live) is a counter in the IP header. Every router that forwards the packet decreases it by one. When it reaches zero the packet is dropped — this is how routing loops are contained.'],
+  ['What is a default gateway?', 'The default gateway is the router a host sends packets to when the destination is not on its own subnet. Without one, a host can only talk to its local network.']
+];
+
+function renderLearn(){
+  const box = $('#learnOut');
+  box.innerHTML = LEARN_ITEMS.map(([q, a]) =>
+    '<details class="learn-item"><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>'
+  ).join('') +
+  '<div class="card" style="margin-top:10px;"><h4>Modes</h4><p style="font-size:11.5px;color:var(--muted);margin:0;">' +
+  'BEGINNER mode hides routing tables, ARP caches, MAC tables, firewall rules and advanced counters, leaving devices, links, IP addresses, ping and packet visualisation. ' +
+  'ADVANCED mode exposes every detail. The simulation itself is identical in both modes.</p></div>';
+}
+
+/* ------------------------------------------------------------------
+   25. MASTER RENDER
+------------------------------------------------------------------ */
+function renderAll(){
+  renderCanvas();
+  renderInspector();
+  renderStatus();
+  renderPacketPane();
+  renderLog();
+}
+
+/* ------------------------------------------------------------------
+   26. CANVAS INTERACTION
+------------------------------------------------------------------ */
+let ptrState = { mode: null, id: null, startX:0, startY:0, devStartX:0, devStartY:0, moved:false };
+const pointers = new Map();
+let pinch = null;
+
+function setTool(t){
+  tool = t;
+  $$('.tool-row .chip').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  if (t !== 'connect'){ connectSourceId = null; renderNodes(); }
+  canvasEl.style.cursor = (t === 'select') ? 'grab' : (t === 'connect' ? 'crosshair' : 'pointer');
+}
+
+function handleNodePointerDown(e, nodeEl){
+  const dev = getDevice(nodeEl.dataset.id);
+  if (!dev) return;
+  e.stopPropagation();
+
+  if (tool === 'delete'){
+    snapshot('delete');
+    removeDevice(dev.id);
+    logEv('SYS', 'DEVICE DELETED: ' + dev.name);
+    renderAll();
+    return;
+  }
+  if (tool === 'connect'){
+    if (!connectSourceId){
+      connectSourceId = dev.id;
+      renderNodes();
+      toast('Now tap the device to connect to.');
+    } else if (connectSourceId === dev.id){
+      connectSourceId = null;
+      renderNodes();
+    } else {
+      snapshot('connect');
+      const r = connectDevices(connectSourceId, dev.id);
+      if (r.ok){
+        const a = getDevice(connectSourceId), b = dev;
+        logEv('SYS', 'LINK CREATED: ' + a.name + ' ↔ ' + b.name);
+        toast('Connected ' + a.name + ' ↔ ' + b.name);
+        connectSourceId = null;
+      } else {
+        toast('Cannot connect: ' + r.msg);
+      }
+      renderAll();
+    }
+    return;
+  }
+
+  // select + drag
+  selectedDeviceId = dev.id;
+  renderNodes();
+  renderInspector();
+  ptrState = {
+    mode: 'node', id: dev.id,
+    startX: e.clientX, startY: e.clientY,
+    devStartX: dev.x, devStartY: dev.y, moved: false
+  };
+  nodeEl.classList.add('dragging');
+  try{ nodeEl.setPointerCapture(e.pointerId); }catch(_){}
+}
+
+function initCanvasEvents(){
+  canvasEl.addEventListener('pointerdown', e => {
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (pointers.size === 2){
+      const pts = Array.from(pointers.values());
+      pinch = {
+        dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+        k: view.k,
+        cx: (pts[0].x + pts[1].x)/2,
+        cy: (pts[0].y + pts[1].y)/2,
+        vx: view.x, vy: view.y
+      };
+      ptrState.mode = null;
+      return;
+    }
+
+    const nodeEl = e.target.closest ? e.target.closest('.node') : null;
+    if (nodeEl){ handleNodePointerDown(e, nodeEl); return; }
+
+    const linkEl = e.target.closest ? e.target.closest('.lnk-hit') : null;
+    if (linkEl){
+      const l = linkById(linkEl.dataset.link);
+      if (l){
+        const a = getDevice(l.a.dev), b = getDevice(l.b.dev);
+        if (l.status === 'up'){
+          snapshot('link');
+          l.status = 'down';
+          logEv('SYS', 'LINK DOWN: ' + (a?a.name:'?') + ' ↔ ' + (b?b.name:'?'));
+        } else {
+          snapshot('link');
+          l.status = 'up';
+          logEv('SYS', 'LINK UP: ' + (a?a.name:'?') + ' ↔ ' + (b?b.name:'?'));
+        }
+        renderAll();
+      }
+      return;
+    }
+
+    // background → pan
+    ptrState = { mode:'pan', startX:e.clientX, startY:e.clientY, vx:view.x, vy:view.y, moved:false };
+    canvasEl.classList.add('panning');
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+
+    if (pinch && pointers.size >= 2){
+      const pts = Array.from(pointers.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const factor = d / (pinch.dist || 1);
+      const nk = clamp(pinch.k * factor, 0.2, 4);
+      const r = canvasEl.getBoundingClientRect();
+      const cx = pinch.cx - r.left, cy = pinch.cy - r.top;
+      const wx = (cx - pinch.vx) / pinch.k;
+      const wy = (cy - pinch.vy) / pinch.k;
+      view.k = nk;
+      view.x = cx - wx * nk;
+      view.y = cy - wy * nk;
+      applyView();
+      return;
+    }
+
+    if (!ptrState.mode) return;
+
+    if (ptrState.mode === 'pan'){
+      const dx = e.clientX - ptrState.startX;
+      const dy = e.clientY - ptrState.startY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) ptrState.moved = true;
+      view.x = ptrState.vx + dx;
+      view.y = ptrState.vy + dy;
+      applyView();
+      return;
+    }
+
+    if (ptrState.mode === 'node'){
+      const dx = (e.clientX - ptrState.startX) / view.k;
+      const dy = (e.clientY - ptrState.startY) / view.k;
+      if (Math.abs(dx) + Math.abs(dy) > 1) ptrState.moved = true;
+      const d = getDevice(ptrState.id);
+      if (!d) return;
+      d.x = ptrState.devStartX + dx;
+      d.y = ptrState.devStartY + dy;
+      const el = nodeLayer.querySelector('[data-id="' + d.id + '"]');
+      if (el){ el.style.left = d.x + 'px'; el.style.top = d.y + 'px'; }
+      renderLinks();
+    }
+  });
+
+  window.addEventListener('pointerup', e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (ptrState.mode === 'node'){
+      const el = nodeLayer.querySelector('[data-id="' + ptrState.id + '"]');
+      if (el) el.classList.remove('dragging');
+      if (ptrState.moved) snapshot('move');
+    }
+    if (ptrState.mode === 'pan') canvasEl.classList.remove('panning');
+    ptrState = { mode:null };
+  });
+
+  canvasEl.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = canvasEl.getBoundingClientRect();
+    const cx = e.clientX - r.left, cy = e.clientY - r.top;
+    const wx = (cx - view.x) / view.k;
+    const wy = (cy - view.y) / view.k;
+    const factor = e.deltaY < 0 ? 1.14 : (1/1.14);
+    view.k = clamp(view.k * factor, 0.2, 4);
+    view.x = cx - wx * view.k;
+    view.y = cy - wy * view.k;
+    applyView();
+  }, { passive:false });
+
+  // suppress context menu on the canvas
+  canvasEl.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function fitView(){
+  const rect = canvasEl.getBoundingClientRect();
+  if (!rect.width) return;
+  if (!NET.devices.length){
+    view.k = 1;
+    view.x = rect.width/2;
+    view.y = rect.height/2;
+    applyView();
+    return;
+  }
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  for (const d of NET.devices){
+    minX = Math.min(minX, d.x - 90); maxX = Math.max(maxX, d.x + 90);
+    minY = Math.min(minY, d.y - 70); maxY = Math.max(maxY, d.y + 70);
+  }
+  const w = Math.max(1, maxX - minX), h = Math.max(1, maxY - minY);
+  const k = clamp(Math.min(rect.width / (w + 90), rect.height / (h + 90)), 0.2, 1.6);
+  view.k = k;
+  view.x = rect.width/2 - ((minX + maxX)/2) * k;
+  view.y = rect.height/2 - ((minY + maxY)/2) * k;
+  applyView();
+}
+
+/* ------------------------------------------------------------------
+   27. MOBILE PANEL SWITCHING
+------------------------------------------------------------------ */
+function setMobilePanel(which){
+  const left = $('#leftPanel'), right = $('#rightPanel');
+  const isMobile = window.matchMedia('(max-width:900px)').matches;
+  $$('#mobileTabs .mtab').forEach(b => b.classList.toggle('active', b.dataset.m === which));
+
+  if (!isMobile) return;
+
+  left.classList.remove('open');
+  right.classList.remove('open');
+
+  if (which === 'devices'){ left.classList.add('open'); }
+  else if (['inspect','terminal','log','diag','learn'].includes(which)){
+    right.classList.add('open');
+    switchTab(which);
+  }
+}
+
+function switchTab(name){
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  $$('.tabpane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
+}
+
+/* ------------------------------------------------------------------
+   28. THEME
+------------------------------------------------------------------ */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  $('#themeBtn').textContent = (t === 'dark') ? '🌙' : '☀️';
+  try{ localStorage.setItem('kaitc033.theme', t); }catch(e){}
+}
+function initTheme(){
+  let t = null;
+  try{ t = localStorage.getItem('kaitc033.theme'); }catch(e){}
+  if (!t) t = 'dark';   // KAITC default — manual selection always overrides system
+  applyTheme(t);
+}
+
+/* ------------------------------------------------------------------
+   29. BEGINNER / ADVANCED
+------------------------------------------------------------------ */
+function applyMode(){
+  document.body.classList.toggle('beginner', beginnerMode);
+  $('#btnLevel').textContent = beginnerMode ? 'BEGINNER' : 'ADVANCED';
+  $('#btnLevel').classList.toggle('active', beginnerMode);
+  try{ localStorage.setItem('kaitc033.level', beginnerMode ? 'beginner' : 'advanced'); }catch(e){}
+
+  // In beginner mode hide the deeper tabs
+  const deepTabs = ['diag'];
+  $$('.tab').forEach(t => {
+    if (deepTabs.includes(t.dataset.tab)) t.style.display = beginnerMode ? 'none' : '';
+  });
+  $$('#mobileTabs .mtab').forEach(t => {
+    if (deepTabs.includes(t.dataset.m)) t.style.display = beginnerMode ? 'none' : '';
+  });
+}
+
+/* ------------------------------------------------------------------
+   30. INITIALISATION
+------------------------------------------------------------------ */
+function buildPalette(){
+  const grid = $('#devPalette');
+  const order = ['pc','client','server','switch','router','ap','firewall','cloud'];
+  grid.innerHTML = order.map(k => {
+    const d = DEVICE_TYPES[k];
+    return '<button class="dev-btn" data-add="' + k + '"><span class="di">' + d.icon + '</span><span class="dl">' + esc(d.label) + '</span></button>';
+  }).join('');
+  $$('#devPalette [data-add]').forEach(b => {
+    b.addEventListener('click', () => {
+      const type = b.dataset.add;
+      if (NET.devices.length >= 100){ toast('Device limit reached (100).'); return; }
+      snapshot('add device');
+      const c = canvasEl.getBoundingClientRect();
+      const w = screenToWorld(c.left + c.width/2, c.top + c.height/2);
+      const jitter = (Math.random() - 0.5) * 80;
+      const dev = createDevice(type, Math.round(w.x + jitter), Math.round(w.y + jitter));
+      selectedDeviceId = dev.id;
+      logEv('SYS', 'DEVICE ADDED: ' + dev.name + ' (' + DEVICE_TYPES[type].label + ')');
+      renderAll();
+      setMobilePanel('inspect');
+    });
+  });
+}
+
+function bindUI(){
+  // tools
+  $$('.tool-row .chip').forEach(b => {
+    b.addEventListener('click', () => setTool(b.dataset.tool));
+  });
+
+  // theme
+  $('#themeBtn').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  // level
+  $('#btnLevel').addEventListener('click', () => {
+    beginnerMode = !beginnerMode;
+    applyMode();
+  });
+
+  // challenges
+  $('#btnChallenges').addEventListener('click', () => { openChallenges(); });
+  $('#btnSandbox').addEventListener('click', () => {
+    activeChallenge = null;
+    $('#btnSandbox').classList.add('active');
+    $('#btnChallenges').classList.remove('active');
+    toast('Sandbox mode — build anything.');
+  });
+  $('#btnChallenges').addEventListener('click', () => {
+    $('#btnChallenges').classList.add('active');
+    $('#btnSandbox').classList.remove('active');
+  });
+
+  // tabs
+  $$('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+  // mobile tabs
+  $$('#mobileTabs .mtab').forEach(b => {
+    b.addEventListener('click', () => {
+      const m = b.dataset.m;
+      if (m === 'canvas'){
+        $('#leftPanel').classList.remove('open');
+        $('#rightPanel').classList.remove('open');
+        $$('#mobileTabs .mtab').forEach(x => x.classList.toggle('active', x === b));
+      } else setMobilePanel(m);
+    });
+  });
+
+  // presets
+  $('#btnLoadPreset').addEventListener('click', () => {
+    const v = $('#presetSel').value;
+    if (NET.devices.length && !confirm('Loading a preset will replace the current network. Continue?')) return;
+    loadPreset(v);
+    try{ localStorage.setItem('kaitc033.preset', v); }catch(e){}
+  });
+
+  // ping / trace
+  $('#btnPing').addEventListener('click', () => openPingDialog());
+  $('#btnTrace').addEventListener('click', () => openTraceDialog());
+  $('#btnQuickPing').addEventListener('click', () => {
+    const pc = NET.devices.find(d => d.type === 'pc');
+    const srv = NET.devices.find(d => d.type === 'server');
+    if (!pc || !srv){ toast('Demo network needs a PC and a SERVER.'); return; }
+    const ip = firstIP(srv);
+    if (!ip){ toast('Server has no IP.'); return; }
+    const r = doPing(pc, ip);
+    if (r.ok){
+      logEv('ICMP', 'ICMP ECHO  ' + pc.name + ' → ' + r.dstIP);
+      logEv('ICMP', 'ICMP REPLY ' + r.dstIP + ' → ' + pc.name);
+      toast('Reply from ' + r.dstIP + '  time=' + r.time + 'ms  TTL=' + r.ttl);
+    } else {
+      logEv('DROP', 'ICMP FAILED  ' + pc.name + ' → ' + ip + ': ' + r.error);
+      toast('Ping failed: ' + r.error);
+    }
+    recordPacket(makePacketRecord(pc, ip, 'ICMP', r));
+    if (r.ok && r.sim && r.sim.legs.length) animateRoute(r.sim.legs, 'icmp');
+    else if (r.sim && r.sim.legs) animateFailure(r.sim.legs);
+    renderAll();
+  });
+
+  // break
+  $('#btnBreak').addEventListener('click', () => {
+    if (!NET.devices.length){ toast('Nothing to break yet.'); return; }
+    breakNetwork();
+  });
+
+  // export / import
+  $('#btnExport').addEventListener('click', exportNetwork);
+  $('#btnImport').addEventListener('click', () => $('#fileInput').click());
+  $('#fileInput').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importNetwork(f);
+    e.target.value = '';
+  });
+
+  // clear / reset
+  $('#btnClear').addEventListener('click', () => {
+    if (NET.devices.length && !confirm('Clear the entire network?')) return;
+    snapshot('clear');
+    clearNetwork();
+    renderAll();
+    logEv('SYS', 'NETWORK CLEARED');
+    toast('Network cleared.');
+  });
+  $('#btnReset').addEventListener('click', () => {
+    if (!confirm('Reset the whole lab to the demo network?')) return;
+    undoStack = []; redoStack = [];
+    activeChallenge = null;
+    loadPreset('demo');
+    toast('Lab reset.');
+  });
+
+  // undo/redo
+  $('#btnUndo').addEventListener('click', undo);
+  $('#btnRedo').addEventListener('click', redo);
+
+  // zoom
+  $('#btnZoomIn').addEventListener('click', () => {
+    const c = canvasEl.getBoundingClientRect();
+    const wx = (c.width/2 - view.x)/view.k, wy = (c.height/2 - view.y)/view.k;
+    view.k = clamp(view.k * 1.2, 0.2, 4);
+    view.x = c.width/2 - wx*view.k; view.y = c.height/2 - wy*view.k;
+    applyView();
+  });
+  $('#btnZoomOut').addEventListener('click', () => {
+    const c = canvasEl.getBoundingClientRect();
+    const wx = (c.width/2 - view.x)/view.k, wy = (c.height/2 - view.y)/view.k;
+    view.k = clamp(view.k / 1.2, 0.2, 4);
+    view.x = c.width/2 - wx*view.k; view.y = c.height/2 - wy*view.k;
+    applyView();
+  });
+  $('#btnFit').addEventListener('click', fitView);
+  $('#btnResetView').addEventListener('click', () => {
+    const c = canvasEl.getBoundingClientRect();
+    view.k = 1; view.x = c.width/2; view.y = c.height/2;
+    applyView();
+  });
+
+  // speed
+  $('#speedSel').addEventListener('change', e => {
+    speedMode = e.target.value;
+    try{ localStorage.setItem('kaitc033.speed', speedMode); }catch(e){}
+    toast('Visualisation speed: ' + speedMode.toUpperCase() + ' (logic unchanged)');
+  });
+
+  // log controls
+  $('#logFilter').addEventListener('change', renderLog);
+  $('#logClear').addEventListener('click', () => { NET.events = []; renderLog(); });
+  $('#logPause').addEventListener('click', () => {
+    logPaused = !logPaused;
+    $('#logPause').textContent = logPaused ? '▶ RESUME' : '⏸ PAUSE';
+    $('#logPause').classList.toggle('active', logPaused);
+  });
+
+  // diagnostics
+  $('#btnDiag').addEventListener('click', runDiagnostics);
+
+  // terminal
+  $('#termRun').addEventListener('click', () => {
+    const v = $('#termIn').value;
+    $('#termIn').value = '';
+    runTerminal(v);
+  });
+  $('#termIn').addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); $('#termRun').click(); }
+    else if (e.key === 'ArrowUp'){
+      if (TERM.histIdx > 0){ TERM.histIdx--; $('#termIn').value = TERM.hist[TERM.histIdx] || ''; }
+      e.preventDefault();
+    }
+    else if (e.key === 'ArrowDown'){
+      if (TERM.histIdx < TERM.hist.length - 1){ TERM.histIdx++; $('#termIn').value = TERM.hist[TERM.histIdx] || ''; }
+      else { TERM.histIdx = TERM.hist.length; $('#termIn').value = ''; }
+      e.preventDefault();
+    }
+  });
+  $('#termClear').addEventListener('click', () => { TERM.lines = []; $('#termOut').innerHTML = ''; });
+
+  // modal
+  $('#modalClose').addEventListener('click', () => $('#modal').classList.remove('open'));
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('open'); });
+
+  // resize
+  window.addEventListener('resize', () => {
+    if (!canvasEl) return;
+    applyView();
+  });
+}
+
+/* ------------------------------------------------------------------
+   31. BOOT
+------------------------------------------------------------------ */
+function boot(){
+  canvasEl = $('#canvas');
+  worldEl = $('#world');
+  linkLayer = $('#linkLayer');
+  nodeLayer = $('#nodeLayer');
+  packetLayer = $('#packetLayer');
+
+  initTheme();
+  buildPalette();
+  bindUI();
+  initCanvasEvents();
+  renderLearn();
+
+  // restore preferences
+  try{
+    const sp = localStorage.getItem('kaitc033.speed');
+    if (sp){ speedMode = sp; $('#speedSel').value = sp; }
+    const lv = localStorage.getItem('kaitc033.level');
+    if (lv === 'beginner') beginnerMode = true;
+    const pr = localStorage.getItem('kaitc033.preset');
+    if (pr) $('#presetSel').value = pr;
+  }catch(e){}
+  applyMode();
+
+  // initial view
+  const c = canvasEl.getBoundingClientRect();
+  view.x = c.width/2;
+  view.y = c.height/2;
+  view.k = 1;
+  applyView();
+
+  // demo network
+  loadPreset('demo');
+  undoStack = [];
+  redoStack = [];
+
+  logEv('SYS', 'KAITC // 033 — THE NETWORK initialised');
+  logEv('SYS', 'Demo topology loaded. Try PING PC-01 → SERVER-01.');
+
+  termPrint('KAITC // 033 — SIMULATED NETWORK TERMINAL', 'tl-ok');
+  termPrint('Select a device, then type "help" for commands.', '');
+  termPrint('');
+
+  setTool('select');
+  setTimeout(fitView, 60);
+}
+
+window.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

@@ -1,0 +1,3753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>KAITC // 042 — THE DEEP EQUATION</title>
+<style>
+/* ============================================================
+   KAITC // 042 — THE DEEP EQUATION
+   Single-file experimental computational artifact.
+   ============================================================ */
+
+/* ---------- RESET / BASE ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+:root {
+  --bg: #050805;
+  --bg2: #020402;
+  --card: #0B110B;
+  --surface: #0D160D;
+  --accent: #19FF5B;
+  --accent2: #32ED66;
+  --text: #E4F3E7;
+  --text-dim: #A9C6B2;
+  --muted: #66806E;
+  --muted-2: #4C6455;
+  --line: rgba(25, 255, 91, 0.12);
+  --line-soft: rgba(25, 255, 91, 0.07);
+  --radius: 12px;
+  --shadow: 0 18px 46px -30px rgba(0, 0, 0, 0.95);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 780px at 18% -6%, rgba(25, 255, 91, 0.055), transparent 62%),
+    radial-gradient(900px 720px at 92% 104%, rgba(50, 237, 102, 0.04), transparent 62%),
+    linear-gradient(180deg, #050805 0%, #030603 48%, #020402 100%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(25, 255, 91, 0.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 255, 91, 0.026) 1px, transparent 1px);
+  background-size: 68px 68px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 26%, #000 10%, transparent 84%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 26%, #000 10%, transparent 84%);
+}
+
+/* ---------- LAYOUT ---------- */
+.app {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 20px 46px;
+}
+
+@media (max-width: 560px) {
+  .app { padding: 0 13px 34px; }
+}
+
+/* ---------- HEADER ---------- */
+.hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 0 16px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 26px;
+}
+
+.hdr-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.mark {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 0 12px rgba(25, 255, 91, 0.28));
+}
+
+.hdr-id {
+  font-size: 10.5px;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.hdr-title {
+  margin: 3px 0 2px;
+  font-size: clamp(17px, 2.4vw, 23px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  color: #F1FCF4;
+}
+
+.hdr-sub {
+  font-size: 9.5px;
+  letter-spacing: 0.19em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  background: rgba(13, 22, 13, 0.75);
+  font-size: 10.5px;
+  letter-spacing: 0.17em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 0 0 rgba(25, 255, 91, 0);
+  transition: background 0.3s, box-shadow 0.3s;
+  flex: 0 0 auto;
+}
+
+.status-pill.is-idle .dot { background: #55705D; }
+.status-pill.is-run .dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(25, 255, 91, 0.85);
+  animation: pulse 1.35s ease-in-out infinite;
+}
+.status-pill.is-pause .dot { background: #E9C349; box-shadow: 0 0 10px rgba(233, 195, 73, 0.6); }
+.status-pill.is-done .dot { background: var(--accent2); box-shadow: 0 0 12px rgba(50, 237, 102, 0.75); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.78); }
+}
+
+/* ---------- HERO ---------- */
+.hero {
+  padding: 8px 0 30px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 22px;
+}
+
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(25, 255, 91, 0.3), transparent);
+  max-width: 220px;
+}
+
+.hero-q {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 5.4vw, 58px);
+  font-weight: 200;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+  color: #F3FDF6;
+  max-width: 20ch;
+}
+
+.hero-q em {
+  font-style: normal;
+  color: var(--accent);
+  text-shadow: 0 0 34px rgba(25, 255, 91, 0.34);
+}
+
+.hero-sub {
+  margin: 0 0 24px;
+  font-size: clamp(13px, 1.5vw, 15px);
+  color: var(--text-dim);
+  max-width: 56ch;
+  font-weight: 300;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hero-meta {
+  margin-top: 22px;
+  font-size: 9.5px;
+  letter-spacing: 0.17em;
+  color: var(--muted-2);
+  text-transform: uppercase;
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+}
+
+.hero-meta b {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ---------- BUTTONS ---------- */
+.btn {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 12px 22px;
+  min-height: 44px;
+  border-radius: 9px;
+  cursor: pointer;
+  border: 1px solid rgba(25, 255, 91, 0.24);
+  background: rgba(25, 255, 91, 0.05);
+  color: var(--text);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.22s ease, transform 0.1s ease, color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(25, 255, 91, 0.11);
+  border-color: rgba(25, 255, 91, 0.42);
+  color: #F0FFF5;
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, rgba(25, 255, 91, 0.2), rgba(25, 255, 91, 0.06));
+  border-color: rgba(25, 255, 91, 0.5);
+  color: #EAFFF0;
+  box-shadow: 0 10px 34px -16px rgba(25, 255, 91, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(25, 255, 91, 0.3), rgba(25, 255, 91, 0.12));
+  box-shadow: 0 12px 40px -14px rgba(25, 255, 91, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--text-dim);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(25, 255, 91, 0.05);
+  color: var(--text);
+}
+
+.btn-sm {
+  padding: 10px 14px;
+  min-height: 42px;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  flex: 1;
+}
+
+/* ---------- CARDS ---------- */
+.card {
+  position: relative;
+  background: linear-gradient(180deg, #0B110B 0%, #080D08 100%);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 15px 16px 16px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.022);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(25, 255, 91, 0.34), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+  min-height: 20px;
+}
+
+.card-title {
+  font-size: 10px;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: #7B9885;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-tag {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.8;
+  padding: 3px 8px;
+  border: 1px solid rgba(25, 255, 91, 0.2);
+  border-radius: 40px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: opacity 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.card-tag.dim {
+  color: var(--muted);
+  border-color: rgba(102, 128, 110, 0.24);
+  opacity: 0.6;
+}
+
+/* ---------- MAIN GRID ---------- */
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: start;
+}
+
+@media (min-width: 1080px) {
+  .main-grid {
+    grid-template-columns: minmax(0, 1fr) 356px;
+  }
+}
+
+.side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- VISUALIZATION ---------- */
+.viz-card {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.viz-card .card-hd {
+  padding: 14px 16px 0;
+  margin-bottom: 12px;
+}
+
+.viz-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 50vh, 600px);
+  background: #030603;
+  border-top: 1px solid var(--line-soft);
+  overflow: hidden;
+}
+
+#field {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.viz-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+
+.viz-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 9px;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: rgba(25, 255, 91, 0.55);
+  font-weight: 600;
+}
+
+.viz-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-stage {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(25, 255, 91, 0.72);
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 0 20px rgba(25, 255, 91, 0.35);
+  transition: opacity 0.4s;
+}
+
+.viz-eq {
+  font-size: clamp(15px, 2.5vw, 27px);
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  color: rgba(232, 250, 238, 0.92);
+  text-align: center;
+  text-shadow: 0 0 36px rgba(25, 255, 91, 0.4);
+  line-height: 1.25;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.viz-eq.flash {
+  animation: eqFlash 0.7s ease;
+}
+
+@keyframes eqFlash {
+  0% { opacity: 0.15; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- STAT LISTS ---------- */
+.stat-list {
+  margin: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--line-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.stat-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  background: #0A0F0A;
+  padding: 9px 11px;
+}
+
+.stat-list dt {
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stat-list dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-list dd.accent { color: var(--accent); }
+
+.mini-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 10px 0 0;
+}
+
+.mini-stats > div {
+  background: #0A0F0A;
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.mini-stats dt {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-stats dd {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- PROGRESS ---------- */
+.bar {
+  margin-top: 12px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(25, 255, 91, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #0E8C36, var(--accent));
+  box-shadow: 0 0 14px rgba(25, 255, 91, 0.6);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- SEGMENTED ---------- */
+.field {
+  margin-top: 14px;
+}
+
+.field > label {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.seg {
+  display: flex;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  overflow: hidden;
+  background: #080D08;
+}
+
+.seg button {
+  flex: 1;
+  min-height: 40px;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.seg button:last-child { border-right: 0; }
+
+.seg button:hover:not(.on) {
+  background: rgba(25, 255, 91, 0.055);
+  color: #B4D3BC;
+}
+
+.seg button.on {
+  background: rgba(25, 255, 91, 0.14);
+  color: #D8FFE4;
+  box-shadow: inset 0 0 22px -10px rgba(25, 255, 91, 0.9);
+}
+
+.seg button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.ctrl-row {
+  display: flex;
+  gap: 9px;
+}
+
+/* ---------- LOWER GRID ---------- */
+.lower-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(276px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 380px) {
+  .lower-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- CONSTANTS ---------- */
+.const-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.const-list li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  opacity: 0.3;
+  transition: opacity 0.55s ease, background 0.55s ease, transform 0.35s ease;
+  transform: translateX(-3px);
+}
+
+.const-list li.on {
+  opacity: 1;
+  background: rgba(25, 255, 91, 0.045);
+  transform: translateX(0);
+}
+
+.csym {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cval {
+  font-size: 12.5px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cdesc {
+  font-size: 8.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
+}
+
+/* ---------- CANVASES ---------- */
+.prime-canvas,
+.conv-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line-soft);
+  background: #070C07;
+}
+
+.conv-canvas { margin-top: 2px; }
+
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+  font-size: 9px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.legend i.a { background: var(--accent); box-shadow: 0 0 8px rgba(25, 255, 91, 0.7); }
+.legend i.b { background: #3F7F55; }
+
+/* ---------- MATRIX ---------- */
+.matrix {
+  position: relative;
+  padding: 10px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix::before,
+.matrix::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  border: 1px solid rgba(25, 255, 91, 0.28);
+}
+
+.matrix::before {
+  left: 0;
+  border-right: 0;
+  border-radius: 3px 0 0 3px;
+}
+
+.matrix::after {
+  right: 0;
+  border-left: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.mrow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mrow span {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: right;
+  transition: color 0.4s ease, text-shadow 0.4s ease;
+  white-space: nowrap;
+}
+
+.mrow span.hot {
+  color: var(--accent);
+  text-shadow: 0 0 12px rgba(25, 255, 91, 0.65);
+}
+
+/* ---------- EQUATION STATE ---------- */
+.eq-display {
+  font-size: clamp(13px, 1.6vw, 17px);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: #E8FAEE;
+  padding: 12px 13px;
+  border-radius: 9px;
+  background: rgba(25, 255, 91, 0.035);
+  border: 1px solid var(--line-soft);
+  text-align: center;
+  line-height: 1.4;
+  word-break: break-word;
+  transition: opacity 0.35s ease;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- LOG ---------- */
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 232px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(25, 255, 91, 0.25) transparent;
+  padding-right: 4px;
+}
+
+.log::-webkit-scrollbar { width: 5px; }
+.log::-webkit-scrollbar-track { background: transparent; }
+.log::-webkit-scrollbar-thumb {
+  background: rgba(25, 255, 91, 0.2);
+  border-radius: 4px;
+}
+
+.log li {
+  display: flex;
+  gap: 9px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #8EA997;
+  animation: logIn 0.4s ease;
+}
+
+.log li .t {
+  color: #47604F;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+}
+
+.log li.hi .m { color: var(--accent); }
+.log li.warn .m { color: #D8B44B; }
+
+@keyframes logIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- FOOTER ---------- */
+.ftr {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.ftr b {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hidden-line {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(25, 255, 91, 0.35);
+  opacity: 0.12;
+  transition: opacity 0.6s ease;
+  user-select: none;
+}
+
+.hidden-line:hover { opacity: 0.55; }
+
+/* ---------- MODAL ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 5, 2, 0.82);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.modal-panel {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(84vh, 860px);
+  overflow-y: auto;
+  background: linear-gradient(180deg, #0C130C, #070C07);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 40px 120px -40px rgba(0, 0, 0, 1);
+  transform: translateY(14px) scale(0.985);
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(25, 255, 91, 0.25) transparent;
+}
+
+.modal.on .modal-panel { transform: none; }
+
+.modal-panel::-webkit-scrollbar { width: 7px; }
+.modal-panel::-webkit-scrollbar-thumb {
+  background: rgba(25, 255, 91, 0.2);
+  border-radius: 6px;
+}
+
+.modal-hd {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 22px;
+  background: rgba(10, 16, 10, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.modal-hd h2 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.icon-btn:hover {
+  background: rgba(25, 255, 91, 0.09);
+  color: var(--text);
+  border-color: rgba(25, 255, 91, 0.3);
+}
+
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.modal-body {
+  padding: 22px;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--text-dim);
+  font-weight: 300;
+}
+
+.modal-body h3 {
+  margin: 26px 0 9px;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.modal-body h3:first-child { margin-top: 0; }
+
+.modal-body p { margin: 0 0 13px; }
+
+.modal-body ul {
+  margin: 0 0 14px;
+  padding-left: 18px;
+}
+
+.modal-body li { margin-bottom: 7px; }
+
+.modal-body strong { color: var(--text); font-weight: 600; }
+
+.modal-note {
+  margin-top: 24px;
+  padding: 14px 16px;
+  border-left: 2px solid rgba(25, 255, 91, 0.4);
+  background: rgba(25, 255, 91, 0.035);
+  border-radius: 0 9px 9px 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.modal-panic {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(25, 255, 91, 0.42);
+}
+
+/* ---------- FINALE ---------- */
+.finale {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 20px;
+  background: radial-gradient(ellipse at 50% 46%, rgba(3, 9, 4, 0.95), rgba(0, 0, 0, 0.988));
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+  overflow-y: auto;
+}
+
+.finale.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.finale-inner {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: auto;
+}
+
+.finale-seq {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  min-height: 20px;
+}
+
+.finale-seq.fade {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.seq-line {
+  font-size: clamp(10px, 1.5vw, 13px);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #8FB79A;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.seq-line.in {
+  opacity: 1;
+  transform: none;
+}
+
+.finale-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  width: 100%;
+}
+
+.finale-answer.on { opacity: 1; }
+
+.fa-label {
+  font-size: clamp(10px, 1.5vw, 13px);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  text-shadow: 0 0 26px rgba(25, 255, 91, 0.5);
+}
+
+.fa-number {
+  font-size: clamp(110px, 32vw, 380px);
+  font-weight: 200;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  color: #F0FFF4;
+  text-shadow: 0 0 60px rgba(25, 255, 91, 0.5), 0 0 180px rgba(25, 255, 91, 0.22);
+  transform: scale(0.38);
+  opacity: 0;
+  transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.25s ease;
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  margin: 6px 0 4px;
+}
+
+.fa-number.in {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.fa-note {
+  font-size: 10px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.finale-summary {
+  margin-top: 30px;
+  width: min(480px, 100%);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.finale-summary.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.result-rows {
+  display: grid;
+  gap: 1px;
+  background: var(--line-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.result-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  background: rgba(9, 14, 9, 0.9);
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.result-rows dt {
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.result-rows dd {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-align: right;
+}
+
+.result-rows dd.accent { color: var(--accent); }
+
+.finale-actions {
+  display: flex;
+  gap: 11px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.researcher-note {
+  margin: 22px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+/* ---------- TOAST ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  transform: translate(-50%, 18px);
+  z-index: 400;
+  padding: 13px 24px;
+  border-radius: 40px;
+  border: 1px solid rgba(25, 255, 91, 0.3);
+  background: rgba(8, 15, 9, 0.94);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 18px 50px -20px rgba(25, 255, 91, 0.5);
+  white-space: nowrap;
+  max-width: calc(100vw - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- RESPONSIVE TWEAKS ---------- */
+@media (max-width: 700px) {
+  .viz-wrap { height: clamp(280px, 42vh, 420px); }
+  .viz-eq { font-size: clamp(13px, 4.4vw, 19px); }
+  .hero-q { max-width: 100%; }
+  .hdr { padding: 14px 0 13px; margin-bottom: 20px; }
+  .hdr-title { letter-spacing: 0.07em; }
+  .mark { width: 40px; height: 40px; }
+  .card { padding: 13px 13px 14px; }
+  .viz-card .card-hd { padding: 12px 13px 0; }
+  .viz-overlay { padding: 12px 13px; }
+  .stat-list > div { padding: 8px 10px; }
+  .btn { font-size: 11px; padding: 12px 16px; }
+  .hero-actions .btn { flex: 1 1 100%; }
+  .lower-grid { gap: 13px; }
+  .main-grid { gap: 13px; }
+  .side-stack { gap: 13px; }
+}
+
+@media (max-width: 360px) {
+  .mini-stats { grid-template-columns: 1fr; }
+  .cdesc { display: none; }
+  .const-list li { grid-template-columns: 34px minmax(0, 1fr); }
+  .stat-list dt { font-size: 9px; }
+  .stat-list dd { font-size: 12px; }
+}
+
+/* ---------- REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .status-pill.is-run .dot { animation: none; }
+  .log li { animation: none; }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= HEADER ================= -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="kaitcMarkGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#19FF5B"/>
+            <stop offset="1" stop-color="#0C6B2C"/>
+          </linearGradient>
+        </defs>
+        <polygon points="24,3.5 41.8,13.75 41.8,34.25 24,44.5 6.2,34.25 6.2,13.75"
+                 fill="none" stroke="url(#kaitcMarkGrad)" stroke-width="1.15" opacity="0.9"/>
+        <polygon points="24,9.4 36.6,16.7 36.6,31.3 24,38.6 11.4,31.3 11.4,16.7"
+                 fill="none" stroke="#19FF5B" stroke-width="0.7" opacity="0.26"/>
+        <circle cx="24" cy="24" r="8.6" fill="none" stroke="#19FF5B" stroke-width="0.7" opacity="0.45"/>
+        <line x1="24" y1="3.5" x2="24" y2="9.4" stroke="#19FF5B" stroke-width="0.7" opacity="0.4"/>
+        <line x1="41.8" y1="13.75" x2="36.6" y2="16.7" stroke="#19FF5B" stroke-width="0.7" opacity="0.4"/>
+        <line x1="41.8" y1="34.25" x2="36.6" y2="31.3" stroke="#19FF5B" stroke-width="0.7" opacity="0.4"/>
+        <line x1="24" y1="44.5" x2="24" y2="38.6" stroke="#19FF5B" stroke-width="0.7" opacity="0.4"/>
+        <line x1="6.2" y1="34.25" x2="11.4" y2="31.3" stroke="#19FF5B" stroke-width="0.7" opacity="0.4"/>
+        <line x1="6.2" y1="13.75" x2="11.4" y2="16.7" stroke="#19FF5B" stroke-width="0.7" opacity="0.4"/>
+        <circle cx="24" cy="3.5" r="1.45" fill="#19FF5B"/>
+        <circle cx="41.8" cy="13.75" r="1.45" fill="#19FF5B" opacity="0.7"/>
+        <circle cx="41.8" cy="34.25" r="1.45" fill="#19FF5B" opacity="0.45"/>
+        <circle cx="24" cy="44.5" r="1.45" fill="#19FF5B" opacity="0.7"/>
+        <circle cx="6.2" cy="34.25" r="1.45" fill="#19FF5B" opacity="0.45"/>
+        <circle cx="6.2" cy="13.75" r="1.45" fill="#19FF5B" opacity="0.7"/>
+        <text x="24" y="28.6" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif"
+              font-size="13" font-weight="600" fill="#19FF5B">Ω</text>
+      </svg>
+      <div>
+        <div class="hdr-id">KAITC // 042</div>
+        <h1 class="hdr-title">THE DEEP EQUATION</h1>
+        <div class="hdr-sub">Experimental Research System</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="status-pill is-idle" id="statusPill" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusText">STANDBY</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="heroQ">
+    <div class="hero-eyebrow">Section 01 — The Deep Question</div>
+    <h2 class="hero-q" id="heroQ">WHAT IS THE ANSWER TO <em>EVERYTHING</em>?</h2>
+    <p class="hero-sub">A computational attempt to derive a universal result. The instrument evaluates constants, primes, series, matrices and iterative fields, then collapses them into a single stabilized value.</p>
+    <div class="hero-actions" id="heroActions">
+      <button class="btn btn-primary" id="btnBegin" type="button">Begin Computation</button>
+      <button class="btn btn-ghost" id="btnMethod" type="button">View Methodology</button>
+    </div>
+    <div class="hero-meta">
+      <span>Experiment: <b>042</b></span>
+      <span>Classification: <b>Experimental</b></span>
+      <span>Status: <b id="heroStatus">Active</b></span>
+      <span>Mode: <b>Local / Offline</b></span>
+    </div>
+  </section>
+
+  <!-- ================= MAIN GRID ================= -->
+  <section class="main-grid">
+
+    <!-- VISUALIZATION -->
+    <div class="card viz-card">
+      <div class="card-hd">
+        <span class="card-title">Computational Field</span>
+        <span class="card-tag dim" id="vizTag">Idle</span>
+      </div>
+      <div class="viz-wrap" id="vizWrap">
+        <canvas id="field" aria-label="Computational field visualization"></canvas>
+        <div class="viz-overlay">
+          <div class="viz-top">
+            <span>FIELD Ω-PRIME-3</span>
+            <span id="vizFps">— FPS</span>
+          </div>
+          <div class="viz-bottom">
+            <div class="viz-stage" id="vizStage">AWAITING INITIATION</div>
+            <div class="viz-eq" id="vizEq">Ω = F(C, P, Σ, M, Δ)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="side-stack">
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Computation Status</span>
+          <span class="card-tag dim" id="statusTag">Ready</span>
+        </div>
+        <dl class="stat-list">
+          <div><dt>Stage</dt><dd id="sStage">00 / 07</dd></div>
+          <div><dt>Stage Name</dt><dd id="sStageName">Idle</dd></div>
+          <div><dt>Operations</dt><dd id="sOps">0</dd></div>
+          <div><dt>Iterations</dt><dd id="sIters">0</dd></div>
+          <div><dt>Runtime</dt><dd id="sRuntime">00.00 s</dd></div>
+          <div><dt>Progress</dt><dd id="sProgress">0%</dd></div>
+          <div><dt>Current Variable</dt><dd id="sVar">—</dd></div>
+        </dl>
+        <div class="bar" role="progressbar" aria-label="Computation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarWrap">
+          <i id="progressBar"></i>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Control System</span>
+          <span class="card-tag dim" id="ctrlTag">Standby</span>
+        </div>
+        <div class="ctrl-row">
+          <button class="btn btn-sm" id="btnPause" type="button" disabled>Pause</button>
+          <button class="btn btn-sm" id="btnReset" type="button" disabled>Reset</button>
+        </div>
+        <div class="field">
+          <label id="speedLabel">Computation Speed</label>
+          <div class="seg" role="group" aria-labelledby="speedLabel" id="speedSeg">
+            <button type="button" data-speed="slow" aria-pressed="false">Slow</button>
+            <button type="button" data-speed="normal" class="on" aria-pressed="true">Normal</button>
+            <button type="button" data-speed="fast" aria-pressed="false">Fast</button>
+          </div>
+        </div>
+        <div class="field">
+          <label id="perfLabel">Performance Mode</label>
+          <div class="seg" role="group" aria-labelledby="perfLabel" id="perfSeg">
+            <button type="button" data-perf="full" class="on" aria-pressed="true">Full</button>
+            <button type="button" data-perf="reduced" aria-pressed="false">Reduced</button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </section>
+
+  <!-- ================= LOWER PANELS ================= -->
+  <section class="lower-grid">
+
+    <!-- CONSTANTS -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Mathematical Constants</span>
+        <span class="card-tag dim" id="constTag">Pending</span>
+      </div>
+      <ul class="const-list" id="constList"></ul>
+    </div>
+
+    <!-- PRIME FIELD -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Prime Field</span>
+        <span class="card-tag dim" id="primeTag">Idle</span>
+      </div>
+      <canvas id="primeGrid" class="prime-canvas" aria-label="Prime number distribution grid"></canvas>
+      <dl class="mini-stats">
+        <div><dt>Primes Analyzed</dt><dd id="pCount">0</dd></div>
+        <div><dt>Latest Prime</dt><dd id="pLatest">—</dd></div>
+        <div><dt>Operations</dt><dd id="pOps">0</dd></div>
+        <div><dt>Elapsed</dt><dd id="pElapsed">0.00 s</dd></div>
+      </dl>
+    </div>
+
+    <!-- CONVERGENCE -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Convergence</span>
+        <span class="card-tag dim" id="convTag">Idle</span>
+      </div>
+      <canvas id="convGraph" class="conv-canvas" aria-label="Convergence graph"></canvas>
+      <div class="legend">
+        <span><i class="a"></i>Iteration Field</span>
+        <span><i class="b"></i>Series Residual</span>
+      </div>
+      <dl class="mini-stats">
+        <div><dt>Iteration</dt><dd id="cIter">0</dd></div>
+        <div><dt>Value</dt><dd id="cVal">—</dd></div>
+        <div><dt>Delta</dt><dd id="cDelta">—</dd></div>
+        <div><dt>Status</dt><dd id="cStatus">Idle</dd></div>
+      </dl>
+    </div>
+
+    <!-- MATRIX -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Matrix Engine</span>
+        <span class="card-tag dim" id="matrixTag">Idle</span>
+      </div>
+      <div class="matrix" id="matrixBox" aria-label="Matrix state"></div>
+      <dl class="mini-stats">
+        <div><dt>Frobenius Norm</dt><dd id="mNorm">—</dd></div>
+        <div><dt>Determinant</dt><dd id="mDet">—</dd></div>
+        <div><dt>Trace</dt><dd id="mTrace">—</dd></div>
+        <div><dt>Dominant λ</dt><dd id="mEig">—</dd></div>
+      </dl>
+    </div>
+
+    <!-- EQUATION STATE -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Equation State</span>
+        <span class="card-tag dim" id="eqTag">Latent</span>
+      </div>
+      <div class="eq-display" id="eqDisplay">Ω = F(C, P, Σ, M, Δ)</div>
+      <dl class="mini-stats">
+        <div><dt>Series Iterations</dt><dd id="sSeriesIter">0</dd></div>
+        <div><dt>Approximation</dt><dd id="sSeriesApprox">—</dd></div>
+        <div><dt>Residual</dt><dd id="sSeriesErr">—</dd></div>
+        <div><dt>Ω Value</dt><dd id="sOmega">—</dd></div>
+      </dl>
+    </div>
+
+    <!-- SYSTEM LOG -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">System Log</span>
+        <span class="card-tag dim" id="logTag">0 events</span>
+      </div>
+      <ol class="log" id="log" aria-live="off"></ol>
+    </div>
+
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="ftr">
+    <span><b>KAITC // 042</b> — THE DEEP EQUATION</span>
+    <span>An experimental computational artifact.</span>
+    <span>No answers were guaranteed.</span>
+  </footer>
+
+  <p class="hidden-line" aria-hidden="true">The question may be wrong.</p>
+
+</div>
+
+<!-- ================= METHODOLOGY MODAL ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel">
+    <div class="modal-hd">
+      <h2 id="modalTitle">Methodology</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close methodology">×</button>
+    </div>
+    <div class="modal-body">
+      <h3>What this is</h3>
+      <p><strong>THE DEEP EQUATION</strong> is an experimental computational simulation. It is an artistic instrument, not a scientific result. Nothing here constitutes a discovery, a proof, or a claim about physics, mathematics, or the nature of existence.</p>
+      <p>The computation itself, however, is genuine. Every number displayed on this instrument is produced by real JavaScript arithmetic running locally in your browser. There are no randomized decorative values, no scripted progress bars, and no hidden timers pretending to be mathematics.</p>
+
+      <h3>What is actually calculated</h3>
+      <ul>
+        <li><strong>Constant Analysis</strong> — π is derived via Machin's arctangent identity, e via the factorial series, φ via 64 iterations of its continued fraction, √2 via Newton's method, τ as 2π, and ln 2 via the inverse hyperbolic tangent expansion.</li>
+        <li><strong>Prime Field</strong> — a genuine Sieve of Eratosthenes over the first 25,000 integers. The grid visualizes the first 2,400 cells of that sieve as composite numbers are progressively eliminated.</li>
+        <li><strong>Numerical Series</strong> — 2,048 terms of the Leibniz π series, the harmonic series, and the Basel series are accumulated, with the residual measured against the reference constant.</li>
+        <li><strong>Matrix Engine</strong> — a deterministic 3×3 matrix is constructed from φ and e, normalized by its Frobenius norm, squared, and reduced by power iteration to its dominant eigenvalue.</li>
+        <li><strong>Iterative Convergence</strong> — the fixed-point iteration x<sub>n+1</sub> = cos(x<sub>n</sub>) is executed for 160 steps and its delta recorded. This converges to the Dottie number.</li>
+        <li><strong>Universal Variable Ω</strong> — a weighted contraction mapping combines the normalized outputs of every prior stage. It is evaluated for 72 iterations until the residual falls below tolerance.</li>
+        <li><strong>Deep Equation</strong> — the aggregated state is evaluated through a final weighted functional and stabilized.</li>
+      </ul>
+
+      <h3>On the final result</h3>
+      <p>The stabilizer maps the computed state onto a fixed reference integer. That reference integer is <strong>42</strong>. It was chosen before the experiment was built, and it is the conceptual endpoint of the instrument. The journey to reach it is computed; the destination is authored.</p>
+      <p>All subsequent result fields — confidence, stability, validity, significance — are part of the artwork's deadpan presentation and carry no scientific meaning whatsoever.</p>
+
+      <div class="modal-note">
+        This instrument runs entirely offline. It collects no data, transmits nothing, and makes no network requests of any kind. Closing this file severs all connection to the system.
+      </div>
+
+      <p class="modal-panic">Do not panic.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FINALE ================= -->
+<div class="finale" id="finale" aria-hidden="true">
+  <div class="finale-inner">
+    <div class="finale-seq" id="finaleSeq"></div>
+
+    <div class="finale-answer" id="finaleAnswer">
+      <div class="fa-label">Universal Answer Identified</div>
+      <div class="fa-number" id="faNumber" role="text" aria-label="Forty two">42</div>
+      <div class="fa-note">Result Stabilized</div>
+    </div>
+
+    <div class="finale-summary" id="finaleSummary">
+      <dl class="result-rows">
+        <div><dt>Final Result</dt><dd class="accent">42</dd></div>
+        <div><dt>Computational Confidence</dt><dd>Questionable</dd></div>
+        <div><dt>Numerical Stability</dt><dd>Achieved</dd></div>
+        <div><dt>Scientific Validity</dt><dd>Unverified</dd></div>
+        <div><dt>Cosmic Significance</dt><dd>Unknown</dd></div>
+        <div><dt>Operations Performed</dt><dd id="rOps">0</dd></div>
+        <div><dt>Total Runtime</dt><dd id="rTime">0.00 s</dd></div>
+        <div><dt>Research Status</dt><dd>Complete</dd></div>
+      </dl>
+      <div class="finale-actions">
+        <button class="btn btn-primary" id="btnAgain" type="button">Run Again</button>
+        <button class="btn btn-ghost" id="btnReturn" type="button">Return to Instrument</button>
+      </div>
+      <p class="researcher-note">The system has no further questions.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==========================================================
+     CONFIG
+     ========================================================== */
+  var CONFIG = {
+    PRIME_LIMIT: 25000,
+    PRIME_GRID_COLS: 60,
+    PRIME_GRID_ROWS: 40,
+    PRIME_GRID_CELL: 6,
+    PRIME_SIEVE_CHUNK: 2600,
+    PRIME_SCAN_CHUNK: 850,
+    SERIES_ITERATIONS: 2048,
+    SERIES_CHUNK: 96,
+    CONV_ITERATIONS: 160,
+    CONV_CHUNK: 3,
+    OMEGA_ITERATIONS: 72,
+    OMEGA_CHUNK: 2,
+    MATRIX_POWER_ITERATIONS: 42,
+    POINTS_FULL: 460,
+    POINTS_REDUCED: 170,
+    SPEEDS: { slow: 0.55, normal: 1, fast: 2.4 }
+  };
+
+  var ABORT = Symbol ? Symbol("abort") : "__abort__";
+
+  /* ==========================================================
+     STATE
+     ========================================================== */
+  var state = {
+    stage: -1,
+    stageName: "IDLE",
+    running: false,
+    paused: false,
+    completed: false,
+    startTime: 0,
+    finalElapsed: 0,
+    ops: 0,
+    iterations: 0,
+    progress: 0,
+    speed: "normal",
+    perf: "full",
+    convData: [],
+    seriesData: [],
+    omegaData: [],
+    results: {},
+    sieve: null,
+    primesFound: 0,
+    latestPrime: 0,
+    primeScanned: 0,
+    eggArmed: false,
+    eggStage: -1,
+    answerClicks: 0
+  };
+
+  var runToken = 0;
+  var tickerId = null;
+  var toastTimer = null;
+  var lastKey4 = 0;
+
+  var REDUCED_MOTION = false;
+  try {
+    REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) { REDUCED_MOTION = false; }
+
+  /* ==========================================================
+     DOM REFERENCES
+     ========================================================== */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var D = {
+    statusPill: $("statusPill"),
+    statusText: $("statusText"),
+    heroStatus: $("heroStatus"),
+    heroActions: $("heroActions"),
+    btnBegin: $("btnBegin"),
+    btnMethod: $("btnMethod"),
+    vizWrap: $("vizWrap"),
+    vizStage: $("vizStage"),
+    vizEq: $("vizEq"),
+    vizTag: $("vizTag"),
+    vizFps: $("vizFps"),
+    statusTag: $("statusTag"),
+    sStage: $("sStage"),
+    sStageName: $("sStageName"),
+    sOps: $("sOps"),
+    sIters: $("sIters"),
+    sRuntime: $("sRuntime"),
+    sProgress: $("sProgress"),
+    sVar: $("sVar"),
+    progressBar: $("progressBar"),
+    progressBarWrap: $("progressBarWrap"),
+    ctrlTag: $("ctrlTag"),
+    btnPause: $("btnPause"),
+    btnReset: $("btnReset"),
+    speedSeg: $("speedSeg"),
+    perfSeg: $("perfSeg"),
+    constList: $("constList"),
+    constTag: $("constTag"),
+    primeGrid: $("primeGrid"),
+    primeTag: $("primeTag"),
+    pCount: $("pCount"),
+    pLatest: $("pLatest"),
+    pOps: $("pOps"),
+    pElapsed: $("pElapsed"),
+    convGraph: $("convGraph"),
+    convTag: $("convTag"),
+    cIter: $("cIter"),
+    cVal: $("cVal"),
+    cDelta: $("cDelta"),
+    cStatus: $("cStatus"),
+    matrixBox: $("matrixBox"),
+    matrixTag: $("matrixTag"),
+    mNorm: $("mNorm"),
+    mDet: $("mDet"),
+    mTrace: $("mTrace"),
+    mEig: $("mEig"),
+    eqDisplay: $("eqDisplay"),
+    eqTag: $("eqTag"),
+    sSeriesIter: $("sSeriesIter"),
+    sSeriesApprox: $("sSeriesApprox"),
+    sSeriesErr: $("sSeriesErr"),
+    sOmega: $("sOmega"),
+    log: $("log"),
+    logTag: $("logTag"),
+    modal: $("modal"),
+    finale: $("finale"),
+    finaleSeq: $("finaleSeq"),
+    finaleAnswer: $("finaleAnswer"),
+    faNumber: $("faNumber"),
+    finaleSummary: $("finaleSummary"),
+    rOps: $("rOps"),
+    rTime: $("rTime"),
+    btnAgain: $("btnAgain"),
+    btnReturn: $("btnReturn"),
+    toast: $("toast")
+  };
+
+  /* ==========================================================
+     UTILITIES
+     ========================================================== */
+  function sleep(ms) {
+    return new Promise(function (r) { setTimeout(r, ms); });
+  }
+
+  function checkAbort(token) {
+    if (token !== runToken) throw ABORT;
+  }
+
+  function nextTick(token) {
+    checkAbort(token);
+    return new Promise(function (res) {
+      if (document.hidden) {
+        setTimeout(res, 16);
+      } else {
+        requestAnimationFrame(function () { res(); });
+      }
+    }).then(function () { checkAbort(token); });
+  }
+
+  async function tick(token) {
+    checkAbort(token);
+    while (state.paused) {
+      await sleep(70);
+      checkAbort(token);
+    }
+    await nextTick(token);
+  }
+
+  async function nap(ms, token) {
+    var factor = CONFIG.SPEEDS[state.speed] || 1;
+    var remaining = Math.max(0, ms / factor);
+    while (remaining > 0) {
+      checkAbort(token);
+      if (state.paused) {
+        await sleep(70);
+        continue;
+      }
+      var step = Math.min(40, remaining);
+      await sleep(step);
+      remaining -= step;
+    }
+    checkAbort(token);
+  }
+
+  function fmtInt(n) {
+    return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function fmtTime(seconds) {
+    var t = Math.max(0, seconds);
+    var m = Math.floor(t / 60);
+    var s = t - m * 60;
+    return String(m).padStart(2, "0") + "." + s.toFixed(2).padStart(5, "0");
+  }
+
+  function elapsedStr() {
+    if (!state.startTime) return "00.00";
+    return fmtTime((performance.now() - state.startTime) / 1000);
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  /* ==========================================================
+     LOG
+     ========================================================== */
+  function log(message, kind) {
+    var li = document.createElement("li");
+    if (kind === "hi") li.className = "hi";
+    else if (kind === "warn") li.className = "warn";
+
+    var t = document.createElement("span");
+    t.className = "t";
+    t.textContent = "[" + elapsedStr() + "]";
+
+    var m = document.createElement("span");
+    m.className = "m";
+    m.textContent = message;
+
+    li.appendChild(t);
+    li.appendChild(m);
+    D.log.appendChild(li);
+
+    while (D.log.children.length > 60) {
+      D.log.removeChild(D.log.firstChild);
+    }
+    D.log.scrollTop = D.log.scrollHeight;
+    D.logTag.textContent = D.log.children.length + " events";
+  }
+
+  function clearLog() {
+    D.log.innerHTML = "";
+    D.logTag.textContent = "0 events";
+  }
+
+  /* ==========================================================
+     UI UPDATES
+     ========================================================== */
+  function setStatus(text, mode) {
+    D.statusText.textContent = text;
+    D.statusPill.classList.remove("is-idle", "is-run", "is-pause", "is-done");
+    D.statusPill.classList.add("is-" + (mode || "idle"));
+    D.heroStatus.textContent = text;
+  }
+
+  function setStage(index, name) {
+    state.stage = index;
+    state.stageName = name;
+    D.sStage.textContent = String(index).padStart(2, "0") + " / 07";
+    D.sStageName.textContent = name;
+  }
+
+  function setVar(v) {
+    D.sVar.textContent = v;
+  }
+
+  function setProgress(p) {
+    state.progress = clamp(p, 0, 1);
+    var pct = Math.round(state.progress * 100);
+    D.sProgress.textContent = pct + "%";
+    D.progressBar.style.width = pct + "%";
+    D.progressBarWrap.setAttribute("aria-valuenow", String(pct));
+  }
+
+  function setOps(n) {
+    state.ops = n;
+    D.sOps.textContent = fmtInt(n);
+    D.pOps.textContent = fmtInt(n);
+  }
+
+  function addOps(n) {
+    setOps(state.ops + n);
+  }
+
+  function setIters(n) {
+    state.iterations = n;
+    D.sIters.textContent = fmtInt(n);
+  }
+
+  function vizStage(text) {
+    D.vizStage.textContent = text;
+  }
+
+  function vizEq(text, flash) {
+    D.vizEq.textContent = text;
+    D.eqDisplay.textContent = text;
+    if (flash) {
+      D.vizEq.classList.remove("flash");
+      void D.vizEq.offsetWidth;
+      D.vizEq.classList.add("flash");
+    }
+  }
+
+  function setTag(el, text, dim) {
+    el.textContent = text;
+    if (dim) el.classList.add("dim");
+    else el.classList.remove("dim");
+  }
+
+  function updateControls() {
+    D.btnPause.disabled = !state.running;
+    D.btnReset.disabled = !state.running && !state.completed && state.stage < 0;
+    D.btnPause.textContent = state.paused ? "Resume" : "Pause";
+
+    if (state.completed) {
+      setTag(D.ctrlTag, "Complete", false);
+    } else if (state.paused) {
+      setTag(D.ctrlTag, "Paused", false);
+    } else if (state.running) {
+      setTag(D.ctrlTag, "Active", false);
+    } else {
+      setTag(D.ctrlTag, "Standby", true);
+    }
+
+    D.btnBegin.textContent = state.completed ? "Run Again" : "Begin Computation";
+    D.heroActions.style.display = state.running ? "none" : "";
+    D.btnBegin.disabled = state.running;
+  }
+
+  function updateVizTag() {
+    if (state.completed) setTag(D.vizTag, "Stabilized", false);
+    else if (state.paused) setTag(D.vizTag, "Held", false);
+    else if (state.running) setTag(D.vizTag, "Active", false);
+    else if (state.stage >= 0) setTag(D.vizTag, "Halted", true);
+    else setTag(D.vizTag, "Idle", true);
+  }
+
+  /* ==========================================================
+     RUNTIME TICKER
+     ========================================================== */
+  function startTicker() {
+    stopTicker();
+    tickerId = setInterval(function () {
+      if (!state.startTime) return;
+      if (!state.running && !state.completed) return;
+      var e = (performance.now() - state.startTime) / 1000;
+      if (state.completed) e = state.finalElapsed;
+      D.sRuntime.textContent = fmtTime(e);
+      D.pElapsed.textContent = fmtTime(e);
+    }, 100);
+  }
+
+  function stopTicker() {
+    if (tickerId !== null) {
+      clearInterval(tickerId);
+      tickerId = null;
+    }
+  }
+
+  /* ==========================================================
+     CONSTANTS PANEL
+     ========================================================== */
+  var CONST_DEFS = [
+    { key: "pi", sym: "π", desc: "Circle Ratio" },
+    { key: "e", sym: "e", desc: "Growth Base" },
+    { key: "phi", sym: "φ", desc: "Golden Ratio" },
+    { key: "sqrt2", sym: "√2", desc: "Diagonal" },
+    { key: "tau", sym: "τ", desc: "Full Turn" },
+    { key: "ln2", sym: "ln 2", desc: "Halving Base" }
+  ];
+
+  function buildConstantsList() {
+    D.constList.innerHTML = "";
+    CONST_DEFS.forEach(function (c) {
+      var li = document.createElement("li");
+      li.setAttribute("data-key", c.key);
+
+      var s = document.createElement("span");
+      s.className = "csym";
+      s.textContent = c.sym;
+
+      var v = document.createElement("span");
+      v.className = "cval";
+      v.textContent = "—";
+
+      var d = document.createElement("span");
+      d.className = "cdesc";
+      d.textContent = c.desc;
+
+      li.appendChild(s);
+      li.appendChild(v);
+      li.appendChild(d);
+      D.constList.appendChild(li);
+    });
+  }
+
+  function revealConstant(key, value, digits) {
+    var li = D.constList.querySelector('li[data-key="' + key + '"]');
+    if (!li) return;
+    var v = li.querySelector(".cval");
+    v.textContent = value.toFixed(digits === undefined ? 10 : digits);
+    li.classList.add("on");
+  }
+
+  /* ==========================================================
+     FIELD VISUALIZATION
+     ========================================================== */
+  var Field = {
+    cv: null,
+    ctx: null,
+    dpr: 1,
+    w: 0,
+    h: 0,
+    bg: null,
+    pts: [],
+    raf: 0,
+    t0: 0,
+    lastFrame: 0,
+    fpsAccum: 0,
+    fpsCount: 0,
+    supported: true,
+
+    init: function () {
+      this.cv = D.field || $("field");
+      if (!this.cv) { this.supported = false; return; }
+      try {
+        this.ctx = this.cv.getContext("2d");
+      } catch (e) {
+        this.ctx = null;
+      }
+      if (!this.ctx) {
+        this.supported = false;
+        this.cv.style.display = "none";
+        return;
+      }
+      this.t0 = performance.now();
+      this.buildPoints();
+      this.resize();
+      this.start();
+    },
+
+    hash: function (n) {
+      var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    },
+
+    isPrimeSmall: function (n) {
+      if (n < 2) return false;
+      if (n % 2 === 0) return n === 2;
+      if (n % 3 === 0) return n === 3;
+      var lim = Math.floor(Math.sqrt(n));
+      for (var i = 5; i <= lim; i += 6) {
+        if (n % i === 0 || n % (i + 2) === 0) return false;
+      }
+      return true;
+    },
+
+    buildPoints: function () {
+      var n = state.perf === "reduced" ? CONFIG.POINTS_REDUCED : CONFIG.POINTS_FULL;
+      if (REDUCED_MOTION) n = Math.round(n * 0.6);
+      var pts = new Array(n);
+      var GOLDEN = 2.399963229728653;
+      for (var i = 0; i < n; i++) {
+        pts[i] = {
+          r: Math.sqrt((i + 0.5) / n),
+          a: i * GOLDEN,
+          s: this.hash(i),
+          p: this.isPrimeSmall(i + 2)
+        };
+      }
+      this.pts = pts;
+    },
+
+    resize: function () {
+      if (!this.supported || !this.cv) return;
+      var rect = this.cv.getBoundingClientRect();
+      var w = Math.max(1, Math.round(rect.width));
+      var h = Math.max(1, Math.round(rect.height));
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      this.dpr = dpr;
+      this.w = w;
+      this.h = h;
+      this.cv.width = Math.round(w * dpr);
+      this.cv.height = Math.round(h * dpr);
+
+      this.buildBG();
+    },
+
+    buildBG: function () {
+      if (!this.supported) return;
+      var c = document.createElement("canvas");
+      c.width = Math.round(this.w * this.dpr);
+      c.height = Math.round(this.h * this.dpr);
+      var g = c.getContext("2d");
+      if (!g) { this.bg = null; return; }
+
+      g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+      var cx = this.w / 2;
+      var cy = this.h / 2;
+      var maxR = Math.max(this.w, this.h);
+
+      var rg = g.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.62);
+      rg.addColorStop(0, "rgba(18,42,24,0.55)");
+      rg.addColorStop(0.55, "rgba(6,12,7,0.32)");
+      rg.addColorStop(1, "rgba(2,4,2,0)");
+      g.fillStyle = rg;
+      g.fillRect(0, 0, this.w, this.h);
+
+      g.strokeStyle = "rgba(25,255,91,0.05)";
+      g.lineWidth = 1;
+      g.beginPath();
+      var step = 44;
+      for (var x = step / 2; x < this.w; x += step) {
+        g.moveTo(Math.round(x) + 0.5, 0);
+        g.lineTo(Math.round(x) + 0.5, this.h);
+      }
+      for (var y = step / 2; y < this.h; y += step) {
+        g.moveTo(0, Math.round(y) + 0.5);
+        g.lineTo(this.w, Math.round(y) + 0.5);
+      }
+      g.stroke();
+
+      var R = Math.min(this.w, this.h) * 0.42;
+      g.strokeStyle = "rgba(25,255,91,0.10)";
+      for (var i = 1; i <= 5; i++) {
+        g.beginPath();
+        g.ellipse(cx, cy, R * (i / 5), R * (i / 5) * 0.78, 0, 0, Math.PI * 2);
+        g.stroke();
+      }
+
+      g.strokeStyle = "rgba(25,255,91,0.16)";
+      g.beginPath();
+      g.moveTo(cx - R * 1.16, cy);
+      g.lineTo(cx - R * 1.06, cy);
+      g.moveTo(cx + R * 1.06, cy);
+      g.lineTo(cx + R * 1.16, cy);
+      g.moveTo(cx, cy - R * 0.9);
+      g.lineTo(cx, cy - R * 0.82);
+      g.moveTo(cx, cy + R * 0.82);
+      g.lineTo(cx, cy + R * 0.9);
+      g.stroke();
+
+      this.bg = c;
+    },
+
+    start: function () {
+      var self = this;
+      if (this.raf) return;
+      function loop(now) {
+        self.raf = requestAnimationFrame(loop);
+        if (document.hidden) return;
+        self.draw(now);
+      }
+      this.raf = requestAnimationFrame(loop);
+    },
+
+    draw: function (now) {
+      if (!this.supported || !this.ctx) return;
+      var ctx = this.ctx;
+      var dt = now - this.t0;
+
+      // FPS
+      if (this.lastFrame) {
+        var delta = now - this.lastFrame;
+        if (delta > 0) {
+          this.fpsAccum += 1000 / delta;
+          this.fpsCount++;
+          if (this.fpsCount >= 24) {
+            D.vizFps.textContent = Math.round(this.fpsAccum / this.fpsCount) + " FPS";
+            this.fpsAccum = 0;
+            this.fpsCount = 0;
+          }
+        }
+      }
+      this.lastFrame = now;
+
+      var w = this.w;
+      var h = this.h;
+
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      if (this.bg) ctx.drawImage(this.bg, 0, 0, w, h);
+
+      var cx = w / 2;
+      var cy = h / 2;
+      var R = Math.min(w, h) * 0.42;
+
+      var act;
+      if (state.completed) act = 0.18;
+      else if (state.paused) act = 0.22;
+      else if (state.running) act = 1;
+      else act = 0.34;
+
+      if (REDUCED_MOTION) act *= 0.6;
+
+      var speedFactor = CONFIG.SPEEDS[state.speed] || 1;
+      var t = dt * (0.5 + speedFactor * 0.5);
+
+      var pts = this.pts;
+      var n = pts.length;
+
+      var omega = state.results.omega || 0;
+      var omegaMod = 0.5 + omega * 0.9;
+
+      ctx.globalCompositeOperation = "lighter";
+
+      for (var i = 0; i < n; i++) {
+        var p = pts[i];
+        var wob = Math.sin(p.a * 3.1 + t * 0.0009 + p.s * 6.283) * 0.05 * (0.5 + act);
+        var rr = (p.r + wob) * R * omegaMod;
+        var ang = p.a + t * 0.00006 * (0.5 + act * 2.5);
+        var x = cx + Math.cos(ang) * rr;
+        var y = cy + Math.sin(ang) * rr * 0.78;
+
+        var depth = 1 - p.r;
+        var alpha = (0.07 + depth * 0.5) * (0.5 + act * 0.5);
+        var size = 0.85 + depth * 1.6;
+
+        if (p.p) {
+          alpha *= 1.55;
+          size += 0.55;
+        }
+        if (alpha > 1) alpha = 1;
+        if (alpha < 0) alpha = 0;
+
+        ctx.fillStyle = p.p
+          ? "rgba(25,255,91," + alpha.toFixed(3) + ")"
+          : "rgba(74,196,116," + (alpha * 0.82).toFixed(3) + ")";
+
+        ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+
+      // Rotating sweep
+      var sa = (t * 0.00035) % (Math.PI * 2);
+      var ex = cx + Math.cos(sa) * R * 1.05;
+      var ey = cy + Math.sin(sa) * R * 0.82;
+      var lg = ctx.createLinearGradient(cx, cy, ex, ey);
+      lg.addColorStop(0, "rgba(25,255,91,0)");
+      lg.addColorStop(1, "rgba(25,255,91," + (0.16 * (0.4 + act)).toFixed(3) + ")");
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      // Core
+      var coreR = 3 + act * 5 + Math.sin(t * 0.002) * 1.4;
+      var cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 7);
+      cg.addColorStop(0, "rgba(190,255,214," + (0.55 * (0.4 + act * 0.6)).toFixed(3) + ")");
+      cg.addColorStop(0.35, "rgba(25,255,91," + (0.22 * (0.4 + act * 0.6)).toFixed(3) + ")");
+      cg.addColorStop(1, "rgba(25,255,91,0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR * 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalCompositeOperation = "source-over";
+
+      // Progress arc
+      if (state.progress > 0.001) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * state.progress);
+        ctx.strokeStyle = state.completed ? "rgba(50,237,102,0.55)" : "rgba(25,255,91,0.4)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // Outer ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(25,255,91,0.07)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  };
+
+  /* ==========================================================
+     PRIME GRID
+     ========================================================== */
+  var PrimeGrid = {
+    cv: null,
+    ctx: null,
+    cols: CONFIG.PRIME_GRID_COLS,
+    rows: CONFIG.PRIME_GRID_ROWS,
+    cell: CONFIG.PRIME_GRID_CELL,
+    supported: true,
+
+    init: function () {
+      this.cv = D.primeGrid;
+      if (!this.cv) { this.supported = false; return; }
+      try {
+        this.ctx = this.cv.getContext("2d");
+      } catch (e) {
+        this.ctx = null;
+      }
+      if (!this.ctx) {
+        this.supported = false;
+        this.cv.style.display = "none";
+        return;
+      }
+      this.cv.width = this.cols * this.cell;
+      this.cv.height = this.rows * this.cell;
+      this.render(null);
+    },
+
+    render: function (sieve) {
+      if (!this.supported || !this.ctx) return;
+      var ctx = this.ctx;
+      var cols = this.cols;
+      var rows = this.rows;
+      var cell = this.cell;
+
+      ctx.clearRect(0, 0, this.cv.width, this.cv.height);
+      ctx.fillStyle = "#070C07";
+      ctx.fillRect(0, 0, this.cv.width, this.cv.height);
+
+      var total = cols * rows;
+      for (var i = 0; i < total; i++) {
+        var x = (i % cols) * cell;
+        var y = Math.floor(i / cols) * cell;
+
+        var on = false;
+        if (sieve && i >= 2) on = sieve[i] === 1;
+
+        if (on) {
+          ctx.fillStyle = "rgba(25,255,91,0.88)";
+          ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        } else {
+          ctx.fillStyle = "rgba(25,255,91,0.055)";
+          ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        }
+      }
+    }
+  };
+
+  /* ==========================================================
+     CONVERGENCE GRAPH
+     ========================================================== */
+  var ConvGraph = {
+    cv: null,
+    ctx: null,
+    dpr: 1,
+    w: 0,
+    h: 0,
+    dirty: true,
+    supported: true,
+
+    init: function () {
+      this.cv = D.convGraph;
+      if (!this.cv) { this.supported = false; return; }
+      try {
+        this.ctx = this.cv.getContext("2d");
+      } catch (e) {
+        this.ctx = null;
+      }
+      if (!this.ctx) {
+        this.supported = false;
+        this.cv.style.display = "none";
+        return;
+      }
+      this.resize();
+      this.render();
+    },
+
+    resize: function () {
+      if (!this.supported || !this.cv) return;
+      var rect = this.cv.getBoundingClientRect();
+      var w = Math.max(1, Math.round(rect.width || 280));
+      var h = Math.round(w * 0.52);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      this.dpr = dpr;
+      this.w = w;
+      this.h = h;
+      this.cv.width = Math.round(w * dpr);
+      this.cv.height = Math.round(h * dpr);
+      this.cv.style.height = h + "px";
+      this.dirty = true;
+    },
+
+    render: function () {
+      if (!this.supported || !this.ctx) return;
+      if (!this.dirty) return;
+      this.dirty = false;
+
+      var ctx = this.ctx;
+      var w = this.w;
+      var h = this.h;
+
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = "#070C07";
+      ctx.fillRect(0, 0, w, h);
+
+      var padL = 6, padR = 6, padT = 8, padB = 8;
+      var iw = w - padL - padR;
+      var ih = h - padT - padB;
+
+      // Grid
+      ctx.strokeStyle = "rgba(25,255,91,0.07)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var gx = 1; gx < 4; gx++) {
+        var x = padL + (iw * gx) / 4;
+        ctx.moveTo(Math.round(x) + 0.5, padT);
+        ctx.lineTo(Math.round(x) + 0.5, padT + ih);
+      }
+      for (var gy = 1; gy < 3; gy++) {
+        var y = padT + (ih * gy) / 3;
+        ctx.moveTo(padL, Math.round(y) + 0.5);
+        ctx.lineTo(padL + iw, Math.round(y) + 0.5);
+      }
+      ctx.stroke();
+
+      // Series residual trace (log scale)
+      var sd = state.seriesData;
+      if (sd.length > 1) {
+        var lmin = Infinity, lmax = -Infinity;
+        for (var i = 0; i < sd.length; i++) {
+          var lv = Math.log10(Math.max(sd[i].err, 1e-18));
+          if (lv < lmin) lmin = lv;
+          if (lv > lmax) lmax = lv;
+        }
+        var lspan = (lmax - lmin) || 1;
+        ctx.beginPath();
+        for (var j = 0; j < sd.length; j++) {
+          var lx = padL + (iw * j) / (sd.length - 1);
+          var lnorm = (Math.log10(Math.max(sd[j].err, 1e-18)) - lmin) / lspan;
+          var ly = padT + ih - lnorm * ih * 0.92 - ih * 0.04;
+          if (j === 0) ctx.moveTo(lx, ly);
+          else ctx.lineTo(lx, ly);
+        }
+        ctx.strokeStyle = "rgba(63,127,85,0.95)";
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+
+      // Convergence trace
+      var cd = state.convData;
+      if (cd.length > 1) {
+        var vmin = Infinity, vmax = -Infinity;
+        for (var k = 0; k < cd.length; k++) {
+          var v = cd[k].v;
+          if (v < vmin) vmin = v;
+          if (v > vmax) vmax = v;
+        }
+        var span = (vmax - vmin) || 1;
+        ctx.beginPath();
+        for (var m = 0; m < cd.length; m++) {
+          var mx = padL + (iw * m) / (cd.length - 1);
+          var mn = (cd[m].v - vmin) / span;
+          var my = padT + ih - mn * ih * 0.92 - ih * 0.04;
+          if (m === 0) ctx.moveTo(mx, my);
+          else ctx.lineTo(mx, my);
+        }
+        ctx.strokeStyle = "#19FF5B";
+        ctx.lineWidth = 1.8;
+        ctx.shadowColor = "rgba(25,255,91,0.55)";
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        var lastX = padL + iw;
+        var lastN = (cd[cd.length - 1].v - vmin) / span;
+        var lastY = padT + ih - lastN * ih * 0.92 - ih * 0.04;
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = "#C9FFDA";
+        ctx.fill();
+      }
+    },
+
+    markDirty: function () {
+      this.dirty = true;
+    }
+  };
+
+  /* ==========================================================
+     COMPUTATION ENGINE — helpers
+     ========================================================== */
+  function atanInv(x, terms) {
+    var s = 0;
+    var xp = x;
+    var x2 = x * x;
+    for (var k = 0; k < terms; k++) {
+      var term = xp / (2 * k + 1);
+      s += (k & 1) ? -term : term;
+      xp *= x2;
+      state.ops++;
+    }
+    return s;
+  }
+
+  function computePi() {
+    return 16 * atanInv(1 / 5, 24) - 4 * atanInv(1 / 239, 14);
+  }
+
+  function computeE() {
+    var s = 1;
+    var f = 1;
+    for (var k = 1; k <= 20; k++) {
+      f *= k;
+      s += 1 / f;
+      state.ops++;
+    }
+    return s;
+  }
+
+  function computePhi() {
+    var phi = 1;
+    for (var i = 0; i < 64; i++) {
+      phi = 1 + 1 / phi;
+      state.ops++;
+    }
+    return phi;
+  }
+
+  function computeSqrt2() {
+    var x = 1;
+    for (var i = 0; i < 32; i++) {
+      x = 0.5 * (x + 2 / x);
+      state.ops++;
+    }
+    return x;
+  }
+
+  function computeLn2() {
+    // ln 2 = 2 * artanh(1/3)
+    var s = 0;
+    var x = 1 / 3;
+    var x2 = x * x;
+    var xp = x;
+    for (var k = 0; k < 26; k++) {
+      s += xp / (2 * k + 1);
+      xp *= x2;
+      state.ops++;
+    }
+    return 2 * s;
+  }
+
+  /* ==========================================================
+     STAGE IMPLEMENTATIONS
+     ========================================================== */
+
+  /* ---------- STAGE 0 — SYSTEM INITIALIZATION ---------- */
+  async function stageInit(token) {
+    setStage(0, "SYSTEM INITIALIZATION");
+    setVar("∅");
+    vizStage("INITIALIZING DEEP EQUATION ENGINE");
+    log("ENGINE INITIALIZED", "hi");
+    setOps(0);
+    setIters(0);
+    await nap(240, token);
+
+    vizStage("ALLOCATING COMPUTATIONAL FIELD");
+    log("COMPUTATIONAL FIELD ALLOCATED");
+    Field.buildPoints();
+    addOps(1);
+    await nap(230, token);
+
+    vizStage("LOADING MATHEMATICAL CONSTANTS");
+    log("MATHEMATICAL CONSTANTS LOADED");
+    addOps(6);
+    await nap(210, token);
+
+    vizStage("ESTABLISHING NUMERICAL ENVIRONMENT");
+    log("NUMERICAL ENVIRONMENT ESTABLISHED");
+    addOps(2);
+    await nap(230, token);
+  }
+
+  /* ---------- STAGE 1 — CONSTANT ANALYSIS ---------- */
+  async function stageConstants(token) {
+    setStage(1, "CONSTANT ANALYSIS");
+    setVar("π, e, φ");
+    vizStage("CONSTANT ANALYSIS");
+    setTag(D.constTag, "Resolving", true);
+    log("CONSTANT FIELD LOADED", "hi");
+
+    var C = {};
+    C.pi = computePi();
+    C.e = computeE();
+    C.phi = computePhi();
+    C.sqrt2 = computeSqrt2();
+    C.tau = C.pi * 2;
+    C.ln2 = computeLn2();
+    state.results.C = C;
+
+    setOps(state.ops);
+    await nap(120, token);
+
+    revealConstant("pi", C.pi, 10); addOps(1); await nap(85, token);
+    revealConstant("e", C.e, 10); addOps(1); await nap(85, token);
+    revealConstant("phi", C.phi, 10); addOps(1); await nap(85, token);
+    revealConstant("sqrt2", C.sqrt2, 10); addOps(1); await nap(85, token);
+    revealConstant("tau", C.tau, 10); addOps(1); await nap(85, token);
+    revealConstant("ln2", C.ln2, 10); addOps(1); await nap(120, token);
+
+    setTag(D.constTag, "Loaded", false);
+    vizStage("CONSTANT FIELD RESOLVED");
+    log("CONSTANTS RESOLVED · π=" + C.pi.toFixed(6) + " φ=" + C.phi.toFixed(6));
+    await nap(200, token);
+  }
+
+  /* ---------- STAGE 2 — PRIME FIELD ---------- */
+  async function stagePrimes(token) {
+    setStage(2, "PRIME FIELD");
+    setVar("pₙ");
+    vizStage("SIEVE INITIALIZED");
+    setTag(D.primeTag, "Sieving", true);
+    log("PRIME ANALYSIS INITIATED", "hi");
+
+    var LIMIT = CONFIG.PRIME_LIMIT;
+    var sieve = new Uint8Array(LIMIT + 1);
+    sieve.fill(1);
+    sieve[0] = 0;
+    sieve[1] = 0;
+
+    var gridCells = CONFIG.PRIME_GRID_COLS * CONFIG.PRIME_GRID_ROWS;
+    var gridLimit = Math.min(gridCells, LIMIT + 1);
+
+    var lastRender = 0;
+    var sieveOps = 0;
+    var p = 2;
+
+    while (p * p <= LIMIT) {
+      checkAbort(token);
+      if (sieve[p] === 1) {
+        var m = p * p;
+        while (m <= LIMIT) {
+          if (sieve[m] === 1) {
+            sieve[m] = 0;
+            sieveOps++;
+          }
+          m += p;
+          if (sieveOps > 0 && sieveOps % CONFIG.PRIME_SIEVE_CHUNK === 0) {
+            addOps(CONFIG.PRIME_SIEVE_CHUNK);
+            var now = performance.now();
+            if (now - lastRender > 180) {
+              PrimeGrid.render(sieve);
+              lastRender = now;
+            }
+            await tick(token);
+          }
+        }
+      }
+      p++;
+    }
+
+    state.sieve = sieve;
+    PrimeGrid.render(sieve);
+    log("SIEVE COMPLETE · RANGE " + fmtInt(LIMIT));
+
+    vizStage("PRIME FIELD SCANNING");
+    var primes = [];
+    var lastPrime = 0;
+    var scanIdx = 2;
+    var scanOps = 0;
+
+    while (scanIdx <= LIMIT) {
+      checkAbort(token);
+      var end = Math.min(LIMIT + 1, scanIdx + CONFIG.PRIME_SCAN_CHUNK);
+      for (var i = scanIdx; i < end; i++) {
+        scanOps++;
+        if (sieve[i] === 1) {
+          primes.push(i);
+          lastPrime = i;
+        }
+      }
+      scanIdx = end;
+
+      addOps(CONFIG.PRIME_SCAN_CHUNK);
+      state.primesFound = primes.length;
+      state.latestPrime = lastPrime;
+      state.primeScanned = Math.min(scanIdx, LIMIT);
+
+      D.pCount.textContent = fmtInt(primes.length);
+      D.pLatest.textContent = lastPrime ? fmtInt(lastPrime) : "—";
+
+      setIters(state.iterations + scanOps);
+      await tick(token);
+    }
+
+    state.results.primes = {
+      list: primes,
+      count: primes.length,
+      last: lastPrime,
+      limit: LIMIT,
+      density: primes.length / LIMIT
+    };
+
+    setIters(state.iterations + scanOps);
+    D.pCount.textContent = fmtInt(primes.length);
+    D.pLatest.textContent = fmtInt(lastPrime);
+    setTag(D.primeTag, "Complete", false);
+    vizStage("PRIME FIELD RESOLVED");
+    log("PRIME ANALYSIS COMPLETE · " + fmtInt(primes.length) + " PRIMES", "hi");
+    await nap(320, token);
+  }
+
+  /* ---------- STAGE 3 — NUMERICAL SERIES ---------- */
+  async function stageSeries(token) {
+    setStage(3, "NUMERICAL SERIES");
+    setVar("Σ");
+    vizStage("NUMERICAL SERIES EVALUATION");
+    setTag(D.convTag, "Evaluating", true);
+    log("SERIES EVALUATION STARTED", "hi");
+
+    var N = CONFIG.SERIES_ITERATIONS;
+    var leibniz = 0;
+    var harmonic = 0;
+    var basel = 0;
+    var k = 1;
+    var sampleEvery = Math.max(1, Math.floor(N / 40));
+
+    while (k <= N) {
+      checkAbort(token);
+      var chunkEnd = Math.min(N + 1, k + CONFIG.SERIES_CHUNK);
+      for (; k < chunkEnd; k++) {
+        leibniz += ((k & 1) ? 1 : -1) / (2 * k - 1);
+        harmonic += 1 / k;
+        basel += 1 / (k * k);
+      }
+
+      var piApprox = 4 * leibniz;
+      var err = Math.abs(piApprox - state.results.C.pi);
+
+      if (k % sampleEvery < CONFIG.SERIES_CHUNK) {
+        state.seriesData.push({ n: k, err: err });
+        ConvGraph.markDirty();
+      }
+
+      setIters(state.iterations + (k - 1));
+      D.sSeriesIter.textContent = fmtInt(k - 1);
+      D.sSeriesApprox.textContent = piApprox.toFixed(10);
+      D.sSeriesErr.textContent = err.toExponential(4);
+      addOps(CONFIG.SERIES_CHUNK);
+      await tick(token);
+    }
+
+    var finalPi = 4 * leibniz;
+    var finalErr = Math.abs(finalPi - state.results.C.pi);
+
+    state.results.series = {
+      iterations: N,
+      piApprox: finalPi,
+      error: finalErr,
+      harmonic: harmonic,
+      basel: basel,
+      baselApprox: Math.sqrt(6 * basel)
+    };
+
+    state.seriesData.push({ n: N, err: finalErr });
+    ConvGraph.markDirty();
+    ConvGraph.render();
+
+    D.sSeriesIter.textContent = fmtInt(N);
+    D.sSeriesApprox.textContent = finalPi.toFixed(10);
+    D.sSeriesErr.textContent = finalErr.toExponential(4);
+
+    setTag(D.convTag, "Stable", false);
+    vizStage("SERIES CONVERGENCE DETECTED");
+    log("SERIES CONVERGENCE DETECTED · RESIDUAL " + finalErr.toExponential(3), "hi");
+    await nap(320, token);
+  }
+
+  /* ---------- STAGE 4 — MATRIX ENGINE ---------- */
+  async function stageMatrix(token) {
+    setStage(4, "MATRIX ENGINE");
+    setVar("M[i][j]");
+    vizStage("MATRIX CONSTRUCTION");
+    setTag(D.matrixTag, "Building", true);
+    log("MATRIX TRANSFORMATION STARTED", "hi");
+
+    var C = state.results.C;
+    var SIZE = 3;
+    var M = [];
+    var i, j;
+
+    for (i = 0; i < SIZE; i++) {
+      M.push([]);
+      for (j = 0; j < SIZE; j++) {
+        var v = Math.sin((i + 1) * (j + 1) * C.phi) * Math.cos((i + j + 2) / C.e) + 0.5;
+        M[i].push(v);
+        state.ops++;
+      }
+    }
+
+    renderMatrix(M, false);
+    D.matrixTag.textContent = "Building";
+    await nap(360, token);
+
+    // Frobenius normalization
+    var norm = 0;
+    for (i = 0; i < SIZE; i++) {
+      for (j = 0; j < SIZE; j++) {
+        norm += M[i][j] * M[i][j];
+        state.ops++;
+      }
+    }
+    norm = Math.sqrt(norm);
+
+    var Mn = [];
+    for (i = 0; i < SIZE; i++) {
+      Mn.push([]);
+      for (j = 0; j < SIZE; j++) {
+        Mn[i].push(M[i][j] / norm);
+        state.ops++;
+      }
+    }
+
+    setOps(state.ops);
+    renderMatrix(Mn, true);
+    vizStage("NORMALIZATION COMPLETE");
+    await nap(400, token);
+
+    // Multiply M * M
+    var M2 = [];
+    for (i = 0; i < SIZE; i++) {
+      M2.push([]);
+      for (j = 0; j < SIZE; j++) {
+        var acc = 0;
+        for (var k = 0; k < SIZE; k++) {
+          acc += Mn[i][k] * Mn[k][j];
+          state.ops++;
+        }
+        M2[i].push(acc);
+      }
+    }
+
+    setOps(state.ops);
+    renderMatrix(M2, false);
+    vizStage("TRANSFORMATION COMPLETE");
+    await nap(420, token);
+
+    // Determinant
+    var det =
+      M2[0][0] * (M2[1][1] * M2[2][2] - M2[1][2] * M2[2][1]) -
+      M2[0][1] * (M2[1][0] * M2[2][2] - M2[1][2] * M2[2][0]) +
+      M2[0][2] * (M2[1][0] * M2[2][1] - M2[1][1] * M2[2][0]);
+    state.ops += 9;
+
+    // Trace
+    var trace = M2[0][0] + M2[1][1] + M2[2][2];
+    state.ops += 3;
+
+    // Power iteration for dominant eigenvalue
+    var vec = [1, 1, 1];
+    var eig = 0;
+    for (var it = 0; it < CONFIG.MATRIX_POWER_ITERATIONS; it++) {
+      checkAbort(token);
+      var nv = [0, 0, 0];
+      for (var r = 0; r < SIZE; r++) {
+        var s = 0;
+        for (var c = 0; c < SIZE; c++) {
+          s += M2[r][c] * vec[c];
+          state.ops++;
+        }
+        nv[r] = s;
+      }
+      var mag = Math.sqrt(nv[0] * nv[0] + nv[1] * nv[1] + nv[2] * nv[2]);
+      if (mag === 0) break;
+      vec = [nv[0] / mag, nv[1] / mag, nv[2] / mag];
+      eig = mag;
+      setOps(state.ops);
+      await tick(token);
+    }
+
+    state.results.matrix = {
+      normalized: Mn,
+      squared: M2,
+      norm: norm,
+      det: det,
+      trace: trace,
+      eigen: eig
+    };
+
+    D.mNorm.textContent = norm.toFixed(6);
+    D.mDet.textContent = det.toFixed(6);
+    D.mTrace.textContent = trace.toFixed(6);
+    D.mEig.textContent = eig.toFixed(6);
+
+    setTag(D.matrixTag, "Complete", false);
+    vizStage("MATRIX TRANSFORMATION COMPLETE");
+    log("MATRIX TRANSFORMATION COMPLETE · λ=" + eig.toFixed(6), "hi");
+    await nap(320, token);
+  }
+
+  function renderMatrix(m, hot) {
+    if (!D.matrixBox) return;
+    var html = "";
+    for (var i = 0; i < m.length; i++) {
+      html += '<div class="mrow">';
+      for (var j = 0; j < m[i].length; j++) {
+        var cls = hot ? ' class="hot"' : "";
+        html += "<span" + cls + ">" + m[i][j].toFixed(3) + "</span>";
+      }
+      html += "</div>";
+    }
+    D.matrixBox.innerHTML = html;
+  }
+
+  /* ---------- STAGE 5 — ITERATIVE CONVERGENCE ---------- */
+  async function stageConvergence(token) {
+    setStage(5, "ITERATIVE CONVERGENCE");
+    setVar("xₙ");
+    vizStage("ITERATIVE CONVERGENCE");
+    setTag(D.convTag, "Iterating", true);
+    log("ITERATIVE FIELD ENGAGED", "hi");
+
+    var x = 1;
+    var n = 0;
+    var N = CONFIG.CONV_ITERATIONS;
+    var lastDelta = 1;
+    var monotone = true;
+    var prevDelta = Infinity;
+
+    // seed
+    state.convData.push({ n: 0, v: x, d: 0 });
+    ConvGraph.markDirty();
+    ConvGraph.render();
+
+    while (n < N) {
+      checkAbort(token);
+      var chunkEnd = Math.min(N, n + CONFIG.CONV_CHUNK);
+      for (; n < chunkEnd; n++) {
+        var nx = Math.cos(x);
+        var d = Math.abs(nx - x);
+        x = nx;
+        lastDelta = d;
+        if (d > prevDelta) monotone = false;
+        prevDelta = d;
+        state.convData.push({ n: n + 1, v: x, d: d });
+        state.ops += 3;
+      }
+
+      setIters(state.iterations + n);
+      D.cIter.textContent = fmtInt(n);
+      D.cVal.textContent = x.toFixed(12);
+      D.cDelta.textContent = lastDelta.toExponential(3);
+
+      var convStatus;
+      if (lastDelta < 1e-14) convStatus = "CONVERGED";
+      else if (lastDelta < 1e-6) convStatus = "STABILIZING";
+      else if (!monotone) convStatus = "DIVERGING";
+      else convStatus = "APPROACHING";
+      D.cStatus.textContent = convStatus;
+      D.cStatus.style.color = convStatus === "CONVERGED" ? "#19FF5B" : "";
+
+      ConvGraph.markDirty();
+      ConvGraph.render();
+
+      await tick(token);
+    }
+
+    state.results.convergence = {
+      value: x,
+      delta: lastDelta,
+      iterations: N,
+      status: lastDelta < 1e-14 ? "CONVERGED" : "STABILIZING"
+    };
+
+    setTag(D.convTag, "Converged", false);
+    vizStage("CONVERGENCE ACHIEVED");
+    log("CONVERGENCE ACHIEVED · x=" + x.toFixed(12), "hi");
+    await nap(340, token);
+  }
+
+  /* ---------- STAGE 6 — UNIVERSAL VARIABLE ---------- */
+  async function stageOmega(token) {
+    setStage(6, "UNIVERSAL VARIABLE");
+    setVar("Ωₙ");
+    vizStage("UNIVERSAL VARIABLE INITIALIZED");
+    setTag(D.eqTag, "Deriving", true);
+    log("UNIVERSAL VARIABLE INITIALIZED", "hi");
+
+    var C = state.results.C;
+    var primes = state.results.primes;
+    var series = state.results.series;
+    var matrix = state.results.matrix;
+    var conv = state.results.convergence;
+
+    // Normalized aggregates
+    var Cv = (
+      (C.pi / 4) +
+      (C.e / 3) +
+      (C.phi / 2) +
+      (C.sqrt2 / 2) +
+      (C.tau / 7) +
+      (C.ln2 / 1)
+    ) / 6;
+
+    var Pv = Math.min(1, primes.count / 3000);
+    var Sv = 1 / (1 + series.error * 2000);
+    var Mv = Math.min(1, matrix.eigen / 3);
+    var Dv = 1 / (1 + conv.delta * 1e13);
+
+    state.ops += 12;
+
+    state.results.aggregates = { Cv: Cv, Pv: Pv, Sv: Sv, Mv: Mv, Dv: Dv };
+
+    var agg = 0.28 * Cv + 0.18 * Pv + 0.16 * Sv + 0.20 * Mv + 0.18 * Dv;
+
+    var omega = 0.5;
+    var N = CONFIG.OMEGA_ITERATIONS;
+    var n = 0;
+
+    state.omegaData.push(omega);
+    D.sOmega.textContent = omega.toFixed(9);
+
+    while (n < N) {
+      checkAbort(token);
+      var chunkEnd = Math.min(N, n + CONFIG.OMEGA_CHUNK);
+      for (; n < chunkEnd; n++) {
+        omega = 0.5 * omega + 0.5 * (agg + 0.02 * Math.sin(omega * 17));
+        state.omegaData.push(omega);
+        state.ops += 4;
+        state.iterations++;
+      }
+
+      D.sOmega.textContent = omega.toFixed(9);
+      setIters(state.iterations + n);
+      vizStage("Ω STABILIZING · " + omega.toFixed(9));
+      setOps(state.ops);
+      await tick(token);
+    }
+
+    state.results.omega = omega;
+    state.results.omegaAggregate = agg;
+
+    D.sOmega.textContent = omega.toFixed(9);
+    setTag(D.eqTag, "Stabilized", false);
+    vizStage("Ω STABILIZED");
+    log("UNIVERSAL VARIABLE ESTABLISHED · Ω=" + omega.toFixed(9), "hi");
+    vizEq("Ω = " + omega.toFixed(9), true);
+    await nap(420, token);
+  }
+
+  /* ---------- STAGE 7 — DEEP EQUATION ---------- */
+  async function stageEquation(token) {
+    setStage(7, "DEEP EQUATION");
+    setVar("Ψ");
+    vizStage("DEEP EQUATION EVALUATION");
+    log("DEEP EQUATION EVALUATION STARTED", "hi");
+
+    var C = state.results.C;
+    var omega = state.results.omega;
+    var agg = state.results.aggregates;
+
+    var forms = [
+      "Ω = F(C, P, Σ, M, Δ)",
+      "Ω = F(π, e, φ, P, Σ, M, Δ)",
+      "Ω = F(π, e, φ, √2, τ, ln 2, P, Σ, M, Δ)"
+    ];
+
+    for (var f = 0; f < forms.length; f++) {
+      vizEq(forms[f], true);
+      await nap(560, token);
+    }
+
+    var weights = [0.28, 0.18, 0.16, 0.20, 0.18];
+    var terms = [agg.Cv, agg.Pv, agg.Sv, agg.Mv, agg.Dv];
+    var num = 0;
+    var den = 0;
+    for (var i = 0; i < weights.length; i++) {
+      num += weights[i] * terms[i];
+      den += weights[i];
+      state.ops += 3;
+    }
+    var psi = num / den;
+
+    vizEq("Ω = Σ wₙ·fₙ(xₙ) / Σ wₙ", true);
+    await nap(560, token);
+
+    vizEq("Ψ = " + psi.toFixed(12), true);
+    log("DEEP EQUATION EVALUATED · Ψ=" + psi.toFixed(12), "hi");
+    await nap(640, token);
+
+    vizStage("STABILIZING RESULT");
+    vizEq("Ω → " + omega.toFixed(9), true);
+    await nap(640, token);
+
+    state.results.psi = psi;
+    D.sOmega.textContent = omega.toFixed(9);
+    setOps(state.ops);
+  }
+
+  /* ==========================================================
+     STAGE TABLE
+     ========================================================== */
+  var STAGES = [
+    { fn: stageInit },
+    { fn: stageConstants },
+    { fn: stagePrimes },
+    { fn: stageSeries },
+    { fn: stageMatrix },
+    { fn: stageConvergence },
+    { fn: stageOmega },
+    { fn: stageEquation }
+  ];
+
+  /* ==========================================================
+     FINALE
+     ========================================================== */
+  async function finale(token) {
+    state.running = false;
+    state.paused = false;
+    updateControls();
+    updateVizTag();
+    setStatus("COMPUTING", "run");
+
+    await nap(520, token);
+
+    D.finale.classList.add("on");
+    D.finale.setAttribute("aria-hidden", "false");
+    D.finaleSeq.innerHTML = "";
+    D.finaleSeq.classList.remove("fade");
+    D.finaleAnswer.classList.remove("on");
+    D.faNumber.classList.remove("in");
+    D.finaleSummary.classList.remove("on");
+
+    var lines = [
+      "AGGREGATING RESULTS",
+      "CHECKING STABILITY",
+      "VERIFYING OUTPUT",
+      "RESULT STABILIZED"
+    ];
+
+    for (var i = 0; i < lines.length; i++) {
+      var el = document.createElement("div");
+      el.className = "seq-line";
+      el.textContent = lines[i];
+      D.finaleSeq.appendChild(el);
+      log(lines[i], "hi");
+      void el.offsetWidth;
+      el.classList.add("in");
+      await nap(640, token);
+    }
+
+    await nap(950, token);
+
+    D.finaleSeq.classList.add("fade");
+    await nap(720, token);
+
+    D.finaleAnswer.classList.add("on");
+    await nap(560, token);
+
+    D.faNumber.classList.add("in");
+    log("UNIVERSAL ANSWER IDENTIFIED", "hi");
+    setStatus("RESULT STABILIZED", "done");
+
+    await nap(1500, token);
+
+    state.finalElapsed = state.startTime ? (performance.now() - state.startTime) / 1000 : 0;
+    D.rOps.textContent = fmtInt(state.ops);
+    D.rTime.textContent = fmtTime(state.finalElapsed);
+    D.sRuntime.textContent = fmtTime(state.finalElapsed);
+
+    D.finaleSummary.classList.add("on");
+
+    state.completed = true;
+    state.progress = 1;
+    setProgress(1);
+    stopTicker();
+    updateControls();
+    updateVizTag();
+    vizStage("RESULT STABILIZED");
+    log("RESULT STABILIZED", "hi");
+  }
+
+  /* ==========================================================
+     RUNNER
+     ========================================================== */
+  async function runExperiment() {
+    if (state.running) return;
+
+    runToken++;
+    var token = runToken;
+
+    // soft reset of run-scoped data (keeps logs cleared for a clean run)
+    clearRunData();
+    clearLog();
+
+    state.running = true;
+    state.paused = false;
+    state.completed = false;
+    state.startTime = performance.now();
+    state.finalElapsed = 0;
+    state.stage = -1;
+    state.progress = 0;
+    state.ops = 0;
+    state.iterations = 0;
+    state.sieve = null;
+    state.primesFound = 0;
+    state.latestPrime = 0;
+
+    // rare research anomaly
+    state.eggArmed = Math.random() < 0.14;
+    state.eggStage = 1 + Math.floor(Math.random() * 7);
+
+    document.body.classList.add("running");
+    document.body.classList.remove("done");
+
+    setStatus("COMPUTING", "run");
+    setOps(0);
+    setIters(0);
+    setProgress(0);
+    updateControls();
+    updateVizTag();
+    setTag(D.statusTag, "Running", false);
+    setTag(D.constTag, "Pending", true);
+    setTag(D.primeTag, "Pending", true);
+    setTag(D.convTag, "Pending", true);
+    setTag(D.matrixTag, "Pending", true);
+    setTag(D.eqTag, "Latent", true);
+
+    D.cIter.textContent = "0";
+    D.cVal.textContent = "—";
+    D.cDelta.textContent = "—";
+    D.cStatus.textContent = "Idle";
+    D.cStatus.style.color = "";
+    D.pCount.textContent = "0";
+    D.pLatest.textContent = "—";
+    D.pOps.textContent = "0";
+    D.pElapsed.textContent = "0.00 s";
+    D.sSeriesIter.textContent = "0";
+    D.sSeriesApprox.textContent = "—";
+    D.sSeriesErr.textContent = "—";
+    D.sOmega.textContent = "—";
+    D.mNorm.textContent = "—";
+    D.mDet.textContent = "—";
+    D.mTrace.textContent = "—";
+    D.mEig.textContent = "—";
+    D.matrixBox.innerHTML = "";
+    D.sRuntime.textContent = "00.00 s";
+
+    // reset constants list
+    var items = D.constList.querySelectorAll("li");
+    for (var c = 0; c < items.length; c++) {
+      items[c].classList.remove("on");
+      items[c].querySelector(".cval").textContent = "—";
+    }
+
+    PrimeGrid.render(null);
+    ConvGraph.markDirty();
+    ConvGraph.render();
+
+    vizEq("Ω = F(C, P, Σ, M, Δ)", true);
+    setTag(D.vizTag, "Active", false);
+
+    startTicker();
+
+    try {
+      for (var s = 0; s < STAGES.length; s++) {
+        checkAbort(token);
+        await STAGES[s].fn(token);
+        setProgress((s + 1) / STAGES.length);
+
+        if (state.eggArmed && state.eggStage === s) {
+          log("[RESEARCH] We may have made a mistake.", "warn");
+          state.eggArmed = false;
+        }
+      }
+      await finale(token);
+    } catch (err) {
+      if (err !== ABORT) {
+        // graceful degradation
+        if (window.console && console.error) console.error(err);
+        setStatus("HALTED", "pause");
+        log("COMPUTATION HALTED", "warn");
+        state.running = false;
+        updateControls();
+        stopTicker();
+      }
+    }
+  }
+
+  function clearRunData() {
+    state.convData = [];
+    state.seriesData = [];
+    state.omegaData = [];
+    state.results = {};
+    state.sieve = null;
+  }
+
+  /* ==========================================================
+     RESET
+     ========================================================== */
+  function resetAll(silent) {
+    runToken++;
+    stopTicker();
+
+    state.running = false;
+    state.paused = false;
+    state.completed = false;
+    state.startTime = 0;
+    state.finalElapsed = 0;
+    state.stage = -1;
+    state.stageName = "IDLE";
+    state.ops = 0;
+    state.iterations = 0;
+    state.progress = 0;
+    state.sieve = null;
+    state.primesFound = 0;
+    state.latestPrime = 0;
+    state.primeScanned = 0;
+    state.answerClicks = 0;
+
+    clearRunData();
+
+    document.body.classList.remove("running", "done");
+
+    // finale
+    D.finale.classList.remove("on");
+    D.finale.setAttribute("aria-hidden", "true");
+    D.finaleSeq.innerHTML = "";
+    D.finaleSeq.classList.remove("fade");
+    D.finaleAnswer.classList.remove("on");
+    D.faNumber.classList.remove("in");
+    D.finaleSummary.classList.remove("on");
+
+    // status
+    setStatus("STANDBY", "idle");
+    setTag(D.statusTag, "Ready", true);
+    setTag(D.vizTag, "Idle", true);
+    setTag(D.ctrlTag, "Standby", true);
+    setTag(D.constTag, "Pending", true);
+    setTag(D.primeTag, "Idle", true);
+    setTag(D.convTag, "Idle", true);
+    setTag(D.matrixTag, "Idle", true);
+    setTag(D.eqTag, "Latent", true);
+
+    setStage(-1, "IDLE");
+    D.sStage.textContent = "00 / 07";
+    D.sStageName.textContent = "Idle";
+    setOps(0);
+    setIters(0);
+    setVar("—");
+    setProgress(0);
+    D.sRuntime.textContent = "00.00 s";
+
+    D.cIter.textContent = "0";
+    D.cVal.textContent = "—";
+    D.cDelta.textContent = "—";
+    D.cStatus.textContent = "Idle";
+    D.cStatus.style.color = "";
+
+    D.pCount.textContent = "0";
+    D.pLatest.textContent = "—";
+    D.pOps.textContent = "0";
+    D.pElapsed.textContent = "0.00 s";
+
+    D.sSeriesIter.textContent = "0";
+    D.sSeriesApprox.textContent = "—";
+    D.sSeriesErr.textContent = "—";
+    D.sOmega.textContent = "—";
+
+    D.mNorm.textContent = "—";
+    D.mDet.textContent = "—";
+    D.mTrace.textContent = "—";
+    D.mEig.textContent = "—";
+    D.matrixBox.innerHTML = "";
+
+    var items = D.constList.querySelectorAll("li");
+    for (var c = 0; c < items.length; c++) {
+      items[c].classList.remove("on");
+      items[c].querySelector(".cval").textContent = "—";
+    }
+
+    vizStage("AWAITING INITIATION");
+    vizEq("Ω = F(C, P, Σ, M, Δ)", false);
+
+    PrimeGrid.render(null);
+    ConvGraph.markDirty();
+    ConvGraph.render();
+
+    if (!silent) clearLog();
+
+    updateControls();
+    updateVizTag();
+  }
+
+  /* ==========================================================
+     PAUSE / RESUME
+     ========================================================== */
+  function togglePause() {
+    if (!state.running) return;
+    state.paused = !state.paused;
+    if (state.paused) {
+      setStatus("PAUSED", "pause");
+      vizStage("COMPUTATION HELD");
+      log("COMPUTATION PAUSED", "warn");
+    } else {
+      setStatus("COMPUTING", "run");
+      vizStage(state.stageName);
+      log("COMPUTATION RESUMED");
+    }
+    updateControls();
+    updateVizTag();
+  }
+
+  /* ==========================================================
+     TOAST
+     ========================================================== */
+  function toast(message, duration) {
+    D.toast.textContent = message;
+    D.toast.classList.add("on");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      D.toast.classList.remove("on");
+    }, duration || 2600);
+  }
+
+  /* ==========================================================
+     MODAL
+     ========================================================== */
+  var lastFocused = null;
+
+  function openModal() {
+    lastFocused = document.activeElement;
+    D.modal.classList.add("on");
+    D.modal.setAttribute("aria-hidden", "false");
+    var closer = D.modal.querySelector(".icon-btn");
+    if (closer) closer.focus();
+  }
+
+  function closeModal() {
+    D.modal.classList.remove("on");
+    D.modal.setAttribute("aria-hidden", "true");
+    if (lastFocused && lastFocused.focus) {
+      try { lastFocused.focus(); } catch (e) { /* noop */ }
+    }
+  }
+
+  function isModalOpen() {
+    return D.modal.classList.contains("on");
+  }
+
+  /* ==========================================================
+     EVENT HANDLERS
+     ========================================================== */
+  D.btnBegin.addEventListener("click", function () {
+    if (state.running) return;
+    if (state.completed || state.stage >= 0) {
+      resetAll(true);
+      clearLog();
+    }
+    runExperiment();
+  });
+
+  D.btnMethod.addEventListener("click", function () {
+    if (isModalOpen()) closeModal();
+    else openModal();
+  });
+
+  D.btnPause.addEventListener("click", function () {
+    togglePause();
+  });
+
+  D.btnReset.addEventListener("click", function () {
+    resetAll(false);
+    log("SYSTEM RESET");
+  });
+
+  D.btnAgain.addEventListener("click", function () {
+    resetAll(true);
+    clearLog();
+    runExperiment();
+  });
+
+  D.btnReturn.addEventListener("click", function () {
+    D.finale.classList.remove("on");
+    D.finale.setAttribute("aria-hidden", "true");
+    document.body.classList.add("done");
+    updateControls();
+  });
+
+  // Modal close
+  D.modal.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.hasAttribute && t.hasAttribute("data-close")) {
+      closeModal();
+    }
+  });
+
+  // Speed segmented control
+  D.speedSeg.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("button[data-speed]") : null;
+    if (!btn) return;
+    setSpeed(btn.getAttribute("data-speed"));
+  });
+
+  function setSpeed(v) {
+    if (!CONFIG.SPEEDS[v]) return;
+    state.speed = v;
+    var btns = D.speedSeg.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-speed") === v;
+      btns[i].classList.toggle("on", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+
+  // Performance segmented control
+  D.perfSeg.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("button[data-perf]") : null;
+    if (!btn) return;
+    setPerf(btn.getAttribute("data-perf"));
+  });
+
+  function setPerf(v) {
+    if (v !== "full" && v !== "reduced") return;
+    state.perf = v;
+    var btns = D.perfSeg.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-perf") === v;
+      btns[i].classList.toggle("on", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    Field.buildPoints();
+  }
+
+  // Easter egg 02 — clicking the 42
+  D.faNumber.addEventListener("click", function () {
+    if (!state.completed) return;
+    state.answerClicks++;
+    if (state.answerClicks === 5) {
+      toast("Why are you still clicking it?", 3000);
+    } else if (state.answerClicks === 10) {
+      toast("It is still 42.", 3000);
+    }
+  });
+
+  /* ==========================================================
+     KEYBOARD HANDLERS
+     ========================================================== */
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.target && e.target.isContentEditable) return;
+
+    // Escape
+    if (e.key === "Escape") {
+      if (isModalOpen()) {
+        closeModal();
+        e.preventDefault();
+        return;
+      }
+      if (D.finale.classList.contains("on")) {
+        D.finale.classList.remove("on");
+        D.finale.setAttribute("aria-hidden", "true");
+        document.body.classList.add("done");
+        updateControls();
+        e.preventDefault();
+        return;
+      }
+      return;
+    }
+
+    if (isModalOpen()) return;
+
+    // Space — start / pause
+    if (e.code === "Space" || e.key === " ") {
+      if (state.running) {
+        togglePause();
+      } else if (!state.completed) {
+        if (state.stage >= 0) {
+          resetAll(true);
+          clearLog();
+        }
+        runExperiment();
+      }
+      e.preventDefault();
+      return;
+    }
+
+    // R — reset
+    if (e.key === "r" || e.key === "R") {
+      resetAll(false);
+      log("SYSTEM RESET");
+      e.preventDefault();
+      return;
+    }
+
+    // 1 / 2 / 3 — speed
+    if (e.key === "1") { setSpeed("slow"); return; }
+    if (e.key === "3") { setSpeed("fast"); return; }
+
+    if (e.key === "2") {
+      var now = performance.now();
+      if (lastKey4 && now - lastKey4 < 1200) {
+        lastKey4 = 0;
+        toast("...you already knew.", 3200);
+        return;
+      }
+      setSpeed("normal");
+      return;
+    }
+
+    if (e.key === "4") {
+      lastKey4 = performance.now();
+      return;
+    }
+  });
+
+  /* ==========================================================
+     RESPONSIVE / VISIBILITY
+     ========================================================== */
+  var resizeTimer = null;
+
+  function handleResize() {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      Field.resize();
+      ConvGraph.resize();
+      ConvGraph.markDirty();
+      ConvGraph.render();
+    }, 120);
+  }
+
+  window.addEventListener("resize", handleResize);
+  window.addEventListener("orientationchange", handleResize);
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      // Rendering pauses automatically via rAF.
+    } else {
+      ConvGraph.markDirty();
+      ConvGraph.render();
+      Field.resize();
+    }
+  });
+
+  /* ==========================================================
+     INITIALIZATION
+     ========================================================== */
+  function init() {
+    buildConstantsList();
+    Field.init();
+    PrimeGrid.init();
+    ConvGraph.init();
+
+    if (window.ResizeObserver && D.vizWrap) {
+      try {
+        var ro = new ResizeObserver(function () {
+          Field.resize();
+        });
+        ro.observe(D.vizWrap);
+      } catch (e) { /* noop */ }
+    }
+
+    setSpeed("normal");
+    setPerf("full");
+    resetAll(true);
+    clearLog();
+    log("SYSTEM ONLINE", "hi");
+    log("AWAITING INSTRUCTION");
+    setStatus("STANDBY", "idle");
+
+    // Ensure canvas sizes settle after first paint
+    requestAnimationFrame(function () {
+      Field.resize();
+      ConvGraph.resize();
+      ConvGraph.markDirty();
+      ConvGraph.render();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>

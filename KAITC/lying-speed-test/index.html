@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAITC // Lying Internet Speed Test</title>
+<style>
+*{box-sizing:border-box} :root{--bg:#050805;--panel:#0b110b;--panel2:#0f170f;--text:#eaffed;--muted:#7da985;--green:#19ff5b;--line:#175e2c}
+body.light{--bg:#edf5ee;--panel:#fff;--panel2:#f1f8f2;--text:#101810;--muted:#55725b;--green:#08a83b;--line:#a7c9ae}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,rgba(25,255,91,.12),transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;transition:.25s}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.logo{font-weight:1000}.logo span{color:var(--green)}button{font:inherit;cursor:pointer}
+.theme{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 12px;font-size:11px;font-weight:900}
+main{width:min(850px,92vw);margin:auto;padding:55px 0}.hero{text-align:center}
+.tag{display:inline-block;border:1px solid var(--line);color:var(--green);border-radius:999px;padding:7px 12px;font-size:10px;font-weight:1000;letter-spacing:1.5px}
+h1{font-size:clamp(45px,9vw,82px);line-height:.9;letter-spacing:-5px;margin:20px 0 12px}.green{color:var(--green);text-shadow:0 0 28px rgba(25,255,91,.25)}
+.hero p{color:var(--muted);line-height:1.5;max-width:600px;margin:0 auto 28px}
+.testbox{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:8px 8px 0 rgba(25,255,91,.07);margin-top:35px}
+.status{font-size:13px;color:var(--muted);height:22px;text-align:center;font-weight:800}.bar{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:12px 0 25px}.fill{height:100%;width:0;background:var(--green);transition:width .1s}
+.speed{font-size:clamp(55px,12vw,105px);font-weight:1000;letter-spacing:-6px;text-align:center;line-height:1;color:var(--green)}.unit{text-align:center;color:var(--muted);font-weight:900;letter-spacing:2px}
+.start{display:block;margin:28px auto 0;background:var(--green);color:#001b07;border:0;padding:15px 28px;border-radius:13px;font-weight:1000}.start:disabled{opacity:.55}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:25px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:center}.stat small{display:block;color:var(--muted);font-size:9px;font-weight:900;text-transform:uppercase}.stat b{display:block;font-size:19px;margin-top:5px}
+.verdict{margin-top:18px;border:1px dashed var(--line);border-radius:15px;padding:18px;text-align:center;color:var(--muted);line-height:1.5}.verdict strong{display:block;color:var(--text);font-size:16px;margin-bottom:5px}.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:25px}
+@media(max-width:600px){main{padding:38px 0}.testbox{padding:18px}.results{grid-template-columns:1fr}.speed{letter-spacing:-4px}h1{letter-spacing:-3px}}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<header><div class="logo">KAITC <span>//</span> NETWORK LAB</div><button class="theme" id="theme">☀️ LIGHT</button></header>
+<main>
+<section class="hero"><div class="tag">KAITC // 003</div><h1>THE <span class="green">LYING</span><br>INTERNET SPEED TEST</h1><p>A highly advanced internet diagnostic system that definitely measures your connection and absolutely does not make numbers up.</p></section>
+<section class="testbox">
+<div class="status" id="status">Ready to perform extremely legitimate science.</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="speed" id="speed">—</div><div class="unit">POTATOES / SECOND</div>
+<button class="start" id="start">TEST MY INTERNET</button>
+<div class="results">
+<div class="stat"><small>Router vibes</small><b id="vibes">—</b></div>
+<div class="stat"><small>Wi-Fi stability</small><b id="stability">—</b></div>
+<div class="stat"><small>Ping</small><b id="ping">—</b></div>
+</div>
+<div class="verdict" id="verdict"><strong>Diagnostic unavailable.</strong>Your router is currently avoiding eye contact.</div>
+</section>
+<div class="footer">KAITC // This test is intentionally fictional. Your actual internet speed is not being measured.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),body=document.body;
+if(localStorage.getItem("kaitc-speed-theme")==="light")body.classList.add("light");
+function themeText(){$("theme").textContent=body.classList.contains("light")?"🌙 DARK":"☀️ LIGHT"} themeText();
+$("theme").onclick=()=>{body.classList.toggle("light");localStorage.setItem("kaitc-speed-theme",body.classList.contains("light")?"light":"dark");themeText()};
+const statuses=["Connecting...","Pinging the microwave...","Negotiating with your router...","Asking the Wi-Fi nicely...","Downloading 4.7 pigeons...","Measuring suspicious amounts of bandwidth...","Checking if your router has feelings...","Calculating potatoes..."];
+const verdicts=[["Excellent.","Your Wi-Fi could probably launch a small satellite."],["Concerning.","Your router appears to be emotionally unavailable."],["Surprisingly acceptable.","We have no idea how this happened."],["Catastrophic.","Try standing closer to the router and believing harder."],["Powerful.","The signal has developed confidence."],["Questionable.","Your packets are taking the scenic route."],["Unstable.","One more browser tab and the router may resign."],["Incredible.","NASA has been notified. Probably."]];
+const rnd=(a,b)=>Math.random()*(b-a)+a;
+$("start").onclick=async()=>{
+ const btn=$("start");btn.disabled=true;$("speed").textContent="0.0";$("fill").style.width="0%";
+ for(let i=0;i<=100;i++){await new Promise(r=>setTimeout(r,45+Math.random()*55));$("fill").style.width=i+"%";$("status").textContent=statuses[Math.min(statuses.length-1,Math.floor(i/14))];if(i>15)$("speed").textContent=(rnd(18,95)*(i/100)).toFixed(1)}
+ const speed=rnd(18,999.9);$("speed").textContent=speed.toFixed(1);
+ $("vibes").textContent=["Great","Sus","Terrible","Immaculate","Concerning"][Math.floor(Math.random()*5)];
+ $("stability").textContent=Math.floor(rnd(7,101))+"%";$("ping").textContent=Math.floor(rnd(1,420))+" ms";
+ const v=verdicts[Math.floor(Math.random()*verdicts.length)];$("verdict").innerHTML="<strong>"+v[0]+"</strong>"+v[1];
+ $("status").textContent="Test complete. These results are completely legitimate.";btn.disabled=false;btn.textContent="TEST AGAIN";
+};
+</script>
+</body></html>

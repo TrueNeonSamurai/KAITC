@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KAITC.EXE — Download for Windows</title>
+<meta name="description" content="Download the KAITC desktop app for Windows." />
+<style>
+  :root {
+    --bg: #020502;
+    --accent: #19ff5b;
+    --fg: #e6f2e9;
+    --muted: #6f8077;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .eyebrow {
+    margin: 0 0 18px;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .title {
+    margin: 0 0 14px;
+    font-size: clamp(28px, 7vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+  }
+
+  .desc {
+    margin: 0 0 28px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 44ch;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--bg);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn:hover { background: #0fe84b; border-color: #0fe84b; }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .btn svg { flex: none; }
+
+  .meta {
+    margin: 16px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+</style>
+</head>
+<body>
+
+<main class="card">
+  <p class="eyebrow">KAITC // 053</p>
+
+  <h1 class="title">KAITC.EXE</h1>
+
+  <p class="desc">
+    The KAITC desktop client for Windows. Download the installer, run it,
+    and you're ready to go.
+  </p>
+
+  <!--
+    ╔══════════════════════════════════════════════════════════════════╗
+    ║  ⚠️  INSERT THE REAL DOWNLOAD URL HERE                            ║
+    ║                                                                  ║
+    ║  Replace  REPLACE_WITH_REAL_KAITC_SETUP_URL  in the href below    ║
+    ║  with the direct, public URL of your existing KAITC-Setup.exe     ║
+    ║  (e.g. a CDN / release-asset link ending in /KAITC-Setup.exe).    ║
+    ║                                                                  ║
+    ║  The `download` attribute makes the browser save the file when    ║
+    ║  the URL is same-origin; for cross-origin URLs the server must    ║
+    ║  send Content-Type: application/octet-stream (or                ║
+    ║  Content-Disposition: attachment) for it to download.            ║
+    ╚══════════════════════════════════════════════════════════════════╝
+  -->
+  <a
+    class="btn"
+    id="download-btn"
+    href="https://github.com/TrueNeonSamurai/KAITC-DOWNLOAD/releases/download/v1/KAITC-Setup-1.0.1.exe"
+    rel="noopener"
+  >
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+      <path d="M0 2.5 6.4 1.6v6.1H0V2.5Zm7.3-1L16 0v7.7H7.3V1.5ZM0 8.6h6.4v6.1L0 13.8V8.6Zm7.3 0H16V16l-8.7-1.2V8.6Z"/>
+    </svg>
+    Install for Windows
+  </a>
+
+  <p class="meta">KAITC-Setup.exe · Windows 10 / 11 (64-bit)</p>
+
+</main>
+
+</body>
+</html>

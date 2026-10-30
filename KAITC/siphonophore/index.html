@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KAITC // 026 — GOLIATH SIPHONOPHORE SIMULATOR</title>
+  <style>
+    /* ==========================================
+       KAITC DESIGN SYSTEM & TYPOGRAPHY
+       ========================================== */
+    :root {
+      --bg-dark: #050805;
+      --bg-secondary: #020402;
+      --card-bg: #0B110B;
+      --panel-dark: #0D160D;
+      --primary-neon: #19FF5B;
+      --bright-green: #32ED66;
+      --text-main: #E0FFE8;
+      --text-muted: #7DA98A;
+      --border-color: rgba(25, 255, 91, 0.25);
+      --border-bright: #19FF5B;
+      --glow-subtle: 0 0 10px rgba(25, 255, 91, 0.2);
+      --glow-bright: 0 0 15px rgba(25, 255, 91, 0.6);
+      --font-stack: 'Segoe UI', -apple-system, BlinkMacSystemFont, Consolas, Monaco, monospace;
+      --ui-scale: 1;
+    }
+
+    html.kaitc-light {
+      --bg-dark: #e8f0e9;
+      --bg-secondary: #d8e4d9;
+      --card-bg: #c8dacb;
+      --panel-dark: #b8ccbc;
+      --primary-neon: #00882b;
+      --bright-green: #00a835;
+      --text-main: #041407;
+      --text-muted: #2f5236;
+      --border-color: rgba(0, 136, 43, 0.35);
+      --border-bright: #00882b;
+      --glow-subtle: 0 0 8px rgba(0, 136, 43, 0.15);
+      --glow-bright: 0 0 12px rgba(0, 136, 43, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================
+       KAITC TOP BAR
+       ========================================== */
+    .kaitc-topbar {
+      height: 48px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+      box-shadow: var(--glow-subtle);
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: var(--primary-neon);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-center {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 4px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-topbar {
+      background: var(--panel-dark);
+      border: 1px solid var(--border-color);
+      color: var(--primary-neon);
+      padding: 6px 12px;
+      font-family: var(--font-stack);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-topbar:hover, .btn-topbar:active {
+      background: var(--primary-neon);
+      color: var(--bg-dark);
+      box-shadow: var(--glow-bright);
+    }
+
+    .theme-toggle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* ==========================================
+       GAME CONTAINER & CANVAS
+       ========================================== */
+    #game-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: calc(100vh - 48px);
+      overflow: hidden;
+      background: #020408;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* ==========================================
+       HUD OVERLAY
+       ========================================== */
+    .hud-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .hud-panel {
+      background: rgba(11, 17, 11, 0.85);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px 16px;
+      pointer-events: auto;
+      box-shadow: var(--glow-subtle);
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .colony-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 220px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      color: var(--primary-neon);
+      font-weight: 700;
+    }
+
+    .meter-bar {
+      height: 6px;
+      width: 100%;
+      background: var(--panel-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--primary-neon);
+      width: 100%;
+      transition: width 0.2s ease, background-color 0.3s ease;
+      box-shadow: 0 0 6px var(--primary-neon);
+    }
+
+    .meter-fill.warning { background: #ffaa00; box-shadow: 0 0 6px #ffaa00; }
+    .meter-fill.critical { background: #ff3333; box-shadow: 0 0 6px #ff3333; }
+
+    .depth-score-panel {
+      text-align: right;
+    }
+
+    .big-stat {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--bright-green);
+      letter-spacing: 1.5px;
+      text-shadow: var(--glow-subtle);
+    }
+
+    .zone-indicator {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================
+       MOBILE CONTROLS OVERLAY
+       ========================================== */
+    .mobile-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      width: 100%;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .joystick-zone {
+      width: 130px;
+      height: 130px;
+      background: rgba(13, 22, 13, 0.4);
+      border: 2px solid var(--border-color);
+      border-radius: 50%;
+      position: relative;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .joystick-thumb {
+      width: 50px;
+      height: 50px;
+      background: var(--primary-neon);
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: var(--glow-bright);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .btn-action {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(11, 17, 11, 0.85);
+      border: 2px solid var(--border-bright);
+      color: var(--primary-neon);
+      font-family: var(--font-stack);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: var(--glow-subtle);
+      touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-action:active {
+      background: var(--primary-neon);
+      color: var(--bg-dark);
+      transform: scale(0.95);
+    }
+
+    .btn-action.cooldown::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: var(--cd-pct, 0%);
+      background: rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .action-cost {
+      font-size: 8px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================
+       MODALS & OVERLAYS
+       ========================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(5, 8, 5, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-bright);
+      box-shadow: var(--glow-bright);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalSlide 0.2s ease;
+    }
+
+    @keyframes modalSlide {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--panel-dark);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--primary-neon);
+      text-transform: uppercase;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      background: var(--panel-dark);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* KAITC Buttons */
+    .btn-kaitc {
+      background: var(--panel-dark);
+      border: 1px solid var(--border-bright);
+      color: var(--primary-neon);
+      padding: 10px 18px;
+      font-family: var(--font-stack);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-kaitc:hover, .btn-kaitc:focus {
+      background: var(--primary-neon);
+      color: var(--bg-dark);
+      box-shadow: var(--glow-bright);
+      outline: none;
+    }
+
+    .btn-kaitc.danger {
+      border-color: #ff3333;
+      color: #ff3333;
+    }
+
+    .btn-kaitc.danger:hover {
+      background: #ff3333;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(255, 51, 51, 0.6);
+    }
+
+    /* Settings Form Controls */
+    .settings-section {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px 16px;
+      background: rgba(5, 8, 5, 0.5);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(25, 255, 91, 0.1);
+      font-size: 12px;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .keybind-grid {
+      display: grid;
+      grid-template-columns: 1fr 80px 80px;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .btn-keybind {
+      background: var(--panel-dark);
+      border: 1px solid var(--border-color);
+      color: var(--bright-green);
+      padding: 4px 8px;
+      font-size: 10px;
+      font-family: var(--font-stack);
+      border-radius: 3px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-keybind:hover {
+      border-color: var(--border-bright);
+      background: var(--card-bg);
+    }
+
+    /* Toggle & Slider */
+    input[type="range"] {
+      accent-color: var(--primary-neon);
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--primary-neon);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Notification Toast */
+    .toast-container {
+      position: absolute;
+      top: 60px;
+      right: 20px;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-bright);
+      padding: 10px 16px;
+      border-radius: 4px;
+      box-shadow: var(--glow-bright);
+      font-size: 12px;
+      color: var(--text-main);
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+      pointer-events: auto;
+    }
+
+    @keyframes toastIn { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
+
+    /* Debug Panel */
+    #debug-panel {
+      position: absolute;
+      top: 60px;
+      left: 20px;
+      background: rgba(5, 8, 5, 0.95);
+      border: 1px solid var(--primary-neon);
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      z-index: 180;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 220px;
+    }
+
+    .fps-counter {
+      font-size: 11px;
+      color: var(--primary-neon);
+      font-weight: 700;
+    }
+
+    /* Mobile Responsive tweaks */
+    @media (max-width: 600px) {
+      .topbar-center { display: none; }
+      .hud-top { flex-direction: column; gap: 8px; }
+      .colony-stats { min-width: 100%; }
+      .depth-score-panel { text-align: left; display: flex; justify-content: space-between; width: 100%; }
+      .modal-card { max-width: 95vw; }
+      .action-buttons { gap: 8px; }
+      .btn-action { width: 58px; height: 58px; font-size: 10px; }
+      .joystick-zone { width: 110px; height: 110px; }
+    }
+
+    /* ============ FREDOKA FONT ============ */
+
+    @font-face {
+      font-family: "Fredoka";
+      src: url("./Fredoka.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+    }
+
+    body {
+      font-family: "Fredoka", "Segoe UI", sans-serif;
+    }
+
+    /* Prevent cramped headings */
+    h1 {
+      letter-spacing: -1px;
+      line-height: 0.95;
+    }
+
+    .logo,
+    .section-head h2,
+    .featured-body h3,
+    .card h3,
+    .about h2,
+    .patch-title {
+      letter-spacing: normal;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="kaitc-topbar">
+    <div class="topbar-left">
+      <span>KAITC // 026</span>
+    </div>
+    <div class="topbar-center">
+      GOLIATH SIPHONOPHORE SIMULATOR
+    </div>
+    <div class="topbar-right">
+      <button id="btn-pause-toggle" class="btn-topbar">Ⅱ PAUSE</button>
+      <button id="btn-theme-toggle" class="btn-topbar theme-toggle" title="Toggle UI Theme">🌓</button>
+    </div>
+  </header>
+
+  <main id="game-wrapper">
+    <canvas id="simCanvas"></canvas>
+
+    <div class="hud-overlay">
+      <div class="hud-top">
+        <div class="hud-panel colony-stats">
+          <div class="stat-row">
+            <span class="stat-label">COLONY LENGTH</span>
+            <span id="txt-length" class="stat-value">2.0 m</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">ENERGY</span>
+            <span id="txt-energy-num" class="stat-value">100/100</span>
+          </div>
+          <div class="meter-bar"><div id="fill-energy" class="meter-fill"></div></div>
+
+          <div class="stat-row" style="margin-top: 4px;">
+            <span class="stat-label">HUNGER</span>
+            <span id="txt-hunger-num" class="stat-value">100/100</span>
+          </div>
+          <div class="meter-bar"><div id="fill-hunger" class="meter-fill"></div></div>
+
+          <div class="stat-row" style="margin-top: 4px;">
+            <span class="stat-label">INTEGRITY</span>
+            <span id="txt-integrity-num" class="stat-value">100%</span>
+          </div>
+          <div class="meter-bar"><div id="fill-integrity" class="meter-fill"></div></div>
+        </div>
+
+        <div class="hud-panel depth-score-panel">
+          <div>
+            <div id="txt-depth" class="big-stat">DEPTH: 0250 m</div>
+            <div id="txt-zone" class="zone-indicator">MESOPELAGIC ZONE</div>
+          </div>
+          <div style="margin-top: 6px;">
+            <div id="txt-score" class="big-stat">SCORE: 000000</div>
+            <div id="txt-fps" class="fps-counter" style="display:none;">FPS: 60</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-controls">
+        <div id="joystick" class="joystick-zone">
+          <div id="joystick-thumb" class="joystick-thumb"></div>
+        </div>
+        <div class="action-buttons">
+          <button id="btn-biolum" class="btn-action">
+            BIOLUM
+            <span class="action-cost">20 NRG</span>
+          </button>
+          <button id="btn-lure" class="btn-action">
+            LURE
+            <span class="action-cost">35 NRG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <div id="debug-panel">
+      <div class="section-title">DEV / DEBUG PANEL</div>
+      <button class="btn-kaitc" id="dbg-god">TOGGLE INVINCIBLE</button>
+      <button class="btn-kaitc" id="dbg-grow">+10M GROWTH</button>
+      <button class="btn-kaitc" id="dbg-energy">MAX ENERGY</button>
+      <button class="btn-kaitc" id="dbg-hunger">MAX HUNGER</button>
+      <button class="btn-kaitc" id="dbg-hitbox">TOGGLE HITBOXES</button>
+    </div>
+  </main>
+
+  <div id="modal-start" class="modal-overlay active">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">KAITC // 026 — START DESCENT</div>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <h1 style="color: var(--primary-neon); letter-spacing: 2px; font-size: 20px; margin-bottom: 4px;">
+          GOLIATH SIPHONOPHORE
+        </h1>
+        <p style="color: var(--text-muted); font-size: 12px; letter-spacing: 1px;">
+          BECOME THE COLONY. SURVIVE THE DEEP.
+        </p>
+
+        <div style="text-align: left; font-size: 12px; background: rgba(5,8,5,0.6); padding: 12px; border-radius: 4px; border: 1px solid var(--border-color); margin: 12px 0;">
+          <p style="margin-bottom: 8px;">Control a massive abyssal siphonophore colony made of specialized zooids:</p>
+          <ul style="padding-left: 18px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
+            <li>Feed tentacles with prey to maintain hunger & grow length up to 100m.</li>
+            <li>Use <strong>BIOLUM</strong> to shock predators and illuminate the dark.</li>
+            <li>Use <strong>LURE</strong> to attract deep-sea organisms into tentacle reach.</li>
+            <li>Manage energy & pressure as you descend into the Hadal zone.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button id="btn-open-about" class="btn-kaitc">ℹ ABOUT</button>
+        <button id="btn-start-game" class="btn-kaitc" style="background: var(--primary-neon); color: var(--bg-dark);">
+          ▶ START DESCENT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-pause" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">GAME PAUSED</div>
+      </div>
+      <div class="modal-body">
+        <button id="btn-pause-resume" class="btn-kaitc" style="width:100%;">▶ RESUME GAME</button>
+        <button id="btn-pause-settings" class="btn-kaitc" style="width:100%;">⚙ SETTINGS</button>
+        <button id="btn-pause-restart" class="btn-kaitc danger" style="width:100%;">↻ RESTART RUN</button>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-pause-exit" class="btn-kaitc">🚪 EXIT TO LAB</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirm" class="modal-overlay">
+    <div class="modal-card" style="max-width: 380px;">
+      <div class="modal-header">
+        <div class="modal-title" id="confirm-title">RESTART RUN?</div>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg" style="font-size: 12px; color: var(--text-muted);">
+          This will permanently discard your current run progress.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-cancel" class="btn-kaitc">CANCEL</button>
+        <button id="btn-confirm-ok" class="btn-kaitc danger">RESTART</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="modal-overlay">
+    <div class="modal-card" style="max-width: 600px;">
+      <div class="modal-header">
+        <div class="modal-title">⚙ CONFIGURATION & SETTINGS</div>
+        <button id="btn-settings-close" class="btn-topbar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <div class="section-title">KEYBOARD BINDINGS</div>
+          <div class="keybind-grid" id="keybind-container">
+            </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">TOUCH & JOYSTICK</div>
+          <div class="setting-row">
+            <span>Joystick Size</span>
+            <input type="range" id="cfg-joy-size" min="80" max="180" value="130">
+          </div>
+          <div class="setting-row">
+            <span>Control Opacity</span>
+            <input type="range" id="cfg-joy-opacity" min="0.2" max="1.0" step="0.1" value="0.8">
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">GRAPHICS & PERFORMANCE</div>
+          <div class="setting-row">
+            <span>Particles Quality</span>
+            <select id="cfg-gfx-particles" class="btn-keybind">
+              <option value="high">HIGH</option>
+              <option value="med">MEDIUM</option>
+              <option value="low">LOW</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>Screen Shake</span>
+            <input type="checkbox" id="cfg-gfx-shake" checked>
+          </div>
+          <div class="setting-row">
+            <span>Show FPS Counter</span>
+            <input type="checkbox" id="cfg-gfx-fps">
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">AUDIO SYSTEM</div>
+          <div class="setting-row">
+            <span>Master Volume</span>
+            <input type="range" id="cfg-audio-master" min="0" max="1" step="0.05" value="0.7">
+          </div>
+          <div class="setting-row">
+            <span>Mute Sound</span>
+            <input type="checkbox" id="cfg-audio-mute">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button id="btn-reset-keybinds" class="btn-kaitc">RESET KEYS</button>
+        <button id="btn-reset-settings" class="btn-kaitc danger">RESET ALL</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-keybind-capture" class="modal-overlay">
+    <div class="modal-card" style="max-width: 340px; text-align: center;">
+      <div class="modal-body" style="padding: 30px 20px;">
+        <div style="font-size: 14px; font-weight: 800; color: var(--primary-neon); margin-bottom: 8px;">
+          PRESS ANY KEY...
+        </div>
+        <p style="font-size: 11px; color: var(--text-muted);">
+          Press ESC to cancel key reassignment.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-about" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">ABOUT KAITC // 026</div>
+        <button id="btn-about-close" class="btn-topbar">✕</button>
+      </div>
+      <div class="modal-body" style="font-size: 12px; line-height: 1.6; color: var(--text-main);">
+        <p><strong>Goliath Siphonophore Simulator</strong> is inspired by real deep-sea colonial organisms such as <em>Praya dubia</em>—one of the longest living creatures on Earth.</p>
+        <p style="margin-top: 10px;">A siphonophore is not a single organism, but a complex colony of specialized zooids (nectophores for propulsion, gastrozooids for digestion, and dactylozooids for defense and tentacle feeding) working as one unified creature.</p>
+        <p style="margin-top: 10px; color: var(--text-muted);">Built for the KAITC standalone web laboratory ecosystem.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-gameover" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" style="color: #ff3333;">COLONY LOST</div>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 16px;">
+          Your siphonophore colony has suffered structural collapse in the abyss.
+        </p>
+        <div style="background: rgba(5,8,5,0.7); border: 1px solid var(--border-color); padding: 12px; border-radius: 6px; display: flex; flex-direction: column; gap: 8px; font-size: 12px;">
+          <div class="stat-row"><span>FINAL LENGTH</span><span id="go-length" class="stat-value">0.0 m</span></div>
+          <div class="stat-row"><span>FINAL SCORE</span><span id="go-score" class="stat-value">0</span></div>
+          <div class="stat-row"><span>MAX DEPTH</span><span id="go-depth" class="stat-value">0 m</span></div>
+          <div class="stat-row"><span>PREY CONSUMED</span><span id="go-prey" class="stat-value">0</span></div>
+          <div class="stat-row"><span>SURVIVAL TIME</span><span id="go-time" class="stat-value">0s</span></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button id="btn-go-exit" class="btn-kaitc">EXIT TO LAB</button>
+        <button id="btn-go-restart" class="btn-kaitc" style="background: var(--primary-neon); color: var(--bg-dark);">
+          ↻ NEW DESCENT
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================
+       1. CONFIGURATION & DEFAULT SETTINGS
+       ========================================== */
+    const DEFAULT_SETTINGS = {
+      keybinds: {
+        up: { primary: 'W', alt: 'ArrowUp' },
+        down: { primary: 'S', alt: 'ArrowDown' },
+        left: { primary: 'A', alt: 'ArrowLeft' },
+        right: { primary: 'D', alt: 'ArrowRight' },
+        pause: { primary: 'Escape', alt: '' },
+        biolum: { primary: 'B', alt: '' },
+        lure: { primary: 'L', alt: '' },
+        restart: { primary: 'R', alt: '' }
+      },
+      joystickSize: 130,
+      controlOpacity: 0.8,
+      gfxParticles: 'high',
+      gfxShake: true,
+      gfxFps: false,
+      audioMaster: 0.7,
+      audioMute: false
+    };
+
+    const ZONE_THRESHOLDS = [
+      { depth: 0, name: 'MESOPELAGIC ZONE', color: '#030d18' },
+      { depth: 1000, name: 'BATHYPELAGIC ZONE', color: '#02070f' },
+      { depth: 4000, name: 'ABYSSAL ZONE', color: '#010408' },
+      { depth: 6000, name: 'HADAL ZONE', color: '#000103' }
+    ];
+
+    /* ==========================================
+       2. GLOBAL GAME STATE
+       ========================================== */
+    let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    let isPaused = false;
+    let gameState = 'start'; // 'start', 'playing', 'gameover'
+    let lastFrameTime = performance.now();
+    let frameCount = 0;
+    let fps = 60;
+    let lastFpsCalc = performance.now();
+    let gameTime = 0;
+
+    // Simulation Engine Entities
+    let canvas, ctx;
+    let viewWidth = 0, viewHeight = 0;
+    let camera = { x: 0, y: 0, zoom: 1 };
+    let player;
+    let preyList = [];
+    let hazardList = [];
+    let particleList = [];
+    let marineSnow = [];
+    let lureWaves = [];
+    let biolumBursts = [];
+
+    // Debug State
+    let debugMode = false;
+    let showHitboxes = false;
+    let isGodMode = false;
+
+    // Controls State
+    let keyState = {};
+    let touchJoystick = { active: false, id: null, startX: 0, startY: 0, moveX: 0, moveY: 0, vx: 0, vy: 0 };
+    let captureTarget = null; // { action, slot }
+
+    /* ==========================================
+       3. WEB AUDIO SYSTEM (SYNTHESIZED)
+       ========================================== */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.connect(this.ctx.destination);
+          this.updateVolume();
+        } catch (e) {
+          console.warn("AudioContext initialization failed", e);
+        }
+      }
+
+      updateVolume() {
+        if (!this.masterGain) return;
+        if (settings.audioMute) {
+          this.masterGain.gain.value = 0;
+        } else {
+          this.masterGain.gain.value = settings.audioMaster;
+        }
+      }
+
+      playTone(freq, type, duration, vol = 1) {
+        if (!this.ctx || settings.audioMute) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol * 0.3, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      playBiolum() {
+        if (!this.ctx) return;
+        this.playTone(320, 'sine', 0.6, 0.8);
+        this.playTone(640, 'triangle', 0.8, 0.5);
+      }
+
+      playLure() {
+        if (!this.ctx) return;
+        this.playTone(200, 'sine', 0.4, 0.6);
+        setTimeout(() => this.playTone(400, 'sine', 0.5, 0.6), 100);
+      }
+
+      playEat() {
+        if (!this.ctx) return;
+        this.playTone(520, 'sine', 0.15, 0.7);
+        setTimeout(() => this.playTone(780, 'sine', 0.2, 0.7), 80);
+      }
+
+      playHurt() {
+        if (!this.ctx) return;
+        this.playTone(120, 'sawtooth', 0.3, 0.9);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* ==========================================
+       4. LOCALSTORAGE & SETTINGS MANAGEMENT
+       ========================================== */
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem('kaitc026_settings');
+        if (saved) {
+          settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(saved));
+        }
+      } catch (e) {
+        console.warn('Could not load settings from localStorage', e);
+      }
+      applySettingsToUI();
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem('kaitc026_settings', JSON.stringify(settings));
+      } catch (e) {
+        console.warn('Could not save settings', e);
+      }
+    }
+
+    function applySettingsToUI() {
+      document.getElementById('cfg-joy-size').value = settings.joystickSize;
+      document.getElementById('cfg-joy-opacity').value = settings.controlOpacity;
+      document.getElementById('cfg-gfx-particles').value = settings.gfxParticles;
+      document.getElementById('cfg-gfx-shake').checked = settings.gfxShake;
+      document.getElementById('cfg-gfx-fps').checked = settings.gfxFps;
+      document.getElementById('cfg-audio-master').value = settings.audioMaster;
+      document.getElementById('cfg-audio-mute').checked = settings.audioMute;
+
+      document.getElementById('txt-fps').style.display = settings.gfxFps ? 'block' : 'none';
+
+      // Apply Joystick styles
+      const joyZone = document.getElementById('joystick');
+      joyZone.style.width = settings.joystickSize + 'px';
+      joyZone.style.height = settings.joystickSize + 'px';
+      document.querySelectorAll('.mobile-controls').forEach(el => el.style.opacity = settings.controlOpacity);
+
+      renderKeybindGrid();
+      sound.updateVolume();
+    }
+
+    /* ==========================================
+       5. PLAYER (GOLIATH SIPHONOPHORE)
+       ========================================== */
+    class Siphonophore {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.vx = 0;
+        this.vy = 0;
+        this.angle = -Math.PI / 2;
+        this.targetAngle = -Math.PI / 2;
+
+        this.lengthMeters = 2.0;
+        this.energy = 100;
+        this.hunger = 100;
+        this.integrity = 100;
+        this.score = 0;
+        this.preyEaten = 0;
+
+        this.biolumCD = 0;
+        this.lureCD = 0;
+
+        this.zooidChain = [];
+        this.tentacles = [];
+        this.rebuildColonyStructure();
+      }
+
+      rebuildColonyStructure() {
+        const zooidCount = Math.floor(8 + this.lengthMeters * 3);
+        const currentLen = this.zooidChain.length;
+
+        if (currentLen < zooidCount) {
+          for (let i = currentLen; i < zooidCount; i++) {
+            const isHead = i < 3; // Nectophores (swimming bells)
+            this.zooidChain.push({
+              x: this.x,
+              y: this.y + i * 8,
+              type: isHead ? 'nectophore' : (i % 2 === 0 ? 'gastrozooid' : 'dactylozooid'),
+              size: isHead ? 10 : 7
+            });
+
+            // Add trailing tentacles to dactylozooids
+            if (!isHead && i % 2 === 1) {
+              this.tentacles.push({
+                parentIndex: i,
+                nodes: Array.from({ length: 6 }, () => ({ x: this.x, y: this.y + i * 8, vx: 0, vy: 0 }))
+              });
+            }
+          }
+        }
+      }
+
+      update(dt) {
+        // Hunger & Energy Mechanics
+        this.hunger = Math.max(0, this.hunger - dt * 0.8);
+        if (this.hunger < 25) {
+          this.energy = Math.max(0, this.energy - dt * 1.5);
+        } else {
+          this.energy = Math.min(100, this.energy + dt * 2.0);
+        }
+
+        if (this.hunger <= 0 && !isGodMode) {
+          this.integrity = Math.max(0, this.integrity - dt * 2.5);
+          if (this.integrity <= 0) {
+            triggerGameOver();
+          }
+        }
+
+        // Ability Cooldowns
+        if (this.biolumCD > 0) this.biolumCD -= dt;
+        if (this.lureCD > 0) this.lureCD -= dt;
+
+        // Physics Movement
+        let inputX = 0;
+        let inputY = 0;
+
+        // Desktop keyboard input
+        if (isKeyPressed('up')) inputY -= 1;
+        if (isKeyPressed('down')) inputY += 1;
+        if (isKeyPressed('left')) inputX -= 1;
+        if (isKeyPressed('right')) inputX += 1;
+
+        // Touch Joystick input
+        if (touchJoystick.active) {
+          inputX = touchJoystick.vx;
+          inputY = touchJoystick.vy;
+        }
+
+        // Normalize diagonal movement
+        const len = Math.hypot(inputX, inputY);
+        if (len > 0) {
+          const normX = (inputX / (len > 1 ? len : 1));
+          const normY = (inputY / (len > 1 ? len : 1));
+
+          const speedMult = this.energy < 25 ? 0.5 : 1.0;
+          const accel = 350 * speedMult;
+
+          this.vx += normX * accel * dt;
+          this.vy += normY * accel * dt;
+
+          this.targetAngle = Math.atan2(normY, normX);
+
+          // Movement energy consumption
+          this.energy = Math.max(0, this.energy - dt * 1.2);
+        }
+
+        // Damping / Friction
+        this.vx *= 0.92;
+        this.vy *= 0.92;
+
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+
+        // Angle interpolation
+        let diff = this.targetAngle - this.angle;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        this.angle += diff * 4 * dt;
+
+        // Update Zooid Chain Physics (Follow the Leader)
+        if (this.zooidChain.length > 0) {
+          this.zooidChain[0].x = this.x;
+          this.zooidChain[0].y = this.y;
+
+          for (let i = 1; i < this.zooidChain.length; i++) {
+            const prev = this.zooidChain[i - 1];
+            const curr = this.zooidChain[i];
+            const dx = prev.x - curr.x;
+            const dy = prev.y - curr.y;
+            const dist = Math.hypot(dx, dy);
+            const targetDist = 8;
+
+            if (dist > targetDist) {
+              const angle = Math.atan2(dy, dx);
+              curr.x = prev.x - Math.cos(angle) * targetDist;
+              curr.y = prev.y - Math.sin(angle) * targetDist;
+            }
+          }
+        }
+
+        // Update Tentacles Physics
+        this.tentacles.forEach(t => {
+          const parent = this.zooidChain[t.parentIndex];
+          if (!parent) return;
+
+          t.nodes[0].x = parent.x;
+          t.nodes[0].y = parent.y;
+
+          for (let k = 1; k < t.nodes.length; k++) {
+            const prev = t.nodes[k - 1];
+            const curr = t.nodes[k];
+
+            curr.vx += (Math.random() - 0.5) * 10 * dt;
+            curr.vy += 15 * dt; // Gravity / drift down
+
+            curr.vx *= 0.9;
+            curr.vy *= 0.9;
+
+            curr.x += curr.vx * dt;
+            curr.y += curr.vy * dt;
+
+            const dx = prev.x - curr.x;
+            const dy = prev.y - curr.y;
+            const dist = Math.hypot(dx, dy);
+            const segLen = 12;
+
+            if (dist > segLen) {
+              const a = Math.atan2(dy, dx);
+              curr.x = prev.x - Math.cos(a) * segLen;
+              curr.y = prev.y - Math.sin(a) * segLen;
+            }
+          }
+        });
+      }
+
+      activateBiolum() {
+        if (this.energy < 20 || this.biolumCD > 0) return;
+        this.energy -= 20;
+        this.biolumCD = 4.0;
+        sound.playBiolum();
+
+        biolumBursts.push({
+          x: this.x,
+          y: this.y,
+          radius: 10,
+          maxRadius: 280,
+          alpha: 1.0
+        });
+
+        // Scare nearby hazards
+        hazardList.forEach(h => {
+          const dist = Math.hypot(h.x - this.x, h.y - this.y);
+          if (dist < 280) {
+            h.scaredTimer = 3.0;
+          }
+        });
+
+        showToast("BIOLUMINESCENT BURST ACTIVATED");
+      }
+
+      activateLure() {
+        if (this.energy < 35 || this.lureCD > 0) return;
+        this.energy -= 35;
+        this.lureCD = 6.0;
+        sound.playLure();
+
+        lureWaves.push({
+          x: this.x,
+          y: this.y,
+          radius: 10,
+          maxRadius: 400,
+          alpha: 1.0
+        });
+
+        // Lure nearby prey
+        preyList.forEach(p => {
+          const dist = Math.hypot(p.x - this.x, p.y - this.y);
+          if (dist < 400) {
+            p.luredTimer = 5.0;
+          }
+        });
+
+        showToast("SYNTHETIC LURE WAVE EMITTED");
+      }
+
+      grow(amountMeters) {
+        this.lengthMeters = Math.min(100.0, this.lengthMeters + amountMeters);
+        this.rebuildColonyStructure();
+        checkMilestones(this.lengthMeters, Math.floor(this.y / 10));
+      }
+
+      draw(ctx) {
+        // Render Tentacles
+        ctx.strokeStyle = "rgba(50, 237, 102, 0.4)";
+        ctx.lineWidth = 1.5;
+
+        this.tentacles.forEach(t => {
+          ctx.beginPath();
+          ctx.moveTo(t.nodes[0].x, t.nodes[0].y);
+          for (let i = 1; i < t.nodes.length; i++) {
+            ctx.lineTo(t.nodes[i].x, t.nodes[i].y);
+          }
+          ctx.stroke();
+
+          // Tentacle tip glowing dactylozooid
+          const tip = t.nodes[t.nodes.length - 1];
+          ctx.fillStyle = "#19FF5B";
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Render Zooid Chain
+        this.zooidChain.forEach((z, idx) => {
+          ctx.save();
+          ctx.translate(z.x, z.y);
+
+          if (z.type === 'nectophore') {
+            // Pulsing swimming bells
+            const pulse = Math.sin(gameTime * 6 + idx) * 1.5;
+            ctx.fillStyle = "rgba(25, 255, 91, 0.85)";
+            ctx.shadowColor = "#19FF5B";
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(0, 0, z.size + pulse, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // Feeding & defensive zooids
+            ctx.fillStyle = z.type === 'gastrozooid' ? "rgba(50, 237, 102, 0.7)" : "rgba(125, 169, 138, 0.7)";
+            ctx.beginPath();
+            ctx.arc(0, 0, z.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        });
+
+        // Debug Hitboxes
+        if (showHitboxes) {
+          ctx.strokeStyle = "#ff0055";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 20, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* ==========================================
+       6. PREY & HAZARD ENTITIES
+       ========================================== */
+    class Prey {
+      constructor(x, y, type) {
+        this.x = x;
+        this.y = y;
+        this.type = type; // 'krill', 'jelly', 'fish'
+        this.luredTimer = 0;
+
+        if (type === 'krill') {
+          this.size = 5;
+          this.speed = 40;
+          this.foodVal = 15;
+          this.scoreVal = 100;
+          this.color = '#32ED66';
+        } else if (type === 'jelly') {
+          this.size = 9;
+          this.speed = 20;
+          this.foodVal = 30;
+          this.scoreVal = 250;
+          this.color = '#00f3ff';
+        } else {
+          this.size = 7;
+          this.speed = 85;
+          this.foodVal = 50;
+          this.scoreVal = 600;
+          this.color = '#ffcc00';
+        }
+
+        this.vx = (Math.random() - 0.5) * this.speed;
+        this.vy = (Math.random() - 0.5) * this.speed;
+      }
+
+      update(dt) {
+        if (this.luredTimer > 0) {
+          this.luredTimer -= dt;
+          // Move towards player
+          const dx = player.x - this.x;
+          const dy = player.y - this.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 5) {
+            this.vx = (dx / dist) * (this.speed * 1.5);
+            this.vy = (dy / dist) * (this.speed * 1.5);
+          }
+        } else {
+          // Wander
+          this.vx += (Math.random() - 0.5) * 30 * dt;
+          this.vy += (Math.random() - 0.5) * 30 * dt;
+
+          const s = Math.hypot(this.vx, this.vy);
+          if (s > this.speed) {
+            this.vx = (this.vx / s) * this.speed;
+            this.vy = (this.vy / s) * this.speed;
+          }
+        }
+
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+      }
+
+      draw(ctx) {
+        ctx.save();
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    class Hazard {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = 22;
+        this.speed = 60;
+        this.scaredTimer = 0;
+        this.vx = (Math.random() - 0.5) * this.speed;
+        this.vy = (Math.random() - 0.5) * this.speed;
+      }
+
+      update(dt) {
+        if (this.scaredTimer > 0) {
+          this.scaredTimer -= dt;
+          // Flee player
+          const dx = this.x - player.x;
+          const dy = this.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0) {
+            this.vx = (dx / dist) * (this.speed * 2);
+            this.vy = (dy / dist) * (this.speed * 2);
+          }
+        } else {
+          // Track player loosely
+          const dx = player.x - this.x;
+          const dy = player.y - this.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 500) {
+            this.vx += (dx / dist) * 20 * dt;
+            this.vy += (dy / dist) * 20 * dt;
+          }
+        }
+
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+      }
+
+      draw(ctx) {
+        ctx.save();
+        ctx.fillStyle = this.scaredTimer > 0 ? '#445566' : '#ff3355';
+        ctx.shadowColor = '#ff3355';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /* ==========================================
+       7. ENVIRONMENT & PROCEDURAL SPAWNING
+       ========================================== */
+    function initEnvironment() {
+      marineSnow = [];
+      const count = settings.gfxParticles === 'high' ? 120 : (settings.gfxParticles === 'med' ? 60 : 25);
+      for (let i = 0; i < count; i++) {
+        marineSnow.push({
+          x: (Math.random() - 0.5) * 3000,
+          y: (Math.random() - 0.5) * 3000,
+          size: Math.random() * 2 + 0.5,
+          alpha: Math.random() * 0.6 + 0.2
+        });
+      }
+    }
+
+    function spawnEntitiesAroundPlayer() {
+      if (preyList.length < 25) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 600 + Math.random() * 400;
+        const types = ['krill', 'krill', 'jelly', 'fish'];
+        const t = types[Math.floor(Math.random() * types.length)];
+        preyList.push(new Prey(player.x + Math.cos(ang) * dist, player.y + Math.sin(ang) * dist, t));
+      }
+
+      if (hazardList.length < 5 && Math.abs(player.y) > 500) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 800 + Math.random() * 300;
+        hazardList.push(new Hazard(player.x + Math.cos(ang) * dist, player.y + Math.sin(ang) * dist));
+      }
+    }
+
+    /* ==========================================
+       8. COLLISIONS & INTERACTION LOGIC
+       ========================================== */
+    function checkCollisions() {
+      // Tentacle / Colony vs Prey Capture
+      for (let i = preyList.length - 1; i >= 0; i--) {
+        const p = preyList[i];
+        let captured = false;
+
+        // Check contact with tentacle nodes
+        player.tentacles.forEach(t => {
+          t.nodes.forEach(n => {
+            if (Math.hypot(n.x - p.x, n.y - p.y) < p.size + 12) {
+              captured = true;
+            }
+          });
+        });
+
+        // Check contact with head
+        if (Math.hypot(player.x - p.x, player.y - p.y) < p.size + 20) {
+          captured = true;
+        }
+
+        if (captured) {
+          player.hunger = Math.min(100, player.hunger + p.foodVal);
+          player.score += p.scoreVal;
+          player.preyEaten++;
+          player.grow(0.15);
+          sound.playEat();
+
+          // Particle burst
+          for (let k = 0; k < 6; k++) {
+            particleList.push({
+              x: p.x, y: p.y,
+              vx: (Math.random() - 0.5) * 60,
+              vy: (Math.random() - 0.5) * 60,
+              life: 0.4,
+              color: p.color
+            });
+          }
+
+          preyList.splice(i, 1);
+        }
+      }
+
+      // Hazards vs Player Integrity
+      if (!isGodMode) {
+        hazardList.forEach(h => {
+          if (h.scaredTimer <= 0) {
+            const dist = Math.hypot(player.x - h.x, player.y - h.y);
+            if (dist < h.size + 15) {
+              player.integrity = Math.max(0, player.integrity - 15);
+              sound.playHurt();
+
+              // Knockback hazard
+              h.vx = -h.vx * 2;
+              h.vy = -h.vy * 2;
+
+              if (settings.gfxShake) triggerScreenShake(12);
+
+              if (player.integrity <= 0) {
+                triggerGameOver();
+              }
+            }
+          }
+        });
+      }
+    }
+
+    /* ==========================================
+       9. MILESTONES & TOAST NOTIFICATIONS
+       ========================================== */
+    const UNLOCKED_MILESTONES = new Set();
+
+    function checkMilestones(len, depth) {
+      const milestones = [
+        { id: 'len5', condition: len >= 5, text: 'MILESTONE: COLONY LENGTH 5.0m' },
+        { id: 'len25', condition: len >= 25, text: 'MILESTONE: COLONY LENGTH 25.0m' },
+        { id: 'len50', condition: len >= 50, text: 'MILESTONE: COLONY LENGTH 50.0m' },
+        { id: 'len100', condition: len >= 100, text: 'MILESTONE: MAXIMUM LENGTH 100.0m REACHED' },
+        { id: 'd1000', condition: depth >= 1000, text: 'ENTERED: BATHYPELAGIC ZONE' },
+        { id: 'd4000', condition: depth >= 4000, text: 'ENTERED: ABYSSAL ZONE' },
+        { id: 'd6000', condition: depth >= 6000, text: 'ENTERED: HADAL ZONE' }
+      ];
+
+      milestones.forEach(m => {
+        if (m.condition && !UNLOCKED_MILESTONES.has(m.id)) {
+          UNLOCKED_MILESTONES.add(m.id);
+          showToast(m.text);
+        }
+      });
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast-card';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    /* ==========================================
+       10. SCREEN SHAKE & FX
+       ========================================== */
+    let screenShakeTime = 0;
+    let screenShakeIntensity = 0;
+
+    function triggerScreenShake(intensity = 8) {
+      screenShakeIntensity = intensity;
+      screenShakeTime = 0.3;
+    }
+
+    /* ==========================================
+       11. MAIN GAME LOOP
+       ========================================== */
+    function gameLoop(now) {
+      requestAnimationFrame(gameLoop);
+
+      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // FPS Calculation
+      frameCount++;
+      if (now - lastFpsCalc >= 1000) {
+        fps = frameCount;
+        frameCount = 0;
+        lastFpsCalc = now;
+        document.getElementById('txt-fps').textContent = `FPS: ${fps}`;
+      }
+
+      if (!isPaused && gameState === 'playing') {
+        gameTime += dt;
+        updateSimulation(dt);
+      }
+
+      renderSimulation();
+    }
+
+    function updateSimulation(dt) {
+      player.update(dt);
+      spawnEntitiesAroundPlayer();
+
+      preyList.forEach(p => p.update(dt));
+      hazardList.forEach(h => h.update(dt));
+
+      // Ability Effects Updates
+      lureWaves.forEach((w, idx) => {
+        w.radius += 200 * dt;
+        w.alpha -= 0.8 * dt;
+        if (w.alpha <= 0) lureWaves.splice(idx, 1);
+      });
+
+      biolumBursts.forEach((b, idx) => {
+        b.radius += 300 * dt;
+        b.alpha -= 1.0 * dt;
+        if (b.alpha <= 0) biolumBursts.splice(idx, 1);
+      });
+
+      // Particle update
+      for (let i = particleList.length - 1; i >= 0; i--) {
+        const pt = particleList[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particleList.splice(i, 1);
+      }
+
+      checkCollisions();
+      updateHUD();
+
+      // Screen shake decay
+      if (screenShakeTime > 0) screenShakeTime -= dt;
+    }
+
+    function renderSimulation() {
+      // Clear & Draw Dynamic Deep Ocean Background Color
+      const currentDepth = Math.max(0, Math.floor(player.y / 10) + 250);
+      let bgHex = ZONE_THRESHOLDS[0].color;
+      for (let i = ZONE_THRESHOLDS.length - 1; i >= 0; i--) {
+        if (currentDepth >= ZONE_THRESHOLDS[i].depth) {
+          bgHex = ZONE_THRESHOLDS[i].color;
+          break;
+        }
+      }
+
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+      // Camera Smooth Follow
+      camera.x += (player.x - camera.x) * 0.1;
+      camera.y += (player.y - camera.y) * 0.1;
+
+      ctx.save();
+
+      // Apply Screen Shake
+      if (screenShakeTime > 0 && settings.gfxShake) {
+        const rx = (Math.random() - 0.5) * screenShakeIntensity;
+        const ry = (Math.random() - 0.5) * screenShakeIntensity;
+        ctx.translate(rx, ry);
+      }
+
+      // World Coordinate Matrix Transformation
+      ctx.translate(viewWidth / 2 - camera.x, viewHeight / 2 - camera.y);
+
+      // Marine Snow Particles
+      ctx.fillStyle = "rgba(224, 255, 232, 0.3)";
+      marineSnow.forEach(p => {
+        const px = ((p.x - camera.x % 2000) + 2000) % 2000 + camera.x - 1000;
+        const py = ((p.y - camera.y % 2000) + 2000) % 2000 + camera.y - 1000;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Lure & Biolum Waves
+      lureWaves.forEach(w => {
+        ctx.strokeStyle = `rgba(0, 243, 255, ${Math.max(0, w.alpha)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      biolumBursts.forEach(b => {
+        ctx.fillStyle = `rgba(25, 255, 91, ${Math.max(0, b.alpha * 0.3)})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw Game Entities
+      preyList.forEach(p => p.draw(ctx));
+      hazardList.forEach(h => h.draw(ctx));
+      player.draw(ctx);
+
+      // Draw Particles
+      particleList.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    /* ==========================================
+       12. HUD & UI SYNCHRONIZATION
+       ========================================== */
+    function updateHUD() {
+      document.getElementById('txt-length').textContent = `${player.lengthMeters.toFixed(1)} m`;
+      document.getElementById('txt-energy-num').textContent = `${Math.round(player.energy)}/100`;
+      document.getElementById('txt-hunger-num').textContent = `${Math.round(player.hunger)}/100`;
+      document.getElementById('txt-integrity-num').textContent = `${Math.round(player.integrity)}%`;
+
+      updateMeter('fill-energy', player.energy);
+      updateMeter('fill-hunger', player.hunger);
+      updateMeter('fill-integrity', player.integrity);
+
+      const depth = Math.max(0, Math.floor(player.y / 10) + 250);
+      document.getElementById('txt-depth').textContent = `DEPTH: ${String(depth).padStart(4, '0')} m`;
+      document.getElementById('txt-score').textContent = `SCORE: ${String(player.score).padStart(6, '0')}`;
+
+      // Ocean Zone
+      let zoneName = ZONE_THRESHOLDS[0].name;
+      for (let i = ZONE_THRESHOLDS.length - 1; i >= 0; i--) {
+        if (depth >= ZONE_THRESHOLDS[i].depth) {
+          zoneName = ZONE_THRESHOLDS[i].name;
+          break;
+        }
+      }
+      document.getElementById('txt-zone').textContent = zoneName;
+
+      // Action Button Cooldown Overlays
+      updateActionBtn('btn-biolum', player.biolumCD, 4.0, player.energy >= 20);
+      updateActionBtn('btn-lure', player.lureCD, 6.0, player.energy >= 35);
+    }
+
+    function updateMeter(id, val) {
+      const el = document.getElementById(id);
+      el.style.width = `${val}%`;
+      el.classList.remove('warning', 'critical');
+      if (val < 25) el.classList.add('critical');
+      else if (val < 50) el.classList.add('warning');
+    }
+
+    function updateActionBtn(id, cd, maxCd, hasEnergy) {
+      const btn = document.getElementById(id);
+      if (cd > 0) {
+        btn.classList.add('cooldown');
+        btn.style.setProperty('--cd-pct', `${(cd / maxCd) * 100}%`);
+      } else {
+        btn.classList.remove('cooldown');
+      }
+      btn.style.opacity = hasEnergy && cd <= 0 ? '1.0' : '0.5';
+    }
+
+    /* ==========================================
+       13. PAUSE & STATE MANAGEMENT
+       ========================================== */
+    function setPaused(pause) {
+      isPaused = pause;
+      const pauseBtn = document.getElementById('btn-pause-toggle');
+      pauseBtn.textContent = isPaused ? '▶ RESUME' : 'Ⅱ PAUSE';
+
+      if (isPaused) {
+        document.getElementById('modal-pause').classList.add('active');
+      } else {
+        closeAllModals();
+      }
+    }
+
+    function togglePause() {
+      if (gameState !== 'playing') return;
+      setPaused(!isPaused);
+    }
+
+    function startNewGame() {
+      player = new Siphonophore(0, 0);
+      preyList = [];
+      hazardList = [];
+      particleList = [];
+      lureWaves = [];
+      biolumBursts = [];
+      UNLOCKED_MILESTONES.clear();
+
+      gameState = 'playing';
+      isPaused = false;
+      closeAllModals();
+      showToast("DESCENT INITIATED");
+    }
+
+    function triggerGameOver() {
+      gameState = 'gameover';
+      document.getElementById('go-length').textContent = `${player.lengthMeters.toFixed(1)} m`;
+      document.getElementById('go-score').textContent = player.score;
+      document.getElementById('go-depth').textContent = `${Math.max(0, Math.floor(player.y / 10) + 250)} m`;
+      document.getElementById('go-prey').textContent = player.preyEaten;
+      document.getElementById('go-time').textContent = `${Math.floor(gameTime)}s`;
+
+      document.getElementById('modal-gameover').classList.add('active');
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+
+    /* ==========================================
+       14. INPUT HANDLING & KEYBIND REBINDING
+       ========================================== */
+    function isKeyPressed(action) {
+      const bind = settings.keybinds[action];
+      if (!bind) return false;
+      const pri = bind.primary ? bind.primary.toUpperCase() : '';
+      const alt = bind.alt ? bind.alt.toUpperCase() : '';
+
+      for (let key in keyState) {
+        if (keyState[key]) {
+          const kNorm = key.length === 1 ? key.toUpperCase() : key;
+          if ((pri && kNorm === pri) || (alt && kNorm === alt)) return true;
+        }
+      }
+      return false;
+    }
+
+    function initInputListeners() {
+      window.addEventListener('keydown', e => {
+        sound.init(); // Init Web Audio on first user gesture
+
+        if (captureTarget) {
+          e.preventDefault();
+          if (e.key === 'Escape') {
+            cancelKeyCapture();
+            return;
+          }
+          assignCapturedKey(e.key);
+          return;
+        }
+
+        keyState[e.key] = true;
+
+        // Escape Key Hierarchy & Pause Toggle
+        if (e.key === 'Escape' || isKeyPressed('pause')) {
+          e.preventDefault();
+          const openModals = Array.from(document.querySelectorAll('.modal-overlay.active'));
+          if (openModals.length > 0) {
+            const topModal = openModals[openModals.length - 1];
+            if (topModal.id === 'modal-settings') {
+              topModal.classList.remove('active');
+              if (gameState === 'playing') document.getElementById('modal-pause').classList.add('active');
+            } else if (topModal.id === 'modal-confirm' || topModal.id === 'modal-about') {
+              topModal.classList.remove('active');
+            } else if (topModal.id === 'modal-pause') {
+              setPaused(false);
+            }
+          } else if (gameState === 'playing') {
+            togglePause();
+          }
+          return;
+        }
+
+        // Action Hotkeys during gameplay
+        if (!isPaused && gameState === 'playing') {
+          if (isKeyPressed('biolum')) player.activateBiolum();
+          if (isKeyPressed('lure')) player.activateLure();
+        }
+
+        // Debug Panel Toggle
+        if (e.key === '`' || e.key === '~') {
+          debugMode = !debugMode;
+          document.getElementById('debug-panel').style.display = debugMode ? 'flex' : 'none';
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        keyState[e.key] = false;
+      });
+
+      window.addEventListener('blur', () => { keyState = {}; });
+
+      // Joystick Touch Handlers
+      const joyZone = document.getElementById('joystick');
+      const joyThumb = document.getElementById('joystick-thumb');
+
+      joyZone.addEventListener('touchstart', e => {
+        e.preventDefault();
+        const touch = e.changedTouches[0];
+        const rect = joyZone.getBoundingClientRect();
+        touchJoystick.active = true;
+        touchJoystick.id = touch.identifier;
+        touchJoystick.startX = rect.left + rect.width / 2;
+        touchJoystick.startY = rect.top + rect.height / 2;
+        updateJoystickPosition(touch.clientX, touch.clientY);
+      }, { passive: false });
+
+      window.addEventListener('touchmove', e => {
+        if (!touchJoystick.active) return;
+        for (let touch of e.changedTouches) {
+          if (touch.identifier === touchJoystick.id) {
+            updateJoystickPosition(touch.clientX, touch.clientY);
+          }
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', e => {
+        if (!touchJoystick.active) return;
+        for (let touch of e.changedTouches) {
+          if (touch.identifier === touchJoystick.id) {
+            resetJoystick();
+          }
+        }
+      });
+
+      window.addEventListener('touchcancel', () => resetJoystick());
+
+      function updateJoystickPosition(cx, cy) {
+        const dx = cx - touchJoystick.startX;
+        const dy = cy - touchJoystick.startY;
+        const maxR = settings.joystickSize / 2;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist === 0) {
+          touchJoystick.vx = 0; touchJoystick.vy = 0;
+          joyThumb.style.transform = `translate(-50%, -50%)`;
+          return;
+        }
+
+        const clampedR = Math.min(dist, maxR);
+        const normX = dx / dist;
+        const normY = dy / dist;
+
+        touchJoystick.vx = normX * (clampedR / maxR);
+        touchJoystick.vy = normY * (clampedR / maxR);
+
+        joyThumb.style.transform = `translate(-50%, -50%) translate(${normX * clampedR}px, ${normY * clampedR}px)`;
+      }
+
+      function resetJoystick() {
+        touchJoystick.active = false;
+        touchJoystick.vx = 0;
+        touchJoystick.vy = 0;
+        joyThumb.style.transform = `translate(-50%, -50%)`;
+      }
+    }
+
+    /* ==========================================
+       15. KEYBIND REBINDING UI
+       ========================================== */
+    function renderKeybindGrid() {
+      const container = document.getElementById('keybind-container');
+      container.innerHTML = '';
+
+      const actions = [
+        { id: 'up', label: 'MOVE UP' },
+        { id: 'down', label: 'MOVE DOWN' },
+        { id: 'left', label: 'MOVE LEFT' },
+        { id: 'right', label: 'MOVE RIGHT' },
+        { id: 'pause', label: 'PAUSE' },
+        { id: 'biolum', label: 'BIOLUM' },
+        { id: 'lure', label: 'LURE' }
+      ];
+
+      actions.forEach(a => {
+        const bind = settings.keybinds[a.id];
+
+        const lbl = document.createElement('span');
+        lbl.textContent = a.label;
+
+        const btnPri = document.createElement('button');
+        btnPri.className = 'btn-keybind';
+        btnPri.textContent = bind.primary || '—';
+        btnPri.onclick = () => startKeyCapture(a.id, 'primary');
+
+        const btnAlt = document.createElement('button');
+        btnAlt.className = 'btn-keybind';
+        btnAlt.textContent = bind.alt || '—';
+        btnAlt.onclick = () => startKeyCapture(a.id, 'alt');
+
+        container.appendChild(lbl);
+        container.appendChild(btnPri);
+        container.appendChild(btnAlt);
+      });
+    }
+
+    function startKeyCapture(action, slot) {
+      captureTarget = { action, slot };
+      document.getElementById('modal-keybind-capture').classList.add('active');
+    }
+
+    function cancelKeyCapture() {
+      captureTarget = null;
+      document.getElementById('modal-keybind-capture').classList.remove('active');
+    }
+
+    function assignCapturedKey(key) {
+      if (!captureTarget) return;
+
+      const normKey = key.length === 1 ? key.toUpperCase() : key;
+
+      // Check key conflict
+      for (let act in settings.keybinds) {
+        if (settings.keybinds[act].primary.toUpperCase() === normKey) settings.keybinds[act].primary = '';
+        if (settings.keybinds[act].alt.toUpperCase() === normKey) settings.keybinds[act].alt = '';
+      }
+
+      settings.keybinds[captureTarget.action][captureTarget.slot] = normKey;
+      saveSettings();
+      renderKeybindGrid();
+      cancelKeyCapture();
+      showToast(`KEY ASSIGNED: ${normKey.toUpperCase()}`);
+    }
+
+    /* ==========================================
+       16. UI INITIALIZATION & EVENT BINDINGS
+       ========================================== */
+    function initUI() {
+      // Canvas Setup with Retina Scaling
+      canvas = document.getElementById('simCanvas');
+      ctx = canvas.getContext('2d');
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        viewWidth = rect.width;
+        viewHeight = rect.height;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.resetTransform();
+        ctx.scale(dpr, dpr);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Top Bar Buttons
+      document.getElementById('btn-pause-toggle').onclick = () => togglePause();
+      document.getElementById('btn-theme-toggle').onclick = () => {
+        document.documentElement.classList.toggle('kaitc-light');
+      };
+
+      // Modals Buttons
+      document.getElementById('btn-start-game').onclick = () => startNewGame();
+      document.getElementById('btn-open-about').onclick = () => {
+        document.getElementById('modal-about').classList.add('active');
+      };
+      document.getElementById('btn-about-close').onclick = () => {
+        document.getElementById('modal-about').classList.remove('active');
+      };
+
+      document.getElementById('btn-pause-resume').onclick = () => setPaused(false);
+      document.getElementById('btn-pause-settings').onclick = () => {
+        document.getElementById('modal-settings').classList.add('active');
+      };
+      document.getElementById('btn-settings-close').onclick = () => {
+        document.getElementById('modal-settings').classList.remove('active');
+      };
+
+      // Restart Run with Confirmation Prompt
+      document.getElementById('btn-pause-restart').onclick = () => {
+        document.getElementById('modal-confirm').classList.add('active');
+      };
+      document.getElementById('btn-confirm-cancel').onclick = () => {
+        document.getElementById('modal-confirm').classList.remove('active');
+      };
+      document.getElementById('btn-confirm-ok').onclick = () => {
+        document.getElementById('modal-confirm').classList.remove('active');
+        startNewGame();
+      };
+
+      document.getElementById('btn-pause-exit').onclick = () => location.reload();
+      document.getElementById('btn-go-exit').onclick = () => location.reload();
+      document.getElementById('btn-go-restart').onclick = () => startNewGame();
+
+      // Gameplay Mobile Action Buttons
+      document.getElementById('btn-biolum').onclick = () => { if (player) player.activateBiolum(); };
+      document.getElementById('btn-lure').onclick = () => { if (player) player.activateLure(); };
+
+      // Settings Change Listeners
+      document.getElementById('cfg-joy-size').oninput = (e) => {
+        settings.joystickSize = parseInt(e.target.value);
+        saveSettings(); applySettingsToUI();
+      };
+      document.getElementById('cfg-joy-opacity').oninput = (e) => {
+        settings.controlOpacity = parseFloat(e.target.value);
+        saveSettings(); applySettingsToUI();
+      };
+      document.getElementById('cfg-gfx-particles').onchange = (e) => {
+        settings.gfxParticles = e.target.value;
+        saveSettings(); initEnvironment();
+      };
+      document.getElementById('cfg-gfx-shake').onchange = (e) => {
+        settings.gfxShake = e.target.checked;
+        saveSettings();
+      };
+      document.getElementById('cfg-gfx-fps').onchange = (e) => {
+        settings.gfxFps = e.target.checked;
+        saveSettings(); applySettingsToUI();
+      };
+      document.getElementById('cfg-audio-master').oninput = (e) => {
+        settings.audioMaster = parseFloat(e.target.value);
+        saveSettings(); sound.updateVolume();
+      };
+      document.getElementById('cfg-audio-mute').onchange = (e) => {
+        settings.audioMute = e.target.checked;
+        saveSettings(); sound.updateVolume();
+      };
+
+      document.getElementById('btn-reset-keybinds').onclick = () => {
+        settings.keybinds = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.keybinds));
+        saveSettings(); renderKeybindGrid();
+        showToast("KEYBINDS RESET TO DEFAULTS");
+      };
+
+      document.getElementById('btn-reset-settings').onclick = () => {
+        settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        saveSettings(); applySettingsToUI(); initEnvironment();
+        showToast("ALL SETTINGS RESET");
+      };
+
+      // Debug Panel Action Handlers
+      document.getElementById('dbg-god').onclick = () => {
+        isGodMode = !isGodMode;
+        showToast(`GOD MODE: ${isGodMode ? 'ON' : 'OFF'}`);
+      };
+      document.getElementById('dbg-grow').onclick = () => {
+        if (player) player.grow(10);
+      };
+      document.getElementById('dbg-energy').onclick = () => {
+        if (player) player.energy = 100;
+      };
+      document.getElementById('dbg-hunger').onclick = () => {
+        if (player) player.hunger = 100;
+      };
+      document.getElementById('dbg-hitbox').onclick = () => {
+        showHitboxes = !showHitboxes;
+      };
+    }
+
+    /* ==========================================
+       17. GAME ENTRY POINT
+       ========================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+      initUI();
+      initInputListeners();
+      initEnvironment();
+
+      player = new Siphonophore(0, 0);
+
+      // Start rendering animation loop
+      requestAnimationFrame(gameLoop);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 012 — MOUSE TRACKER</title>
+<style>
+/* ============================================================
+   KAITC // 012 — MOUSE TRACKER
+   Design tokens
+   ============================================================ */
+:root {
+  --bg:            #050805;
+  --bg-soft:       #020402;
+  --panel:         #0B110B;
+  --panel-2:       #0D160D;
+  --input-bg:      #060B07;
+
+  --border:        rgba(25, 255, 91, 0.15);
+  --border-strong: rgba(25, 255, 91, 0.42);
+
+  --accent:        #19FF5B;
+  --accent-2:      #32ED66;
+  --accent-ink:    #04120A;
+  --glow:          rgba(25, 255, 91, 0.16);
+  --glow-soft:     rgba(25, 255, 91, 0.07);
+
+  --text:          #DCF3E3;
+  --text-dim:      #7C9784;
+  --text-faint:    #55705D;
+
+  --danger:        #FF536B;
+  --danger-soft:   rgba(255, 83, 107, 0.14);
+
+  --grid:          rgba(25, 255, 91, 0.028);
+  --tracker-grid:  rgba(25, 255, 91, 0.06);
+
+  --radius:        10px;
+  --radius-sm:     7px;
+
+  --font: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:            #EDF3EE;
+  --bg-soft:       #E3EBE5;
+  --panel:         #F8FBF9;
+  --panel-2:       #EDF4EF;
+  --input-bg:      #E6EFE8;
+
+  --border:        rgba(9, 110, 42, 0.18);
+  --border-strong: rgba(9, 110, 42, 0.45);
+
+  --accent:        #0A8A2A;
+  --accent-2:      #12A338;
+  --accent-ink:    #FFFFFF;
+  --glow:          rgba(10, 138, 42, 0.14);
+  --glow-soft:     rgba(10, 138, 42, 0.06);
+
+  --text:          #0B2412;
+  --text-dim:      #4B6B55;
+  --text-faint:    #789183;
+
+  --danger:        #C42A42;
+  --danger-soft:   rgba(196, 42, 66, 0.10);
+
+  --grid:          rgba(10, 138, 42, 0.045);
+  --tracker-grid:  rgba(10, 138, 42, 0.09);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(900px 480px at 50% -8%, var(--glow-soft), transparent 68%);
+}
+
+button, input, select { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 18px;
+  height: 60px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-id {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease,
+              box-shadow .16s ease, transform .1s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+
+[data-theme="dark"]  .ic-moon { display: none; }
+[data-theme="light"] .ic-sun  { display: none; }
+
+/* ============================================================
+   Page layout
+   ============================================================ */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lead {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  margin: 0;
+  padding: 0 2px;
+}
+
+.lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.grid-2col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .grid-2col { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.panel-head .head-note {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.status-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.status-live.paused::before {
+  background: var(--text-faint);
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* ============================================================
+   Tracker field
+   ============================================================ */
+.tracker-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.tracker-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: clamp(340px, 52vh, 580px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--input-bg);
+  background-image:
+    linear-gradient(var(--tracker-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tracker-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  cursor: crosshair;
+  touch-action: none;
+  transition: border-color .2s ease;
+}
+
+.tracker-wrap:focus-within { border-color: var(--accent); }
+
+#tracker-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.tracker-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--text-faint);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 1;
+  transition: opacity .3s ease;
+}
+
+.tracker-hint.hidden { opacity: 0; }
+
+.tracker-wrap::before,
+.tracker-wrap::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.tracker-wrap::before {
+  top: 8px;
+  left: 8px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.tracker-wrap::after {
+  bottom: 8px;
+  right: 8px;
+  border-left: none;
+  border-top: none;
+}
+
+/* ============================================================
+   Telemetry panel
+   ============================================================ */
+.telemetry-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+.stat {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  transition: border-color .15s ease;
+}
+
+.stat:hover { border-color: var(--border-strong); }
+
+.stat-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stat-unit {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  flex: 0 0 auto;
+}
+
+.stat-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ============================================================
+   CPS panel — the readout IS the button
+   ============================================================ */
+.cps-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (max-width: 640px) {
+  .cps-panel { grid-template-columns: minmax(0, 1fr); }
+}
+
+.cps-readout {
+  /* reset button chrome */
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+
+  /* layout */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 168px;
+  padding: 22px 16px;
+
+  /* visuals */
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .18s ease, background-color .18s ease,
+              transform .08s ease, box-shadow .18s ease;
+}
+
+.cps-readout:hover {
+  border-color: var(--border-strong);
+}
+
+.cps-readout:active {
+  transform: translateY(1px);
+}
+
+.cps-readout:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* State: running */
+.cps-readout.running {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--glow-soft) 80%, var(--input-bg));
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+/* State: cooling down */
+.cps-readout.cooling {
+  border-color: var(--border);
+  cursor: default;
+}
+
+.cps-readout.cooling:active {
+  transform: none;
+}
+
+.cps-value {
+  font-size: clamp(3rem, 9vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 24px var(--glow);
+  transition: color .2s ease;
+}
+
+.cps-value.idle {
+  color: var(--text-faint);
+  text-shadow: none;
+}
+
+.cps-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+
+.cps-timer {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  margin-top: 7px;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+.cps-note {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.cps-note strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cps-note .cps-hint {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease,
+              border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+
+.btn.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.btn.wide { width: 100%; }
+
+/* ============================================================
+   Action row
+   ============================================================ */
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.action-row .btn { flex: 1 1 auto; }
+
+/* ============================================================
+   Status & footer
+   ============================================================ */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.statusbar b {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.statusbar .live { color: var(--accent); }
+
+.footnote {
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.footnote strong {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+  .status-live::before { animation: none; opacity: 1; }
+}
+
+/* ============================================================
+   Small phones
+   ============================================================ */
+@media (max-width: 420px) {
+  .page { padding: 14px 12px 32px; gap: 13px; }
+  .panel { padding: 13px; }
+  .brand-name { font-size: 0.86rem; letter-spacing: 0.1em; }
+  .brand-id { display: none; }
+  .topbar { padding: 0 12px; height: 56px; }
+  .tracker-wrap { min-height: 320px; }
+  .stat-value { font-size: 1.15rem; }
+  .cps-panel { gap: 12px; }
+  .cps-readout { min-height: 150px; padding: 18px 12px; }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-id">KAITC&nbsp;//&nbsp;012</span>
+    <span class="brand-name">MOUSE TRACKER</span>
+  </div>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.1"/>
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8Z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="page">
+
+  <p class="lead">
+    <strong>Live mouse telemetry.</strong>
+    Move your cursor across the field below — position, rate, distance and velocity are measured in real time.
+  </p>
+
+  <!-- ============================ TRACKER + TELEMETRY ============================ -->
+  <div class="grid-2col">
+
+    <!-- Tracker field (primary) -->
+    <section class="panel tracker-panel" aria-labelledby="tracker-title">
+      <div class="panel-head">
+        <span id="tracker-title">Tracking Field</span>
+        <span class="status-live paused" id="live-indicator">Standby</span>
+      </div>
+
+      <div class="tracker-wrap" id="tracker-wrap" tabindex="0" role="region" aria-label="Mouse tracking field">
+        <canvas id="tracker-canvas" aria-hidden="true"></canvas>
+        <div class="tracker-hint" id="tracker-hint">Move cursor here to begin</div>
+      </div>
+    </section>
+
+    <!-- Telemetry (secondary) -->
+    <aside class="panel telemetry-panel" aria-labelledby="telemetry-title">
+      <div class="panel-head">
+        <span id="telemetry-title">Telemetry</span>
+        <span class="head-note">Live sample</span>
+      </div>
+
+      <div class="stat-list">
+
+        <div class="stat">
+          <div class="stat-label">Position</div>
+          <div class="stat-value" style="font-size:1.15rem;">
+            <span id="stat-x">—</span><span style="color:var(--text-faint);">,</span>
+            <span id="stat-y">—</span>
+            <span class="stat-unit">px</span>
+          </div>
+        </div>
+
+        <div class="stat-split">
+          <div class="stat">
+            <div class="stat-label">Move rate</div>
+            <div class="stat-value">
+              <span id="stat-move-rate">0</span>
+              <span class="stat-unit">Hz</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Speed</div>
+            <div class="stat-value">
+              <span id="stat-speed">0</span>
+              <span class="stat-unit">px/s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">Distance travelled</div>
+          <div class="stat-value">
+            <span id="stat-distance">0</span>
+            <span class="stat-unit">px</span>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">Peak velocity</div>
+          <div class="stat-value">
+            <span id="stat-peak">0</span>
+            <span class="stat-unit">px/s</span>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============================ CLICK SPEED ============================ -->
+  <section class="panel" aria-labelledby="cps-title">
+    <div class="panel-head">
+      <span id="cps-title">Click Speed Test</span>
+      <span class="head-note">5 second window</span>
+    </div>
+
+    <div class="cps-panel">
+      <button class="cps-readout" id="cps-readout" type="button"
+              aria-label="Click speed test — click the box to start">
+        <div class="cps-value idle" id="cps-value">0.0</div>
+        <div class="cps-label">Clicks per second</div>
+        <div class="cps-timer" id="cps-timer">Click to start</div>
+      </button>
+
+      <p class="cps-note">
+        <strong>How it works:</strong> Click the box once to arm the test, then click it as fast as you can.
+        The window lasts five seconds. After each run, a short cooldown prevents accidental restarts.
+        <span class="cps-hint">Click the box to begin</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================ ACTIONS ============================ -->
+  <section class="action-row" aria-label="Session actions">
+    <button class="btn danger" id="btn-reset" type="button">Reset telemetry</button>
+  </section>
+
+  <!-- ============================ STATUS ============================ -->
+  <div class="statusbar" role="status" aria-live="polite">
+    <span><b>KAITC//012</b></span>
+    <span>Tracker engine: <b class="live">online</b></span>
+    <span>Mode: <b>local · no network</b></span>
+    <span>Samples: <b id="term-samples">0</b></span>
+  </div>
+
+  <p class="footnote">
+    <strong>KAITC // 012 — MOUSE TRACKER</strong>
+    All measurements are computed locally in your browser from observed pointer events.<br>
+    No sync · no storage · no telemetry sent.
+  </p>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     DOM refs
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+
+  const themeBtn  = $("theme-toggle");
+  const wrap      = $("tracker-wrap");
+  const canvas    = $("tracker-canvas");
+  const ctx       = canvas.getContext("2d");
+  const hint      = $("tracker-hint");
+  const liveInd   = $("live-indicator");
+
+  const statX       = $("stat-x");
+  const statY       = $("stat-y");
+  const statMove    = $("stat-move-rate");
+  const statSpeed   = $("stat-speed");
+  const statDist    = $("stat-distance");
+  const statPeak    = $("stat-peak");
+  const termSamples = $("term-samples");
+
+  const cpsRead     = $("cps-readout");
+  const cpsValue    = $("cps-value");
+  const cpsTimerEl  = $("cps-timer");
+
+  const btnReset  = $("btn-reset");
+
+  /* ============================================================
+     State
+     ============================================================ */
+  const PREFERS_REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const state = {
+    // Pointer sampling
+    pointerX: null,
+    pointerY: null,
+    lastClientX: null,
+    lastClientY: null,
+    lastMoveTime: 0,
+    instantaneousSpeed: 0,
+    peakSpeed: 0,
+    distance: 0,
+    moveTimestamps: [],
+    activePointer: false,
+
+    // Canvas viewport
+    dpr: 1,
+    width: 0,
+    height: 0,
+
+    // Trail rendering
+    trail: [],
+    trailTimeoutMs: 900,
+
+    // CPS state machine
+    //   "idle"     → ready to start (click starts a test)
+    //   "running"  → clicks are counted
+    //   "cooling"  → clicks ignored (prevents accidental restart)
+    cpsPhase: "idle",
+    cpsStart: 0,
+    cpsClicks: [],
+    cpsIntervalId: null,
+    cpsCooldownTimeoutId: null,
+  };
+
+  /* ============================================================
+     Theme
+     ============================================================ */
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    try { localStorage.setItem("kaitc012-theme", theme); } catch (e) {}
+  }
+
+  function initTheme() {
+    let stored = null;
+    try { stored = localStorage.getItem("kaitc012-theme"); } catch (e) {}
+    applyTheme(stored === "light" || stored === "dark" ? stored : "dark");
+  }
+
+  themeBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  /* ============================================================
+     Canvas setup
+     ============================================================ */
+  function resizeCanvas() {
+    const rect = wrap.getBoundingClientRect();
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.width = Math.max(1, Math.round(rect.width));
+    state.height = Math.max(1, Math.round(rect.height));
+    canvas.width = Math.round(state.width * state.dpr);
+    canvas.height = Math.round(state.height * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  }
+
+  /* ============================================================
+     Color helpers
+     ============================================================ */
+  function accentRGB() {
+    const theme = document.documentElement.getAttribute("data-theme");
+    return theme === "light"
+      ? { r: 10, g: 138, b: 42 }
+      : { r: 25, g: 255, b: 91 };
+  }
+
+  /* ============================================================
+     Rendering loop
+     ============================================================ */
+  let rafId = null;
+  let running = false;
+
+  function draw() {
+    if (!state.width || !state.height) return;
+
+    ctx.clearRect(0, 0, state.width, state.height);
+
+    const now = performance.now();
+    const accent = accentRGB();
+    const col = (a) => "rgba(" + accent.r + "," + accent.g + "," + accent.b + "," + a + ")";
+
+    /* --- Trail --- */
+    if (state.trail.length) {
+      const cutoff = now - state.trailTimeoutMs;
+      while (state.trail.length && state.trail[0].t < cutoff) state.trail.shift();
+    }
+
+    if (state.trail.length > 1) {
+      for (let i = 1; i < state.trail.length; i++) {
+        const a = state.trail[i - 1];
+        const b = state.trail[i];
+        const age = (now - b.t) / state.trailTimeoutMs;
+        const alpha = Math.max(0, 1 - age) * 0.55;
+        const lineWidth = Math.max(0.6, (1 - age) * 2);
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = col(alpha);
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+    }
+
+    /* --- Crosshair & velocity vector --- */
+    if (state.pointerX !== null && state.pointerY !== null) {
+      const x = state.pointerX;
+      const y = state.pointerY;
+
+      if (state.instantaneousSpeed > 20 && state.lastClientX !== null) {
+        const dx = state.pointerX - (state.lastDrawnX ?? state.pointerX);
+        const dy = state.pointerY - (state.lastDrawnY ?? state.pointerY);
+        const len = Math.hypot(dx, dy);
+        if (len > 0.5) {
+          const nx = dx / len;
+          const ny = dy / len;
+          const vecLen = Math.min(60, state.instantaneousSpeed / 15);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + nx * vecLen, y + ny * vecLen);
+          ctx.strokeStyle = col(0.55);
+          ctx.lineWidth = 1.5;
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          const hx = x + nx * vecLen;
+          const hy = y + ny * vecLen;
+          const hLen = 6;
+          const hAng = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(hx, hy);
+          ctx.lineTo(hx - hLen * Math.cos(Math.atan2(ny, nx) - hAng),
+                     hy - hLen * Math.sin(Math.atan2(ny, nx) - hAng));
+          ctx.moveTo(hx, hy);
+          ctx.lineTo(hx - hLen * Math.cos(Math.atan2(ny, nx) + hAng),
+                     hy - hLen * Math.sin(Math.atan2(ny, nx) + hAng));
+          ctx.stroke();
+        }
+      }
+      state.lastDrawnX = x;
+      state.lastDrawnY = y;
+
+      const R = 12;
+      ctx.beginPath();
+      ctx.arc(x, y, R, 0, Math.PI * 2);
+      ctx.strokeStyle = col(0.85);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = col(1);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x - R - 6, y); ctx.lineTo(x - R + 2, y);
+      ctx.moveTo(x + R - 2, y); ctx.lineTo(x + R + 6, y);
+      ctx.moveTo(x, y - R - 6); ctx.lineTo(x, y - R + 2);
+      ctx.moveTo(x, y + R - 2); ctx.lineTo(x, y + R + 6);
+      ctx.strokeStyle = col(0.75);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    if (running) {
+      rafId = window.requestAnimationFrame(draw);
+    }
+  }
+
+  function startLoop() {
+    if (running || PREFERS_REDUCED.matches) return;
+    running = true;
+    rafId = window.requestAnimationFrame(draw);
+  }
+
+  function stopLoop() {
+    running = false;
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  });
+
+  PREFERS_REDUCED.addEventListener("change", () => {
+    if (PREFERS_REDUCED.matches) {
+      stopLoop();
+      draw();
+    } else {
+      startLoop();
+    }
+  });
+
+  /* ============================================================
+     Pointer sampling
+     ============================================================ */
+  const TRAIL_MAX = 90;
+
+  function samplePointer(clientX, clientY) {
+    const rect = wrap.getBoundingClientRect();
+    const relX = clientX - rect.left;
+    const relY = clientY - rect.top;
+
+    const now = performance.now();
+
+    if (state.lastClientX !== null && state.lastClientY !== null) {
+      const dx = clientX - state.lastClientX;
+      const dy = clientY - state.lastClientY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0.25) {
+        state.distance += dist;
+
+        const dt = (now - state.lastMoveTime) / 1000;
+        if (dt > 0 && dt < 0.5) {
+          const speed = dist / dt;
+          state.instantaneousSpeed =
+            state.instantaneousSpeed === 0
+              ? speed
+              : state.instantaneousSpeed * 0.65 + speed * 0.35;
+          if (state.instantaneousSpeed > state.peakSpeed) {
+            state.peakSpeed = state.instantaneousSpeed;
+          }
+        }
+      }
+    }
+
+    state.pointerX = relX;
+    state.pointerY = relY;
+    state.lastClientX = clientX;
+    state.lastClientY = clientY;
+    state.lastMoveTime = now;
+
+    state.trail.push({ x: relX, y: relY, t: now });
+    if (state.trail.length > TRAIL_MAX) state.trail.shift();
+
+    state.moveTimestamps.push(now);
+    const cutoff = now - 1000;
+    while (state.moveTimestamps.length && state.moveTimestamps[0] < cutoff) {
+      state.moveTimestamps.shift();
+    }
+
+    state.activePointer = true;
+    wrap.classList.add("active");
+    hint.classList.add("hidden");
+    liveInd.classList.remove("paused");
+    liveInd.textContent = "Live";
+
+    statX.textContent = Math.round(relX);
+    statY.textContent = Math.round(relY);
+    statMove.textContent = state.moveTimestamps.length;
+    statSpeed.textContent = Math.round(state.instantaneousSpeed);
+    statDist.textContent = Math.round(state.distance);
+    statPeak.textContent = Math.round(state.peakSpeed);
+    termSamples.textContent = Math.round(state.distance);
+  }
+
+  wrap.addEventListener("pointermove", (e) => {
+    samplePointer(e.clientX, e.clientY);
+  });
+
+  wrap.addEventListener("pointerenter", (e) => {
+    hint.classList.add("hidden");
+    samplePointer(e.clientX, e.clientY);
+  });
+
+  wrap.addEventListener("pointerleave", () => {
+    state.activePointer = false;
+    liveInd.classList.add("paused");
+    liveInd.textContent = "Standby";
+  });
+
+  wrap.addEventListener("pointerdown", (e) => {
+    wrap.focus({ preventScroll: true });
+    samplePointer(e.clientX, e.clientY);
+  });
+
+  /* ============================================================
+     Move-rate decayer
+     ============================================================ */
+  let rateTimer = null;
+
+  function startRateTimer() {
+    if (rateTimer) return;
+    rateTimer = window.setInterval(() => {
+      const now = performance.now();
+      const cutoff = now - 1000;
+      while (state.moveTimestamps.length && state.moveTimestamps[0] < cutoff) {
+        state.moveTimestamps.shift();
+      }
+      statMove.textContent = state.moveTimestamps.length;
+
+      if (!state.moveTimestamps.length) {
+        state.instantaneousSpeed = 0;
+        statSpeed.textContent = "0";
+        if (state.activePointer) {
+          liveInd.classList.add("paused");
+          liveInd.textContent = "Idle";
+        }
+      }
+    }, 180);
+  }
+
+  /* ============================================================
+     Click Speed Test — state machine
+     ------------------------------------------------------------
+     Phases:
+       idle     → box shows "Click to start"
+                  click: start test (click does NOT count)
+       running  → box shows live CPS + elapsed time
+                  click: count click
+                  after 5s: → cooling
+       cooling  → box shows final CPS + "Test complete"
+                  click: IGNORED (prevents accidental spam-restart)
+                  after COOLDOWN ms: → idle
+     ============================================================ */
+  const CPS_DURATION_MS = 5000;
+  const CPS_COOLDOWN_MS = 1200;
+
+  function setCpsIdle() {
+    state.cpsPhase = "idle";
+    cpsRead.classList.remove("running", "cooling");
+    cpsRead.setAttribute("aria-label", "Click speed test — click the box to start");
+    cpsValue.classList.add("idle");
+    cpsValue.textContent = "0.0";
+    cpsTimerEl.textContent = "Click to start";
+  }
+
+  function startCps() {
+    state.cpsPhase = "running";
+    state.cpsStart = performance.now();
+    state.cpsClicks = [];
+
+    cpsRead.classList.add("running");
+    cpsRead.classList.remove("cooling");
+    cpsRead.setAttribute("aria-label", "Click speed test — click as fast as you can");
+    cpsValue.classList.remove("idle");
+    cpsValue.textContent = "0.0";
+    cpsTimerEl.textContent = "0.0s";
+
+    state.cpsIntervalId = window.setInterval(updateCps, 50);
+  }
+
+  function updateCps() {
+    if (state.cpsPhase !== "running") return;
+
+    const now = performance.now();
+    const elapsed = (now - state.cpsStart) / 1000;
+
+    // Rolling one-second window of click timestamps
+    const recent = state.cpsClicks.filter((t) => t >= now - 1000);
+    state.cpsClicks = recent;
+
+    // If less than one second has passed, extrapolate
+    const cps = elapsed < 1
+      ? state.cpsClicks.length / Math.max(elapsed, 0.05)
+      : recent.length;
+
+    cpsValue.textContent = cps.toFixed(1);
+    cpsTimerEl.textContent = elapsed.toFixed(1) + "s";
+
+    if (elapsed >= CPS_DURATION_MS / 1000) {
+      endCps();
+    }
+  }
+
+  function endCps() {
+    state.cpsPhase = "cooling";
+
+    if (state.cpsIntervalId !== null) {
+      clearInterval(state.cpsIntervalId);
+      state.cpsIntervalId = null;
+    }
+
+    // Show final CPS for a beat, then return to idle
+    const finalCps = state.cpsClicks.length / (CPS_DURATION_MS / 1000);
+    cpsValue.textContent = finalCps.toFixed(1);
+    cpsValue.classList.remove("idle");
+    cpsTimerEl.textContent = "Test complete";
+
+    cpsRead.classList.remove("running");
+    cpsRead.classList.add("cooling");
+    cpsRead.setAttribute("aria-label", "Click speed test — please wait");
+
+    // Clear any previous cooldown timer
+    if (state.cpsCooldownTimeoutId !== null) {
+      clearTimeout(state.cpsCooldownTimeoutId);
+    }
+
+    state.cpsCooldownTimeoutId = window.setTimeout(() => {
+      state.cpsCooldownTimeoutId = null;
+      setCpsIdle();
+    }, CPS_COOLDOWN_MS);
+  }
+
+  /* ------------------------------------------------------------
+     Single click handler on the box — routes to the right action
+     based on the current phase.
+     ------------------------------------------------------------ */
+  cpsRead.addEventListener("click", () => {
+    if (state.cpsPhase === "cooling") {
+      // Ignore clicks during the cooldown window — this is what
+      // prevents the test from auto-restarting when you spam.
+      return;
+    }
+
+    if (state.cpsPhase === "running") {
+      state.cpsClicks.push(performance.now());
+      updateCps();
+      return;
+    }
+
+    // idle → start a fresh test
+    startCps();
+  });
+
+  /* ============================================================
+     Reset
+     ============================================================ */
+  btnReset.addEventListener("click", () => {
+    state.trail = [];
+    state.distance = 0;
+    state.peakSpeed = 0;
+    state.instantaneousSpeed = 0;
+    state.moveTimestamps = [];
+    state.pointerX = null;
+    state.pointerY = null;
+    state.lastClientX = null;
+    state.lastClientY = null;
+    state.lastDrawnX = null;
+    state.lastDrawnY = null;
+    state.activePointer = false;
+
+    statX.textContent = "—";
+    statY.textContent = "—";
+    statMove.textContent = "0";
+    statSpeed.textContent = "0";
+    statDist.textContent = "0";
+    statPeak.textContent = "0";
+    termSamples.textContent = "0";
+
+    hint.classList.remove("hidden");
+    liveInd.classList.add("paused");
+    liveInd.textContent = "Standby";
+
+    // Full CPS reset
+    if (state.cpsIntervalId !== null) {
+      clearInterval(state.cpsIntervalId);
+      state.cpsIntervalId = null;
+    }
+    if (state.cpsCooldownTimeoutId !== null) {
+      clearTimeout(state.cpsCooldownTimeoutId);
+      state.cpsCooldownTimeoutId = null;
+    }
+    state.cpsClicks = [];
+    setCpsIdle();
+
+    if (PREFERS_REDUCED.matches) draw();
+  });
+
+  /* ============================================================
+     Init
+     ============================================================ */
+  function init() {
+    initTheme();
+    resizeCanvas();
+    setCpsIdle();
+
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(() => {
+        resizeCanvas();
+        if (PREFERS_REDUCED.matches) draw();
+      }).observe(wrap);
+    } else {
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (PREFERS_REDUCED.matches) draw();
+      });
+    }
+
+    draw();
+    startLoop();
+    startRateTimer();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

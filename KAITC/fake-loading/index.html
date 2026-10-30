@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 015 — FAKE LOADING SCREEN</title>
+<style>
+/* ============================================================
+   KAITC // 015 — FAKE LOADING SCREEN
+   Design tokens
+   ============================================================ */
+:root {
+  --bg:            #050805;
+  --bg-soft:       #020402;
+  --panel:         #0B110B;
+  --panel-2:       #0D160D;
+  --input-bg:      #060B07;
+
+  --border:        rgba(25, 255, 91, 0.15);
+  --border-strong: rgba(25, 255, 91, 0.42);
+
+  --accent:        #19FF5B;
+  --accent-2:      #32ED66;
+  --accent-ink:    #04120A;
+  --glow:          rgba(25, 255, 91, 0.16);
+  --glow-soft:     rgba(25, 255, 91, 0.07);
+
+  --text:          #DCF3E3;
+  --text-dim:      #7C9784;
+  --text-faint:    #55705D;
+
+  --warn:          #FFB000;
+  --warn-soft:     rgba(255, 176, 0, 0.14);
+  --danger:        #FF536B;
+  --danger-soft:   rgba(255, 83, 107, 0.14);
+
+  --grid:          rgba(25, 255, 91, 0.028);
+
+  --radius:        10px;
+  --radius-sm:     7px;
+
+  --font: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:            #EDF3EE;
+  --bg-soft:       #E3EBE5;
+  --panel:         #F8FBF9;
+  --panel-2:       #EDF4EF;
+  --input-bg:      #E6EFE8;
+
+  --border:        rgba(9, 110, 42, 0.18);
+  --border-strong: rgba(9, 110, 42, 0.45);
+
+  --accent:        #0A8A2A;
+  --accent-2:      #12A338;
+  --accent-ink:    #FFFFFF;
+  --glow:          rgba(10, 138, 42, 0.14);
+  --glow-soft:     rgba(10, 138, 42, 0.06);
+
+  --text:          #0B2412;
+  --text-dim:      #4B6B55;
+  --text-faint:    #789183;
+
+  --warn:          #B76E00;
+  --warn-soft:     rgba(183, 110, 0, 0.10);
+  --danger:        #C42A42;
+  --danger-soft:   rgba(196, 42, 66, 0.10);
+
+  --grid:          rgba(10, 138, 42, 0.045);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(900px 480px at 50% -8%, var(--glow-soft), transparent 68%);
+}
+
+button, input { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 18px;
+  height: 60px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-id {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease,
+              box-shadow .16s ease, transform .1s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+
+[data-theme="dark"]  .ic-moon { display: none; }
+[data-theme="light"] .ic-sun  { display: none; }
+
+/* ============================================================
+   Page
+   ============================================================ */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 22px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ============================================================
+   Hero
+   ============================================================ */
+.hero {
+  text-align: center;
+  padding: 8px 0 2px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 4.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.hero p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-dim);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   Panel
+   ============================================================ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  min-width: 0;
+  transition: background-color .25s ease, border-color .25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.panel-head .head-note {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* Live indicator */
+.status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.62rem;
+}
+
+.status-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 1.6s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+
+.status-live.paused::before {
+  background: var(--text-faint);
+  box-shadow: none;
+  animation: none;
+}
+
+.status-live.warn { color: var(--warn); }
+.status-live.warn::before { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+
+.status-live.error { color: var(--danger); }
+.status-live.error::before { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* ============================================================
+   Percentage hero
+   ============================================================ */
+.pct-block {
+  text-align: center;
+  padding: 6px 0 18px;
+}
+
+.pct-display {
+  font-size: clamp(3.2rem, 12vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 32px var(--glow);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .1s ease, color .25s ease;
+  display: inline-block;
+}
+
+.pct-display:active { transform: scale(0.97); }
+
+.status-message {
+  font-size: 0.86rem;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  margin-top: 10px;
+  min-height: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Progress bar
+   ============================================================ */
+.progress-track {
+  height: 20px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--input-bg);
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  box-shadow: 0 0 14px var(--glow);
+  transition: width .35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0,
+    transparent 10px,
+    rgba(0, 0, 0, 0.15) 10px,
+    rgba(0, 0, 0, 0.15) 20px
+  );
+  animation: stripes 1s linear infinite;
+}
+
+@keyframes stripes {
+  from { background-position: 0 0; }
+  to   { background-position: 28px 0; }
+}
+
+/* ============================================================
+   Stats grid
+   ============================================================ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stat {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  min-width: 0;
+  transition: border-color .15s ease;
+}
+
+.stat:hover { border-color: var(--border-strong); }
+
+.stat-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  word-break: break-word;
+  line-height: 1.3;
+}
+
+.stat.span-2 { grid-column: 1 / -1; }
+
+/* ============================================================
+   Terminal log
+   ============================================================ */
+.terminal-log {
+  height: 160px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.terminal-log::-webkit-scrollbar { width: 8px; }
+.terminal-log::-webkit-scrollbar-track { background: transparent; }
+.terminal-log::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+.log-line {
+  color: var(--text-dim);
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  animation: logIn .25s ease forwards;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.log-line .log-time {
+  color: var(--text-faint);
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+}
+
+.log-line .log-msg {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.log-line.system .log-msg { color: var(--text-dim); }
+.log-line.warning .log-msg { color: var(--warn); }
+.log-line.error .log-msg { color: var(--danger); }
+
+@keyframes logIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   Controls
+   ============================================================ */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.controls .btn { flex: 1 1 auto; min-width: 130px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease,
+              border-color .15s ease, box-shadow .15s ease,
+              transform .08s ease, opacity .15s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn.primary:hover {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+
+.btn.ghost:hover {
+  background: var(--panel-2);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.btn.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+
+.btn.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.btn.warn {
+  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+  color: var(--warn);
+}
+
+.btn.warn:hover {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: #1A1000;
+  box-shadow: 0 0 0 4px var(--warn-soft);
+}
+
+/* ============================================================
+   Ending screen
+   ============================================================ */
+.ending {
+  display: none;
+  text-align: center;
+  padding: 30px 22px 34px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  animation: fadeUp .5s ease forwards;
+}
+
+.ending.show { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ending-pct {
+  font-size: clamp(3.6rem, 13vw, 5rem);
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 32px var(--glow);
+  margin-bottom: 14px;
+}
+
+.ending-title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.ending-text {
+  font-size: 0.92rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.ending .btn { min-width: 200px; }
+
+/* ============================================================
+   Secret overlay
+   ============================================================ */
+.secret-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: var(--radius);
+  animation: fadeIn .25s ease forwards;
+}
+
+.secret-overlay.show { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.secret-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--warn);
+  margin-bottom: 10px;
+}
+
+.secret-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  margin-bottom: 14px;
+}
+
+.secret-body {
+  font-size: 0.86rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+  max-width: 340px;
+  margin-bottom: 20px;
+}
+
+/* ============================================================
+   Status bar & footer
+   ============================================================ */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.statusbar b {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.statusbar .live { color: var(--accent); }
+.statusbar .warn { color: var(--warn); }
+.statusbar .error { color: var(--danger); }
+
+.footnote {
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  margin: 0;
+}
+
+.footnote strong {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+  .status-live::before { animation: none; opacity: 1; }
+  .progress-fill::after { animation: none; }
+}
+
+/* ============================================================
+   Small phones
+   ============================================================ */
+@media (max-width: 420px) {
+  .page { padding: 16px 12px 32px; gap: 13px; }
+  .panel { padding: 16px; }
+  .brand-name { font-size: 0.86rem; letter-spacing: 0.1em; }
+  .brand-id { display: none; }
+  .topbar { padding: 0 12px; height: 56px; }
+  .hero h1 { font-size: 1.25rem; letter-spacing: 0.1em; }
+  .hero p { font-size: 0.78rem; }
+  .controls .btn { min-width: 0; flex: 1 1 calc(50% - 5px); }
+  .btn { font-size: 0.68rem; padding: 10px 12px; }
+  .terminal-log { height: 140px; font-size: 0.72rem; }
+  .ending .btn { min-width: 0; width: 100%; }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-id">KAITC&nbsp;//&nbsp;015</span>
+    <span class="brand-name">FAKE LOADING SCREEN</span>
+  </div>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.1"/>
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8Z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="page">
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero" id="hero-section">
+    <h1>Fake Loading Screen</h1>
+    <p>Something completely unnecessary is happening. Please wait.</p>
+  </section>
+
+  <!-- ============================ LOADING PANEL ============================ -->
+  <section class="panel" id="loading-interface" aria-labelledby="loading-title">
+
+    <!-- Secret overlay -->
+    <div class="secret-overlay" id="secret-overlay" role="dialog" aria-modal="true">
+      <div class="secret-tag">KAITC // 015 — Secret mode</div>
+      <div class="secret-title">You found the void.</div>
+      <div class="secret-body">
+        You clicked the percentage five times.<br>
+        Nothing happens here. Nothing was ever going to happen here.<br>
+        Please return to waiting.
+      </div>
+      <button class="btn" id="btn-close-secret" type="button">Understood</button>
+    </div>
+
+    <div class="panel-head">
+      <span id="loading-title">Process Monitor</span>
+      <span class="status-live paused" id="loading-status">Standby</span>
+    </div>
+
+    <div class="pct-block">
+      <div class="pct-display" id="percentage-text" title="Don't click this five times.">0.0%</div>
+      <div class="status-message" id="status-text" aria-live="polite">Ready to begin.</div>
+    </div>
+
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="0" aria-label="Loading progress">
+      <div class="progress-fill" id="progress-bar"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-label">Downloaded</div>
+        <div class="stat-value" id="stat-downloaded">0.00 MB / 900.00 MB</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Speed</div>
+        <div class="stat-value" id="stat-speed">0.00 MB/s</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Time remaining</div>
+        <div class="stat-value" id="stat-eta">Unknown</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Connection</div>
+        <div class="stat-value" id="stat-connection">Idle</div>
+      </div>
+      <div class="stat span-2">
+        <div class="stat-label">Target server</div>
+        <div class="stat-value" id="stat-server">KAITC-SERVER-NULL</div>
+      </div>
+    </div>
+
+    <div class="terminal-log" id="terminal" aria-label="System log">
+      <div class="log-line system">
+        <span class="log-time">00:00:00</span>
+        <span class="log-msg">System initialized. Waiting for user input.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CONTROLS ============================ -->
+  <section class="controls" id="controls-section">
+    <button class="btn primary" id="btn-start" type="button">Start loading</button>
+    <button class="btn ghost" id="btn-slower" type="button">Slower</button>
+    <button class="btn ghost" id="btn-faster" type="button">Faster</button>
+    <button class="btn ghost" id="btn-reset" type="button">Reset</button>
+    <button class="btn danger" id="btn-skip" type="button">Skip loading</button>
+  </section>
+
+  <!-- ============================ ENDING ============================ -->
+  <section class="ending" id="ending-interface">
+    <div class="ending-pct">100%</div>
+    <div class="ending-title">Loading complete</div>
+    <div class="ending-text">
+      Congratulations. You waited for absolutely nothing.<br>
+      No data was transferred. No files were downloaded.<br>
+      You may now proceed to do this again.
+    </div>
+    <button class="btn primary" id="btn-restart" type="button">Do it again</button>
+  </section>
+
+  <!-- ============================ STATUS BAR ============================ -->
+  <div class="statusbar" role="status" aria-live="polite">
+    <span><b>KAITC//015</b></span>
+    <span>Engine: <b class="live" id="term-engine">ready</b></span>
+    <span>Speed: <b id="term-speed">1.00×</b></span>
+    <span>Packets: <b id="term-packets">0</b></span>
+    <span>Mode: <b>satirical</b></span>
+  </div>
+
+  <p class="footnote">
+    <strong>KAITC // 015 — FAKE LOADING SCREEN</strong>
+    KAITC does not guarantee successful loading, productive use of time, or refunds.
+  </p>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Helpers
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const THEME_KEY = "kaitc015-theme";
+  const rand = (max) => Math.random() * max;
+
+  /* ============================================================
+     Theme
+     ============================================================ */
+  const themeBtn = $("theme-toggle");
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  function initTheme() {
+    let stored = null;
+    try { stored = localStorage.getItem(THEME_KEY); } catch (e) {}
+    applyTheme(stored === "light" || stored === "dark" ? stored : "dark");
+  }
+
+  themeBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  /* ============================================================
+     Content libraries
+     ============================================================ */
+  const STATUS_STEPS = [
+    { at: 0,   text: "Ready to begin." },
+    { at: 0.1, text: "Initializing…" },
+    { at: 5,   text: "Connecting to server…" },
+    { at: 12,  text: "Negotiating with server…" },
+    { at: 22,  text: "Downloading unnecessary data…" },
+    { at: 35,  text: "Calculating…" },
+    { at: 45,  text: "Still calculating…" },
+    { at: 55,  text: "Optimizing…" },
+    { at: 65,  text: "Optimizing the optimization…" },
+    { at: 75,  text: "Checking if you're still watching…" },
+    { at: 82,  text: "You are still watching. Good." },
+    { at: 88,  text: "Speed reduced for dramatic effect." },
+    { at: 92,  text: "Almost there…" },
+    { at: 96,  text: "Probably." },
+    { at: 98,  text: "WHY IS THIS TAKING SO LONG?" },
+    { at: 99,  text: "Finalizing finalization…" },
+    { at: 100, text: "Done." }
+  ];
+
+  const LOG_LINES = [
+    "Reticulating splines…",
+    "Ping sent. No one cared.",
+    "Downloading more RAM…",
+    "Extracting compressed silence…",
+    "Please do not close this window. Seriously, don't.",
+    "Bypassing the mainframe…",
+    "Reversing the polarity…",
+    "Converting caffeine to code…",
+    "Looking busy…",
+    "Aligning the UI pixels…",
+    "Discarding useful packets…",
+    "Waiting for permission from nobody…",
+    "Generating fake data…",
+    "Adding artificial delay…",
+    "Simulating hard drive spin-up…"
+  ];
+
+  const ETA_PHRASES = [
+    "47 minutes",
+    "A few seconds",
+    "Eventually",
+    "Calculating…",
+    "Tomorrow",
+    "3 years",
+    "Heat death of the universe",
+    "Soon™",
+    "Ask again later"
+  ];
+
+  const CONNECTION_STATES = [
+    "Stable",
+    "Degraded",
+    "Hanging on by a thread",
+    "Probably stable",
+    "Questionable",
+    "Lost… oh wait, it's back"
+  ];
+
+  /* ============================================================
+     State
+     ============================================================ */
+  const TOTAL_MB = 900;
+  let progress = 0;
+  let isRunning = false;
+  let speedMultiplier = 1.0;
+  let timeoutId = null;
+  let secretClicks = 0;
+  let packets = 0;
+
+  /* ============================================================
+     DOM refs
+     ============================================================ */
+  const pctText     = $("percentage-text");
+  const statusText  = $("status-text");
+  const progressBar = $("progress-bar");
+  const progressTrk = document.querySelector(".progress-track");
+
+  const statDownloaded = $("stat-downloaded");
+  const statSpeed      = $("stat-speed");
+  const statEta        = $("stat-eta");
+  const statConnection = $("stat-connection");
+
+  const terminal = $("terminal");
+  const loadingStatus = $("loading-status");
+
+  const btnStart   = $("btn-start");
+  const btnSlower  = $("btn-slower");
+  const btnFaster  = $("btn-faster");
+  const btnReset   = $("btn-reset");
+  const btnSkip    = $("btn-skip");
+  const btnRestart = $("btn-restart");
+
+  const interfaceLoading  = $("loading-interface");
+  const interfaceControls = $("controls-section");
+  const interfaceEnding   = $("ending-interface");
+  const heroSection       = $("hero-section");
+
+  const secretOverlay  = $("secret-overlay");
+  const btnCloseSecret = $("btn-close-secret");
+
+  const termEngine  = $("term-engine");
+  const termSpeed   = $("term-speed");
+  const termPackets = $("term-packets");
+
+  /* ============================================================
+     Log
+     ============================================================ */
+  function addLog(message, type) {
+    const line = document.createElement("div");
+    line.className = "log-line" + (type ? " " + type : "");
+
+    const time = document.createElement("span");
+    time.className = "log-time";
+    time.textContent = new Date().toLocaleTimeString("en-GB", { hour12: false });
+
+    const msg = document.createElement("span");
+    msg.className = "log-msg";
+    msg.textContent = message;
+
+    line.appendChild(time);
+    line.appendChild(msg);
+    terminal.appendChild(line);
+    terminal.scrollTop = terminal.scrollHeight;
+
+    // Trim old lines to keep the DOM light
+    while (terminal.childElementCount > 120) {
+      terminal.removeChild(terminal.firstChild);
+    }
+  }
+
+  /* ============================================================
+     UI update
+     ============================================================ */
+  function setLoadingStatus(text, kind) {
+    loadingStatus.textContent = text;
+    let cls = "status-live";
+    if (kind === "paused") cls += " paused";
+    else if (kind === "warn") cls += " warn";
+    else if (kind === "error") cls += " error";
+    loadingStatus.className = cls;
+  }
+
+  function updateUI() {
+    pctText.textContent = progress.toFixed(1) + "%";
+    progressBar.style.width = progress + "%";
+    progressTrk.setAttribute("aria-valuenow", progress.toFixed(1));
+
+    // Status message based on progress thresholds
+    let current = STATUS_STEPS[0].text;
+    for (let i = STATUS_STEPS.length - 1; i >= 0; i--) {
+      if (progress >= STATUS_STEPS[i].at) {
+        current = STATUS_STEPS[i].text;
+        break;
+      }
+    }
+    statusText.textContent = current;
+
+    // Downloaded
+    const mb = ((progress / 100) * TOTAL_MB).toFixed(2);
+    statDownloaded.textContent = mb + " MB / " + TOTAL_MB.toFixed(2) + " MB";
+
+    // Terminal speed & packets
+    termSpeed.textContent = speedMultiplier.toFixed(2) + "×";
+    termPackets.textContent = packets.toLocaleString();
+  }
+
+  /* ============================================================
+     Core loading loop
+     ============================================================ */
+  function loadingTick() {
+    if (!isRunning) return;
+
+    if (progress >= 100) {
+      progress = 100;
+      updateUI();
+      finishLoading();
+      return;
+    }
+
+    // Random base increment and delay
+    let increment = (rand(1.5) + 0.1) * speedMultiplier;
+    let delay = (rand(600) + 200) / speedMultiplier;
+
+    let isStalled = false;
+    let isDropped = false;
+    const roll = Math.random();
+
+    if (roll < 0.10) {
+      // Stall
+      increment = 0;
+      delay += 1500;
+      isStalled = true;
+      addLog("Connection timeout. Retrying…", "warning");
+      statConnection.textContent = "Reconnecting…";
+      statSpeed.textContent = "0.00 MB/s";
+      setLoadingStatus("Stalled", "warn");
+    } else if (roll < 0.15) {
+      // Backward drop
+      increment = -(rand(4) + 1);
+      isDropped = true;
+      addLog("ERROR: Packets lost. Rewinding…", "error");
+      statConnection.textContent =
+        CONNECTION_STATES[Math.floor(Math.random() * CONNECTION_STATES.length)];
+      setLoadingStatus("Packet loss", "error");
+    } else if (roll < 0.18) {
+      // Sudden jump forward
+      increment += rand(8) + 4;
+      addLog("Unexpected optimization detected. Jumping forward.", "system");
+      setLoadingStatus("Running", null);
+    } else {
+      setLoadingStatus("Running", null);
+    }
+
+    // The 90%+ suffering zone
+    if (progress > 90 && !isDropped) {
+      increment *= 0.15;
+      delay += 500;
+      statEta.textContent =
+        ETA_PHRASES[Math.floor(Math.random() * ETA_PHRASES.length)];
+    } else if (!isStalled) {
+      if (Math.random() < 0.3) {
+        const secs = Math.floor(rand(120)) + 5;
+        statEta.textContent = secs + " seconds";
+      }
+    }
+
+    // Speed + connection chatter when active
+    if (!isStalled && !isDropped) {
+      let fakeSpeed = (increment * 2 * speedMultiplier).toFixed(2);
+      if (parseFloat(fakeSpeed) < 0.01) fakeSpeed = "0.03";
+      statSpeed.textContent = fakeSpeed + " MB/s";
+
+      if (Math.random() < 0.1) {
+        statConnection.textContent =
+          CONNECTION_STATES[Math.floor(Math.random() * CONNECTION_STATES.length)];
+      }
+    }
+
+    // Random flavour log
+    if (Math.random() < 0.08) {
+      addLog(
+        LOG_LINES[Math.floor(Math.random() * LOG_LINES.length)],
+        "system"
+      );
+    }
+
+    // Track packets for the status bar
+    if (increment > 0) packets += Math.round(increment * 12);
+
+    progress += increment;
+    if (progress < 0) progress = 0;
+    // Occasional stall at 99.9% — the classic frustration
+    if (progress > 99.9 && progress < 100 && Math.random() < 0.5) {
+      progress = 99.9;
+    }
+
+    updateUI();
+    timeoutId = window.setTimeout(loadingTick, delay);
+  }
+
+  /* ============================================================
+     Finish / reset
+     ============================================================ */
+  function finishLoading() {
+    isRunning = false;
+    window.clearTimeout(timeoutId);
+    timeoutId = null;
+
+    setLoadingStatus("Complete", null);
+    statSpeed.textContent = "0.00 MB/s";
+    statConnection.textContent = "Complete";
+    statEta.textContent = "Done";
+    addLog("Loading complete. Nothing was actually downloaded.", "system");
+
+    window.setTimeout(() => {
+      interfaceLoading.style.display  = "none";
+      interfaceControls.style.display = "none";
+      heroSection.style.display       = "none";
+      interfaceEnding.classList.add("show");
+    }, 900);
+  }
+
+  function resetEverything() {
+    isRunning = false;
+    window.clearTimeout(timeoutId);
+    timeoutId = null;
+    progress = 0;
+    speedMultiplier = 1.0;
+    packets = 0;
+    secretClicks = 0;
+
+    interfaceLoading.style.display  = "";
+    interfaceControls.style.display = "";
+    heroSection.style.display       = "";
+    interfaceEnding.classList.remove("show");
+    secretOverlay.classList.remove("show");
+
+    terminal.innerHTML = "";
+    addLog("System initialized. Waiting for user input.", "system");
+
+    statSpeed.textContent = "0.00 MB/s";
+    statEta.textContent = "Unknown";
+    statConnection.textContent = "Idle";
+
+    btnStart.textContent = "Start loading";
+    btnStart.classList.add("primary");
+    setLoadingStatus("Standby", "paused");
+
+    updateUI();
+  }
+
+  /* ============================================================
+     Control wiring
+     ============================================================ */
+  btnStart.addEventListener("click", () => {
+    if (isRunning) {
+      isRunning = false;
+      window.clearTimeout(timeoutId);
+      btnStart.textContent = "Resume loading";
+      btnStart.classList.add("primary");
+      addLog("Loading paused by user.", "warning");
+      statSpeed.textContent = "0.00 MB/s";
+      statConnection.textContent = "Paused";
+      setLoadingStatus("Paused", "paused");
+      return;
+    }
+
+    isRunning = true;
+    btnStart.textContent = "Pause loading";
+    btnStart.classList.remove("primary");
+
+    if (progress === 0) {
+      addLog("Initiating completely unnecessary process…", "system");
+    } else {
+      addLog("Resuming…", "system");
+    }
+
+    setLoadingStatus("Running", null);
+    loadingTick();
+  });
+
+  btnSlower.addEventListener("click", () => {
+    speedMultiplier *= 0.5;
+    if (speedMultiplier < 0.1) speedMultiplier = 0.1;
+    addLog("Speed multiplier reduced to " + speedMultiplier.toFixed(2) + "×", "warning");
+    termSpeed.textContent = speedMultiplier.toFixed(2) + "×";
+  });
+
+  btnFaster.addEventListener("click", () => {
+    speedMultiplier *= 1.5;
+    if (speedMultiplier > 5.0) speedMultiplier = 5.0;
+    addLog("Speed multiplier increased to " + speedMultiplier.toFixed(2) + "×", "system");
+    termSpeed.textContent = speedMultiplier.toFixed(2) + "×";
+  });
+
+  btnReset.addEventListener("click", resetEverything);
+  btnRestart.addEventListener("click", resetEverything);
+
+  btnSkip.addEventListener("click", () => {
+    addLog("ACTION REJECTED. Nice try.", "error");
+
+    btnSkip.textContent = "Nice try";
+    btnSkip.disabled = true;
+    window.setTimeout(() => {
+      btnSkip.textContent = "Skip loading";
+      btnSkip.disabled = false;
+    }, 1800);
+
+    if (progress > 5 && isRunning) {
+      progress -= 5;
+      addLog("Penalty applied for attempting to skip: −5%", "error");
+      updateUI();
+    }
+  });
+
+  /* ============================================================
+     Secret click
+     ============================================================ */
+  pctText.addEventListener("click", () => {
+    secretClicks++;
+    if (secretClicks >= 5) {
+      secretOverlay.classList.add("show");
+      addLog("CRITICAL: SECRET MODE UNLOCKED.", "warning");
+      secretClicks = 0;
+    }
+  });
+
+  btnCloseSecret.addEventListener("click", () => {
+    secretOverlay.classList.remove("show");
+    secretClicks = 0;
+  });
+
+  /* Close secret overlay on Escape */
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && secretOverlay.classList.contains("show")) {
+      secretOverlay.classList.remove("show");
+      secretClicks = 0;
+    }
+  });
+
+  /* ============================================================
+     Init
+     ============================================================ */
+  function init() {
+    initTheme();
+    updateUI();
+    setLoadingStatus("Standby", "paused");
+
+    // Recompute log time display when the tab becomes visible
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !isRunning && progress > 0 && progress < 100) {
+        // Nudge nothing — just let the user resume manually
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

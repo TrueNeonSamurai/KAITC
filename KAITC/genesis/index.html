@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="KAITC // 000 — GENESIS: An interactive journey from the question of existence to the Islamic understanding of the Creator, purpose, revelation, and the invitation to Islam.">
+<meta name="theme-color" content="#050805">
+<title>KAITC // 000 — GENESIS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox=%220%200%20256%20256%22%20xmlns=%22http://www.w3.org/2000/svg%22%20aria-hidden=%22true%22%3E%3Cdefs%3E%3Cfilter%20id=%22genesisGlow%22%20x=%22-100%25%22%20y=%22-100%25%22%20width=%22300%25%22%20height=%22300%25%22%3E%3CfeGaussianBlur%20stdDeviation=%224%22%20result=%22blur%22/%3E%3CfeMerge%3E%3CfeMergeNode%20in=%22blur%22/%3E%3CfeMergeNode%20in=%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3CradialGradient%20id=%22genesisCore%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%23ffffff%22/%3E%3Cstop%20offset=%2235%25%22%20stop-color=%22%2319ff5b%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%2319ff5b%22%20stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx=%22128%22%20cy=%22128%22%20r=%2242%22%20fill=%22url(%23genesisCore)%22%20opacity=%220.9%22%20filter=%22url(%23genesisGlow)%22/%3E%3Cpath%20d=%22M145%2070%20A58%2058%200%201%200%20187%20151%20A46%2046%200%201%201%20145%2070Z%22%20fill=%22none%22%20stroke=%22%2319ff5b%22%20stroke-width=%2211%22%20stroke-linecap=%22round%22%20filter=%22url(%23genesisGlow)%22/%3E%3Cpath%20d=%22M128%2091%20L132%20103%20L145%20103%20L135%20111%20L139%20124%20L128%20116%20L117%20124%20L121%20111%20L111%20103%20L124%20103Z%22%20fill=%22%23ffffff%22%20filter=%22url(%23genesisGlow)%22/%3E%3Ccircle%20cx=%2273%22%20cy=%2282%22%20r=%223%22%20fill=%22%2300AFFF%22/%3E%3Ccircle%20cx=%22188%22%20cy=%2278%22%20r=%223%22%20fill=%22%2300AFFF%22/%3E%3Ccircle%20cx=%2267%22%20cy=%22154%22%20r=%222.5%22%20fill=%22%2319ff5b%22/%3E%3Ccircle%20cx=%22199%22%20cy=%22163%22%20r=%222.5%22%20fill=%22%2319ff5b%22/%3E%3Ccircle%20cx=%2292%22%20cy=%22190%22%20r=%222%22%20fill=%22%23ffffff%22/%3E%3Ccircle%20cx=%22170%22%20cy=%22194%22%20r=%222%22%20fill=%22%23ffffff%22/%3E%3Cg%20stroke=%22%2300AFFF%22%20stroke-width=%223%22%20stroke-linecap=%22round%22%20opacity=%220.7%22%20filter=%22url(%23genesisGlow)%22%3E%3Cpath%20d=%22M128%2042V55%22/%3E%3Cpath%20d=%22M128%20201V214%22/%3E%3Cpath%20d=%22M42%20128H55%22/%3E%3Cpath%20d=%22M201%20128H214%22/%3E%3C/g%3E%3C/svg%3E">
+
+<style>
+/* ============================================
+   KAITC // 000 — GENESIS
+   Experimental interface design language
+   ============================================ */
+
+/* --------------------------------------------
+   VARIABLES
+   -------------------------------------------- */
+:root {
+  /* Backgrounds */
+  --bg: #050805;
+  --bg-alt: #020402;
+  --surface: #0b110b;
+  --surface-2: #0d160d;
+  --surface-3: #101d11;
+
+  /* Text */
+  --text: #e2f3df;
+  --text-muted: #94aa93;
+  --text-dim: #5d7159;
+
+  /* Accent */
+  --accent: #19ff5b;
+  --accent-bright: #32ed66;
+  --accent-ink: #04130a;
+  --accent-soft: rgba(25, 255, 91, 0.35);
+  --accent-faint: rgba(25, 255, 91, 0.08);
+
+  /* Lines */
+  --border: #172a1b;
+  --border-light: #24422b;
+
+  /* Depth */
+  --glass: rgba(11, 17, 11, 0.78);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 18px 60px rgba(0, 0, 0, 0.75);
+  --glow-sm: 0 0 12px rgba(25, 255, 91, 0.28);
+  --glow-md: 0 0 26px rgba(25, 255, 91, 0.34);
+
+  --grid: rgba(25, 255, 91, 0.03);
+  --overlay: rgba(2, 4, 2, 0.88);
+
+  /* Shape */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 18px;
+
+  /* Type */
+  --font: "Fredoka", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --max-width: 780px;
+  --transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] {
+  --bg: #f3f7f2;
+  --bg-alt: #e8f0e6;
+  --surface: #ffffff;
+  --surface-2: #f2f8f1;
+  --surface-3: #e8f2e6;
+
+  --text: #0f1a12;
+  --text-muted: #46584a;
+  --text-dim: #7b8d7a;
+
+  --accent: #0e9c3f;
+  --accent-bright: #0a7c31;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(14, 156, 63, 0.30);
+  --accent-faint: rgba(14, 156, 63, 0.07);
+
+  --border: #d4e1d1;
+  --border-light: #b9d0b5;
+
+  --glass: rgba(255, 255, 255, 0.85);
+  --shadow: 0 4px 24px rgba(16, 40, 22, 0.08);
+  --shadow-lg: 0 18px 60px rgba(16, 40, 22, 0.16);
+  --glow-sm: 0 0 10px rgba(14, 156, 63, 0.18);
+  --glow-md: 0 0 22px rgba(14, 156, 63, 0.22);
+
+  --grid: rgba(14, 156, 63, 0.055);
+  --overlay: rgba(18, 28, 20, 0.55);
+}
+
+/* --------------------------------------------
+   RESET & BASE
+   -------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: var(--font);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(120% 60% at 50% -20%, var(--accent-faint), transparent 65%),
+    radial-gradient(90% 55% at 100% 105%, var(--accent-faint), transparent 70%);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.7;
+  font-size: 1rem;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Subtle instrument grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 0%, transparent 78%);
+}
+
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+img { max-width: 100%; display: block; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+a {
+  color: var(--accent-bright);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+a:hover { color: var(--accent); }
+
+/* --------------------------------------------
+   BACKGROUND CANVAS
+   -------------------------------------------- */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* --------------------------------------------
+   BRANDING
+   -------------------------------------------- */
+.branding {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 18px 24px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 55%, transparent 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.branding-inner {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 2px solid var(--accent);
+  padding-left: 12px;
+}
+
+.brand-id {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.brand-sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.brand-desc {
+  font-size: 0.58rem;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+/* --------------------------------------------
+   PROGRESS INDICATOR
+   -------------------------------------------- */
+.progress-indicator {
+  position: fixed;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-light);
+  transition: all var(--transition);
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+}
+
+.progress-dot:hover {
+  background: var(--accent-soft);
+}
+
+.progress-dot.active {
+  background: var(--accent-bright);
+  box-shadow: var(--glow-sm);
+  transform: scale(1.3);
+}
+
+.progress-dot .progress-label {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+  letter-spacing: 0.06em;
+}
+
+.progress-dot:hover .progress-label,
+.progress-dot.active .progress-label { opacity: 1; }
+
+/* --------------------------------------------
+   SCROLL PROGRESS BAR
+   -------------------------------------------- */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: var(--accent);
+  z-index: 200;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* --------------------------------------------
+   THEME TOGGLE
+   -------------------------------------------- */
+.theme-toggle {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 100;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--accent-bright);
+  box-shadow: var(--shadow);
+  transition: all var(--transition);
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  box-shadow: var(--glow-sm);
+  transform: scale(1.08);
+}
+
+.theme-toggle:active { transform: scale(0.96); }
+
+/* --------------------------------------------
+   HERO
+   -------------------------------------------- */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  scroll-margin-top: 120px;
+}
+
+.hero-content { max-width: 640px; }
+
+.hero-eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 1s ease 0.3s forwards;
+}
+
+.hero-title {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 1.2s ease 0.6s forwards;
+}
+
+.hero-title .accent {
+  color: var(--accent-bright);
+  font-weight: 400;
+  text-shadow: 0 0 28px rgba(25, 255, 91, 0.35);
+}
+
+.hero-subtitle {
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  color: var(--text-muted);
+  line-height: 1.9;
+  max-width: 480px;
+  margin: 0 auto 48px;
+  opacity: 0;
+  animation: fadeUp 1.2s ease 0.9s forwards;
+}
+
+.hero-subtitle .line { display: block; }
+
+/* --------------------------------------------
+   BUTTONS
+   -------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 32px;
+  border-radius: 100px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  transition: all var(--transition);
+  border: 1px solid transparent;
+  min-height: 48px;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--glow-sm);
+}
+
+.btn-primary:hover {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+  color: var(--accent-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--glow-md);
+}
+
+.btn-primary:active { transform: translateY(0) scale(0.98); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border-light);
+}
+
+.btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--surface);
+  box-shadow: var(--glow-sm);
+}
+
+.btn-ghost:active { transform: scale(0.98); }
+
+.btn-arrow { transition: transform var(--transition); }
+.btn:hover .btn-arrow { transform: translateX(4px); }
+
+.hero-btn { opacity: 0; animation: fadeUp 1s ease 1.2s forwards; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp 1s ease 2s forwards;
+}
+
+.scroll-hint-line {
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: pulseLine 2s ease-in-out infinite;
+}
+
+@keyframes pulseLine {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* --------------------------------------------
+   SECTIONS
+   -------------------------------------------- */
+.section {
+  position: relative;
+  z-index: 1;
+  padding: 140px 24px 100px;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  scroll-margin-top: 100px;
+}
+
+.section-number {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+
+.section-lead {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  line-height: 1.9;
+  margin-bottom: 32px;
+  max-width: 640px;
+}
+
+.section p {
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  line-height: 1.85;
+}
+
+.section p strong { color: var(--text); font-weight: 500; }
+
+.chapter-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+  opacity: 0.6;
+}
+
+.chapter-divider-line { flex: 1; height: 1px; background: var(--border); }
+
+.chapter-divider-diamond {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  box-shadow: var(--glow-sm);
+}
+
+/* --------------------------------------------
+   VERSE CARD
+   -------------------------------------------- */
+.verse-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin: 28px 0;
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.verse-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.7;
+  box-shadow: var(--glow-sm);
+}
+
+.verse-card:hover {
+  border-color: var(--border-light);
+  box-shadow: var(--shadow);
+}
+
+.verse-translation {
+  font-size: 1.05rem;
+  color: var(--text);
+  line-height: 1.9;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.verse-ref {
+  font-size: 0.74rem;
+  color: var(--accent-bright);
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.verse-source {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+/* --------------------------------------------
+   REFLECT BOX
+   -------------------------------------------- */
+.reflect-box {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin: 32px 0;
+  position: relative;
+}
+
+.reflect-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.reflect-text {
+  font-size: 1.1rem;
+  color: var(--text);
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+/* --------------------------------------------
+   EXPANDABLES
+   -------------------------------------------- */
+.expandable {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin: 12px 0;
+  overflow: hidden;
+  background: var(--surface);
+  transition: border-color var(--transition);
+}
+
+.expandable:hover { border-color: var(--border-light); }
+
+.expandable-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+  gap: 12px;
+  transition: background var(--transition);
+  min-height: 52px;
+}
+
+.expandable-header:hover { background: var(--surface-2); }
+
+.expandable-icon {
+  font-size: 1.2rem;
+  color: var(--accent-bright);
+  transition: transform var(--transition);
+  flex-shrink: 0;
+}
+
+.expandable.open .expandable-icon { transform: rotate(45deg); }
+
+.expandable-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), padding 0.3s ease;
+  padding: 0 20px;
+}
+
+.expandable.open .expandable-body {
+  max-height: 600px;
+  padding: 0 20px 20px;
+}
+
+.expandable-body p { font-size: 0.9rem; margin-bottom: 10px; }
+
+/* --------------------------------------------
+   TIMELINE
+   -------------------------------------------- */
+.timeline {
+  position: relative;
+  margin: 40px 0;
+  padding-left: 32px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--accent), var(--border), transparent);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 32px;
+  padding-left: 8px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  transition: all var(--transition);
+}
+
+.timeline-item:hover::before {
+  background: var(--accent-bright);
+  box-shadow: var(--glow-sm);
+}
+
+.timeline-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.timeline-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* --------------------------------------------
+   QUR'AN EXPLORER
+   -------------------------------------------- */
+.quran-explorer {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin: 32px 0;
+}
+
+.quran-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.quran-tab {
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  background: transparent;
+  transition: all var(--transition);
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.quran-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.quran-tab.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--glow-sm);
+}
+
+.quran-panel { display: none; }
+
+.quran-panel.active {
+  display: block;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.quran-panel .verse-translation { font-size: 1.05rem; }
+.quran-panel .verse-ref { margin-bottom: 8px; }
+
+.quran-note {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  line-height: 1.7;
+}
+
+.quran-note strong { color: var(--accent-bright); font-weight: 600; }
+
+/* --------------------------------------------
+   PILLARS
+   -------------------------------------------- */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.pillar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.pillar-card:hover {
+  border-color: var(--border-light);
+  box-shadow: var(--shadow);
+}
+
+.pillar-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 24px;
+  padding-top: 3px;
+  letter-spacing: 0.05em;
+}
+
+.pillar-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.pillar-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+/* --------------------------------------------
+   CHOICE SECTION
+   -------------------------------------------- */
+.choice-section {
+  text-align: center;
+  padding: 140px 24px 120px;
+  scroll-margin-top: 100px;
+  position: relative;
+  z-index: 1;
+}
+
+.choice-line {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.choice-line.visible { opacity: 1; transform: translateY(0); }
+
+.choice-line.accent {
+  color: var(--accent-bright);
+  text-shadow: 0 0 24px rgba(25, 255, 91, 0.3);
+}
+
+.choice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 48px;
+  opacity: 0;
+  transition: opacity 0.8s ease 0.4s;
+}
+
+.choice-actions.visible { opacity: 1; }
+.choice-actions .btn { min-width: 180px; }
+
+/* --------------------------------------------
+   MODALS
+   -------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  max-width: 640px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 36px 32px;
+  position: relative;
+  transform: translateY(20px) scale(0.98);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(25, 255, 91, 0.06);
+}
+
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+.modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+
+.modal-close:hover {
+  color: var(--accent-bright);
+  border-color: var(--accent);
+  box-shadow: var(--glow-sm);
+}
+
+.modal h2 {
+  font-size: 1.6rem;
+  font-weight: 300;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.modal h3 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 24px 0 10px;
+  color: var(--text);
+}
+
+.modal p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+  margin-bottom: 14px;
+}
+
+.beginner-steps { list-style: none; margin: 16px 0; }
+
+.beginner-steps li {
+  padding: 8px 0 8px 28px;
+  position: relative;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.beginner-steps li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+
+/* --------------------------------------------
+   QUESTIONS & SOURCES
+   -------------------------------------------- */
+.questions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.source-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  transition: border-color var(--transition);
+}
+
+.source-item:hover { border-color: var(--border-light); }
+
+.source-label { color: var(--text); font-weight: 500; }
+
+.source-detail {
+  color: var(--text-dim);
+  text-align: right;
+  font-size: 0.78rem;
+}
+
+/* --------------------------------------------
+   FINAL LORE
+   -------------------------------------------- */
+.final-lore {
+  text-align: center;
+  padding: 120px 24px 60px;
+  position: relative;
+  z-index: 1;
+  scroll-margin-top: 100px;
+}
+
+.lore-id {
+  font-size: 0.68rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.lore-title {
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+
+.lore-tagline {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 48px;
+  line-height: 1.7;
+}
+
+.lore-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 360px;
+  margin: 0 auto 48px;
+  text-align: left;
+}
+
+.lore-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lore-entry-num {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.lore-entry-name {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.lore-entry.unknown .lore-entry-name {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.lore-closing {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.9;
+  max-width: 520px;
+  margin: 0 auto 32px;
+}
+
+.lore-question {
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  color: var(--text);
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 40px;
+}
+
+.lore-question strong { color: var(--accent-bright); font-weight: 400; }
+
+.lore-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+
+.lore-footer {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+.disclaimer {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.disclaimer p {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* --------------------------------------------
+   TOAST
+   -------------------------------------------- */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 14px 24px;
+  font-size: 0.85rem;
+  color: var(--text);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: var(--shadow-lg), var(--glow-sm);
+  text-align: center;
+  max-width: 90vw;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.toast .toast-accent { color: var(--accent-bright); font-weight: 600; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------
+   PEOPLE OF REVELATION
+   -------------------------------------------- */
+#people-of-revelation { max-width: 1100px; }
+
+.search-container { margin: 32px 0 24px; position: relative; }
+
+.search-input {
+  width: 100%;
+  padding: 16px 20px 16px 48px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  min-height: 52px;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(25, 255, 91, 0.14);
+}
+
+.search-input::placeholder { color: var(--text-dim); }
+
+.search-icon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent-bright);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.filter-tab {
+  padding: 8px 18px;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  background: transparent;
+  transition: all var(--transition);
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.03em;
+}
+
+.filter-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.filter-tab.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--glow-sm);
+}
+
+.prophet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 48px;
+  align-items: start;
+}
+
+.prophet-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.prophet-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.prophet-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.55;
+  transition: opacity var(--transition);
+}
+
+.prophet-card:hover {
+  border-color: var(--border-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.prophet-card:hover::before { opacity: 1; }
+
+.prophet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.prophet-name {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.prophet-honorific {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  display: block;
+  margin-top: 2px;
+}
+
+.prophet-category {
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+  background: var(--surface-2);
+  padding: 4px 10px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.prophet-bio {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.prophet-details {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 14px;
+  display: none;
+}
+
+.prophet-card.expanded .prophet-details {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+.prophet-lesson {
+  font-size: 0.82rem;
+  color: var(--accent-bright);
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  border-left: 2px solid var(--accent);
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+
+.prophet-lesson strong { color: var(--accent); font-weight: 600; }
+
+.prophet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.prophet-btn {
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid var(--border-light);
+  background: transparent;
+  color: var(--text-muted);
+  transition: all var(--transition);
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prophet-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.prophet-btn.expand-btn { background: var(--surface-2); }
+
+.figure-section {
+  margin-top: 48px;
+  padding-top: 48px;
+  border-top: 1px solid var(--border);
+}
+
+.figure-section-header { text-align: center; margin-bottom: 32px; }
+
+.figure-section-title {
+  font-size: 1.4rem;
+  font-weight: 300;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.figure-section-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.figure-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.figure-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--accent-bright);
+  opacity: 0.75;
+  box-shadow: var(--glow-sm);
+}
+
+.figure-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-weight: 600;
+  display: block;
+}
+
+.figure-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.figure-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.figure-note {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  border-left: 2px solid var(--accent);
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+
+.figure-note strong { color: var(--accent-bright); font-weight: 600; }
+
+.figure-advice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.figure-advice-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  transition: border-color var(--transition);
+}
+
+.figure-advice-card:hover { border-color: var(--border-light); }
+
+.figure-advice-card strong {
+  color: var(--accent-bright);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.final-timeline {
+  margin: 48px 0;
+  padding: 32px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.final-timeline-title {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.final-timeline-sub {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 28px;
+  font-style: italic;
+}
+
+.timeline-flow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline-node {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  transition: all var(--transition);
+}
+
+.timeline-node:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.timeline-node.highlight {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--glow-sm);
+}
+
+.timeline-arrow { color: var(--text-dim); font-size: 0.8rem; }
+
+.final-message {
+  text-align: center;
+  padding: 48px 24px;
+  margin-top: 32px;
+}
+
+.final-message-line {
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  font-weight: 300;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.final-message-line.accent {
+  color: var(--accent-bright);
+  text-shadow: 0 0 22px rgba(25, 255, 91, 0.3);
+}
+
+.final-message-small {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+  max-width: 520px;
+  margin: 0 auto 16px;
+}
+
+.ref-modal-content { max-height: 60vh; overflow-y: auto; }
+
+.ref-modal-content p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+  margin-bottom: 8px;
+}
+
+.ref-modal-content .ref-list { list-style: none; padding: 0; }
+
+.ref-modal-content .ref-list li {
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.ref-modal-content .ref-list li strong {
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+
+/* --------------------------------------------
+   RESPONSIVE
+   -------------------------------------------- */
+@media (min-width: 640px) {
+  .pillars-grid { grid-template-columns: 1fr 1fr; }
+  .questions-grid { grid-template-columns: 1fr 1fr; }
+  .figure-advice-grid { grid-template-columns: 1fr 1fr; }
+  .prophet-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 639px) {
+  .prophet-grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 1024px) {
+  .prophet-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .section { padding: 120px 20px 80px; }
+  .hero { padding: 100px 20px 60px; }
+  .choice-section { padding: 100px 20px 80px; }
+  .progress-indicator { right: 12px; gap: 8px; }
+  .progress-dot { width: 6px; height: 6px; }
+  .progress-dot .progress-label { display: none; }
+  .theme-toggle { bottom: 16px; right: 16px; width: 40px; height: 40px; }
+  .modal { padding: 28px 20px; }
+  .branding { padding: 16px 20px 12px; }
+  .choice-actions .btn { min-width: 100%; }
+  .lore-actions .btn { min-width: 100%; }
+  .timeline-flow { flex-direction: column; }
+  .timeline-arrow { transform: rotate(90deg); }
+}
+
+/* --------------------------------------------
+   REDUCED MOTION
+   -------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-eyebrow,
+  .hero-title,
+  .hero-subtitle,
+  .hero-btn,
+  .scroll-hint { animation: none; opacity: 1; }
+  .scroll-hint-line { animation: none; }
+  .choice-line { opacity: 1; transform: none; transition: none; }
+  .choice-actions { opacity: 1; transition: none; }
+}
+
+/* --------------------------------------------
+   EXISTING OVERRIDES (kept)
+   -------------------------------------------- */
+.progress-dot .progress-label { display: none !important; }
+.filter-tabs { display: none !important; }
+
+/* --------------------------------------------
+   FREDOKA
+   -------------------------------------------- */
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<header class="branding" role="banner">
+  <div class="branding-inner">
+    <span class="brand-id">KAITC // 000</span>
+    <span class="brand-sub">GENESIS</span>
+    <span class="brand-desc">Krazy Absurd Insane Technological Chaos</span>
+  </div>
+</header>
+
+<nav class="progress-indicator" id="progressIndicator" aria-label="Journey progress"></nav>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+  <span id="themeIcon" aria-hidden="true">◐</span>
+</button>
+
+<main id="main">
+
+  <!-- SECTION 00 — HERO -->
+  <section class="hero" id="section-00" data-index="0" data-label="THE QUESTION">
+    <div class="hero-content">
+      <p class="hero-eyebrow">KAITC // 000 — GENESIS</p>
+      <h1 class="hero-title">Why are you <span class="accent">here?</span></h1>
+      <p class="hero-subtitle">
+        <span class="line">Not what do you do.</span>
+        <span class="line">Not where are you going.</span>
+        <span class="line">Why do you exist?</span>
+      </p>
+      <button class="btn btn-primary hero-btn" id="exploreBtn" aria-label="Begin the journey">
+        Explore <span class="btn-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">
+      <span>Scroll</span>
+      <div class="scroll-hint-line"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 00 CONTENT -->
+  <section class="section" id="section-00-content" data-index="0" data-label="THE QUESTION">
+    <p class="section-number">00 — THE QUESTION</p>
+    <h2 class="section-title">Before everything, there was the question.</h2>
+    <p class="section-lead">
+      Humans have always asked. Across every civilisation, every century, every continent — the same questions surface again and again.
+    </p>
+    <p>We ask about <strong>existence</strong> — why is there something rather than nothing?</p>
+    <p>We ask about <strong>purpose</strong> — why am I here? Does my life mean anything beyond what I assign to it?</p>
+    <p>We ask about <strong>morality</strong> — is there a real difference between good and evil, or do we merely invent the rules as we go?</p>
+    <p>We ask about <strong>death</strong> — what happens after? Is this all there is?</p>
+    <p>We ask about <strong>consciousness</strong> — why am I aware of myself at all? Why does anything experience anything?</p>
+    <p>We ask about <strong>the universe</strong> — where did it come from? Why does it obey laws that can be described by mathematics? Why is it intelligible?</p>
+    <p>And ultimately, we ask about <strong>God</strong> — is there a Creator? If so, what does that mean for me?</p>
+
+    <div class="reflect-box">
+      <p class="reflect-label">Reflect</p>
+      <p class="reflect-text">If life has no ultimate purpose, what gives our choices meaning?</p>
+    </div>
+
+    <p>This question does not prove any particular answer. But it is the question that comes before everything else — before religion, before philosophy, before science. It is the question that makes us human.</p>
+    <p>What follows is not a demand. It is an invitation. An invitation to think carefully, to follow the question wherever it leads, and to consider what Islam says about it.</p>
+
+    <button class="btn btn-ghost" data-scroll-to="section-01" aria-label="Continue to section 01 — Existence">
+      Continue <span class="btn-arrow" aria-hidden="true">→</span>
+    </button>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- SECTION 01 — EXISTENCE -->
+  <section class="section" id="section-01" data-index="1" data-label="EXISTENCE">
+    <p class="section-number">01 — EXISTENCE</p>
+    <h2 class="section-title">Why is there something rather than nothing?</h2>
+    <p class="section-lead">This is one of the oldest questions in philosophy. It is not a scientific question — it is a question <em>about</em> science. Science describes how the universe works. It does not explain why there is a universe at all.</p>
+    <p>The universe exists. It had a beginning — or at least, our observable universe had a beginning. The scientific evidence for this is strong: the expansion of the universe, the cosmic microwave background, the abundance of light elements. These are <strong>observations</strong>, not speculation.</p>
+    <p>But what does that mean? Science tells us that the universe is not eternal in its current form. It does not tell us <em>why</em> it exists. Philosophical interpretation is required.</p>
+    <p>Some argue that the universe is "contingent" — it could have failed to exist. Everything contingent requires a cause. Therefore, there must be a non-contingent cause: something that exists necessarily, without depending on anything else.</p>
+    <p>Others reject this argument. They say the universe might be necessary, or that causation might not apply beyond the universe, or that the question itself is confused.</p>
+    <p>This website does not claim that philosophy proves God. Arguments are arguments. They can be disputed. But Islamic theology offers a coherent, Creator-centred explanation for existence — an explanation that has satisfied millions of people across fourteen centuries.</p>
+
+    <div class="verse-card">
+      <p class="verse-translation">"Or were they created by nothing, or were they themselves the creators? Or did they create the heavens and the earth? Rather, they are not certain."</p>
+      <p class="verse-ref">Qur'an 52:35–36</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <p>The Qur'an asks a simple question: did you create yourself? Did the heavens and the earth create themselves? Or is there a Creator behind it all?</p>
+    <p>Islam teaches that <strong>Allah is the Creator of the heavens and the earth</strong> — that He brought everything into existence from nothing, and that He sustains it at every moment.</p>
+
+    <div class="verse-card">
+      <p class="verse-translation">"Have those who disbelieved not considered that the heavens and the earth were a joined entity, and We separated them and made from water every living thing? Then will they not believe?"</p>
+      <p class="verse-ref">Qur'an 21:30</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="verse-card">
+      <p class="verse-translation">"And the heaven We constructed with strength, and indeed, We are [its] expander."</p>
+      <p class="verse-ref">Qur'an 51:47</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <p>These verses are presented as they are — as the Qur'anic text. They are not scientific claims, and they are not presented as "proof" of modern cosmology. They are signs that the Qur'an invites reflection upon.</p>
+
+    <div class="verse-card">
+      <p class="verse-translation">"Indeed, in the creation of the heavens and the earth and the alternation of the night and the day are signs for those of understanding — Who remember Allah while standing or sitting or [lying] on their sides and give thought to the creation of the heavens and the earth, [saying], 'Our Lord, You did not create this aimlessly; exalted are You [above such a thing]; then protect us from the punishment of the Fire.'"</p>
+      <p class="verse-ref">Qur'an 3:190–191</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="reflect-box">
+      <p class="reflect-label">Reflect</p>
+      <p class="reflect-text">Does the existence of the universe point beyond itself — or is it self-explanatory?</p>
+    </div>
+
+    <button class="btn btn-ghost" data-scroll-to="section-02" aria-label="Continue to section 02 — The Creator">Continue <span class="btn-arrow" aria-hidden="true">→</span></button>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- SECTION 02 — THE CREATOR -->
+  <section class="section" id="section-02" data-index="2" data-label="THE CREATOR">
+    <p class="section-number">02 — THE CREATOR</p>
+    <h2 class="section-title">One God. Without partners. Without children.</h2>
+    <p class="section-lead">The central teaching of Islam is <strong>Tawhid</strong> — the absolute oneness of God. Not one among many. Not a Trinity. Not a force. Not an idea. One.</p>
+    <p>Islam teaches that there is one God — <strong>Allah</strong>. This is the Arabic word for God, used by Arabic-speaking Christians and Jews as well. It is not a proper name in the way "Zeus" or "Odin" are proper names. It is the name of the One who is worshipped.</p>
+    <p>Allah is:</p>
+    <ul style="list-style: none; padding-left: 0;">
+      <li style="padding: 6px 0; color: var(--text-muted);">— <strong style="color: var(--text);">One</strong> — absolutely and indivisibly</li>
+      <li style="padding: 6px 0; color: var(--text-muted);">— <strong style="color: var(--text);">Eternal</strong> — without beginning or end</li>
+      <li style="padding: 6px 0; color: var(--text-muted);">— <strong style="color: var(--text);">Independent</strong> — needing nothing, while everything needs Him</li>
+      <li style="padding: 6px 0; color: var(--text-muted);">— <strong style="color: var(--text);">Creator</strong> — of everything that exists</li>
+      <li style="padding: 6px 0; color: var(--text-muted);">— <strong style="color: var(--text);">Sustainer</strong> — maintaining all things at every moment</li>
+      <li style="padding: 6px 0; color: var(--text-muted);">— <strong style="color: var(--text);">Unlike His creation</strong> — nothing resembles Him</li>
+      <li style="padding: 6px 0; color: var(--text-muted);">— <strong style="color: var(--text);">Without partners</strong> — no associates, no intermediaries</li>
+      <li style="padding: 6px 0; color: var(--text-muted);">— <strong style="color: var(--text);">Without children</strong> — He neither begets nor is born</li>
+    </ul>
+
+    <div class="verse-card">
+      <p class="verse-translation">"Say, 'He is Allah, [who is] One. Allah, the Eternal Refuge. He neither begets nor is born. Nor is there to Him any equivalent.'"</p>
+      <p class="verse-ref">Qur'an 112:1–4 (Surah Al-Ikhlas)</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <p>This short chapter — Surah Al-Ikhlas — is one of the most important passages in the Qur'an. It is a complete statement of divine oneness. The Prophet Muhammad ﷺ said that it is equivalent to one third of the Qur'an in meaning and reward.</p>
+
+    <div class="expandable" role="region">
+      <button class="expandable-header" aria-expanded="false">Read the full Surah Al-Ikhlas <span class="expandable-icon" aria-hidden="true">+</span></button>
+      <div class="expandable-body">
+        <p><strong>Surah Al-Ikhlas (The Sincerity)</strong> — Chapter 112 of the Qur'an.</p>
+        <p><em>"Say, 'He is Allah, [who is] One. Allah, the Eternal Refuge. He neither begets nor is born. Nor is there to Him any equivalent.'"</em></p>
+        <p style="font-size: 0.8rem; color: var(--text-dim);">Sahih International translation — Qur'an 112:1–4</p>
+      </div>
+    </div>
+
+    <div class="verse-card">
+      <p class="verse-translation">"Allah — there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great."</p>
+      <p class="verse-ref">Qur'an 2:255 (Ayat al-Kursi — The Verse of the Throne)</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="verse-card">
+      <p class="verse-translation">"That is Allah, your Lord; there is no deity except Him, the Creator of all things, so worship Him. And He is Disposer of all things."</p>
+      <p class="verse-ref">Qur'an 6:102</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="reflect-box">
+      <p class="reflect-label">Reflect</p>
+      <p class="reflect-text">If there is one Creator, what does that mean for how I live?</p>
+    </div>
+
+    <button class="btn btn-ghost" data-scroll-to="section-03" aria-label="Continue to section 03 — Purpose">Continue <span class="btn-arrow" aria-hidden="true">→</span></button>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- SECTION 03 — PURPOSE -->
+  <section class="section" id="section-03" data-index="3" data-label="PURPOSE">
+    <p class="section-number">03 — PURPOSE</p>
+    <h2 class="section-title">Why were we created?</h2>
+    <p class="section-lead">If there is a Creator, and if that Creator is wise, then existence is not meaningless. Purpose is not something we invent — it is something we discover.</p>
+
+    <div class="verse-card">
+      <p class="verse-translation">"And I did not create the jinn and mankind except to worship Me."</p>
+      <p class="verse-ref">Qur'an 51:56</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <p>Muslims understand this verse to mean that human beings were created for <strong>worship</strong> — but worship in Islam is far broader than ritual prayer.</p>
+    <p>Worship includes:</p>
+    <ul style="list-style: none; padding-left: 0;">
+      <li style="padding: 5px 0; color: var(--text-muted);">— Prayer and remembrance of Allah</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Charity and generosity</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Honesty in speech and dealings</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Kindness to parents, neighbours, and strangers</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Patience in hardship</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Gratitude for blessings</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Seeking knowledge</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Helping others, even in small ways</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Obeying Allah's commands</li>
+      <li style="padding: 5px 0; color: var(--text-muted);">— Avoiding wrongdoing and injustice</li>
+    </ul>
+
+    <p>In this understanding, ordinary life becomes meaningful. Eating, working, studying, resting — all of it can be worship if done with the right intention and in accordance with Allah's guidance.</p>
+    <p>But Islam does not pretend that life is easy. Muslims experience doubt, sadness, hardship, and questions — just like everyone else. The difference is not that Muslims never struggle, but that Islam provides a framework for understanding struggle.</p>
+
+    <div class="verse-card">
+      <p class="verse-translation">"Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. 'Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.'"</p>
+      <p class="verse-ref">Qur'an 2:286</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="verse-card">
+      <p class="verse-translation">"For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease."</p>
+      <p class="verse-ref">Qur'an 94:5–6</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="verse-card">
+      <p class="verse-translation">"Do the people think that they will be left to say, 'We believe' and they will not be tried?"</p>
+      <p class="verse-ref">Qur'an 29:2</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="verse-card">
+      <p class="verse-translation">"[He] who created death and life to test you [as to] which of you is best in deed — and He is the Exalted in Might, the Forgiving."</p>
+      <p class="verse-ref">Qur'an 67:2</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="reflect-box">
+      <p class="reflect-label">Reflect</p>
+      <p class="reflect-text">If purpose is discovered rather than invented, what would that purpose look like?</p>
+    </div>
+
+    <button class="btn btn-ghost" data-scroll-to="section-04" aria-label="Continue to section 04 — The Message">Continue <span class="btn-arrow" aria-hidden="true">→</span></button>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- SECTION 04 — THE MESSAGE -->
+  <section class="section" id="section-04" data-index="4" data-label="THE MESSAGE">
+    <p class="section-number">04 — THE MESSAGE</p>
+    <h2 class="section-title">One message, many messengers.</h2>
+    <p class="section-lead">Islam teaches that Allah did not leave humanity without guidance. Throughout history, He sent prophets and messengers to every nation, calling people to the same fundamental truth: worship Allah alone.</p>
+
+    <div class="timeline" role="list">
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Adam</div><div class="timeline-desc">The first human being, according to Islamic belief. Muslims do not accept the doctrine of original sin — Adam's mistake was forgiven, and he was appointed as a prophet to his descendants.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Nuh (Noah)</div><div class="timeline-desc">Called his people to worship Allah alone for 950 years. They rejected him, and the flood came as a consequence. He is mentioned many times in the Qur'an.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Ibrahim (Abraham)</div><div class="timeline-desc">Known as Khalilullah — the friend of Allah. He rejected idol worship and called his people to pure monotheism. Muslims believe he and his son Ishmael built the Ka'bah in Makkah.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Musa (Moses)</div><div class="timeline-desc">Sent to Pharaoh and the Children of Israel. He received the Torah. The Qur'an recounts his story in extensive detail.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Isa (Jesus)</div><div class="timeline-desc">Born miraculously to Maryam (Mary) without a father. Muslims believe he performed miracles by Allah's permission, was not crucified, and was raised to the heavens. He will return before the Day of Judgment.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Muhammad ﷺ</div><div class="timeline-desc">The final prophet and messenger. Muslims believe he was sent to all of humanity, not just to one nation. His message confirms and completes the messages of all previous prophets.</div></div>
+    </div>
+
+    <div class="verse-card">
+      <p class="verse-translation">"Say, [O believers], 'We have believed in Allah and what has been revealed to us and what has been revealed to Abraham and Ishmael and Isaac and Jacob and the Descendants and what was given to Moses and Jesus and what was given to the prophets from their Lord. We make no distinction between any of them, and we are Muslims [in submission] to Him.'"</p>
+      <p class="verse-ref">Qur'an 2:136</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="verse-card">
+      <p class="verse-translation">"And We certainly sent into every nation a messenger, [saying], 'Worship Allah and avoid Taghut.' And among them were those whom Allah guided, and among them were those upon whom error was [deservedly] decreed."</p>
+      <p class="verse-ref">Qur'an 16:36</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="reflect-box">
+      <p class="reflect-label">Reflect</p>
+      <p class="reflect-text">If one message has been repeated across history, what does that suggest about the message itself?</p>
+    </div>
+
+    <button class="btn btn-ghost" data-scroll-to="section-05" aria-label="Continue to section 05 — The Qur'an">Continue <span class="btn-arrow" aria-hidden="true">→</span></button>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- SECTION 05 — THE QUR'AN -->
+  <section class="section" id="section-05" data-index="5" data-label="THE QUR'AN">
+    <p class="section-number">05 — THE QUR'AN</p>
+    <h2 class="section-title">The word of Allah, revealed to Muhammad ﷺ.</h2>
+    <p class="section-lead">The Qur'an is the central scripture of Islam. Muslims believe it is the literal word of Allah, revealed to the Prophet Muhammad ﷺ through the angel Jibril (Gabriel) over a period of approximately 23 years.</p>
+    <p>The revelation began in the cave of Hira, near Makkah, when Muhammad ﷺ was about forty years old. According to the most authentic narrations, the first words revealed were from Surah Al-'Alaq: "Read in the name of your Lord who created..."</p>
+    <p>The Qur'an was revealed gradually — in response to events, questions, and the needs of the growing Muslim community. It was memorised and written down during the Prophet's lifetime, and compiled into a single authoritative text under the caliphate of Abu Bakr and standardised under Uthman.</p>
+    <p>Muslims recite the Qur'an in Arabic during prayer. Translations exist, but they are understood as interpretations of meaning — not as replacements for the Arabic Qur'an itself.</p>
+
+    <div class="quran-explorer" id="quranExplorer">
+      <p style="font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-bright); margin-bottom: 16px; font-weight: 600;">Explore the Qur'an</p>
+      <div class="quran-tabs" role="tablist" aria-label="Qur'an passages">
+        <button class="quran-tab active" role="tab" aria-selected="true" data-panel="fatihah">Al-Fatihah</button>
+        <button class="quran-tab" role="tab" aria-selected="false" data-panel="ikhlas">Al-Ikhlas</button>
+        <button class="quran-tab" role="tab" aria-selected="false" data-panel="asr">Al-Asr</button>
+        <button class="quran-tab" role="tab" aria-selected="false" data-panel="kursi">Ayat al-Kursi</button>
+        <button class="quran-tab" role="tab" aria-selected="false" data-panel="rahman">Az-Zumar 39:53</button>
+      </div>
+
+      <div class="quran-panel active" id="panel-fatihah" role="tabpanel">
+        <p class="verse-translation">"In the name of Allah, the Entirely Merciful, the Especially Merciful. [All] praise is [due] to Allah, Lord of the worlds — The Entirely Merciful, the Especially Merciful, Sovereign of the Day of Recompense. It is You we worship and You we ask for help. Guide us to the straight path — The path of those upon whom You have bestowed favour, not of those who have evoked [Your] anger or of those who are astray."</p>
+        <p class="verse-ref">Qur'an 1:1–7 — Surah Al-Fatihah (The Opening)</p>
+        <p class="verse-source">Sahih International translation</p>
+        <div class="quran-note"><strong>Why this matters:</strong> Al-Fatihah is recited in every unit of every ritual prayer. It is the most frequently recited passage in the Muslim world — a daily conversation between the servant and the Lord.</div>
+      </div>
+
+      <div class="quran-panel" id="panel-ikhlas" role="tabpanel">
+        <p class="verse-translation">"Say, 'He is Allah, [who is] One. Allah, the Eternal Refuge. He neither begets nor is born. Nor is there to Him any equivalent.'"</p>
+        <p class="verse-ref">Qur'an 112:1–4 — Surah Al-Ikhlas (The Sincerity)</p>
+        <p class="verse-source">Sahih International translation</p>
+        <div class="quran-note"><strong>Why this matters:</strong> This four-verse chapter is a complete statement of Tawhid. The Prophet ﷺ said it is equivalent to one third of the Qur'an in meaning and reward (Sahih al-Bukhari).</div>
+      </div>
+
+      <div class="quran-panel" id="panel-asr" role="tabpanel">
+        <p class="verse-translation">"By time, indeed, mankind is in loss — Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience."</p>
+        <p class="verse-ref">Qur'an 103:1–3 — Surah Al-Asr (The Time)</p>
+        <p class="verse-source">Sahih International translation</p>
+        <div class="quran-note"><strong>Why this matters:</strong> This short chapter summarises the human condition and the four conditions for success: faith, righteous action, truth, and patience.</div>
+      </div>
+
+      <div class="quran-panel" id="panel-kursi" role="tabpanel">
+        <p class="verse-translation">"Allah — there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great."</p>
+        <p class="verse-ref">Qur'an 2:255 — Ayat al-Kursi (The Verse of the Throne)</p>
+        <p class="verse-source">Sahih International translation</p>
+        <div class="quran-note"><strong>Why this matters:</strong> This is the longest verse in the Qur'an. The Prophet ﷺ said that whoever recites it before sleeping will have a protector from Allah until morning (Sahih al-Bukhari).</div>
+      </div>
+
+      <div class="quran-panel" id="panel-rahman" role="tabpanel">
+        <p class="verse-translation">"Say, 'O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.'"</p>
+        <p class="verse-ref">Qur'an 39:53 — Surah Az-Zumar (The Groups)</p>
+        <p class="verse-source">Sahih International translation</p>
+        <div class="quran-note"><strong>Why this matters:</strong> No matter what a person has done, the door of repentance remains open. This verse is often described as the most hopeful verse in the Qur'an.</div>
+      </div>
+    </div>
+
+    <div class="reflect-box">
+      <p class="reflect-label">Reflect</p>
+      <p class="reflect-text">If the Qur'an is the word of Allah, what would that mean for how we read it?</p>
+    </div>
+
+    <button class="btn btn-ghost" data-scroll-to="section-06" aria-label="Continue to section 06 — The Messenger">Continue <span class="btn-arrow" aria-hidden="true">→</span></button>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- SECTION 06 — THE MESSENGER ﷺ -->
+  <section class="section" id="section-06" data-index="6" data-label="THE MESSENGER ﷺ">
+    <p class="section-number">06 — THE MESSENGER ﷺ</p>
+    <h2 class="section-title">Muhammad ﷺ — the final messenger.</h2>
+    <p class="section-lead">Muhammad ﷺ was born in Makkah around 570 CE. He was known among his people as <strong>Al-Amin</strong> — the trustworthy — long before he received revelation.</p>
+
+    <div class="timeline" role="list">
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Birth in Makkah</div><div class="timeline-desc">Born into the Banu Hashim clan of the Quraysh tribe. His father Abdullah died before his birth, and his mother Aminah died when he was six. He was raised by his grandfather Abdul-Muttalib and then his uncle Abu Talib.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Early life and reputation</div><div class="timeline-desc">He worked as a shepherd and later as a merchant. He was known for his honesty, fairness, and trustworthiness. He was called Al-Amin — the trustworthy — by the people of Makkah.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">First revelation — Cave of Hira</div><div class="timeline-desc">At about forty years of age, during the month of Ramadan, the angel Jibril appeared to him in the cave of Hira and said, "Read." The first verses of Surah Al-'Alaq were revealed: "Read in the name of your Lord who created..." (Sahih al-Bukhari, Hadith 3)</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Preaching in Makkah</div><div class="timeline-desc">He began calling his people to worship Allah alone and to abandon idol worship. The early Muslims faced severe persecution — torture, social boycott, and economic sanctions.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Hijrah — Migration to Madinah</div><div class="timeline-desc">In 622 CE, after years of persecution, he and his followers migrated to Madinah (then Yathrib). This migration marks the beginning of the Islamic calendar.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">Madinah — The first Muslim community</div><div class="timeline-desc">In Madinah, the first Muslim community was established. The Constitution of Madinah created a framework for coexistence between the Muslim immigrants, the local tribes, and the Jewish communities of the city.</div></div>
+      <div class="timeline-item" role="listitem"><div class="timeline-name">The final sermon and death</div><div class="timeline-desc">In 632 CE, at the age of about 63, he delivered his final sermon on the plain of Arafat, emphasising the sanctity of life, property, and honour; the equality of all people; and the rights of women. He died shortly after in Madinah.</div></div>
+    </div>
+
+    <div class="expandable" role="region">
+      <button class="expandable-header" aria-expanded="false">Why do Muslims follow him? <span class="expandable-icon" aria-hidden="true">+</span></button>
+      <div class="expandable-body">
+        <p>Muslims follow Muhammad ﷺ because they believe he was chosen by Allah as the final messenger to humanity. He did not claim divinity — he consistently described himself as a servant and messenger of Allah.</p>
+        <p>The Qur'an describes him as a "mercy to the worlds" (Qur'an 21:107) and as an excellent example to follow (Qur'an 33:21). His life — his honesty, his patience, his kindness, his justice — is seen by Muslims as the practical embodiment of the Qur'anic message.</p>
+        <p>Muslims do not worship him. They love him, respect him, and follow his example, but worship is directed to Allah alone.</p>
+      </div>
+    </div>
+
+    <div class="reflect-box">
+      <p class="reflect-label">Reflect</p>
+      <p class="reflect-text">If a messenger came with a message from the Creator, what would that message be?</p>
+    </div>
+
+    <button class="btn btn-ghost" data-scroll-to="section-07" aria-label="Continue to section 07 — Islam">Continue <span class="btn-arrow" aria-hidden="true">→</span></button>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- SECTION 07 — ISLAM -->
+  <section class="section" id="section-07" data-index="7" data-label="ISLAM">
+    <p class="section-number">07 — ISLAM</p>
+    <h2 class="section-title">What does Islam ask of a person?</h2>
+    <p class="section-lead">Islam is not merely a set of beliefs. It is a way of life — a framework for understanding the world, relating to the Creator, and treating other people.</p>
+
+    <h3 style="font-size: 1.1rem; font-weight: 500; margin: 32px 0 16px; color: var(--text);">The Shahadah — The Testimony of Faith</h3>
+    <div class="verse-card" style="text-align: center;">
+      <p class="verse-translation" style="text-align: center;">"I bear witness that there is no deity worthy of worship except Allah, and I bear witness that Muhammad is the Messenger of Allah."</p>
+      <p class="verse-ref" style="text-align: center;">The Shahadah — the first pillar of Islam</p>
+    </div>
+
+    <p>The Shahadah is the entry point into Islam. It is not merely a verbal statement — it is a sincere commitment. A person who says it with genuine belief becomes a Muslim.</p>
+
+    <h3 style="font-size: 1.1rem; font-weight: 500; margin: 32px 0 16px; color: var(--text);">The Five Pillars</h3>
+    <div class="pillars-grid">
+      <div class="pillar-card"><span class="pillar-num">01</span><div><div class="pillar-name">Shahadah</div><div class="pillar-desc">The testimony of faith — bearing witness that there is no deity worthy of worship except Allah, and that Muhammad is His Messenger.</div></div></div>
+      <div class="pillar-card"><span class="pillar-num">02</span><div><div class="pillar-name">Salah</div><div class="pillar-desc">Ritual prayer — five daily prayers performed at prescribed times, facing the Ka'bah in Makkah.</div></div></div>
+      <div class="pillar-card"><span class="pillar-num">03</span><div><div class="pillar-name">Zakah</div><div class="pillar-desc">Obligatory charity — an annual payment of 2.5% of qualifying wealth, given to those in need.</div></div></div>
+      <div class="pillar-card"><span class="pillar-num">04</span><div><div class="pillar-name">Sawm</div><div class="pillar-desc">Fasting during the month of Ramadan — abstaining from food, drink, and other physical needs from dawn to sunset.</div></div></div>
+      <div class="pillar-card"><span class="pillar-num">05</span><div><div class="pillar-name">Hajj</div><div class="pillar-desc">Pilgrimage to Makkah — obligatory once in a lifetime for those who are physically and financially able.</div></div></div>
+    </div>
+
+    <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: -8px;">Source: Sahih al-Bukhari, Hadith No. 8; Sahih Muslim, Hadith No. 16</p>
+
+    <h3 style="font-size: 1.1rem; font-weight: 500; margin: 32px 0 16px; color: var(--text);">Beyond the pillars</h3>
+    <p>Islam also emphasises <strong>sincere faith</strong>, <strong>repentance</strong>, <strong>good character</strong>, <strong>justice</strong>, <strong>mercy</strong>, <strong>family</strong>, <strong>charity</strong>, <strong>avoiding injustice (zulm)</strong>, and <strong>seeking knowledge</strong>.</p>
+    <p>Becoming Muslim is not about becoming instantly perfect. A new Muslim is still learning — still growing, still making mistakes, still asking questions. Islam is a journey, not a badge.</p>
+
+    <div class="verse-card">
+      <p class="verse-translation">"O mankind, indeed We have created you from male and female and made you peoples and tribes that you may know one another. Indeed, the most noble of you in the sight of Allah is the most righteous of you. Indeed, Allah is Knowing and Acquainted."</p>
+      <p class="verse-ref">Qur'an 49:13</p>
+      <p class="verse-source">Sahih International translation</p>
+    </div>
+
+    <div class="reflect-box">
+      <p class="reflect-label">Reflect</p>
+      <p class="reflect-text">Islam does not ask for perfection. It asks for sincerity. What would sincere submission look like in your life?</p>
+    </div>
+
+    <button class="btn btn-ghost" data-scroll-to="section-08" aria-label="Continue to section 08 — The Choice">Continue <span class="btn-arrow" aria-hidden="true">→</span></button>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- ==========================================
+       SECTION — THE PEOPLE OF REVELATION
+       ========================================== -->
+  <section class="section" id="people-of-revelation" data-index="8" data-label="THE PEOPLE OF REVELATION" style="max-width: 1100px;">
+    <p class="section-number">08 — THE PEOPLE OF REVELATION</p>
+    <h2 class="section-title">Those who carried the message.</h2>
+    <p class="section-lead">
+      The Qur'an explicitly names twenty-five prophets. These are not the only prophets Allah ever sent — the Qur'an itself indicates there were messengers whose stories were not all related to Muhammad ﷺ (Qur'an 4:164; 40:78).
+    </p>
+    <p>
+      Below are the twenty-five prophets named in the Qur'an, followed by three important figures whose status is distinct.
+    </p>
+
+    <!-- SEARCH & FILTERS -->
+    <div class="search-container">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input type="text" class="search-input" id="prophetSearch" placeholder="Search prophets, verses, or topics…" aria-label="Search prophets, verses, or topics">
+    </div>
+
+    <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Filter by category">
+      <button class="filter-tab active" role="tab" aria-selected="true" data-filter="all">ALL</button>
+      <button class="filter-tab" role="tab" aria-selected="false" data-filter="messengers">MESSENGERS</button>
+      <button class="filter-tab" role="tab" aria-selected="false" data-filter="figures">IMPORTANT FIGURES</button>
+      <button class="filter-tab" role="tab" aria-selected="false" data-filter="tawhid">TAWHID</button>
+      <button class="filter-tab" role="tab" aria-selected="false" data-filter="patience">PATIENCE</button>
+      <button class="filter-tab" role="tab" aria-selected="false" data-filter="justice">JUSTICE</button>
+      <button class="filter-tab" role="tab" aria-selected="false" data-filter="miracles">MIRACLES</button>
+      <button class="filter-tab" role="tab" aria-selected="false" data-filter="dua">DUA</button>
+      <button class="filter-tab" role="tab" aria-selected="false" data-filter="quran">QUR'AN</button>
+    </div>
+
+    <!-- PROPHET GRID (Populated by JS) -->
+    <div class="prophet-grid" id="prophetGrid" aria-live="polite"></div>
+
+    <!-- IMPORTANT FIGURES SECTION -->
+    <div class="figure-section" id="figuresSection">
+      <div class="figure-section-header">
+        <h3 class="figure-section-title">BEYOND THE 25</h3>
+        <p class="figure-section-subtitle">Three important figures mentioned in the Qur'an — but not categorised as prophets in the same way.</p>
+      </div>
+
+      <div id="figuresGrid"></div>
+    </div>
+
+    <!-- FINAL TIMELINE -->
+    <div class="final-timeline">
+      <h3 class="final-timeline-title">THE MESSAGE</h3>
+      <p class="final-timeline-sub">Selected prophetic sequence — not a complete chronological dating.</p>
+      <div class="timeline-flow">
+        <span class="timeline-node highlight">ADAM</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">IDRIS</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">NUH</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">HUD</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">SALIH</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">IBRAHIM</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">LUT</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">ISMAIL / ISHAQ</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">YA'QUB</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">YUSUF</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">AYYUB</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">SHU'AYB</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">MUSA / HARUN</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">DAWUD</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">SULAYMAN</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">ILYAS</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">AL-YASA'</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">YUNUS</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">ZAKARIYYA</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">YAHYA</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node">ISA</span><span class="timeline-arrow">→</span>
+        <span class="timeline-node highlight">MUHAMMAD ﷺ</span>
+      </div>
+    </div>
+
+    <!-- FINAL MESSAGE -->
+    <div class="final-message">
+      <p class="final-message-line">One Creator.</p>
+      <p class="final-message-line">Many prophets.</p>
+      <p class="final-message-line accent">One essential call.</p>
+      <p class="final-message-line" style="margin-top: 24px;">Worship Allah.</p>
+      <div class="verse-card" style="text-align: left; max-width: 640px; margin: 24px auto;">
+        <p class="verse-translation">"And We certainly sent into every nation a messenger, [saying], 'Worship Allah and avoid Taghut.' And among them were those whom Allah guided, and among them were those upon whom error was [deservedly] decreed."</p>
+        <p class="verse-ref">Qur'an 16:36</p>
+        <p class="verse-source">Sahih International translation</p>
+      </div>
+      <p class="final-message-small">The prophets differed in their circumstances and laws, but their central call was to worship the One God.</p>
+      <p class="final-message-small">Islam teaches that Muhammad ﷺ was the final prophet (Qur'an 33:40), sent as a mercy to all the worlds (Qur'an 21:107).</p>
+      <p class="final-message-line accent" style="margin-top: 32px;">Twenty-five prophets named in the Qur'an.</p>
+      <p class="final-message-line">Countless lessons.</p>
+      <p class="final-message-line accent">One Creator.</p>
+      <div style="margin-top: 32px;">
+        <button class="btn btn-primary" data-scroll-to="section-08">Continue exploring Islam</button>
+      </div>
+      <p class="lore-id" style="margin-top: 48px;">KAITC // 000</p>
+      <p class="lore-title" style="font-size: 1.6rem; margin-bottom: 8px;">GENESIS</p>
+      <p class="lore-tagline" style="margin-bottom: 0;">"Before everything, there was the question."</p>
+    </div>
+  </section>
+
+  <div class="chapter-divider" aria-hidden="true"><div class="chapter-divider-line"></div><div class="chapter-divider-diamond"></div><div class="chapter-divider-line"></div></div>
+
+  <!-- SECTION 09 — THE CHOICE -->
+  <section class="choice-section" id="section-08" data-index="9" data-label="THE CHOICE">
+    <div class="choice-line" data-delay="0">You began with a question.</div>
+    <div class="choice-line" data-delay="1">You followed the question.</div>
+    <div class="choice-line" data-delay="2">You encountered an answer.</div>
+    <div class="choice-line accent" data-delay="3">What will you do with it?</div>
+
+    <div class="choice-actions" id="choiceActions">
+      <button class="btn btn-primary" id="learnMoreBtn">I want to learn more</button>
+      <button class="btn btn-ghost" id="consideringBtn">I am considering Islam</button>
+      <button class="btn btn-ghost" id="shahadahBtn">I want to take the Shahadah</button>
+      <button class="btn btn-ghost" data-scroll-to="section-00">Start again</button>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section class="section" id="questions" data-index="10" data-label="QUESTIONS">
+    <p class="section-number">QUESTIONS</p>
+    <h2 class="section-title">Honest questions deserve honest answers.</h2>
+    <p class="section-lead">These are common questions people ask about Islam. The answers are respectful and concise — not exhaustive, but honest about what Islam teaches and where scholars may differ.</p>
+
+    <div class="questions-grid">
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">Why Islam? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>Islam presents itself not as a new religion, but as the same message taught by all the prophets: worship the Creator alone. Muslims believe the Qur'an is the final, preserved revelation, and that Muhammad ﷺ is the final messenger. The question is not "Why Islam?" but "Is it true?" — and that requires investigation.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">Why one God? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>Islam teaches that the universe reflects a single, unified order. The Qur'an appeals to reason: if there were multiple gods, the universe would be in disorder (Qur'an 21:22). Tawhid — divine oneness — is not just a theological claim; it is a framework for understanding existence as coherent and purposeful.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">Why revelation? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>If there is a Creator, it is reasonable to expect that He would communicate with His creation. Islam teaches that revelation is how Allah guides humanity — through prophets and scriptures. The Qur'an is understood as the final revelation, preserved unchanged in its original language.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">Why Muhammad ﷺ? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>Muslims believe Muhammad ﷺ was sent as a mercy to all the worlds (Qur'an 21:107). His life — his honesty, his patience, his justice — is seen as the practical embodiment of the Qur'anic message. He did not claim divinity; he consistently described himself as a servant and messenger of Allah.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">Why the Qur'an? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>Muslims believe the Qur'an is the literal word of Allah, revealed to Muhammad ﷺ through Jibril. It was memorised and written down during the Prophet's lifetime and has been preserved in its original Arabic. Its literary excellence, coherence, and impact on history are among the reasons Muslims cite for its divine origin.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">Why does suffering exist? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>Islam teaches that this life is a test (Qur'an 67:2). Suffering is part of the human condition, not evidence of God's absence. The Qur'an acknowledges hardship and promises that with it comes ease (Qur'an 94:5–6). Muslims are encouraged to respond to suffering with patience, prayer, and action — not despair.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">Why isn't everyone Muslim? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>The Qur'an says, "There shall be no compulsion in [acceptance of] the religion" (Qur'an 2:256). Guidance is from Allah, and people are free to accept or reject. Muslims are commanded to invite with wisdom and beautiful preaching (Qur'an 16:125) — not to force or deceive.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">What about other religions? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>Islam teaches that Allah sent prophets to every nation (Qur'an 16:36). Muslims believe in the original revelations given to Musa (Moses) and Isa (Jesus), but hold that those messages were altered over time. Islam does not mock other religions; it presents its own claims and invites people to investigate.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">What if I have doubts? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>Doubts are part of the human experience. The Qur'an itself addresses doubt: "Do not despair of the mercy of Allah" (Qur'an 39:53). Muslims are encouraged to ask questions, seek knowledge, and turn to Allah with sincerity. Faith is not the absence of doubt — it is the choice to trust despite it.</p></div></div>
+      <div class="expandable" role="region"><button class="expandable-header" aria-expanded="false">What if I am not ready? <span class="expandable-icon" aria-hidden="true">+</span></button><div class="expandable-body"><p>That is okay. Islam does not pressure anyone. The Qur'an says, "There shall be no compulsion in [acceptance of] the religion" (Qur'an 2:256). Take your time. Keep asking questions. Keep seeking. When — or if — you are ready, the door is open.</p></div></div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="section" id="sources" data-index="11" data-label="SOURCES">
+    <p class="section-number">SOURCES</p>
+    <h2 class="section-title">Every claim has a source.</h2>
+    <p class="section-lead">This website presents the Islamic perspective. Where scholars differ, the text acknowledges it. No fabricated verses, no invented hadith, no fake scientific claims.</p>
+    <div class="sources-list">
+      <div class="source-item"><span class="source-label">Qur'an translations</span><span class="source-detail">Sahih International (Saheeh International)</span></div>
+      <div class="source-item"><span class="source-label">Hadith — first revelation</span><span class="source-detail">Sahih al-Bukhari, Hadith No. 3</span></div>
+      <div class="source-item"><span class="source-label">Hadith — Five Pillars</span><span class="source-detail">Sahih al-Bukhari, Hadith No. 8; Sahih Muslim, Hadith No. 16</span></div>
+      <div class="source-item"><span class="source-label">Qur'anic text verification</span><span class="source-detail">The Quranic Arabic Corpus (corpus.quran.com)</span></div>
+      <div class="source-item"><span class="source-label">Prophetic biography</span><span class="source-detail">Sahih al-Bukhari, Sahih Muslim, and standard scholarly biographies (Ibn Hisham, Ibn Kathir)</span></div>
+      <div class="source-item"><span class="source-label">Islamic theology</span><span class="source-detail">Recognised works of Islamic scholarship (Ash'ari, Maturidi, Athari traditions)</span></div>
+    </div>
+    <p style="font-size: 0.82rem; color: var(--text-dim); margin-top: 20px; line-height: 1.7;">Note: Where scholars differ on theological or legal matters, this website acknowledges that differences of interpretation exist. No single school of thought is presented as the only valid one.</p>
+  </section>
+
+  <!-- ABOUT KAITC -->
+  <section class="section" id="about-kaitc" data-index="12" data-label="ABOUT KAITC">
+    <p class="section-number">ABOUT KAITC</p>
+    <h2 class="section-title">Krazy Absurd Insane Technological Chaos</h2>
+    <p class="section-lead">KAITC is a collection of projects ranging from genuinely useful tools to completely unnecessary experiments.</p>
+    <p>But KAITC // 000 is different. It is the project representing the beginning — not merely the first numbered project, but the question that comes before everything else.</p>
+    <p>This website presents the Islamic perspective. It does not use deception, fake scientific claims, fabricated quotations, emotional manipulation, threats, fake countdowns, fake system errors, or misleading UI tricks. It invites you to think, to question, and to explore.</p>
+  </section>
+
+  <!-- FINAL LORE -->
+  <section class="final-lore" id="final-lore">
+    <p class="lore-id">KAITC // 000</p>
+    <h2 class="lore-title">GENESIS</h2>
+    <p class="lore-tagline">"Before everything, there was the question."</p>
+
+    <div class="lore-entries">
+      <div class="lore-entry"><span class="lore-entry-num">000</span><span class="lore-entry-name">THE GENESIS</span></div>
+      <div class="lore-entry"><span class="lore-entry-num">001</span><span class="lore-entry-name">ACADEMIC JOURNEY</span></div>
+      <div class="lore-entry"><span class="lore-entry-num">002</span><span class="lore-entry-name">LYING INTERNET SPEED TEST</span></div>
+      <div class="lore-entry"><span class="lore-entry-num">003</span><span class="lore-entry-name">THE EXCUSE IS CRAZY</span></div>
+      <div class="lore-entry"><span class="lore-entry-num">004</span><span class="lore-entry-name">CHAIR DETECTOR</span></div>
+    </div>
+
+    <p class="lore-closing">Perhaps the most important question isn't:</p>
+    <p class="lore-question"><strong>"What do I want from life?"</strong><br>but<br><strong>"What does the One who gave me life want from me?"</strong></p>
+
+    <div class="lore-actions">
+      <button class="btn btn-primary" id="exploreIslamBtn">Explore Islam</button>
+      <button class="btn btn-ghost" data-scroll-to="section-00">Start again</button>
+      <button class="btn btn-ghost" data-scroll-to="sources">Sources</button>
+      <button class="btn btn-ghost" data-scroll-to="about-kaitc">About KAITC</button>
+    </div>
+
+    <p class="lore-footer">Your journey is yours to take.</p>
+  </section>
+
+  <div class="disclaimer">
+    <p>This website presents the Islamic perspective and invites you to explore it. It does not claim to prove Islam. It invites you to think, to question, and to seek. No one is pressured, deceived, or manipulated here.</p>
+  </div>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="shahadahModal" role="dialog" aria-modal="true" aria-labelledby="shahadahModalTitle">
+  <div class="modal">
+    <button class="modal-close" id="closeShahadahModal" aria-label="Close modal">×</button>
+    <h2 id="shahadahModalTitle">THE NEXT STEP — IN PERSON</h2>
+    <p>Becoming Muslim is a serious, personal commitment. It is not something to rush through on a website, and it should never be done under pressure, for a badge, or on a whim.</p>
+
+    <h3>Meet a scholar. Learn first.</h3>
+    <p>The right next step is to speak with a qualified scholar or a trustworthy teacher at a local mosque. They can sit with you, answer your questions, explain exactly what the testimony means and what it commits you to, and guide you through it properly — at your pace, with the care it deserves.</p>
+
+    <h3>Before you go</h3>
+    <ul class="beginner-steps">
+      <li>Find a local mosque and ask to speak with the imam or a knowledgeable teacher</li>
+      <li>Write down the questions you still have — bring them with you</li>
+      <li>Ask about introductory classes or study circles for newcomers</li>
+      <li>Speak with practising Muslims in your community about their experience</li>
+      <li>Read a reliable Qur'an translation and take your time with it</li>
+      <li>Take as long as you need — there is no deadline and no pressure</li>
+    </ul>
+
+    <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 24px;">If you are not ready, that is completely okay. Keep asking questions. Learning is never wasted, and the door remains open.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="learnMoreModal" role="dialog" aria-modal="true" aria-labelledby="learnMoreModalTitle">
+  <div class="modal">
+    <button class="modal-close" id="closeLearnMoreModal" aria-label="Close modal">×</button>
+    <h2 id="learnMoreModalTitle">LEARN MORE</h2>
+    <p>If you want to learn more about Islam, here are some practical steps:</p>
+    <ul class="beginner-steps">
+      <li>Read the Qur'an in a reliable translation — Sahih International is widely available</li>
+      <li>Visit a local mosque and speak to the imam or a knowledgeable community member</li>
+      <li>Read authentic hadith collections — Sahih al-Bukhari and Sahih Muslim are the most reliable</li>
+      <li>Look for introductory books on Islamic beliefs and practices</li>
+      <li>Ask questions — no question is too small or too basic</li>
+      <li>Take your time. There is no rush.</li>
+    </ul>
+    <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 20px;">This website is a starting point, not a substitute for proper learning with qualified teachers.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="consideringModal" role="dialog" aria-modal="true" aria-labelledby="consideringModalTitle">
+  <div class="modal">
+    <button class="modal-close" id="closeConsideringModal" aria-label="Close modal">×</button>
+    <h2 id="consideringModalTitle">CONSIDERING ISLAM</h2>
+    <p>If you are considering Islam, you are not alone. Millions of people have walked this path before you — asking the same questions, facing the same doubts, taking the same step.</p>
+    <p>You do not need to have everything figured out. You do not need to be perfect. You do not need to understand every ruling or every verse. You only need sincerity.</p>
+    <p>Take your time. Ask questions. Speak to Muslims. Read the Qur'an. Reflect. And when — or if — you are ready, the Shahadah is there.</p>
+    <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 20px;">"There shall be no compulsion in [acceptance of] the religion." — Qur'an 2:256</p>
+  </div>
+</div>
+
+<!-- Reference Modal -->
+<div class="modal-overlay" id="refModal" role="dialog" aria-modal="true" aria-labelledby="refModalTitle">
+  <div class="modal">
+    <button class="modal-close" id="closeRefModal" aria-label="Close modal">×</button>
+    <h2 id="refModalTitle">QUR'AN REFERENCES</h2>
+    <div class="ref-modal-content" id="refModalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ==========================================
+     PROPHETS DATA
+     ========================================== */
+  const PROPHETS_DATA = [
+    { id:'adam', name:'Adam', honorific:'(peace be upon him)', category:'prophets', tags:['tawhid','repentance','creation'], refs:'Qur\'an 2:30–39; 7:11–27; 20:115–123; 38:71–85', bio:'The first human being and the first prophet according to Islamic tradition.', details:'Allah created Adam from clay and breathed into him the spirit. He taught Adam the names of all things and commanded the angels to prostrate before him. Iblis (Satan) refused and was cast out. Adam and Hawwa\' lived in Paradise but were deceived by Iblis. They repented, and Allah forgave them. They were sent to Earth to live, learn, and worship Allah.', lesson:'Human beings can make mistakes, but sincere repentance matters.', searchTerms:['adam','first man','iblis','hawwa','paradise','repentance'] },
+    { id:'idris', name:'Idris', honorific:'(peace be upon him)', category:'prophets', tags:['patience','truthfulness'], refs:'Qur\'an 19:56–57; 21:85–86', bio:'A prophet described in the Qur\'an as truthful and elevated to a high station.', details:'The Qur\'an does not provide extensive details about Idris. It says: "And mention in the Book, Idris. Indeed, he was a man of truth and a prophet. And We raised him to a high station" (19:56–57). He is also mentioned among the patient (21:85–86). The Qur\'an does not give his profession, exact historical location, or lifespan.', lesson:'Truthfulness and patience are qualities beloved to Allah.', searchTerms:['idris','enoch','truthful','patience','high station'] },
+    { id:'nuh', name:'Nuh (Noah)', honorific:'(peace be upon him)', category:'messengers', tags:['patience','tawhid'], refs:'Qur\'an 11:25–49; 71:1–28; 23:23–30; 26:105–122', bio:'Called his people to worship Allah alone for 950 years.', details:'Nuh preached to his people for centuries, calling them to abandon idol worship and turn to Allah. They rejected him and mocked him. Allah commanded him to build an Ark. When the flood came, the believers were saved, and the disbelievers were drowned. The Qur\'an describes the flood as a punishment for their persistent rejection.', lesson:'Remain faithful even when people reject the message.', searchTerms:['nuh','noah','ark','flood','950 years','patience'] },
+    { id:'hud', name:'Hud', honorific:'(peace be upon him)', category:'messengers', tags:['tawhid','justice'], refs:'Qur\'an 7:65–72; 11:50–60; 46:21–26', bio:'Sent to the people of \'Ad, who were known for their strength and arrogance.', details:'Hud called the people of \'Ad to worship Allah alone. They were a powerful nation, proud of their strength and wealth. They rejected Hud and continued in their arrogance. Allah destroyed them with a fierce wind. The Qur\'an uses their story as a warning against arrogance and reliance on worldly power.', lesson:'Strength and power do not make a people independent of Allah.', searchTerms:['hud','ad','arrogance','wind','power'] },
+    { id:'salih', name:'Salih', honorific:'(peace be upon him)', category:'messengers', tags:['tawhid','miracles'], refs:'Qur\'an 7:73–79; 11:61–68; 91:11–15', bio:'Sent to the people of Thamud, who were given the she-camel as a sign.', details:'Salih called the people of Thamud to worship Allah alone. They demanded a sign, and Allah brought forth a she-camel from the rock. They were warned not to harm it, but they slaughtered it in defiance. As a consequence, a great punishment destroyed them. The Qur\'an repeatedly mentions this story as a lesson about rejecting clear signs.', lesson:'Signs do not benefit someone who deliberately rejects truth.', searchTerms:['salih','thamud','she-camel','sign','punishment'] },
+    { id:'ibrahim', name:'Ibrahim (Abraham)', honorific:'(peace be upon him)', category:'messengers', tags:['tawhid','sacrifice','patience','dua'], refs:'Qur\'an 2:124–141; 6:74–83; 14:35–41; 21:51–70; 37:83–113', bio:'Known as Khalilullah — the friend of Allah. He rejected idol worship and called his people to pure monotheism.', details:'Ibrahim reflected on the sun, moon, and stars, and concluded that none of them could be God. He confronted his people about their idol worship and destroyed their idols. They threw him into a fire, but Allah made it cool and safe for him. He migrated, and Allah blessed him with Ismail and Ishaq. Together with Ismail, he built the Ka\'bah in Makkah. He was tested with the command to sacrifice his son, and he submitted to Allah\'s will. Allah replaced the sacrifice with a ram.', lesson:'Tawhid, sacrifice, trust, and complete submission to Allah.', searchTerms:['ibrahim','abraham','idols','fire','kaaba','ismail','sacrifice','tawhid'] },
+    { id:'lut', name:'Lut (Lot)', honorific:'(peace be upon him)', category:'messengers', tags:['justice'], refs:'Qur\'an 7:80–84; 11:77–83; 15:57–77; 26:160–175', bio:'Sent to a people who practiced grave immorality and injustice.', details:'Lut called his people to righteousness and warned them against their corrupt practices. They rejected him and threatened him. Allah sent messengers to Lut, and his people attempted to harm them. The messengers struck them blind, and the cities were overturned as punishment. The Qur\'an presents this story as a lesson about moral corruption and injustice.', lesson:'Moral corruption and injustice have consequences.', searchTerms:['lut','lot','sodom','immorality','injustice','punishment'] },
+    { id:'ismail', name:'Ismail (Ishmael)', honorific:'(peace be upon him)', category:'messengers', tags:['patience','sacrifice','dua'], refs:'Qur\'an 2:125–129; 14:37–39; 19:54–55; 37:100–113', bio:'The son of Ibrahim, known for his patience and obedience.', details:'Ismail was born to Ibrahim and Hajar. He was left with his mother in the valley of Makkah as an infant. He grew up and helped his father build the Ka\'bah. He was the son whom Ibrahim was commanded to sacrifice, and he submitted willingly. Allah replaced him with a ram. The Qur\'an praises Ismail as a man of his word and a prophet.', lesson:'Patience, obedience, trust, and family devotion.', searchTerms:['ismail','ishmael','sacrifice','kaaba','patience','hajar'] },
+    { id:'ishaq', name:'Ishaq (Isaac)', honorific:'(peace be upon him)', category:'prophets', tags:['dua'], refs:'Qur\'an 11:71–73; 37:112–113; 38:45–47', bio:'The son of Ibrahim and Sarah, and the father of Ya\'qub.', details:'The Qur\'an mentions Ishaq as a prophet and a righteous servant. He was given to Ibrahim and Sarah in their old age as a gift from Allah. The Qur\'an describes him as blessed and among the righteous. His descendants include Ya\'qub and the Children of Israel.', lesson:'Allah\'s promises and blessings.', searchTerms:['ishaq','isaac','ibrahim','sarah','blessing'] },
+    { id:'yaqub', name:'Ya\'qub (Jacob)', honorific:'(peace be upon him)', category:'prophets', tags:['patience'], refs:'Qur\'an 2:132–133; 12:4–101; 38:45–47', bio:'Also known as Israel. The father of Yusuf and the twelve tribes.', details:'Ya\'qub was the son of Ishaq and the father of Yusuf. He faced great hardship, including the loss of his beloved son Yusuf. He displayed "beautiful patience" (sabr jamil) and continued to trust in Allah. The Qur\'an describes him as a man of strength and insight.', lesson:'Trust Allah even during prolonged hardship.', searchTerms:['yaqub','jacob','israel','yusuf','patience','sabr'] },
+    { id:'yusuf', name:'Yusuf (Joseph)', honorific:'(peace be upon him)', category:'prophets', tags:['patience','forgiveness','justice'], refs:'Qur\'an 12:4–101 (Surah Yusuf)', bio:'The son of Ya\'qub, whose story is told in the longest continuous narrative in the Qur\'an.', details:'Yusuf dreamed that eleven stars, the sun, and the moon prostrated before him. His brothers, jealous of their father\'s love, threw him into a well. He was sold into slavery in Egypt. He faced trial and was imprisoned. He interpreted dreams and rose to a position of authority, saving Egypt from famine. He eventually reunited with his family and forgave his brothers.', lesson:'Allah can bring good out of circumstances that appear hopeless.', searchTerms:['yusuf','joseph','dream','well','egypt','prison','forgiveness'] },
+    { id:'ayyub', name:'Ayyub (Job)', honorific:'(peace be upon him)', category:'prophets', tags:['patience','dua'], refs:'Qur\'an 21:83–84; 38:41–44', bio:'Known for his extraordinary patience during severe hardship.', details:'Ayyub was a wealthy and righteous man. He lost his wealth, his children, and his health. He endured this hardship for years without complaining. He called out to Allah: "Indeed, adversity has touched me, and You are the Most Merciful of the merciful" (21:83). Allah answered him and restored his health, his family, and his wealth.', lesson:'Patience during hardship and continued trust in Allah.', searchTerms:['ayyub','job','patience','hardship','illness','restoration'] },
+    { id:'shuayb', name:'Shu\'ayb', honorific:'(peace be upon him)', category:'messengers', tags:['justice'], refs:'Qur\'an 7:85–93; 11:84–95; 26:176–191', bio:'Sent to the people of Madyan, who were dishonest in trade.', details:'Shu\'ayb called his people to worship Allah alone and to be fair in their business dealings. They were cheating in weights and measures and were corrupt. They rejected him and threatened to stone him. Allah destroyed them with an earthquake. The Qur\'an emphasises economic justice as part of faith.', lesson:'Faith includes honesty and justice in business.', searchTerms:['shuayb','jethro','madyan','trade','justice','honesty'] },
+    { id:'musa', name:'Musa (Moses)', honorific:'(peace be upon him)', category:'messengers', tags:['courage','justice','miracles','tawhid'], refs:'Qur\'an 20; 26; 28; 10:75–92; 7:103–156', bio:'The prophet who confronted Pharaoh and led the Children of Israel out of Egypt.', details:'Musa was born during a time when Pharaoh was killing Israelite boys. He was placed in a river and found by Pharaoh\'s household. He later fled to Madyan. Allah spoke to him at the burning bush and sent him to Pharaoh. He performed miracles, including the staff turning into a serpent and the splitting of the sea. He received the Torah at Mount Sinai. He led his people through the desert and faced many trials.', lesson:'Courage, reliance upon Allah, patience, leadership, and confronting oppression.', searchTerms:['musa','moses','pharaoh','sea','torah','sinai','exodus'] },
+    { id:'harun', name:'Harun (Aaron)', honorific:'(peace be upon him)', category:'messengers', tags:['patience'], refs:'Qur\'an 20:25–36; 20:90–94; 7:142–150', bio:'The brother of Musa, known for his eloquence and support.', details:'Harun was appointed by Allah to support Musa in his mission to Pharaoh. He was eloquent and spoke on Musa\'s behalf. When Musa went to Mount Sinai, Harun was left in charge of the Israelites. He tried to prevent them from worshipping the golden calf but was unable to stop them. The Qur\'an describes him as a prophet and a helper.', lesson:'Supporting righteous leadership and maintaining patience.', searchTerms:['harun','aaron','musa','pharaoh','eloquence'] },
+    { id:'dhulkifl', name:'Dhul-Kifl', honorific:'(peace be upon him)', category:'prophets', tags:['patience'], refs:'Qur\'an 21:85–86; 38:48', bio:'Mentioned among the patient and righteous in the Qur\'an.', details:'The Qur\'an mentions Dhul-Kifl among the patient and righteous servants of Allah. The Qur\'an does not provide a detailed biography. Scholars have discussed his identity, but the Qur\'an gives limited information. He is consistently described as being among the patient and those admitted into Allah\'s mercy.', lesson:'Patience and righteousness.', searchTerms:['dhulkifl','ezekiel','patience','righteous'] },
+    { id:'dawud', name:'Dawud (David)', honorific:'(peace be upon him)', category:'prophets', tags:['justice','dua'], refs:'Qur\'an 2:251; 17:55; 21:78–82; 34:10–11; 38:17–26', bio:'A king and prophet who received the Zabur (Psalms).', details:'Dawud was a young man who defeated Jalut (Goliath) and became king. Allah gave him the Zabur and the ability to understand the language of birds. He was known for his justice, his worship, and his repentance. The mountains and birds would glorify Allah with him. The Qur\'an praises his devotion and his fair judgment.', lesson:'Power should be accompanied by justice and devotion to Allah.', searchTerms:['dawud','david','jalut','zabur','psalms','justice'] },
+    { id:'sulayman', name:'Sulayman (Solomon)', honorific:'(peace be upon him)', category:'prophets', tags:['justice','miracles'], refs:'Qur\'an 27:15–44; 34:12–14; 38:30–40', bio:'The son of Dawud, a king and prophet given extraordinary blessings.', details:'Sulayman was given wisdom, a kingdom, and control over the wind, jinn, and animals. He could speak to birds and ants. The hoopoe brought him news of the Queen of Sheba, who eventually accepted faith in Allah. The Qur\'an describes his gratitude and his acknowledgment that all his power came from Allah.', lesson:'Power is a test, and blessings require gratitude.', searchTerms:['sulayman','solomon','sheba','hoopoe','jinn','wind'] },
+    { id:'ilyas', name:'Ilyas (Elijah)', honorific:'(peace be upon him)', category:'messengers', tags:['tawhid'], refs:'Qur\'an 37:123–132', bio:'A prophet who called his people away from the worship of Ba\'l.', details:'Ilyas was sent to a people who worshipped an idol called Ba\'l. He called them to worship Allah alone and to abandon their false god. They rejected him, and the Qur\'an says he was among the believing servants. The Qur\'an does not provide extensive details about his life.', lesson:'Worship Allah alone.', searchTerms:['ilyas','elijah','baal','idol','tawhid'] },
+    { id:'alyasa', name:'Al-Yasa\' (Elisha)', honorific:'(peace be upon him)', category:'prophets', tags:[], refs:'Qur\'an 6:86; 38:48', bio:'A prophet mentioned among the chosen servants of Allah.', details:'The Qur\'an mentions Al-Yasa\' among the prophets and the righteous. The Qur\'an does not provide a detailed biography. He is described as being among the chosen and the best. Muslim scholars have discussed his identity, but the Qur\'an gives limited information.', lesson:'Righteousness and being among the chosen servants.', searchTerms:['alyasa','elisha','prophet','chosen'] },
+    { id:'yunus', name:'Yunus (Jonah)', honorific:'(peace be upon him)', category:'messengers', tags:['patience','repentance','dua'], refs:'Qur\'an 21:87–88; 37:139–148; 10:98', bio:'The prophet who was swallowed by a great fish and called upon Allah.', details:'Yunus was sent to the people of Nineveh. He left them before receiving Allah\'s command to do so. He boarded a ship, and a storm arose. He was thrown overboard and swallowed by a great fish. In the darkness, he called out: "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers" (21:87). Allah saved him, and his people repented and were forgiven.', lesson:'Repentance, humility, and Allah\'s mercy.', searchTerms:['yunus','jonah','fish','whale','repentance','nineveh'] },
+    { id:'zakariyya', name:'Zakariyya (Zechariah)', honorific:'(peace be upon him)', category:'prophets', tags:['dua'], refs:'Qur\'an 3:37–41; 19:2–15; 21:89–90', bio:'A prophet who supplicated to Allah for a righteous child in his old age.', details:'Zakariyya was the guardian of Maryam (Mary). He prayed to Allah for a child, even though he and his wife were old. Allah answered his prayer and gave him Yahya. The Qur\'an describes his sincere supplication and Allah\'s response.', lesson:'Never underestimate sincere dua.', searchTerms:['zakariyya','zechariah','dua','yahya','maryam'] },
+    { id:'yahya', name:'Yahya (John)', honorific:'(peace be upon him)', category:'prophets', tags:['quran'], refs:'Qur\'an 3:39; 19:7–15; 6:85', bio:'The son of Zakariyya, known for his purity and righteousness.', details:'Yahya was given to Zakariyya as an answer to prayer. The Qur\'an describes him as noble, chaste, and righteous. He was given wisdom as a child. He confirmed the truth of the word from Allah. The Qur\'an praises his devotion and his purity.', lesson:'Purity, wisdom, and devotion from a young age.', searchTerms:['yahya','john the baptist','purity','wisdom','zakariyya'] },
+    { id:'isa', name:'Isa (Jesus)', honorific:'(peace be upon him)', category:'messengers', tags:['miracles','tawhid'], refs:'Qur\'an 3:45–59; 4:157–171; 5:72–75; 19:16–36', bio:'The Messiah, born miraculously to Maryam. Muslims believe he is a prophet and messenger, not divine.', details:'Isa was born to Maryam without a father, by the command of Allah. He spoke as an infant and performed miracles by Allah\'s permission, including healing the blind and the leper, and raising the dead. Muslims believe he was not crucified, but that Allah raised him to Himself. He is honoured as the Messiah and a prophet, but Muslims do not believe he is God or the son of God. Islam honours Isa and Maryam while differing from Christian theology about his nature.', lesson:'Allah\'s power, revelation, and worship of the One God.', searchTerms:['isa','jesus','maryam','messiah','miracles','tawhid'] },
+    { id:'muhammad', name:'Muhammad', honorific:'ﷺ', category:'messengers', tags:['quran','patience','justice'], refs:'Qur\'an 33:40; 21:107; 48:29; 68:4', bio:'The final prophet and messenger of Allah, sent to all of humanity.', details:'Muhammad ﷺ was born in Makkah around 570 CE. He was known as Al-Amin (the trustworthy) before receiving revelation. At the age of forty, he received the first revelation in the Cave of Hira. He called his people to worship Allah alone, faced persecution, and migrated to Madinah. He established the first Muslim community, delivered his final sermon, and died in 632 CE. Muslims believe he is the final prophet and that his message confirms and completes all previous messages.', lesson:'Worship Allah and follow the guidance brought by His Messenger ﷺ.', searchTerms:['muhammad','final prophet','makkah','madinah','seal of the prophets'] }
+  ];
+
+  const FIGURES_DATA = [
+    { id:'luqman', name:'Luqman', label:'Wise servant — not explicitly identified as a prophet in the Qur\'an.', refs:'Qur\'an 31:12–19', bio:'The Qur\'an presents Luqman as a wise man whom Allah granted wisdom. He advises his son with beautiful counsel, covering Tawhid, prayer, good character, humility, and moderation. The Qur\'an does not identify him as a prophet.', advice:[ {title:'Do not associate partners with Allah', text:'"O my son, do not associate [anything] with Allah. Indeed, association with Him is great injustice." (31:13)'}, {title:'Establish prayer', text:'"O my son, establish prayer, enjoin what is right, forbid what is wrong, and be patient over what befalls you." (31:17)'}, {title:'Encourage what is right', text:'"...enjoin what is right, forbid what is wrong..." (31:17)'}, {title:'Avoid arrogance', text:'"And do not turn your cheek [in contempt] toward people and do not walk through the earth exultantly. Indeed, Allah does not like everyone self-deluded and boastful." (31:18)'}, {title:'Walk with humility', text:'"And be moderate in your pace and lower your voice; indeed, the most disagreeable of sounds is the voice of donkeys." (31:19)'} ] },
+    { id:'khidr', name:'Al-Khidr', label:'An enigmatic servant of Allah mentioned in Surah Al-Kahf.', refs:'Qur\'an 18:60–82', bio:'The Qur\'an describes Musa meeting a servant of Allah who had been given knowledge. The servant performed actions that Musa could not understand — damaging a boat, killing a young man, and repairing a wall. At the end, he explained the wisdom behind each act. Islamic tradition identifies this servant as al-Khidr, though the Qur\'an does not use this name in the passage.', note:'<strong>Scholarly difference:</strong> Scholars have differed over whether al-Khidr was a prophet or a righteous servant. Some consider him a prophet because of his direct knowledge from Allah. Others hold that he was a righteous servant. The Qur\'an does not settle this explicitly. This is presented as a matter of scholarly discussion, not as a universally agreed doctrine.' },
+    { id:'dhulqarnayn', name:'Dhul-Qarnayn', label:'Righteous ruler described in the Qur\'an.', refs:'Qur\'an 18:83–98', bio:'The Qur\'an describes Dhul-Qarnayn as a powerful and righteous ruler who travelled to the east, the west, and between two mountains. He dealt justly with the peoples he encountered, helping the oppressed and punishing the wrongdoers. He built a barrier to protect a people from Ya\'juj and Ma\'juj. He acknowledged Allah and used his power in service of justice and protection.', note:'<strong>Historical identification:</strong> The Qur\'an does not identify Dhul-Qarnayn with any specific historical figure. Some Muslims have suggested he was Alexander the Great, but this is not universally accepted, and many scholars reject this identification. The Qur\'an does not state a definitive historical identity.' }
+  ];
+
+  /* ==========================================
+     RENDER PROPHET CARDS
+     ========================================== */
+  function renderProphetCard(p) {
+    return `
+      <article class="prophet-card" data-id="${p.id}" data-category="${p.category}" data-tags="${p.tags.join(',')}">
+        <div class="prophet-header">
+          <div>
+            <div class="prophet-name">${p.name}</div>
+            <span class="prophet-honorific">${p.honorific}</span>
+          </div>
+          <span class="prophet-category">${p.category === 'messengers' ? 'MESSENGER' : 'FIGURE'}</span>
+        </div>
+        <p class="prophet-bio">${p.bio}</p>
+        <div class="prophet-details">
+          <p>${p.details}</p>
+          <div class="prophet-lesson"><strong>Lesson:</strong> ${p.lesson}</div>
+        </div>
+        <div class="prophet-actions">
+          <button class="prophet-btn expand-btn" data-action="expand">Read more</button>
+          <button class="prophet-btn" data-action="refs" data-refs="${p.refs}">Qur'an references</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderFigureCard(f) {
+    let adviceHTML = '';
+    if (f.advice) {
+      adviceHTML = '<div class="figure-advice-grid">' + f.advice.map(a => `
+        <div class="figure-advice-card"><strong>${a.title}</strong>${a.text}</div>
+      `).join('') + '</div>';
+    }
+    return `
+      <article class="figure-card" data-id="${f.id}" data-category="figures">
+        <span class="figure-label">${f.label}</span>
+        <div class="figure-title">${f.name}</div>
+        <p class="figure-desc">${f.bio}</p>
+        ${f.note ? `<div class="figure-note">${f.note}</div>` : ''}
+        ${adviceHTML}
+        <button class="prophet-btn" data-action="refs" data-refs="${f.refs}">Qur'an references</button>
+      </article>
+    `;
+  }
+
+  const prophetGrid = document.getElementById('prophetGrid');
+  const figuresGrid = document.getElementById('figuresGrid');
+  const searchInput = document.getElementById('prophetSearch');
+  const filterTabs = document.querySelectorAll('.filter-tab');
+
+  let activeFilter = 'all';
+  let activeSearch = '';
+
+  function renderAll() {
+    const filteredProphets = PROPHETS_DATA.filter(p => {
+      const matchesFilter = activeFilter === 'all' || p.category === activeFilter || p.tags.includes(activeFilter);
+      const searchStr = (p.name + ' ' + p.bio + ' ' + p.details + ' ' + p.refs + ' ' + p.searchTerms.join(' ')).toLowerCase();
+      const matchesSearch = activeSearch === '' || searchStr.includes(activeSearch);
+      return matchesFilter && matchesSearch;
+    });
+
+    const filteredFigures = FIGURES_DATA.filter(f => {
+      if (activeFilter === 'prophets') return false;
+      if (activeFilter !== 'all' && activeFilter !== 'figures' && !f.label.toLowerCase().includes(activeFilter)) {
+        if (!f.bio.toLowerCase().includes(activeFilter)) return false;
+      }
+      const searchStr = (f.name + ' ' + f.bio + ' ' + f.refs + ' ' + f.label).toLowerCase();
+      const matchesSearch = activeSearch === '' || searchStr.includes(activeSearch);
+      return matchesSearch;
+    });
+
+    if (filteredProphets.length) {
+      const columns = [[], [], []];
+
+      filteredProphets.forEach((prophet, index) => {
+        columns[index % 3].push(renderProphetCard(prophet));
+      });
+
+      prophetGrid.innerHTML = columns.map(column => `
+        <div class="prophet-column">
+          ${column.join('')}
+        </div>
+      `).join('');
+    } else {
+      prophetGrid.innerHTML =
+        '<div class="prophet-empty" style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim);">No results found. Try a different search or filter.</div>';
+    }
+
+    figuresGrid.innerHTML = (activeFilter === 'all' || activeFilter === 'figures') && filteredFigures.length ?
+      filteredFigures.map(renderFigureCard).join('') : '';
+
+    const figuresSection = document.getElementById('figuresSection');
+    if (figuresSection) {
+      figuresSection.style.display = (figuresGrid.innerHTML.trim() === '') ? 'none' : 'block';
+    }
+  }
+
+  // Search
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      activeSearch = e.target.value.toLowerCase().trim();
+      renderAll();
+    });
+  }
+
+  // Filters
+  filterTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      filterTabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      activeFilter = tab.dataset.filter;
+      renderAll();
+    });
+  });
+
+  // Card interactions (delegated)
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const card = btn.closest('.prophet-card');
+
+    if (action === 'expand' && card) {
+      card.classList.toggle('expanded');
+      btn.textContent = card.classList.contains('expanded') ? 'Read less' : 'Read more';
+    }
+
+    if (action === 'refs') {
+      const refs = btn.dataset.refs;
+      const refList = refs.split(';').map(r => r.trim()).filter(Boolean);
+      document.getElementById('refModalContent').innerHTML = `
+        <p>Primary Qur'anic references for this figure:</p>
+        <ul class="ref-list">${refList.map(r => `<li><strong>${r}</strong></li>`).join('')}</ul>
+        <p class="por-ref-modal-source">Translations: Sahih International (Saheeh International). Verify all passages against a printed or trusted digital Qur'an.</p>
+      `;
+      document.getElementById('refModal').classList.add('open');
+    }
+  });
+
+  // Close ref modal
+  document.getElementById('closeRefModal').addEventListener('click', () => {
+    document.getElementById('refModal').classList.remove('open');
+  });
+  document.getElementById('refModal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('refModal')) document.getElementById('refModal').classList.remove('open');
+  });
+
+  // Initial render
+  renderAll();
+
+  /* ==========================================
+     THEME TOGGLE
+     ========================================== */
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const html = document.documentElement;
+
+  function getPreferredTheme() {
+    const stored = localStorage.getItem('kaitc-theme');
+    if (stored) return stored;
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  function setTheme(theme) {
+    html.setAttribute('data-theme', theme);
+    themeIcon.textContent = theme === 'dark' ? '◐' : '◑';
+    localStorage.setItem('kaitc-theme', theme);
+  }
+  setTheme(getPreferredTheme());
+  themeToggle.addEventListener('click', () => {
+    setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ==========================================
+     SCROLL PROGRESS + DOT TRACKING
+     ========================================== */
+  const scrollProgress = document.getElementById('scrollProgress');
+  function updateScrollProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    scrollProgress.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  const progressIndicator = document.getElementById('progressIndicator');
+  const sections = document.querySelectorAll('[data-index]');
+  const uniqueSections = {};
+  sections.forEach(section => {
+    const idx = section.dataset.index;
+    if (!uniqueSections[idx]) uniqueSections[idx] = { label: section.dataset.label, element: section };
+  });
+  const sortedIndices = Object.keys(uniqueSections).sort((a, b) => parseFloat(a) - parseFloat(b));
+  sortedIndices.forEach(idx => {
+    const data = uniqueSections[idx];
+    const dot = document.createElement('button');
+    dot.className = 'progress-dot';
+    dot.setAttribute('aria-label', `Go to ${data.label}`);
+    dot.dataset.target = data.element.id || 'section-' + idx;
+    dot.innerHTML = `<span class="progress-label">${String(idx).padStart(2, '0')} / ${String(sortedIndices.length - 1).padStart(2, '0')} — ${data.label}</span>`;
+    dot.addEventListener('click', () => {
+      const target = document.getElementById(dot.dataset.target);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    progressIndicator.appendChild(dot);
+  });
+
+  function updateActiveDot() {
+    const dots = progressIndicator.querySelectorAll('.progress-dot');
+    let activeIndex = 0;
+    const scrollMid = window.scrollY + window.innerHeight / 2;
+    dots.forEach((dot, i) => {
+      const target = document.getElementById(dot.dataset.target);
+      if (target && target.offsetTop <= scrollMid) activeIndex = i;
+    });
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === activeIndex));
+  }
+  window.addEventListener('scroll', updateActiveDot, { passive: true });
+  setTimeout(updateActiveDot, 100);
+
+  /* ==========================================
+     SMOOTH SCROLL
+     ========================================== */
+  document.querySelectorAll('[data-scroll-to]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.scrollTo);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  document.getElementById('exploreBtn').addEventListener('click', () => {
+    document.getElementById('section-00-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ==========================================
+     EXPANDABLES
+     ========================================== */
+  document.querySelectorAll('.expandable').forEach(expandable => {
+    const header = expandable.querySelector('.expandable-header');
+    header.addEventListener('click', () => {
+      const isOpen = expandable.classList.contains('open');
+      expandable.classList.toggle('open');
+      header.setAttribute('aria-expanded', !isOpen);
+    });
+  });
+
+  /* ==========================================
+     QUR'AN TABS
+     ========================================== */
+  document.querySelectorAll('.quran-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const panelId = 'panel-' + tab.dataset.panel;
+      const panel = document.getElementById(panelId);
+      tab.closest('.quran-explorer').querySelectorAll('.quran-tab').forEach(t => {
+        t.classList.remove('active'); t.setAttribute('aria-selected', 'false');
+      });
+      tab.closest('.quran-explorer').querySelectorAll('.quran-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  /* ==========================================
+     CHOICE ANIMATIONS
+     ========================================== */
+  const choiceLines = document.querySelectorAll('.choice-line');
+  const choiceActions = document.getElementById('choiceActions');
+  const choiceObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), parseInt(entry.target.dataset.delay || 0) * 300);
+      }
+    });
+  }, { threshold: 0.3 });
+  choiceLines.forEach(line => choiceObserver.observe(line));
+  if (choiceActions) {
+    const actionsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) setTimeout(() => entry.target.classList.add('visible'), 1200); });
+    }, { threshold: 0.3 });
+    actionsObserver.observe(choiceActions);
+  }
+
+  /* ==========================================
+     MODALS
+     ========================================== */
+  const shahadahModal = document.getElementById('shahadahModal');
+  const learnMoreModal = document.getElementById('learnMoreModal');
+  const consideringModal = document.getElementById('consideringModal');
+  function openModal(modal) { modal.classList.add('open'); document.body.style.overflow = 'hidden'; }
+  function closeModal(modal) { modal.classList.remove('open'); document.body.style.overflow = ''; }
+
+  document.getElementById('shahadahBtn').addEventListener('click', () => openModal(shahadahModal));
+  document.getElementById('learnMoreBtn').addEventListener('click', () => openModal(learnMoreModal));
+  document.getElementById('consideringBtn').addEventListener('click', () => openModal(consideringModal));
+  document.getElementById('exploreIslamBtn').addEventListener('click', () => {
+    document.getElementById('section-00-content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('closeShahadahModal').addEventListener('click', () => closeModal(shahadahModal));
+  document.getElementById('closeLearnMoreModal').addEventListener('click', () => closeModal(learnMoreModal));
+  document.getElementById('closeConsideringModal').addEventListener('click', () => closeModal(consideringModal));
+  [shahadahModal, learnMoreModal, consideringModal].forEach(modal => {
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(modal); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      [shahadahModal, learnMoreModal, consideringModal, document.getElementById('refModal')].forEach(modal => {
+        if (modal && modal.classList.contains('open')) closeModal(modal);
+      });
+    }
+  });
+
+  /* ==========================================
+     EASTER EGGS
+     ========================================== */
+  const toast = document.getElementById('toast');
+  let toastTimeout;
+  function showToast(message) {
+    toast.innerHTML = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+  let keyBuffer = '', keyTimer;
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    clearTimeout(keyTimer);
+    keyBuffer += e.key;
+    if (keyBuffer.length > 4) keyBuffer = keyBuffer.slice(-4);
+    if (keyBuffer.endsWith('000')) { showToast('<span class="toast-accent">KAITC // 000</span> — You found the beginning.'); keyBuffer = ''; }
+    else if (keyBuffer.endsWith('001')) { showToast('<span class="toast-accent">001</span> — THE FIRST PROJECT'); keyBuffer = ''; }
+    else if (keyBuffer.endsWith('999')) { showToast('PROJECT <span class="toast-accent">-001</span> — STATUS: UNKNOWN'); keyBuffer = ''; }
+    keyTimer = setTimeout(() => { keyBuffer = ''; }, 1500);
+  });
+
+  /* ==========================================
+     CANVAS PARTICLES
+     ========================================== */
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [], animationId;
+  let isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  function createParticles() {
+    const count = Math.min(Math.floor(window.innerWidth / 25), 50);
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 1.2 + 0.3, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.15, opacity: Math.random() * 0.4 + 0.1 });
+    }
+  }
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const isDark = html.getAttribute('data-theme') !== 'light';
+    const pc = isDark ? '78, 201, 168' : '42, 107, 92';
+    particles.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${pc}, ${p.opacity})`; ctx.fill();
+      if (!isReducedMotion) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+      }
+    });
+    if (!isReducedMotion) {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(${pc}, ${0.04 * (1 - dist / 120)})`; ctx.lineWidth = 0.5; ctx.stroke();
+          }
+        }
+      }
+    }
+    animationId = requestAnimationFrame(drawParticles);
+  }
+  function initCanvas() { resizeCanvas(); createParticles(); if (animationId) cancelAnimationFrame(animationId); drawParticles(); }
+  window.addEventListener('resize', () => { resizeCanvas(); createParticles(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (animationId) cancelAnimationFrame(animationId); }
+    else { drawParticles(); }
+  });
+  initCanvas();
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { isReducedMotion = e.matches; });
+
+  setTimeout(updateActiveDot, 500);
+
+})();
+</script>
+
+</body>
+</html>

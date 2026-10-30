@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>KAITC // 046 — THE DICE</title>
+<style>
+/* ============================================================
+   RESET / TOKENS
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+
+:root{
+  --bg:#050805;
+  --bg-deep:#020402;
+  --card:#0B110B;
+  --dark:#0D160D;
+  --neon:#19FF5B;
+  --bright:#32ED66;
+  --line:rgba(25,255,91,.20);
+  --line-strong:rgba(25,255,91,.45);
+  --txt:#CFEEDA;
+  --dim:#79A489;
+  --radius:16px;
+}
+
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(1100px 700px at 50% -15%, #0c1c11 0%, rgba(5,8,5,0) 62%),
+    var(--bg);
+  color:var(--txt);
+  font-family:"Segoe UI", Arial, sans-serif;
+  font-size:16px;
+  line-height:1.4;
+  padding:18px 14px calc(48px + env(safe-area-inset-bottom));
+}
+
+button,input{font-family:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+:focus-visible{outline:2px solid var(--bright);outline-offset:2px;border-radius:6px}
+
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrap{max-width:1000px;margin:0 auto}
+
+/* ---------- HEADER ---------- */
+.hdr{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:12px;padding:2px 2px 0;
+}
+.kicker{font-size:.7rem;letter-spacing:.26em;color:var(--dim);font-weight:600}
+.title{
+  margin:.18em 0 .12em;
+  font-size:clamp(1.5rem,6.2vw,2.2rem);
+  letter-spacing:.08em;
+  color:var(--neon);
+  text-shadow:0 0 24px rgba(25,255,91,.28);
+  font-weight:800;line-height:1;
+  cursor:default;user-select:none;
+}
+.sub{margin:0;font-size:.66rem;letter-spacing:.2em;color:var(--dim);min-height:1.1em;transition:opacity .25s}
+.sub.egg{font-family:"Comic Sans MS","Segoe UI",sans-serif;letter-spacing:.05em;color:var(--bright);font-size:.8rem;text-transform:none}
+
+.icon-btn{
+  flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;
+  background:var(--dark);border:1px solid var(--line);border-radius:12px;
+  color:var(--neon);cursor:pointer;
+  transition:border-color .18s, background .18s, transform .12s;
+}
+.icon-btn:hover{border-color:var(--line-strong);background:#111d13}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn .wave{transition:opacity .18s}
+.icon-btn .slash{opacity:0;transition:opacity .18s}
+.icon-btn[aria-pressed="false"] .wave{opacity:0}
+.icon-btn[aria-pressed="false"] .slash{opacity:1}
+
+/* ---------- GRID ---------- */
+.grid{display:grid;gap:14px;margin-top:18px}
+@media(min-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.card-title{
+  margin:0;font-size:.68rem;letter-spacing:.24em;color:var(--dim);font-weight:700;
+}
+
+/* ============================================================
+   STAGE
+   ============================================================ */
+.stage{display:flex;flex-direction:column;gap:18px;padding:22px 16px}
+@media(min-width:640px){.stage{padding:30px 26px}}
+
+.tray{
+  display:flex;flex-wrap:wrap;gap:12px;
+  justify-content:center;align-items:center;
+  min-height:132px;padding:4px 0;
+}
+.tray[data-count="1"]{--dsize:clamp(84px,24vw,116px)}
+.tray[data-count="2"]{--dsize:clamp(64px,19vw,96px)}
+.tray[data-count="3"]{--dsize:clamp(54px,16vw,80px)}
+.tray[data-count="4"]{--dsize:clamp(46px,14vw,72px)}
+.tray[data-count="5"]{--dsize:clamp(40px,12.5vw,62px)}
+
+/* ---------- DIE ---------- */
+.die{
+  position:relative;
+  width:var(--dsize);height:var(--dsize);
+  display:grid;place-items:center;
+  background:linear-gradient(155deg,rgba(25,255,91,.20),rgba(25,255,91,.045));
+  filter:drop-shadow(0 6px 16px rgba(0,0,0,.5));
+  will-change:transform;
+  user-select:none;
+}
+.die[data-shape="d2"]{border-radius:50%;border:2px solid var(--line-strong)}
+.die[data-shape="d6"]{
+  border-radius:calc(var(--dsize)*.17);
+  border:2px solid var(--line-strong);
+  background:linear-gradient(155deg,#13251a,#0a120c);
+}
+.die[data-shape="d4"]{clip-path:polygon(50% 2%,98% 96%,2% 96%)}
+.die[data-shape="d8"]{clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%)}
+.die[data-shape="d10"]{clip-path:polygon(50% 0%,100% 38%,82% 100%,18% 100%,0% 38%)}
+.die[data-shape="d12"]{clip-path:polygon(25% 2%,75% 2%,100% 50%,75% 98%,25% 98%,0% 50%)}
+.die[data-shape="d20"]{clip-path:polygon(50% 0%,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%)}
+.die[data-shape="d100"]{clip-path:polygon(50% 0%,80% 10%,98% 35%,98% 65%,80% 90%,50% 100%,20% 90%,2% 65%,2% 35%,20% 10%)}
+
+.die .num{
+  font-size:calc(var(--dsize)*.36);
+  font-weight:800;
+  color:var(--bright);
+  text-shadow:0 0 14px rgba(25,255,91,.55);
+  line-height:1;
+  letter-spacing:-.02em;
+}
+.die .num.long{font-size:calc(var(--dsize)*.26)}
+.die[data-shape="d4"] .num{transform:translateY(16%);font-size:calc(var(--dsize)*.28)}
+.die[data-shape="d4"] .num.long{font-size:calc(var(--dsize)*.20)}
+.die[data-shape="d8"] .num{font-size:calc(var(--dsize)*.30)}
+
+.pips{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(3,1fr);
+  width:74%;height:74%;gap:5%;
+}
+.pip{
+  border-radius:50%;
+  background:var(--neon);
+  box-shadow:0 0 10px rgba(25,255,91,.65);
+  opacity:0;transform:scale(.35);
+  transition:opacity .12s linear, transform .12s ease-out;
+}
+.pip.on{opacity:1;transform:scale(1)}
+
+/* ---------- ROLL ANIMATION ---------- */
+@keyframes dieRoll{
+  0%  {transform:rotate(0deg)   translateY(0)    scale(1)}
+  22% {transform:rotate(-15deg) translateY(-13%) scale(1.06)}
+  48% {transform:rotate(13deg)  translateY(5%)   scale(.95)}
+  74% {transform:rotate(-8deg)  translateY(-7%)  scale(1.03)}
+  100%{transform:rotate(0deg)   translateY(0)    scale(1)}
+}
+.die.rolling{animation:dieRoll .6s cubic-bezier(.36,.07,.19,.97) both}
+
+@keyframes dieSettle{
+  0%{transform:scale(.88)}
+  60%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}
+.die.settle{animation:dieSettle .28s ease-out both}
+
+/* ---------- READOUT ---------- */
+.readout{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;text-align:center;min-height:104px;
+}
+.breakdown{
+  font-size:clamp(.8rem,2.8vw,1rem);
+  letter-spacing:.1em;color:var(--dim);
+  min-height:1.2em;word-break:break-word;max-width:100%;
+}
+.total-row{display:flex;align-items:baseline;gap:10px}
+.total-label{font-size:.64rem;letter-spacing:.24em;color:var(--dim);font-weight:700}
+.total{
+  font-size:clamp(2rem,10vw,3rem);
+  font-weight:800;color:var(--neon);line-height:1;
+  text-shadow:0 0 26px rgba(25,255,91,.35);
+  transition:text-shadow .3s ease;
+}
+.total.special{text-shadow:0 0 34px rgba(25,255,91,.8),0 0 72px rgba(25,255,91,.35)}
+.flag{
+  font-size:.64rem;letter-spacing:.26em;color:var(--bright);font-weight:700;
+  opacity:0;transition:opacity .25s ease;min-height:1em;
+}
+.flag.show{opacity:1}
+.avg{font-size:.68rem;letter-spacing:.16em;color:var(--dim);min-height:1em}
+
+/* ---------- ROLL BUTTON ---------- */
+.roll-btn{
+  width:100%;
+  padding:18px 20px;
+  font-size:clamp(1rem,3.6vw,1.2rem);
+  font-weight:800;
+  letter-spacing:.3em;
+  text-indent:.3em;
+  color:#03170b;
+  background:linear-gradient(180deg,var(--bright),var(--neon));
+  border:none;border-radius:14px;cursor:pointer;
+  box-shadow:0 0 0 1px rgba(25,255,91,.5),0 10px 30px -12px rgba(25,255,91,.85);
+  transition:transform .12s ease, box-shadow .2s ease, filter .2s ease, opacity .2s;
+}
+.roll-btn:hover{filter:brightness(1.08);box-shadow:0 0 0 1px rgba(25,255,91,.75),0 14px 42px -12px rgba(25,255,91,.95)}
+.roll-btn:active{transform:translateY(2px) scale(.995)}
+.roll-btn:disabled{opacity:.55;cursor:default;transform:none;box-shadow:0 0 0 1px rgba(25,255,91,.3)}
+
+/* ============================================================
+   PANEL CONTROLS
+   ============================================================ */
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.dice-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;margin-top:12px;
+}
+.die-btn{
+  position:relative;
+  min-height:46px;
+  padding:10px 4px;
+  font-size:.86rem;font-weight:700;letter-spacing:.06em;
+  color:var(--txt);
+  background:var(--dark);
+  border:1px solid var(--line);
+  border-radius:10px;
+  cursor:pointer;
+  transition:background .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s;
+}
+.die-btn:hover{border-color:var(--line-strong);background:#101c12}
+.die-btn:active{transform:scale(.97)}
+.die-btn[aria-pressed="true"]{
+  background:rgba(25,255,91,.16);
+  border-color:var(--neon);
+  color:var(--neon);
+  box-shadow:inset 0 0 18px -8px rgba(25,255,91,.9), 0 0 16px -8px rgba(25,255,91,.9);
+}
+.die-btn .tick{
+  position:absolute;top:3px;right:6px;
+  font-size:.6rem;color:var(--neon);opacity:0;transition:opacity .15s;
+}
+.die-btn[aria-pressed="true"] .tick{opacity:1}
+
+.custom-row{
+  display:flex;align-items:center;gap:8px;margin-top:12px;
+  padding-top:12px;border-top:1px solid rgba(25,255,91,.12);
+}
+.mini-label{font-size:.64rem;letter-spacing:.2em;color:var(--dim);font-weight:700}
+.custom-row .mini-label{flex:0 0 auto}
+#customSides{
+  flex:1 1 auto;min-width:0;
+  height:44px;padding:0 10px;
+  background:var(--dark);color:var(--neon);
+  border:1px solid var(--line);border-radius:10px;
+  font-size:.95rem;font-weight:700;text-align:center;
+  transition:border-color .18s, background .18s;
+  -moz-appearance:textfield;
+}
+#customSides::-webkit-outer-spin-button,
+#customSides::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#customSides:focus{border-color:var(--line-strong);outline:none;background:#101c12}
+#customSides.err{border-color:#ff5b5b;background:rgba(255,91,91,.08);animation:shake .35s}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-4px)}
+  50%{transform:translateX(4px)}
+  80%{transform:translateX(-2px)}
+}
+
+.btn{
+  background:var(--dark);
+  color:var(--neon);
+  border:1px solid var(--line);
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:700;
+  transition:background .15s, border-color .15s, transform .1s;
+}
+.btn:hover{border-color:var(--line-strong);background:#111d13}
+.btn:active{transform:scale(.97)}
+.btn.small{height:44px;padding:0 14px;font-size:.72rem;letter-spacing:.16em}
+.btn.tiny{height:30px;padding:0 10px;font-size:.6rem;letter-spacing:.14em;border-radius:8px}
+
+.stepper-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:6px 0;
+}
+.stepper-row + .stepper-row{border-top:1px solid rgba(25,255,91,.1);margin-top:4px;padding-top:12px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{
+  width:44px;height:44px;
+  font-size:1.15rem;font-weight:700;line-height:1;
+  background:var(--dark);color:var(--neon);
+  border:1px solid var(--line);border-radius:10px;cursor:pointer;
+  transition:background .15s, border-color .15s, transform .1s;
+}
+.stepper button:hover{border-color:var(--line-strong);background:#111d13}
+.stepper button:active{transform:scale(.94)}
+.stepper .val{
+  min-width:52px;text-align:center;
+  font-size:1.05rem;font-weight:800;color:var(--neon);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ============================================================
+   HISTORY
+   ============================================================ */
+.hist-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hist-list{
+  list-style:none;margin:12px 0 0;padding:0;
+  display:flex;flex-direction:column;gap:6px;
+  max-height:280px;overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(25,255,91,.3) transparent;
+}
+.hist-list::-webkit-scrollbar{width:6px}
+.hist-list::-webkit-scrollbar-thumb{background:rgba(25,255,91,.25);border-radius:3px}
+.hist-empty{
+  font-size:.7rem;letter-spacing:.2em;color:var(--dim);
+  padding:14px 0;text-align:center;
+}
+.hist-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 10px;
+  background:var(--dark);
+  border:1px solid rgba(25,255,91,.12);
+  border-radius:10px;
+}
+.hist-item.new{animation:histIn .3s ease-out both}
+@keyframes histIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.hi-left{min-width:0}
+.hi-die{font-size:.78rem;font-weight:700;color:var(--bright);letter-spacing:.06em}
+.hi-rolls{
+  font-size:.68rem;color:var(--dim);letter-spacing:.04em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hi-total{
+  font-size:1.05rem;font-weight:800;color:var(--neon);
+  font-variant-numeric:tabular-nums;flex:0 0 auto;
+}
+
+.foot{
+  margin-top:26px;text-align:center;
+  font-size:.62rem;letter-spacing:.22em;color:rgba(121,164,137,.65);
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .die.rolling{animation:none}
+  .die.settle{animation:none}
+  .hist-item.new{animation:none}
+  #customSides.err{animation:none}
+  *{transition-duration:.01ms !important}
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header class="hdr">
+    <div>
+      <div class="kicker">KAITC // 046</div>
+      <h1 class="title" id="title">THE DICE</h1>
+      <p class="sub" id="sub">A SMALL RANDOMNESS ENGINE</p>
+    </div>
+    <button class="icon-btn" id="muteBtn" type="button" aria-pressed="true" aria-label="Sound on">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 9.2h3.1L11.4 5.5v13L7.1 14.8H4z" fill="currentColor"/>
+        <path class="wave" d="M15 8.6a5 5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        <path class="wave" d="M17.7 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        <line class="slash" x1="4.5" y1="19.5" x2="19.5" y2="4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="grid">
+
+    <!-- ===================== STAGE ===================== -->
+    <section class="card stage" aria-label="Dice table">
+      <div class="tray" id="tray" data-count="1"></div>
+
+      <div class="readout">
+        <div class="breakdown" id="breakdown">D20 · READY</div>
+        <div class="total-row">
+          <span class="total-label" id="totalLabel">RESULT</span>
+          <span class="total" id="total">—</span>
+        </div>
+        <div class="flag" id="flag"></div>
+        <div class="avg" id="avg"></div>
+      </div>
+
+      <button class="roll-btn" id="rollBtn" type="button">ROLL</button>
+      <div class="sr-only" id="srStatus" aria-live="polite"></div>
+    </section>
+
+    <!-- ===================== PANEL ===================== -->
+    <aside class="panel">
+
+      <section class="card">
+        <h2 class="card-title">DICE TYPE</h2>
+        <div class="dice-grid" id="diceGrid"></div>
+
+        <div class="custom-row">
+          <label class="mini-label" for="customSides">CUSTOM</label>
+          <input id="customSides" type="number" inputmode="numeric" min="2" max="1000"
+                 step="1" value="37" aria-label="Custom number of sides">
+          <button class="btn small" id="useCustom" type="button">USE</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="stepper-row">
+          <span class="mini-label" id="countLabel">DICE COUNT</span>
+          <div class="stepper" role="group" aria-labelledby="countLabel">
+            <button type="button" data-step="count" data-dir="-1" aria-label="One fewer die">−</button>
+            <span class="val" id="countVal">1</span>
+            <button type="button" data-step="count" data-dir="1" aria-label="One more die">+</button>
+          </div>
+        </div>
+
+        <div class="stepper-row">
+          <span class="mini-label" id="modLabel">MODIFIER</span>
+          <div class="stepper" role="group" aria-labelledby="modLabel">
+            <button type="button" data-step="mod" data-dir="-1" aria-label="Decrease modifier">−</button>
+            <span class="val" id="modVal">0</span>
+            <button type="button" data-step="mod" data-dir="1" aria-label="Increase modifier">+</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="hist-head">
+          <h2 class="card-title">HISTORY</h2>
+          <button class="btn tiny" id="clearHist" type="button">CLEAR</button>
+        </div>
+        <ul class="hist-list" id="historyList"></ul>
+      </section>
+
+    </aside>
+  </main>
+
+  <div class="foot">SPACE / R TO ROLL</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     CONSTANTS
+     ============================================================ */
+  const DICE_TYPES   = [2, 4, 6, 8, 10, 12, 20, 100];
+  const MAX_DICE     = 10;
+  const MIN_SIDES    = 2;
+  const MAX_SIDES    = 1000;
+  const MAX_HISTORY  = 20;
+  const MOD_LIMIT    = 99;
+
+  const ROLL_DURATION = 600;   // ms
+  const ROLL_TICK     = 60;    // ms per scramble frame
+
+  const KEY_HISTORY = 'kaitc046.history';
+  const KEY_PREFS   = 'kaitc046.prefs';
+  const KEY_SOUND   = 'kaitc046.sound';
+
+  // Pip layout on a 3x3 grid (indices 0..8)
+  const PIPS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  /* ============================================================
+     DOM
+     ============================================================ */
+  const $ = function (id) { return document.getElementById(id); };
+
+  const tray        = $('tray');
+  const breakdownEl = $('breakdown');
+  const totalEl     = $('total');
+  const totalLabel  = $('totalLabel');
+  const flagEl      = $('flag');
+  const avgEl       = $('avg');
+  const rollBtn     = $('rollBtn');
+  const diceGrid    = $('diceGrid');
+  const customInput = $('customSides');
+  const useCustom   = $('useCustom');
+  const countVal    = $('countVal');
+  const modVal      = $('modVal');
+  const histList    = $('historyList');
+  const clearHist   = $('clearHist');
+  const muteBtn     = $('muteBtn');
+  const srStatus    = $('srStatus');
+  const titleEl     = $('title');
+  const subEl       = $('sub');
+
+  /* ============================================================
+     HELPERS
+     ============================================================ */
+  function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  /* ============================================================
+     STORAGE (never allowed to break the app)
+     ============================================================ */
+  const LS = {
+    get: function (key, fallback) {
+      try {
+        const v = window.localStorage.getItem(key);
+        return v === null ? fallback : v;
+      } catch (e) { return fallback; }
+    },
+    set: function (key, value) {
+      try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+    },
+    remove: function (key) {
+      try { window.localStorage.removeItem(key); } catch (e) { /* ignore */ }
+    }
+  };
+
+  /* ============================================================
+     RANDOMNESS — real, unbiased where possible
+     ============================================================ */
+  const cryptoObj = (typeof window !== 'undefined' && window.crypto) ? window.crypto : null;
+
+  function randomInteger(min, max) {
+    const range = max - min + 1;
+    if (!Number.isFinite(range) || range <= 0) return min;
+
+    if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+      const buf = new Uint32Array(1);
+      const limit = Math.floor(4294967296 / range) * range;
+      let x = 0;
+      let guard = 0;
+      do {
+        cryptoObj.getRandomValues(buf);
+        x = buf[0];
+        guard++;
+      } while (x >= limit && guard < 64);
+      return min + (x % range);
+    }
+
+    return min + Math.floor(Math.random() * range);
+  }
+
+  /* ============================================================
+     STATE
+     ============================================================ */
+  const state = {
+    sides: 20,
+    count: 1,
+    modifier: 0,
+    results: [],
+    history: [],
+    sound: true,
+    rolling: false
+  };
+
+  let dieEls = [];
+  let trayKey = '';
+  let scrambleTimer = null;
+
+  /* ============================================================
+     DICE SHAPE / PAINTING
+     ============================================================ */
+  function shapeFor(sides) {
+    if (sides <= 2) return 'd2';
+    if (sides <= 4) return 'd4';
+    if (sides <= 6) return 'd6';
+    if (sides <= 8) return 'd8';
+    if (sides <= 10) return 'd10';
+    if (sides <= 12) return 'd12';
+    if (sides <= 20) return 'd20';
+    return 'd100';
+  }
+
+  function bucketFor(n) {
+    if (n <= 2) return 1;
+    if (n <= 4) return 2;
+    if (n <= 6) return 3;
+    if (n <= 8) return 4;
+    return 5;
+  }
+
+  function paintDie(el, value, sides) {
+    const isNumber = (typeof value === 'number' && isFinite(value));
+
+    if (sides === 6 && isNumber) {
+      let pips = el.firstElementChild;
+      if (!pips || !pips.classList || !pips.classList.contains('pips')) {
+        el.innerHTML = '<div class="pips">' + new Array(10).join('<span class="pip"></span>') + '</div>';
+        pips = el.firstElementChild;
+      }
+      const on = PIPS[clamp(Math.round(value), 1, 6)] || [];
+      const kids = pips.children;
+      for (let i = 0; i < 9; i++) {
+        if (on.indexOf(i) !== -1) kids[i].classList.add('on');
+        else kids[i].classList.remove('on');
+      }
+      return;
+    }
+
+    const txt = isNumber ? String(Math.round(value)) : '?';
+    const longClass = txt.length >= 3 ? ' long' : '';
+    el.innerHTML = '<span class="num' + longClass + '">' + txt + '</span>';
+  }
+
+  function buildTray(n, sides) {
+    const key = n + '|' + sides;
+    if (key === trayKey) return;
+
+    trayKey = key;
+    tray.innerHTML = '';
+    tray.dataset.count = String(bucketFor(n));
+    dieEls = [];
+
+    const shape = shapeFor(sides);
+    for (let i = 0; i < n; i++) {
+      const die = document.createElement('div');
+      die.className = 'die';
+      die.dataset.shape = shape;
+      paintDie(die, '?', sides);
+      tray.appendChild(die);
+      dieEls.push(die);
+    }
+  }
+
+  /* ============================================================
+     READOUT
+     ============================================================ */
+  function updateReadout() {
+    const sides = state.sides;
+    const results = state.results;
+    const mod = state.modifier;
+
+    if (!results.length) {
+      breakdownEl.textContent = 'D' + sides + (state.count > 1 ? ' × ' + state.count : '') + ' · READY';
+      totalLabel.textContent = 'RESULT';
+      totalEl.textContent = '—';
+      totalEl.classList.remove('special');
+      flagEl.textContent = '';
+      flagEl.classList.remove('show');
+      avgEl.textContent = '';
+      return;
+    }
+
+    const sum = results.reduce(function (a, b) { return a + b; }, 0);
+    const total = sum + mod;
+
+    // Breakdown line
+    let bd;
+    if (results.length === 1 && mod === 0) {
+      bd = 'D' + sides;
+    } else {
+      bd = results.join(' + ');
+      if (mod !== 0) bd += (mod > 0 ? ' + ' + mod : ' − ' + Math.abs(mod));
+    }
+    breakdownEl.textContent = bd;
+
+    totalLabel.textContent = (results.length === 1 && mod === 0) ? 'RESULT' : 'TOTAL';
+    totalEl.textContent = String(total);
+
+    // Average (only meaningful with more than one die)
+    if (results.length > 1) {
+      const avg = (sum / results.length);
+      avgEl.textContent = 'AVG ' + (Math.round(avg * 100) / 100);
+    } else {
+      avgEl.textContent = '';
+    }
+
+    // Flags
+    const allMax = results.every(function (r) { return r === sides; });
+    const allMin = results.every(function (r) { return r === 1; });
+
+    if (allMax) {
+      flagEl.textContent = results.length > 1 ? 'MAX ROLL' : 'NATURAL MAX';
+    } else if (allMin) {
+      flagEl.textContent = results.length > 1 ? 'MIN ROLL' : 'LOW ROLL';
+    } else {
+      flagEl.textContent = '';
+    }
+    flagEl.classList.toggle('show', flagEl.textContent !== '');
+    totalEl.classList.toggle('special', allMax || allMin);
+  }
+
+  /* ============================================================
+     HISTORY
+     ============================================================ */
+  function renderHistory(markNew) {
+    if (!state.history.length) {
+      histList.innerHTML = '<li class="hist-empty">NO ROLLS YET</li>';
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+
+    state.history.forEach(function (h, index) {
+      const li = document.createElement('li');
+      li.className = 'hist-item' + (markNew && index === 0 ? ' new' : '');
+
+      let label = 'D' + h.sides;
+      if (h.count > 1) label += ' × ' + h.count;
+      if (h.mod !== 0) label += (h.mod > 0 ? ' +' + h.mod : ' −' + Math.abs(h.mod));
+
+      let rollsLine = '';
+      if (h.count > 1 || h.mod !== 0) {
+        rollsLine = h.results.join(' + ');
+        if (h.mod !== 0) rollsLine += (h.mod > 0 ? ' + ' + h.mod : ' − ' + Math.abs(h.mod));
+      }
+
+      const left = document.createElement('div');
+      left.className = 'hi-left';
+
+      const dieLine = document.createElement('div');
+      dieLine.className = 'hi-die';
+      dieLine.textContent = label;
+      left.appendChild(dieLine);
+
+      if (rollsLine) {
+        const rolls = document.createElement('div');
+        rolls.className = 'hi-rolls';
+        rolls.textContent = rollsLine;
+        left.appendChild(rolls);
+      }
+
+      const total = document.createElement('div');
+      total.className = 'hi-total';
+      total.textContent = String(h.total);
+
+      li.appendChild(left);
+      li.appendChild(total);
+      frag.appendChild(li);
+    });
+
+    histList.innerHTML = '';
+    histList.appendChild(frag);
+  }
+
+  function addHistory(results) {
+    const sum = results.reduce(function (a, b) { return a + b; }, 0);
+    const entry = {
+      sides: state.sides,
+      count: state.count,
+      mod: state.modifier,
+      results: results.slice(),
+      total: sum + state.modifier
+    };
+    state.history.unshift(entry);
+    if (state.history.length > MAX_HISTORY) state.history.length = MAX_HISTORY;
+    saveHistory();
+    renderHistory(true);
+  }
+
+  function saveHistory() {
+    try {
+      LS.set(KEY_HISTORY, JSON.stringify(state.history));
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadHistory() {
+    const raw = LS.get(KEY_HISTORY, null);
+    if (!raw) return [];
+
+    let data;
+    try { data = JSON.parse(raw); } catch (e) { return []; }
+    if (!Array.isArray(data)) return [];
+
+    const clean = [];
+    for (let i = 0; i < data.length && clean.length < MAX_HISTORY; i++) {
+      const h = data[i];
+      if (!h || typeof h !== 'object') continue;
+      if (!Number.isInteger(h.sides) || h.sides < MIN_SIDES || h.sides > MAX_SIDES) continue;
+      if (!Number.isInteger(h.count) || h.count < 1 || h.count > MAX_DICE) continue;
+      if (!Array.isArray(h.results) || h.results.length !== h.count) continue;
+
+      let ok = true;
+      for (let j = 0; j < h.results.length; j++) {
+        const r = h.results[j];
+        if (!Number.isInteger(r) || r < 1 || r > h.sides) { ok = false; break; }
+      }
+      if (!ok) continue;
+
+      const mod = Number.isInteger(h.mod) ? clamp(h.mod, -MOD_LIMIT, MOD_LIMIT) : 0;
+      const sum = h.results.reduce(function (a, b) { return a + b; }, 0);
+
+      clean.push({
+        sides: h.sides,
+        count: h.count,
+        mod: mod,
+        results: h.results.slice(),
+        total: Number.isFinite(h.total) ? h.total : sum + mod
+      });
+    }
+    return clean;
+  }
+
+  /* ============================================================
+     SOUND (Web Audio, optional, never autoplayed)
+     ============================================================ */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (audioCtx) return true;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return false;
+      audioCtx = new Ctx();
+      return true;
+    } catch (e) {
+      audioCtx = null;
+      return false;
+    }
+  }
+
+  function tone(freq, start, dur, gain, type) {
+    if (!audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type || 'square';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(gain, start + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.03);
+    } catch (e) { /* ignore */ }
+  }
+
+  function playRollSound(special) {
+    if (!state.sound) return;
+    if (!ensureAudio()) return;
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { /* ignore */ }
+
+    const t = audioCtx.currentTime + 0.01;
+
+    if (special) {
+      tone(880, t, 0.09, 0.045, 'triangle');
+      tone(1174, t + 0.08, 0.10, 0.045, 'triangle');
+      tone(1568, t + 0.17, 0.16, 0.04, 'triangle');
+    } else {
+      tone(320 + Math.floor(Math.random() * 90), t, 0.05, 0.04, 'triangle');
+      tone(220, t + 0.06, 0.07, 0.028, 'triangle');
+    }
+  }
+
+  function updateMuteButton() {
+    muteBtn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+    muteBtn.setAttribute('aria-label', state.sound ? 'Sound on' : 'Sound off');
+  }
+
+  /* ============================================================
+     ROLLING
+     ============================================================ */
+  function resetRoll() {
+    state.results = [];
+    if (scrambleTimer) { clearInterval(scrambleTimer); scrambleTimer = null; }
+    trayKey = '';
+    buildTray(state.count, state.sides);
+    updateReadout();
+  }
+
+  function performRoll() {
+    if (state.rolling) return;
+
+    state.rolling = true;
+    rollBtn.disabled = true;
+    rollBtn.setAttribute('aria-busy', 'true');
+
+    const sides = state.sides;
+    const n = state.count;
+
+    // Real randomness — decided up front.
+    const results = [];
+    for (let i = 0; i < n; i++) results.push(randomInteger(1, sides));
+
+    buildTray(n, sides);
+
+    if (prefersReducedMotion()) {
+      settleRoll(results, sides);
+      return;
+    }
+
+    // Animate
+    dieEls.forEach(function (el) {
+      el.classList.remove('settle');
+      el.classList.add('rolling');
+    });
+
+    let elapsed = 0;
+    if (scrambleTimer) clearInterval(scrambleTimer);
+
+    scrambleTimer = setInterval(function () {
+      elapsed += ROLL_TICK;
+
+      if (elapsed >= ROLL_DURATION) {
+        clearInterval(scrambleTimer);
+        scrambleTimer = null;
+        settleRoll(results, sides);
+        return;
+      }
+
+      dieEls.forEach(function (el) {
+        paintDie(el, randomInteger(1, sides), sides);
+      });
+    }, ROLL_TICK);
+  }
+
+  function settleRoll(results, sides) {
+    const sum = results.reduce(function (a, b) { return a + b; }, 0);
+    const total = sum + state.modifier;
+    const allMax = results.every(function (r) { return r === sides; });
+    const allMin = results.every(function (r) { return r === 1; });
+
+    dieEls.forEach(function (el, i) {
+      el.classList.remove('rolling');
+      paintDie(el, results[i], sides);
+      if (!prefersReducedMotion()) {
+        el.classList.add('settle');
+        (function (node, delay) {
+          setTimeout(function () { node.classList.remove('settle'); }, 300 + delay);
+        })(el, i * 20);
+      }
+    });
+
+    state.results = results;
+    updateReadout();
+    addHistory(results);
+    playRollSound(allMax || allMin);
+
+    srStatus.textContent =
+      'Rolled ' + results.length + ' D' + sides + ': ' + results.join(', ') +
+      '. Total ' + total + '.';
+
+    state.rolling = false;
+    rollBtn.disabled = false;
+    rollBtn.removeAttribute('aria-busy');
+  }
+
+  /* ============================================================
+     DICE SELECTION UI
+     ============================================================ */
+  function buildDiceButtons() {
+    const frag = document.createDocumentFragment();
+    DICE_TYPES.forEach(function (sides) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'die-btn';
+      btn.dataset.sides = String(sides);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = 'D' + sides + '<span class="tick" aria-hidden="true">✓</span>';
+      btn.addEventListener('click', function () { selectSides(sides); });
+      frag.appendChild(btn);
+    });
+    diceGrid.appendChild(frag);
+  }
+
+  function updateDiceButtons() {
+    const buttons = diceGrid.querySelectorAll('.die-btn');
+    for (let i = 0; i < buttons.length; i++) {
+      const b = buttons[i];
+      const active = Number(b.dataset.sides) === state.sides;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  function selectSides(sides) {
+    const s = clamp(Math.round(sides), MIN_SIDES, MAX_SIDES);
+    state.sides = s;
+    updateDiceButtons();
+    savePrefs();
+    resetRoll();
+  }
+
+  /* ============================================================
+     PREFS
+     ============================================================ */
+  function savePrefs() {
+    try {
+      LS.set(KEY_PREFS, JSON.stringify({
+        sides: state.sides,
+        count: state.count,
+        modifier: state.modifier
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadPrefs() {
+    const raw = LS.get(KEY_PREFS, null);
+    if (!raw) return;
+    let p;
+    try { p = JSON.parse(raw); } catch (e) { return; }
+    if (!p || typeof p !== 'object') return;
+
+    if (Number.isInteger(p.sides) && p.sides >= MIN_SIDES && p.sides <= MAX_SIDES) {
+      state.sides = p.sides;
+    }
+    if (Number.isInteger(p.count) && p.count >= 1 && p.count <= MAX_DICE) {
+      state.count = p.count;
+    }
+    if (Number.isInteger(p.modifier) && p.modifier >= -MOD_LIMIT && p.modifier <= MOD_LIMIT) {
+      state.modifier = p.modifier;
+    }
+  }
+
+  /* ============================================================
+     EVENTS
+     ============================================================ */
+  function bindEvents() {
+
+    // --- ROLL ---
+    rollBtn.addEventListener('click', performRoll);
+
+    // --- Count / Modifier steppers ---
+    const steppers = document.querySelectorAll('[data-step]');
+    for (let i = 0; i < steppers.length; i++) {
+      steppers[i].addEventListener('click', function () {
+        const step = this.dataset.step;
+        const dir = Number(this.dataset.dir);
+
+        if (step === 'count') {
+          const next = clamp(state.count + dir, 1, MAX_DICE);
+          if (next === state.count) return;
+          state.count = next;
+          countVal.textContent = String(state.count);
+          savePrefs();
+          resetRoll();
+        } else {
+          const next = clamp(state.modifier + dir, -MOD_LIMIT, MOD_LIMIT);
+          if (next === state.modifier) return;
+          state.modifier = next;
+          modVal.textContent = state.modifier > 0 ? '+' + state.modifier : String(state.modifier);
+          savePrefs();
+          updateReadout();
+        }
+      });
+    }
+
+    // --- Custom die ---
+    useCustom.addEventListener('click', function () {
+      const raw = String(customInput.value).trim();
+      const v = parseInt(raw, 10);
+
+      if (!Number.isFinite(v) || v < MIN_SIDES || v > MAX_SIDES || String(v) !== raw.replace(/^\+/, '')) {
+        customInput.classList.remove('err');
+        // force reflow so the animation can restart
+        void customInput.offsetWidth;
+        customInput.classList.add('err');
+        setTimeout(function () { customInput.classList.remove('err'); }, 700);
+        customInput.focus();
+        return;
+      }
+      selectSides(v);
+    });
+
+    customInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        useCustom.click();
+      }
+    });
+
+    // --- Clear history ---
+    clearHist.addEventListener('click', function () {
+      state.history = [];
+      LS.remove(KEY_HISTORY);
+      renderHistory(false);
+    });
+
+    // --- Mute ---
+    muteBtn.addEventListener('click', function () {
+      state.sound = !state.sound;
+      LS.set(KEY_SOUND, state.sound ? '1' : '0');
+      updateMuteButton();
+      if (state.sound) {
+        ensureAudio();
+        if (audioCtx) {
+          try { audioCtx.resume(); } catch (e) { /* ignore */ }
+          tone(880, audioCtx.currentTime + 0.01, 0.07, 0.035, 'triangle');
+        }
+      }
+    });
+
+    // --- Keyboard ---
+    document.addEventListener('keydown', function (e) {
+      const t = e.target;
+      const typing = t && (
+        t.tagName === 'INPUT' ||
+        t.tagName === 'TEXTAREA' ||
+        t.tagName === 'SELECT' ||
+        t.isContentEditable
+      );
+
+      if (typing) {
+        if (e.key === 'Escape') t.blur();
+        return;
+      }
+
+      if (e.key === ' ' || e.key === 'Spacebar') {
+        // Let other buttons behave normally; space is for rolling.
+        if (t && t.tagName === 'BUTTON' && t !== rollBtn) return;
+        e.preventDefault();
+        performRoll();
+        return;
+      }
+
+      if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        performRoll();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        flagEl.textContent = '';
+        flagEl.classList.remove('show');
+        totalEl.classList.remove('special');
+        if (document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur();
+        }
+      }
+    });
+
+    // --- Title easter egg ---
+    let titleClicks = 0;
+    let eggTimer = null;
+    titleEl.addEventListener('click', function () {
+      titleClicks++;
+      if (titleClicks < 5) return;
+      titleClicks = 0;
+
+      if (eggTimer) clearTimeout(eggTimer);
+      subEl.textContent = '« roll with confidence »';
+      subEl.classList.add('egg');
+      eggTimer = setTimeout(function () {
+        subEl.textContent = 'A SMALL RANDOMNESS ENGINE';
+        subEl.classList.remove('egg');
+      }, 3400);
+    });
+  }
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  function init() {
+    // Sound preference
+    const storedSound = LS.get(KEY_SOUND, null);
+    state.sound = (storedSound === null) ? true : (storedSound === '1');
+
+    loadPrefs();
+    state.history = loadHistory();
+
+    buildDiceButtons();
+    updateDiceButtons();
+    updateMuteButton();
+
+    countVal.textContent = String(state.count);
+    modVal.textContent = state.modifier > 0 ? '+' + state.modifier : String(state.modifier);
+
+    if (state.sides >= MIN_SIDES && state.sides <= MAX_SIDES) {
+      customInput.value = String(state.sides);
+    }
+
+    resetRoll();
+    renderHistory(false);
+    bindEvents();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 017 — LIFE DECISION SPINNER</title>
+<style>
+/* ============================================================
+   KAITC // 017 — LIFE DECISION SPINNER
+   Design tokens
+   ============================================================ */
+:root {
+  --bg:            #050805;
+  --bg-soft:       #020402;
+  --panel:         #0B110B;
+  --panel-2:       #0D160D;
+  --input-bg:      #060B07;
+
+  --border:        rgba(25, 255, 91, 0.15);
+  --border-strong: rgba(25, 255, 91, 0.42);
+
+  --accent:        #19FF5B;
+  --accent-2:      #32ED66;
+  --accent-ink:    #04120A;
+  --glow:          rgba(25, 255, 91, 0.16);
+  --glow-soft:     rgba(25, 255, 91, 0.07);
+
+  --text:          #DCF3E3;
+  --text-dim:      #7C9784;
+  --text-faint:    #55705D;
+
+  --warn:          #FFB000;
+  --warn-soft:     rgba(255, 176, 0, 0.14);
+  --danger:        #FF536B;
+  --danger-soft:   rgba(255, 83, 107, 0.14);
+
+  --grid:          rgba(25, 255, 91, 0.028);
+
+  /* Wheel slice palette — dark theme */
+  --wheel-c1:      #0B110B;
+  --wheel-c2:      #1A4225;
+  --wheel-c3:      #2A5C35;
+  --wheel-edge:    #19FF5B;
+
+  --radius:        10px;
+  --radius-sm:     7px;
+
+  --font: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:            #EDF3EE;
+  --bg-soft:       #E3EBE5;
+  --panel:         #F8FBF9;
+  --panel-2:       #EDF4EF;
+  --input-bg:      #E6EFE8;
+
+  --border:        rgba(9, 110, 42, 0.18);
+  --border-strong: rgba(9, 110, 42, 0.45);
+
+  --accent:        #0A8A2A;
+  --accent-2:      #12A338;
+  --accent-ink:    #FFFFFF;
+  --glow:          rgba(10, 138, 42, 0.14);
+  --glow-soft:     rgba(10, 138, 42, 0.06);
+
+  --text:          #0B2412;
+  --text-dim:      #4B6B55;
+  --text-faint:    #789183;
+
+  --warn:          #B76E00;
+  --warn-soft:     rgba(183, 110, 0, 0.10);
+  --danger:        #C42A42;
+  --danger-soft:   rgba(196, 42, 66, 0.10);
+
+  --grid:          rgba(10, 138, 42, 0.045);
+
+  /* Wheel slice palette — light theme */
+  --wheel-c1:      #C8E6C9;
+  --wheel-c2:      #A5D6A7;
+  --wheel-c3:      #81C784;
+  --wheel-edge:    #0A8A2A;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(900px 480px at 50% -8%, var(--glow-soft), transparent 68%);
+}
+
+button, input, select { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 18px;
+  height: 60px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-id {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease,
+              box-shadow .16s ease, transform .1s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+
+[data-theme="dark"]  .ic-moon { display: none; }
+[data-theme="light"] .ic-sun  { display: none; }
+
+/* ============================================================
+   Page
+   ============================================================ */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lead {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  margin: 0;
+  padding: 0 2px;
+}
+
+.lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Layout
+   ============================================================ */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.panel-head .head-note {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.status-live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+
+.status-live.idle::before {
+  background: var(--text-faint);
+  box-shadow: none;
+  animation: none;
+}
+
+.status-live.spinning { color: var(--warn); }
+.status-live.spinning::before {
+  background: var(--warn);
+  box-shadow: 0 0 8px var(--warn);
+  animation-duration: 0.6s;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* ============================================================
+   Wheel stage
+   ============================================================ */
+.wheel-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.wheel-stage {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+}
+
+/* Corner markers — KAITC technical framing */
+.wheel-stage::before,
+.wheel-stage::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+}
+
+.wheel-stage::before {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.wheel-stage::after {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+}
+
+/* Top pointer */
+.pointer {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 26px solid var(--accent);
+  z-index: 10;
+  filter: drop-shadow(0 0 10px var(--glow));
+  pointer-events: none;
+}
+
+.pointer::after {
+  content: "";
+  position: absolute;
+  top: -36px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+/* Wheel rotor — the element that actually spins.
+   NOTE: duration here must stay in sync with SPIN_DURATION_MS in the JS. */
+.wheel-rotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 3px solid var(--border-strong);
+  background: var(--bg-soft);
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.5),
+    0 0 40px var(--glow-soft);
+  overflow: hidden;
+  will-change: transform;
+  transition: transform 7s cubic-bezier(0.12, 0.72, 0.14, 1);
+}
+
+[data-theme="light"] .wheel-rotor {
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.06),
+    0 0 40px var(--glow-soft);
+}
+
+#wheel-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Center hub */
+.wheel-rotor::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12%;
+  height: 12%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 0 0 4px var(--bg-soft),
+    0 0 16px var(--glow);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Spin button */
+.spin-btn {
+  margin-top: 8px;
+  width: 100%;
+  max-width: 320px;
+  align-self: center;
+  min-height: 56px;
+  font-size: 0.9rem;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+
+.spin-btn.spinning {
+  background: var(--panel-2);
+  border-color: var(--warn);
+  color: var(--warn);
+  box-shadow: 0 0 0 4px var(--warn-soft);
+  cursor: wait;
+}
+
+.spin-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease,
+              border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn.primary:hover {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+
+.btn.ghost:hover {
+  background: var(--panel-2);
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn.danger {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+
+.btn.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+/* ============================================================
+   Inputs & selects
+   ============================================================ */
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.input-row .btn {
+  flex: 0 0 auto;
+}
+
+.text-input,
+.select {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.text-input::placeholder { color: var(--text-faint); }
+
+.text-input:focus,
+.select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.select {
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  padding-right: 36px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+    linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) calc(50% - 2px),
+    calc(100% - 11px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* ============================================================
+   Decision list
+   ============================================================ */
+.decision-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.decision-list::-webkit-scrollbar { width: 6px; }
+.decision-list::-webkit-scrollbar-track { background: transparent; }
+.decision-list::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+.decision-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font-size: 0.88rem;
+  transition: border-color .15s ease;
+  min-width: 0;
+}
+
+.decision-item:hover { border-color: var(--border-strong); }
+
+.decision-item .decision-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.decision-item .decision-index {
+  flex: 0 0 auto;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-remove {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: all .15s ease;
+  padding: 0;
+}
+
+.btn-remove:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.empty-state {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-faint);
+  line-height: 1.6;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.list-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.list-actions .btn { flex: 1 1 auto; }
+
+/* ============================================================
+   Presets
+   ============================================================ */
+.preset-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.preset-actions .btn { flex: 1 1 auto; }
+
+/* ============================================================
+   Modals
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg-soft) 82%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  padding: 30px 26px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  text-align: center;
+  box-shadow:
+    0 0 0 1px var(--glow-soft),
+    0 20px 60px rgba(0, 0, 0, 0.5);
+  transform: translateY(12px) scale(0.98);
+  transition: transform .25s ease;
+}
+
+.modal-overlay.active .modal {
+  transform: translateY(0) scale(1);
+}
+
+.modal.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+
+.modal-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 12px;
+}
+
+.modal-winner {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+  margin-bottom: 14px;
+  word-break: break-word;
+  line-height: 1.25;
+  text-shadow: 0 0 24px var(--glow);
+}
+
+.modal.danger .modal-winner { color: var(--danger); }
+
+.modal-sub {
+  font-size: 0.86rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 24px;
+  min-height: 1.4em;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.modal-actions .btn { flex: 1 1 auto; min-width: 110px; }
+
+/* ============================================================
+   Status bar & footer
+   ============================================================ */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.statusbar b {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.statusbar .live { color: var(--accent); }
+.statusbar .warn { color: var(--warn); }
+
+.footnote {
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  margin: 0;
+}
+
+.footnote strong {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+  .status-live::before { animation: none; opacity: 1; }
+  .wheel-rotor { transition-duration: 1s !important; }
+}
+
+/* ============================================================
+   Small phones
+   ============================================================ */
+@media (max-width: 420px) {
+  .page { padding: 14px 12px 32px; gap: 13px; }
+  .panel { padding: 13px; }
+  .brand-name { font-size: 0.86rem; letter-spacing: 0.1em; }
+  .brand-id { display: none; }
+  .topbar { padding: 0 12px; height: 56px; }
+  .wheel-stage { padding: 14px; }
+  .spin-btn { font-size: 0.82rem; min-height: 50px; }
+  .decision-list { max-height: 220px; }
+  .modal { padding: 24px 20px; }
+  .modal-actions .btn { min-width: 0; flex: 1 1 calc(50% - 4px); }
+  .list-actions .btn { font-size: 0.68rem; }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-id">KAITC&nbsp;//&nbsp;017</span>
+    <span class="brand-name">LIFE DECISION SPINNER</span>
+  </div>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.1"/>
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8Z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="page">
+
+  <p class="lead">
+    <strong>Outsource your decision-making.</strong>
+    Add options, hit spin, and let the wheel decide your fate.
+  </p>
+
+  <div class="layout">
+
+    <!-- ============================ WHEEL ============================ -->
+    <section class="panel wheel-panel" aria-labelledby="wheel-title">
+      <div class="panel-head">
+        <span id="wheel-title">Spinner</span>
+        <span class="status-live idle" id="spin-status">Standby</span>
+      </div>
+
+      <div class="wheel-stage">
+        <div class="pointer" aria-hidden="true"></div>
+        <div class="wheel-rotor" id="wheel-rotor">
+          <canvas id="wheel-canvas" aria-label="Decision wheel"></canvas>
+        </div>
+      </div>
+
+      <button class="btn primary spin-btn" id="spin-btn" type="button">Spin the wheel</button>
+    </section>
+
+    <!-- ============================ CONTROLS ============================ -->
+    <aside class="side">
+
+      <!-- Decisions -->
+      <section class="panel" aria-labelledby="decisions-title">
+        <div class="panel-head">
+          <span id="decisions-title">Decisions</span>
+          <span class="head-note" id="decision-count">0 items</span>
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="decision-input" class="text-input"
+                 placeholder="Add a decision…" maxlength="60"
+                 autocomplete="off" spellcheck="false"
+                 aria-label="New decision">
+          <button class="btn primary" id="add-btn" type="button">Add</button>
+        </div>
+
+        <ul class="decision-list" id="decision-list"></ul>
+
+        <div class="list-actions">
+          <button class="btn ghost" id="shuffle-btn" type="button">Shuffle</button>
+          <button class="btn danger" id="clear-btn" type="button">Clear all</button>
+        </div>
+      </section>
+
+      <!-- Presets -->
+      <section class="panel" aria-labelledby="presets-title">
+        <div class="panel-head">
+          <span id="presets-title">Presets</span>
+          <span class="head-note">Quick load</span>
+        </div>
+
+        <select id="preset-select" class="select" aria-label="Choose a preset">
+          <option value="everyday">Everyday</option>
+          <option value="food">Food</option>
+          <option value="productivity">Productivity</option>
+          <option value="chaos">Chaos</option>
+        </select>
+
+        <div class="preset-actions">
+          <button class="btn ghost" id="replace-preset-btn" type="button">Replace list</button>
+          <button class="btn ghost" id="add-preset-btn" type="button">Append to list</button>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+
+  <!-- ============================ STATUS BAR ============================ -->
+  <div class="statusbar" role="status" aria-live="polite">
+    <span><b>KAITC//017</b></span>
+    <span>Engine: <b class="live" id="term-engine">ready</b></span>
+    <span>Spins: <b id="term-spins">0</b></span>
+    <span>Last result: <b id="term-last">—</b></span>
+    <span>Storage: <b>local only</b></span>
+  </div>
+
+  <p class="footnote">
+    <strong>KAITC // 017 — LIFE DECISION SPINNER</strong>
+    KAITC does not guarantee good decisions, successful outcomes, or emotional stability.
+  </p>
+
+</main>
+
+<!-- ============================ RESULT MODAL ============================ -->
+<div class="modal-overlay" id="result-modal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-tag">The wheel has decided</div>
+    <div class="modal-winner" id="modal-winner">—</div>
+    <div class="modal-sub" id="modal-sub">—</div>
+    <div class="modal-actions">
+      <button class="btn primary" id="spin-again-btn" type="button">Spin again</button>
+      <button class="btn danger" id="remove-winner-btn" type="button">Remove winner</button>
+      <button class="btn ghost" id="close-modal-btn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ ALERT MODAL ============================ -->
+<div class="modal-overlay" id="alert-modal" role="dialog" aria-modal="true">
+  <div class="modal danger">
+    <div class="modal-tag">System alert</div>
+    <div class="modal-winner" id="alert-winner">Notice</div>
+    <div class="modal-sub" id="alert-text">—</div>
+    <div class="modal-actions">
+      <button class="btn primary" id="close-alert-btn" type="button">Acknowledge</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Constants
+     ============================================================ */
+  const THEME_KEY    = "kaitc017-theme";
+  const STORAGE_KEY  = "kaitc017-decisions";
+  const CANVAS_LOGICAL_SIZE = 800;   // internal drawing size for sharp rendering
+
+  // Spin timing — KEEP THIS IN SYNC WITH THE .wheel-rotor CSS TRANSITION.
+  const SPIN_DURATION_MS = 7000;
+  const SPIN_FALLBACK_BUFFER_MS = 300;
+
+  const PRESETS = {
+    everyday:      ["Stay home", "Go outside", "Take a nap", "Touch grass", "Do nothing"],
+    food:          ["Eat now", "Eat later", "Order food", "Cook something", "Drink water"],
+    productivity:  ["Do it now", "Do it later", "Take a break", "Actually finish it", "Pretend to work"],
+    chaos:         ["Do the stupid thing", "Absolutely not", "Ask someone else", "Flip a coin instead", "Regret everything"]
+  };
+
+  const CHAOTIC_LINES = [
+    "Congratulations. Your fate has been outsourced.",
+    "You could have decided this yourself.",
+    "The wheel has spoken.",
+    "Do not blame us.",
+    "Was this really necessary?",
+    "Democracy has failed.",
+    "Your future is now someone else's problem.",
+    "Excellent decision. Probably.",
+    "That was definitely a decision.",
+    "The algorithm appreciates your trust."
+  ];
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ============================================================
+     Theme
+     ============================================================ */
+  const themeBtn = $("theme-toggle");
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    // Re-draw wheel with new theme colors
+    if (typeof drawWheel === "function") {
+      window.requestAnimationFrame(drawWheel);
+    }
+  }
+
+  function initTheme() {
+    let stored = null;
+    try { stored = localStorage.getItem(THEME_KEY); } catch (e) {}
+    applyTheme(stored === "light" || stored === "dark" ? stored : "dark");
+  }
+
+  themeBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  /* ============================================================
+     State
+     ============================================================ */
+  let decisions = [];
+  let currentRotation = 0;
+  let isSpinning = false;
+  let lastWinnerIndex = -1;
+  let spinCount = 0;
+
+  /* ============================================================
+     DOM
+     ============================================================ */
+  const rotor       = $("wheel-rotor");
+  const canvas      = $("wheel-canvas");
+  const ctx         = canvas.getContext("2d");
+
+  const spinBtn     = $("spin-btn");
+  const spinStatus  = $("spin-status");
+
+  const decisionInput = $("decision-input");
+  const addBtn        = $("add-btn");
+  const decisionList  = $("decision-list");
+  const decisionCount = $("decision-count");
+  const shuffleBtn    = $("shuffle-btn");
+  const clearBtn      = $("clear-btn");
+
+  const presetSelect    = $("preset-select");
+  const replacePresetBtn = $("replace-preset-btn");
+  const addPresetBtn    = $("add-preset-btn");
+
+  const resultModal    = $("result-modal");
+  const modalWinner    = $("modal-winner");
+  const modalSub       = $("modal-sub");
+  const spinAgainBtn   = $("spin-again-btn");
+  const removeWinnerBtn = $("remove-winner-btn");
+  const closeModalBtn  = $("close-modal-btn");
+
+  const alertModal     = $("alert-modal");
+  const alertWinner    = $("alert-winner");
+  const alertText      = $("alert-text");
+  const closeAlertBtn  = $("close-alert-btn");
+
+  const termEngine = $("term-engine");
+  const termSpins  = $("term-spins");
+  const termLast   = $("term-last");
+
+  /* ============================================================
+     Storage
+     ============================================================ */
+  function loadDecisions() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.filter((d) => typeof d === "string");
+    } catch (e) {}
+    return null;
+  }
+
+  function saveDecisions() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(decisions));
+    } catch (e) {}
+  }
+
+  /* ============================================================
+     Canvas setup (DPR-aware)
+     ============================================================ */
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const logical = CANVAS_LOGICAL_SIZE;
+    canvas.width  = Math.round(logical * dpr);
+    canvas.height = Math.round(logical * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* ============================================================
+     Wheel drawing
+     ============================================================ */
+  function readCSSVar(name) {
+    return getComputedStyle(document.body).getPropertyValue(name).trim();
+  }
+
+  function drawWheel() {
+    const size = CANVAS_LOGICAL_SIZE;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2 - 4;
+
+    ctx.clearRect(0, 0, size, size);
+
+    const panelBg   = readCSSVar("--panel") || "#0B110B";
+    const textMain  = readCSSVar("--text")  || "#DCF3E3";
+    const borderCol = readCSSVar("--border-strong") || "rgba(25,255,91,0.42)";
+    const c1 = readCSSVar("--wheel-c1") || "#0B110B";
+    const c2 = readCSSVar("--wheel-c2") || "#1A4225";
+    const c3 = readCSSVar("--wheel-c3") || "#2A5C35";
+
+    // Empty state
+    if (decisions.length === 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = panelBg;
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = textMain;
+      ctx.globalAlpha = 0.55;
+      ctx.font = "700 30px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText("NO DECISIONS YET", cx, cy - 14);
+      ctx.font = "400 20px 'Segoe UI', system-ui, sans-serif";
+      ctx.globalAlpha = 0.4;
+      ctx.fillText("Add at least two to spin.", cx, cy + 22);
+      ctx.globalAlpha = 1;
+      return;
+    }
+
+    // Single decision state — still draw the wheel, just note it
+    const n = decisions.length;
+    const sliceAngle = (Math.PI * 2) / n;
+
+    // Alternate between 2 or 3 colors
+    const palette = n % 2 === 0 ? [c1, c2] : [c1, c2, c3];
+
+    // Font sizing based on slice count
+    let fontSize = 28;
+    if (n > 8)  fontSize = 22;
+    if (n > 14) fontSize = 18;
+    if (n > 20) fontSize = 14;
+    if (n > 28) fontSize = 11;
+
+    for (let i = 0; i < n; i++) {
+      const start = i * sliceAngle;
+      const end = start + sliceAngle;
+
+      // Draw slice
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, start, end);
+      ctx.closePath();
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.fill();
+
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Draw text (rotated along the slice)
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + sliceAngle / 2);
+
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = textMain;
+
+      ctx.font = "700 " + fontSize + "px 'Segoe UI', system-ui, sans-serif";
+
+      let text = decisions[i];
+      const maxLen = Math.max(8, Math.floor(radius / (fontSize * 0.55)));
+      if (text.length > maxLen) text = text.slice(0, maxLen - 1) + "…";
+
+      ctx.fillText(text, radius - 26, 0);
+      ctx.restore();
+    }
+
+    // Inner decorative ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.94, 0, Math.PI * 2);
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  /* ============================================================
+     UI render
+     ============================================================ */
+  function renderUI() {
+    renderList();
+    drawWheel();
+  }
+
+  function renderList() {
+    decisionList.innerHTML = "";
+    decisionCount.textContent = decisions.length + (decisions.length === 1 ? " item" : " items");
+
+    if (decisions.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "empty-state";
+      empty.innerHTML = "No decisions yet.<br>Add at least two to spin.";
+      decisionList.appendChild(empty);
+      return;
+    }
+
+    decisions.forEach((decision, index) => {
+      const li = document.createElement("li");
+      li.className = "decision-item";
+
+      const idx = document.createElement("span");
+      idx.className = "decision-index";
+      idx.textContent = String(index + 1).padStart(2, "0");
+
+      const text = document.createElement("span");
+      text.className = "decision-text";
+      text.textContent = decision;
+      text.title = decision;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn-remove";
+      remove.setAttribute("aria-label", "Remove " + decision);
+      remove.textContent = "✕";
+      remove.addEventListener("click", () => removeDecision(index));
+
+      li.appendChild(idx);
+      li.appendChild(text);
+      li.appendChild(remove);
+      decisionList.appendChild(li);
+    });
+  }
+
+  /* ============================================================
+     Actions
+     ============================================================ */
+  function addDecision() {
+    const text = decisionInput.value.trim();
+    if (!text) return;
+    decisions.push(text);
+    decisionInput.value = "";
+    saveDecisions();
+    renderUI();
+    // Scroll to bottom of the list
+    decisionList.scrollTop = decisionList.scrollHeight;
+  }
+
+  function removeDecision(index) {
+    if (index < 0 || index >= decisions.length) return;
+    decisions.splice(index, 1);
+    saveDecisions();
+    renderUI();
+  }
+
+  function clearAll() {
+    if (decisions.length === 0) return;
+    decisions = [];
+    saveDecisions();
+    renderUI();
+  }
+
+  function shuffleDecisions() {
+    if (decisions.length < 2) return;
+    for (let i = decisions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [decisions[i], decisions[j]] = [decisions[j], decisions[i]];
+    }
+    saveDecisions();
+    renderUI();
+  }
+
+  function applyPreset(mode) {
+    const key = presetSelect.value;
+    const preset = PRESETS[key];
+    if (!preset) return;
+    if (mode === "replace") {
+      decisions = preset.slice();
+    } else {
+      decisions = decisions.concat(preset);
+    }
+    saveDecisions();
+    renderUI();
+  }
+
+  /* ============================================================
+     Alert
+     ============================================================ */
+  function showAlert(title, message) {
+    alertWinner.textContent = title;
+    alertText.textContent = message;
+    alertModal.classList.add("active");
+  }
+
+  function closeAlert() {
+    alertModal.classList.remove("active");
+  }
+
+  /* ============================================================
+     Spin
+     ============================================================ */
+  function triggerSpin() {
+    if (isSpinning) return false;
+
+    if (decisions.length < 2) {
+      showAlert(
+        "Not enough choices",
+        decisions.length === 0
+          ? "The wheel is empty. Add at least two decisions first."
+          : "A single option isn't a decision — it's a monologue. Add at least one more."
+      );
+      return false;
+    }
+
+    isSpinning = true;
+    spinBtn.disabled = true;
+    spinBtn.classList.add("spinning");
+    spinBtn.textContent = "Spinning…";
+    spinStatus.classList.remove("idle");
+    spinStatus.classList.add("spinning");
+    spinStatus.textContent = "Spinning";
+    termEngine.textContent = "spinning";
+
+    // Pick a random winner
+    lastWinnerIndex = Math.floor(Math.random() * decisions.length);
+
+    // Rotation math:
+    // - Slice i occupies angles [i*sliceAngle, (i+1)*sliceAngle] in radians from 3 o'clock, clockwise.
+    // - The pointer is at 12 o'clock, which corresponds to 270° in the same coordinate system.
+    // - We want the winner slice's center to land at 270° after rotation.
+    const sliceAngleDeg = 360 / decisions.length;
+    const winnerCenterDeg = (lastWinnerIndex + 0.5) * sliceAngleDeg;
+
+    // Random offset so it doesn't land perfectly centered every time
+    const jitter = (Math.random() - 0.5) * (sliceAngleDeg * 0.6);
+
+    const targetMod = (((270 - winnerCenterDeg - jitter) % 360) + 360) % 360;
+    const currentMod = ((currentRotation % 360) + 360) % 360;
+
+    let diff = targetMod - currentMod;
+    if (diff < 0) diff += 360;
+
+    // Extra full spins for drama — more now that the transition is longer
+    const extraSpins = 7 + Math.floor(Math.random() * 4);   // 7–10 full spins
+    currentRotation = currentRotation + diff + extraSpins * 360;
+
+    rotor.style.transform = "rotate(" + currentRotation + "deg)";
+    return true;
+  }
+
+  /* ============================================================
+     Spin completion
+     ============================================================ */
+  function onSpinEnd() {
+    if (!isSpinning) return;
+    isSpinning = false;
+    spinBtn.disabled = false;
+    spinBtn.classList.remove("spinning");
+    spinBtn.textContent = "Spin the wheel";
+    spinStatus.classList.remove("spinning");
+    spinStatus.classList.add("idle");
+    spinStatus.textContent = "Ready";
+    termEngine.textContent = "ready";
+
+    spinCount++;
+    termSpins.textContent = spinCount;
+
+    if (decisions.length > 0 && lastWinnerIndex >= 0 && lastWinnerIndex < decisions.length) {
+      const winner = decisions[lastWinnerIndex];
+      termLast.textContent = winner.length > 20 ? winner.slice(0, 18) + "…" : winner;
+      showResult(winner);
+    }
+  }
+
+  rotor.addEventListener("transitionend", (e) => {
+    if (e.propertyName === "transform") onSpinEnd();
+  });
+
+  /* Fallback for browsers that skip transitionend (or reduced motion) */
+  let spinFallbackTimer = null;
+  function scheduleFallbackEnd() {
+    if (spinFallbackTimer) clearTimeout(spinFallbackTimer);
+    const dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 1300
+      : SPIN_DURATION_MS + SPIN_FALLBACK_BUFFER_MS;
+    spinFallbackTimer = window.setTimeout(onSpinEnd, dur);
+  }
+
+  /* Spin button handler with fallback scheduling */
+  spinBtn.addEventListener("click", () => {
+    const started = triggerSpin();
+    if (started) scheduleFallbackEnd();
+  });
+
+  /* Also trigger spin with Enter on the input for convenience */
+  decisionInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addDecision();
+    }
+  });
+
+  /* ============================================================
+     Result modal
+     ============================================================ */
+  function showResult(winner) {
+    modalWinner.textContent = winner;
+
+    let sub = CHAOTIC_LINES[Math.floor(Math.random() * CHAOTIC_LINES.length)];
+
+    // Easter egg after 10 spins
+    if (spinCount > 0 && spinCount % 10 === 0) {
+      sub = "KAITC // 017 — you have officially outsourced your entire decision-making process.";
+    }
+
+    modalSub.textContent = sub;
+    resultModal.classList.add("active");
+  }
+
+  function closeResult() {
+    resultModal.classList.remove("active");
+  }
+
+  /* ============================================================
+     Event wiring
+     ============================================================ */
+  addBtn.addEventListener("click", addDecision);
+  shuffleBtn.addEventListener("click", shuffleDecisions);
+  clearBtn.addEventListener("click", clearAll);
+
+  replacePresetBtn.addEventListener("click", () => applyPreset("replace"));
+  addPresetBtn.addEventListener("click", () => applyPreset("append"));
+
+  spinAgainBtn.addEventListener("click", () => {
+    closeResult();
+    window.setTimeout(() => {
+      const started = triggerSpin();
+      if (started) scheduleFallbackEnd();
+    }, 260);
+  });
+
+  removeWinnerBtn.addEventListener("click", () => {
+    if (lastWinnerIndex >= 0 && lastWinnerIndex < decisions.length) {
+      removeDecision(lastWinnerIndex);
+    }
+    closeResult();
+  });
+
+  closeModalBtn.addEventListener("click", closeResult);
+  resultModal.addEventListener("click", (e) => {
+    if (e.target === resultModal) closeResult();
+  });
+
+  closeAlertBtn.addEventListener("click", closeAlert);
+  alertModal.addEventListener("click", (e) => {
+    if (e.target === alertModal) closeAlert();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (resultModal.classList.contains("active")) closeResult();
+    else if (alertModal.classList.contains("active")) closeAlert();
+  });
+
+  /* ============================================================
+     Init
+     ============================================================ */
+  function init() {
+    initTheme();
+    resizeCanvas();
+
+    // Load decisions or default to the everyday preset
+    const stored = loadDecisions();
+    if (stored && stored.length > 0) {
+      decisions = stored;
+    } else {
+      decisions = PRESETS.everyday.slice();
+      saveDecisions();
+    }
+
+    renderUI();
+    termSpins.textContent = "0";
+    termLast.textContent = "—";
+
+    // Handle high-DPI changes on zoom / monitor switch
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(resolution: 1dppx)");
+      if (mq.addEventListener) {
+        mq.addEventListener("change", () => {
+          resizeCanvas();
+          drawWheel();
+        });
+      }
+    }
+
+    // Redraw on window resize (in case of DPR change)
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        resizeCanvas();
+        drawWheel();
+      }, 150);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

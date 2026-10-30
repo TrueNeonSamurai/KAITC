@@ -1,0 +1,3430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 034 — THE HOLOGRAM</title>
+<style>
+/* ============================================================
+   KAITC // 034 — THE HOLOGRAM
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --font-ui: "Segoe UI", Arial, sans-serif;
+  --accent: #38e8ff;
+  --accent-soft: rgba(56, 232, 255, 0.16);
+  --accent-glow: rgba(56, 232, 255, 0.35);
+  --bg-0: #05070c;
+  --panel: rgba(15, 21, 33, 0.72);
+  --panel-solid: #0c111c;
+  --border: rgba(120, 165, 210, 0.16);
+  --border-strong: rgba(130, 180, 230, 0.30);
+  --text: #dbe6f2;
+  --text-dim: #7e91a8;
+  --text-faint: #55677c;
+  --track: rgba(120, 165, 210, 0.18);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --viewport-bg: #03050a;
+}
+
+[data-theme="light"] {
+  --bg-0: #e9eef5;
+  --panel: rgba(255, 255, 255, 0.78);
+  --panel-solid: #ffffff;
+  --border: rgba(20, 50, 90, 0.14);
+  --border-strong: rgba(20, 50, 90, 0.28);
+  --text: #0f1b28;
+  --text-dim: #56677a;
+  --text-faint: #8296a8;
+  --track: rgba(20, 50, 90, 0.14);
+  --shadow: 0 10px 26px rgba(20, 45, 80, 0.12);
+  --viewport-bg: #dde5ee;
+}
+
+/* ------------------------------------------------------------
+   BASE — the page itself NEVER scrolls on desktop.
+   ------------------------------------------------------------ */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-0);
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .35s ease, color .35s ease;
+}
+
+/* Absolute positioning against the viewport. Cannot be pushed around. */
+#app {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------
+   TOP BAR
+   ------------------------------------------------------------ */
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 20;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.brand-mark {
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(145deg, var(--accent-soft), transparent);
+  color: var(--accent);
+  font-size: 15px;
+  flex: 0 0 auto;
+  box-shadow: 0 0 14px -4px var(--accent-glow);
+}
+
+.brand-text { line-height: 1.15; min-width: 0; }
+.brand-line1 {
+  font-size: 10px; letter-spacing: .18em; font-weight: 600;
+  color: var(--text-dim); text-transform: uppercase;
+}
+.brand-line2 {
+  font-size: 14px; letter-spacing: .1em; font-weight: 600;
+  color: var(--text); text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.topbar-status { margin-left: auto; display: flex; align-items: center; }
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 10px; letter-spacing: .14em; font-weight: 600;
+  color: var(--text-dim);
+  white-space: nowrap;
+  transition: color .3s, border-color .3s;
+}
+[data-theme="light"] .status-pill { background: rgba(255,255,255,0.6); }
+
+.status-pill .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 2.4s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+.status-pill.warn .dot { background: #ffb020; box-shadow: 0 0 8px #ffb020; }
+.status-pill.bad .dot { background: #ff5c6e; box-shadow: 0 0 8px #ff5c6e; }
+.status-pill.idle .dot { background: var(--text-faint); box-shadow: none; animation: none; }
+
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+.topbar-actions { display: flex; gap: 6px; }
+
+.icon-btn {
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 15px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: background .18s, color .18s, border-color .18s, transform .12s;
+}
+.icon-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--border-strong);
+}
+.icon-btn:active { transform: scale(.94); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* ------------------------------------------------------------
+   LAYOUT — flex row. Stage grows, panel is fixed width.
+   ------------------------------------------------------------ */
+.layout {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------
+   STAGE — flex column. Viewport grows, telemetry stays natural.
+   ------------------------------------------------------------ */
+.stage {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.viewport {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--viewport-bg);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.5), var(--shadow);
+  transition: background-color .35s ease;
+}
+[data-theme="light"] .viewport {
+  box-shadow: inset 0 0 60px rgba(90, 120, 160, 0.18), var(--shadow);
+}
+
+canvas#holo {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+canvas#holo.dragging { cursor: grabbing; }
+
+canvas#axis {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 116px; height: 116px;
+  pointer-events: none;
+  opacity: .92;
+}
+
+.viewport-hint {
+  position: absolute;
+  left: 12px; bottom: 10px;
+  font-size: 9.5px; letter-spacing: .16em; font-weight: 600;
+  color: var(--text-faint);
+  pointer-events: none; user-select: none;
+  transition: opacity .5s;
+}
+
+.viewport-badge {
+  position: absolute;
+  right: 12px; bottom: 10px;
+  font-size: 9.5px; letter-spacing: .18em; font-weight: 700;
+  padding: 3px 9px; border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  background: rgba(0, 0, 0, 0.25);
+  pointer-events: none; user-select: none;
+}
+[data-theme="light"] .viewport-badge { background: rgba(255,255,255,0.55); }
+
+/* Cinematic */
+#app.cinematic .panel,
+#app.cinematic .telemetry,
+#app.cinematic .footer,
+#app.cinematic .viewport-hint { display: none; }
+#app.cinematic .layout { display: block; }
+#app.cinematic .stage { padding: 0; gap: 0; height: 100%; }
+#app.cinematic .viewport { border-radius: 0; border: none; height: 100%; }
+#app.cinematic .topbar { background: transparent; border-bottom-color: transparent; }
+#app.cinematic .brand-mark { box-shadow: 0 0 22px -2px var(--accent-glow); }
+
+/* ------------------------------------------------------------
+   TELEMETRY
+   ------------------------------------------------------------ */
+.telemetry {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.tele-row {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 7px 10px;
+  background: var(--panel-solid);
+  min-width: 0;
+}
+[data-theme="dark"] .tele-row { background: rgba(11, 16, 26, 0.86); }
+
+.tele-row .k {
+  font-size: 8.5px; letter-spacing: .16em; font-weight: 700;
+  color: var(--text-faint); text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tele-row .v {
+  font-size: 12.5px; font-weight: 600;
+  color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.tele-row .v.accent { color: var(--accent); }
+
+/* ------------------------------------------------------------
+   PANEL — this IS the scroll container. No inner wrapper.
+   ------------------------------------------------------------ */
+.panel {
+  flex: 0 0 356px;
+  width: 356px;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px;
+  border-left: 1px solid var(--border);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.panel::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 8px; }
+.panel::-webkit-scrollbar-track { background: transparent; }
+
+/* ------------------------------------------------------------
+   CARDS
+   ------------------------------------------------------------ */
+.card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+[data-theme="light"] .card { background: rgba(255, 255, 255, 0.55); }
+.card:last-child { margin-bottom: 0; }
+.card.hidden { display: none; }
+
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer; user-select: none;
+  font-size: 10px; letter-spacing: .18em; font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: color .2s, background .2s;
+}
+.card-head:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+[data-theme="light"] .card-head:hover { background: rgba(20,50,90,0.04); }
+.card-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+.card-head .chev { font-size: 9px; opacity: .6; transition: transform .28s ease; }
+.card.collapsed .card-head .chev { transform: rotate(-90deg); }
+
+.card-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .28s ease;
+}
+.card.collapsed .card-body { grid-template-rows: 0fr; }
+.card-body > .inner { overflow: hidden; min-height: 0; }
+.card-pad { padding: 2px 12px 13px; display: flex; flex-direction: column; gap: 11px; }
+
+/* ------------------------------------------------------------
+   CHIPS
+   ------------------------------------------------------------ */
+.btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.btn-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.chip {
+  font-family: var(--font-ui);
+  font-size: 10px; letter-spacing: .1em; font-weight: 700;
+  text-transform: uppercase;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all .18s ease;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+[data-theme="light"] .chip:hover { background: rgba(20,50,90,0.05); }
+.chip:active { transform: scale(.97); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 14px -6px var(--accent-glow);
+}
+
+/* ------------------------------------------------------------
+   SLIDERS
+   ------------------------------------------------------------ */
+.slider-row { display: flex; flex-direction: column; gap: 1px; }
+
+.slider-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 8px;
+  font-size: 9.5px; letter-spacing: .14em; font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.slider-head .val {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700; letter-spacing: .04em;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%; height: 24px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 3px; background: var(--track);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-0);
+  box-shadow: 0 0 10px -2px var(--accent-glow);
+  transition: transform .12s;
+}
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 3px; background: var(--track); }
+input[type="range"]::-moz-range-thumb {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg-0);
+}
+input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* ------------------------------------------------------------
+   SWITCHES
+   ------------------------------------------------------------ */
+.switch {
+  display: flex; align-items: center; gap: 9px;
+  cursor: pointer; user-select: none;
+  padding: 2px 0; min-height: 26px;
+  position: relative;
+}
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+
+.switch .track {
+  position: relative;
+  width: 34px; height: 18px;
+  border-radius: 999px;
+  background: var(--track);
+  border: 1px solid var(--border);
+  flex: 0 0 auto;
+  transition: background .22s, border-color .22s;
+}
+.switch .knob {
+  position: absolute;
+  top: 50%; left: 2px;
+  width: 12px; height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  transition: transform .22s cubic-bezier(.4,1.6,.5,1), background .22s;
+}
+.switch input:checked + .track {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.switch input:checked + .track .knob {
+  transform: translateX(16px);
+  background: var(--accent);
+  box-shadow: 0 0 9px var(--accent-glow);
+}
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch .switch-label {
+  font-size: 10px; letter-spacing: .12em; font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: color .2s;
+}
+.switch:hover .switch-label { color: var(--text); }
+
+/* ------------------------------------------------------------
+   SWATCHES
+   ------------------------------------------------------------ */
+.swatch-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+.swatch {
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer; padding: 0;
+  transition: transform .15s, border-color .15s;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.swatch:hover { transform: scale(1.1); }
+.swatch.active {
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text), 0 0 14px -2px currentColor;
+}
+.swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.color-custom {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 9.5px; letter-spacing: .14em; font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+input[type="color"] {
+  -webkit-appearance: none; appearance: none;
+  width: 34px; height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  padding: 0; cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }
+input[type="color"]::-moz-color-swatch { border: none; border-radius: 5px; }
+
+/* ------------------------------------------------------------
+   STABILITY
+   ------------------------------------------------------------ */
+.stability { display: flex; flex-direction: column; gap: 5px; }
+.stability-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 9.5px; letter-spacing: .14em; font-weight: 700;
+  text-transform: uppercase; color: var(--text-dim);
+}
+.stability-head .val { color: var(--accent); font-variant-numeric: tabular-nums; }
+.stability-track {
+  height: 6px; border-radius: 4px;
+  background: var(--track);
+  overflow: hidden;
+}
+.stability-fill {
+  height: 100%; width: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  box-shadow: 0 0 10px -1px var(--accent-glow);
+  transition: width .35s ease, background .35s ease;
+}
+.stability-fill.warn { background: #ffb020; box-shadow: 0 0 10px -1px rgba(255,176,32,.6); }
+.stability-fill.bad { background: #ff5c6e; box-shadow: 0 0 10px -1px rgba(255,92,110,.6); }
+
+/* ------------------------------------------------------------
+   SHORTCUTS
+   ------------------------------------------------------------ */
+.shortcut-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+  font-size: 10px; color: var(--text-dim);
+  align-items: center;
+}
+.shortcut-list kbd {
+  font-family: var(--font-ui);
+  font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  text-align: center; white-space: nowrap;
+}
+[data-theme="light"] .shortcut-list kbd { background: rgba(20,50,90,0.06); }
+
+/* ------------------------------------------------------------
+   FOOTER
+   ------------------------------------------------------------ */
+.footer {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 9px; letter-spacing: .16em; font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  white-space: nowrap; overflow: hidden;
+}
+.footer .spacer { flex: 1 1 auto; }
+.footer .sep { opacity: .5; }
+
+/* ------------------------------------------------------------
+   FALLBACK
+   ------------------------------------------------------------ */
+.fallback {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  padding: 24px; text-align: center;
+  font-size: 13px; color: var(--text-dim);
+  line-height: 1.7;
+}
+
+/* ============================================================
+   MOBILE — normal document flow, page scrolls normally.
+   ============================================================ */
+@media (max-width: 900px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+  }
+
+  #app {
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: block;
+    overflow: visible;
+  }
+
+  .topbar { position: sticky; top: 0; }
+
+  .layout {
+    display: block;
+    overflow: visible;
+    min-height: 0;
+  }
+
+  .stage {
+    display: block;
+    padding: 10px;
+    overflow: visible;
+    min-height: 0;
+  }
+
+  .viewport {
+    height: min(56vh, 460px);
+    min-height: 260px;
+    margin-bottom: 10px;
+  }
+
+  .telemetry { margin-bottom: 10px; }
+
+  .panel {
+    flex: none;
+    width: auto;
+    min-height: 0;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  .footer { position: static; }
+
+  canvas#axis { width: 88px; height: 88px; }
+  .btn-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+@media (max-width: 480px) {
+  .topbar { padding: 8px 10px; gap: 8px; }
+  .brand-line2 { font-size: 12px; letter-spacing: .06em; }
+  .brand-mark { width: 26px; height: 26px; font-size: 13px; }
+  .status-pill { padding: 4px 8px; font-size: 9px; }
+  .icon-btn { width: 32px; height: 32px; }
+  .btn-grid.three { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .footer { font-size: 8px; letter-spacing: .1em; padding: 6px 10px; }
+  .footer .hide-sm { display: none; }
+  .viewport {
+    height: min(50vh, 400px);
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 360px) {
+  .btn-grid { grid-template-columns: minmax(0,1fr); }
+  .btn-grid.three { grid-template-columns: minmax(0,1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .08s !important; }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div class="brand-text">
+        <div class="brand-line1">KAITC // 034</div>
+        <div class="brand-line2">THE HOLOGRAM</div>
+      </div>
+    </div>
+
+    <div class="topbar-status">
+      <span class="status-pill" id="statusPill">
+        <span class="dot"></span>
+        <span id="statusText">SYSTEM ONLINE</span>
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="cinematicBtn" title="Cinematic mode (Esc to exit)" aria-label="Toggle cinematic mode">◎</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen">⛶</button>
+      <button class="icon-btn" id="themeToggle" title="Toggle light / dark theme" aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <div class="viewport" id="viewport">
+        <canvas id="holo" aria-label="Holographic projection viewport"></canvas>
+        <canvas id="axis" aria-hidden="true"></canvas>
+        <div class="viewport-hint" id="viewportHint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+        <div class="viewport-badge" id="modeBadge">HYBRID</div>
+      </div>
+
+      <div class="telemetry">
+        <div class="tele-row"><span class="k">FPS</span><span class="v accent" id="tFps">—</span></div>
+        <div class="tele-row"><span class="k">Vertices</span><span class="v" id="tVerts">—</span></div>
+        <div class="tele-row"><span class="k">Edges</span><span class="v" id="tEdges">—</span></div>
+        <div class="tele-row"><span class="k">Particles</span><span class="v" id="tParticles">—</span></div>
+        <div class="tele-row"><span class="k">Rot X</span><span class="v" id="tRotX">—</span></div>
+        <div class="tele-row"><span class="k">Rot Y</span><span class="v" id="tRotY">—</span></div>
+        <div class="tele-row"><span class="k">Rot Z</span><span class="v" id="tRotZ">—</span></div>
+        <div class="tele-row"><span class="k">Zoom</span><span class="v" id="tZoom">—</span></div>
+        <div class="tele-row"><span class="k">Mode</span><span class="v accent" id="tMode">—</span></div>
+        <div class="tele-row"><span class="k">Stability</span><span class="v" id="tStability">—</span></div>
+        <div class="tele-row"><span class="k">Sim Time</span><span class="v" id="tTime">—</span></div>
+        <div class="tele-row"><span class="k">Object</span><span class="v" id="tObject">—</span></div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+
+      <section class="card" data-card>
+        <header class="card-head" role="button" tabindex="0"><span>Visual Presets</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+          <div class="btn-grid" id="presetRow">
+            <button class="chip" data-preset="STANDARD">Standard</button>
+            <button class="chip" data-preset="DEEP_SPACE">Deep Space</button>
+            <button class="chip" data-preset="MEDICAL">Medical</button>
+            <button class="chip" data-preset="INDUSTRIAL">Industrial</button>
+            <button class="chip" data-preset="GLITCH">Glitch</button>
+            <button class="chip" data-preset="MINIMAL">Minimal</button>
+          </div>
+        </div></div></div>
+      </section>
+
+      <section class="card" data-card>
+        <header class="card-head" role="button" tabindex="0"><span>Projection</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+
+          <div class="btn-grid three" id="modeRow">
+            <button class="chip" data-mode="WIREFRAME">Wire</button>
+            <button class="chip" data-mode="POINTS">Points</button>
+            <button class="chip" data-mode="SOLID">Solid</button>
+            <button class="chip" data-mode="HYBRID">Hybrid</button>
+            <button class="chip" data-mode="SCAN">Scan</button>
+          </div>
+
+          <div class="swatch-row" id="swatchRow">
+            <button class="swatch" data-color="#38e8ff" style="background:#38e8ff" title="Cyan" aria-label="Cyan"></button>
+            <button class="swatch" data-color="#4a7dff" style="background:#4a7dff" title="Blue" aria-label="Blue"></button>
+            <button class="swatch" data-color="#4dff9e" style="background:#4dff9e" title="Green" aria-label="Green"></button>
+            <button class="swatch" data-color="#a56bff" style="background:#a56bff" title="Purple" aria-label="Purple"></button>
+            <button class="swatch" data-color="#ff4fd8" style="background:#ff4fd8" title="Magenta" aria-label="Magenta"></button>
+            <button class="swatch" data-color="#e8f4ff" style="background:#e8f4ff" title="White" aria-label="White"></button>
+            <button class="swatch" data-color="#ffb020" style="background:#ffb020" title="Amber" aria-label="Amber"></button>
+          </div>
+
+          <label class="color-custom">
+            <input type="color" id="customColor" value="#38e8ff" aria-label="Custom hologram color">
+            <span>Custom Color</span>
+          </label>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Brightness</span><span class="val" id="brightnessVal">100%</span></div>
+            <input type="range" id="brightness" min="0" max="200" step="1" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Glow</span><span class="val" id="glowVal">45%</span></div>
+            <input type="range" id="glow" min="0" max="100" step="1" value="45">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Opacity</span><span class="val" id="opacityVal">90%</span></div>
+            <input type="range" id="opacity" min="10" max="100" step="1" value="90">
+          </div>
+
+        </div></div></div>
+      </section>
+
+      <section class="card" data-card>
+        <header class="card-head" role="button" tabindex="0"><span>Motion</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+
+          <label class="switch">
+            <input type="checkbox" id="autoRotate" checked>
+            <span class="track"><span class="knob"></span></span>
+            <span class="switch-label">Auto Rotate</span>
+          </label>
+
+          <div class="btn-grid">
+            <button class="chip" id="reverseBtn">Direction ⇄</button>
+            <button class="chip" id="pauseBtn">Pause ❚❚</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Rotation Speed</span><span class="val" id="rotSpeedVal">100%</span></div>
+            <input type="range" id="rotSpeed" min="0" max="200" step="1" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Orbit Speed</span><span class="val" id="orbitSpeedVal">100%</span></div>
+            <input type="range" id="orbitSpeed" min="0" max="200" step="1" value="100">
+          </div>
+
+        </div></div></div>
+      </section>
+
+      <section class="card" data-card>
+        <header class="card-head" role="button" tabindex="0"><span>Object</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+
+          <div class="btn-grid three" id="objectRow">
+            <button class="chip" data-object="CORE">Core</button>
+            <button class="chip" data-object="CUBE">Cube</button>
+            <button class="chip" data-object="SPHERE">Sphere</button>
+            <button class="chip" data-object="PYRAMID">Pyramid</button>
+            <button class="chip" data-object="TORUS">Torus</button>
+            <button class="chip" data-object="CRYSTAL">Crystal</button>
+            <button class="chip" data-object="SATELLITE">Satellite</button>
+            <button class="chip" data-object="EXPERIMENTAL">Experimental</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Complexity</span><span class="val" id="complexityVal">55%</span></div>
+            <input type="range" id="complexity" min="0" max="100" step="1" value="55">
+          </div>
+
+          <label class="switch"><input type="checkbox" id="showWire" checked><span class="track"><span class="knob"></span></span><span class="switch-label">Wireframe</span></label>
+          <label class="switch"><input type="checkbox" id="showPoints" checked><span class="track"><span class="knob"></span></span><span class="switch-label">Points</span></label>
+          <label class="switch"><input type="checkbox" id="showSurfaces" checked><span class="track"><span class="knob"></span></span><span class="switch-label">Surfaces</span></label>
+
+        </div></div></div>
+      </section>
+
+      <section class="card" data-card>
+        <header class="card-head" role="button" tabindex="0"><span>Holographic Effects</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+
+          <label class="switch"><input type="checkbox" id="fxScanlines" checked><span class="track"><span class="knob"></span></span><span class="switch-label">Scanlines</span></label>
+          <label class="switch"><input type="checkbox" id="fxFlicker" checked><span class="track"><span class="knob"></span></span><span class="switch-label">Flicker</span></label>
+          <label class="switch"><input type="checkbox" id="fxGhost"><span class="track"><span class="knob"></span></span><span class="switch-label">Ghosting</span></label>
+          <label class="switch"><input type="checkbox" id="fxParticles" checked><span class="track"><span class="knob"></span></span><span class="switch-label">Particles</span></label>
+          <label class="switch"><input type="checkbox" id="fxGrid" checked><span class="track"><span class="knob"></span></span><span class="switch-label">Projection Grid</span></label>
+          <label class="switch"><input type="checkbox" id="fxRings" checked><span class="track"><span class="knob"></span></span><span class="switch-label">Projection Rings</span></label>
+          <label class="switch"><input type="checkbox" id="fxBeam"><span class="track"><span class="knob"></span></span><span class="switch-label">Scan Beam</span></label>
+          <label class="switch"><input type="checkbox" id="fxDistortion"><span class="track"><span class="knob"></span></span><span class="switch-label">Distortion</span></label>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Distortion</span><span class="val" id="distortionVal">30%</span></div>
+            <input type="range" id="distortion" min="0" max="100" step="1" value="30">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Particle Density</span><span class="val" id="particleDensityVal">100%</span></div>
+            <input type="range" id="particleDensity" min="0" max="200" step="1" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Grid Density</span><span class="val" id="gridDensityVal">100%</span></div>
+            <input type="range" id="gridDensity" min="20" max="200" step="1" value="100">
+          </div>
+
+        </div></div></div>
+      </section>
+
+      <section class="card" data-card>
+        <header class="card-head" role="button" tabindex="0"><span>Camera</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+
+          <div class="btn-grid three">
+            <button class="chip" id="zoomOutBtn">− Zoom</button>
+            <button class="chip" id="zoomInBtn">+ Zoom</button>
+            <button class="chip" id="resetViewBtn">Reset View</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Zoom</span><span class="val" id="zoomVal">100%</span></div>
+            <input type="range" id="zoomSlider" min="40" max="340" step="1" value="100">
+          </div>
+
+        </div></div></div>
+      </section>
+
+      <section class="card" data-card>
+        <header class="card-head" role="button" tabindex="0"><span>System</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+
+          <div class="stability">
+            <div class="stability-head"><span>Hologram Stability</span><span class="val" id="stabVal">100%</span></div>
+            <div class="stability-track"><div class="stability-fill" id="stabFill"></div></div>
+          </div>
+
+          <label class="switch"><input type="checkbox" id="perfMode"><span class="track"><span class="knob"></span></span><span class="switch-label">Performance Mode</span></label>
+          <label class="switch"><input type="checkbox" id="experimentMode"><span class="track"><span class="knob"></span></span><span class="switch-label">Experiment Mode</span></label>
+
+          <div class="btn-grid">
+            <button class="chip" id="cinematicChip">Cinematic</button>
+            <button class="chip" id="resetAllBtn">Reset Experiment</button>
+          </div>
+
+        </div></div></div>
+      </section>
+
+      <section class="card hidden" data-card id="experimentCard">
+        <header class="card-head" role="button" tabindex="0"><span>Experiment Parameters</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Perspective Strength</span><span class="val" id="perspectiveVal">100%</span></div>
+            <input type="range" id="perspective" min="0" max="150" step="1" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Camera Distance</span><span class="val" id="camDistVal">4.6 m</span></div>
+            <input type="range" id="camDist" min="2.5" max="9" step="0.1" value="4.6">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Projection Scale</span><span class="val" id="projScaleVal">100%</span></div>
+            <input type="range" id="projScale" min="50" max="200" step="1" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Particle Turbulence</span><span class="val" id="turbulenceVal">50%</span></div>
+            <input type="range" id="turbulence" min="0" max="200" step="1" value="50">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Scan Frequency</span><span class="val" id="scanFreqVal">100%</span></div>
+            <input type="range" id="scanFreq" min="20" max="300" step="1" value="100">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head"><span>Ghost Persistence</span><span class="val" id="ghostPersistenceVal">18%</span></div>
+            <input type="range" id="ghostPersistence" min="5" max="45" step="1" value="18">
+          </div>
+
+        </div></div></div>
+      </section>
+
+      <section class="card" data-card>
+        <header class="card-head" role="button" tabindex="0"><span>Keyboard Shortcuts</span><span class="chev">▾</span></header>
+        <div class="card-body"><div class="inner"><div class="card-pad">
+          <div class="shortcut-list">
+            <kbd>Space</kbd><span>Pause / resume projection</span>
+            <kbd>R</kbd><span>Reset view</span>
+            <kbd>A</kbd><span>Toggle auto-rotation</span>
+            <kbd>G</kbd><span>Toggle grid</span>
+            <kbd>P</kbd><span>Toggle particles</span>
+            <kbd>S</kbd><span>Toggle scanlines</span>
+            <kbd>F</kbd><span>Fullscreen</span>
+            <kbd>+ / −</kbd><span>Zoom in / out</span>
+            <kbd>Esc</kbd><span>Exit cinematic mode</span>
+          </div>
+        </div></div></div>
+      </section>
+
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>KAITC // 034 — THE HOLOGRAM</span>
+    <span class="sep hide-sm">·</span>
+    <span class="hide-sm">EXPERIMENTAL VISUALIZATION SYSTEM</span>
+    <span class="spacer"></span>
+    <span id="footerStatus">READY</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     SECTION: CONFIGURATION
+     ============================================================ */
+
+  var CONFIG = {
+    unitFactor: 0.33,
+    maxDPR: 2,
+    perfDPR: 1,
+    particleMax: 620,
+    particlePerfMax: 190,
+    minZoom: 0.4,
+    maxZoom: 3.4,
+    storageKey: 'kaitc034.hologram.v4',
+    saveDebounce: 420
+  };
+
+  var THEMES = {
+    dark: {
+      canvasTop: '#080d16', canvasBot: '#020306',
+      vignetteInner: 'rgba(0,0,0,0)', vignetteOuter: 'rgba(0,0,0,0.62)',
+      hud: 'rgba(150,205,255,0.42)', hudStrong: 'rgba(205,238,255,0.92)',
+      hudFaint: 'rgba(120,170,220,0.20)', darken: 1, glowScale: 1,
+      additive: true, scanlineAlpha: 0.05
+    },
+    light: {
+      canvasTop: '#f2f6fb', canvasBot: '#c6d3e3',
+      vignetteInner: 'rgba(255,255,255,0)', vignetteOuter: 'rgba(120,145,175,0.38)',
+      hud: 'rgba(20,55,95,0.40)', hudStrong: 'rgba(8,32,60,0.88)',
+      hudFaint: 'rgba(20,55,95,0.18)', darken: 0.46, glowScale: 0.5,
+      additive: false, scanlineAlpha: 0.04
+    }
+  };
+
+  var DEFAULTS = {
+    running: true, autoRotate: true, reverse: false,
+    rotSpeed: 100, orbitSpeed: 100, zoom: 1,
+    mode: 'HYBRID', scanMode: false, color: '#38e8ff',
+    brightness: 100, glow: 45, opacity: 90,
+    object: 'CORE', complexity: 55,
+    showWire: true, showPoints: true, showSurfaces: true,
+    fxScanlines: true, fxFlicker: true, fxGhost: false,
+    fxParticles: true, fxGrid: true, fxRings: true,
+    fxBeam: false, fxDistortion: false,
+    particleDensity: 100, gridDensity: 100,
+    distortion: 30, turbulence: 50, scanFreq: 100, ghostPersistence: 18,
+    perspective: 100, camDist: 4.6, projScale: 100,
+    perfMode: false, experiment: false, cinematicHudHidden: false
+  };
+
+  /* ============================================================
+     SECTION: STATE
+     ============================================================ */
+
+  var state = {};
+  Object.keys(DEFAULTS).forEach(function (k) { state[k] = DEFAULTS[k]; });
+
+  var theme = 'dark';
+
+  var rt = {
+    rotX: -0.42, rotY: 0.66, rotZ: 0.0,
+    velX: 0, velY: 0, simTime: 0,
+    stability: 100, stabilityTarget: 100,
+    fps: 60, calibrating: 2.6,
+    geom: null, particles: [], particleActive: 0,
+    orbits: [], scanY: 0,
+    faceOrder: [], faceDepth: null, edgeBucket: null
+  };
+
+  /* ============================================================
+     SECTION: DOM REFERENCES
+     ============================================================ */
+
+  function $(id) { return document.getElementById(id); }
+
+  var dom = {
+    app: $('app'), viewport: $('viewport'),
+    canvas: $('holo'), axisCanvas: $('axis'),
+    modeBadge: $('modeBadge'), hint: $('viewportHint'),
+    statusPill: $('statusPill'), statusText: $('statusText'),
+    footerStatus: $('footerStatus'),
+    experimentCard: $('experimentCard'),
+    stabVal: $('stabVal'), stabFill: $('stabFill'),
+    themeToggle: $('themeToggle'), fullscreenBtn: $('fullscreenBtn'),
+    cinematicBtn: $('cinematicBtn'),
+    presetRow: $('presetRow'), modeRow: $('modeRow'), objectRow: $('objectRow'),
+    swatchRow: $('swatchRow'), customColor: $('customColor'),
+    reverseBtn: $('reverseBtn'), pauseBtn: $('pauseBtn'),
+    zoomInBtn: $('zoomInBtn'), zoomOutBtn: $('zoomOutBtn'),
+    resetViewBtn: $('resetViewBtn'), resetAllBtn: $('resetAllBtn'),
+    cinematicChip: $('cinematicChip'),
+    zoomSlider: $('zoomSlider'), zoomVal: $('zoomVal'),
+    tFps: $('tFps'), tVerts: $('tVerts'), tEdges: $('tEdges'),
+    tParticles: $('tParticles'), tRotX: $('tRotX'), tRotY: $('tRotY'),
+    tRotZ: $('tRotZ'), tZoom: $('tZoom'), tMode: $('tMode'),
+    tStability: $('tStability'), tTime: $('tTime'), tObject: $('tObject')
+  };
+
+  var ctx = dom.canvas.getContext('2d');
+  var axisCtx = dom.axisCanvas.getContext('2d');
+
+  if (!ctx || !axisCtx) {
+    var fb = document.createElement('div');
+    fb.className = 'fallback';
+    fb.textContent = 'Canvas 2D is not available in this browser. The holographic projection system cannot start.';
+    dom.viewport.appendChild(fb);
+    return;
+  }
+
+  /* ============================================================
+     SECTION: UTILITIES
+     ============================================================ */
+
+  var TAU = Math.PI * 2;
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '').trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6 || /[^0-9a-f]/i.test(h)) return { r: 56, g: 232, b: 255 };
+    var n = parseInt(h, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function formatTime(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    return (m < 10 ? '0' + m : '' + m) + ':' + (s % 60 < 10 ? '0' + (s % 60) : '' + (s % 60));
+  }
+
+  /* ============================================================
+     SECTION: CANVAS SIZE / GRADIENTS / PALETTE
+     ============================================================ */
+
+  var W = 800, H = 600, CX = 400, CY = 300;
+  var unitPx = 240;
+  var bgGrad = null, glowGrad = null, vignetteGrad = null;
+  var axisW = 116, axisH = 116;
+
+  var PAL = {
+    r: 56, g: 232, b: 255,
+    rgb: 'rgb(56,232,255)',
+    T: THEMES.dark
+  };
+
+  function updatePalette() {
+    var T = THEMES[theme];
+    var c = hexToRgb(state.color);
+    var k = T.darken;
+    PAL.r = Math.round(c.r * k);
+    PAL.g = Math.round(c.g * k);
+    PAL.b = Math.round(c.b * k);
+    PAL.rgb = 'rgb(' + PAL.r + ',' + PAL.g + ',' + PAL.b + ')';
+    PAL.T = T;
+    buildGradients();
+
+    var root = document.documentElement;
+    var ui = theme === 'light'
+      ? 'rgb(' + Math.round(c.r * 0.42) + ',' + Math.round(c.g * 0.42) + ',' + Math.round(c.b * 0.42) + ')'
+      : 'rgb(' + c.r + ',' + c.g + ',' + c.b + ')';
+    root.style.setProperty('--accent', ui);
+    root.style.setProperty('--accent-soft', 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.16)');
+    root.style.setProperty('--accent-glow', 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',0.38)');
+  }
+
+  function buildGradients() {
+    var T = THEMES[theme];
+    if (W <= 0 || H <= 0) return;
+
+    bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, T.canvasTop);
+    bgGrad.addColorStop(1, T.canvasBot);
+
+    var maxDim = Math.max(W, H);
+    glowGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, maxDim * 0.58);
+    var a1 = theme === 'light' ? 0.10 : 0.15;
+    var a2 = theme === 'light' ? 0.03 : 0.05;
+    glowGrad.addColorStop(0, 'rgba(' + PAL.r + ',' + PAL.g + ',' + PAL.b + ',' + a1 + ')');
+    glowGrad.addColorStop(0.55, 'rgba(' + PAL.r + ',' + PAL.g + ',' + PAL.b + ',' + a2 + ')');
+    glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+    vignetteGrad = ctx.createRadialGradient(CX, CY, Math.min(W, H) * 0.22, CX, CY, maxDim * 0.78);
+    vignetteGrad.addColorStop(0, T.vignetteInner);
+    vignetteGrad.addColorStop(1, T.vignetteOuter);
+  }
+
+  var resizeQueued = false;
+
+  function resizeCanvases() {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(function () {
+      resizeQueued = false;
+      doResize();
+    });
+  }
+
+  function doResize() {
+    var rect = dom.viewport.getBoundingClientRect();
+    W = Math.max(1, Math.round(rect.width));
+    H = Math.max(1, Math.round(rect.height));
+
+    var dpr = Math.min(window.devicePixelRatio || 1, state.perfMode ? CONFIG.perfDPR : CONFIG.maxDPR);
+
+    dom.canvas.width = Math.round(W * dpr);
+    dom.canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    CX = W * 0.5;
+    CY = H * 0.5;
+
+    var arect = dom.axisCanvas.getBoundingClientRect();
+    axisW = Math.max(40, Math.round(arect.width));
+    axisH = Math.max(40, Math.round(arect.height));
+    var adpr = Math.min(window.devicePixelRatio || 1, 2);
+    dom.axisCanvas.width = Math.round(axisW * adpr);
+    dom.axisCanvas.height = Math.round(axisH * adpr);
+    axisCtx.setTransform(adpr, 0, 0, adpr, 0, 0);
+
+    buildGradients();
+  }
+
+  /* ============================================================
+     SECTION: GEOMETRY GENERATORS
+     ============================================================ */
+
+  function finalize(v, e, f) {
+    var n = v.length;
+    var verts = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      verts[i * 3] = v[i][0];
+      verts[i * 3 + 1] = v[i][1];
+      verts[i * 3 + 2] = v[i][2];
+    }
+    var edges = new Int32Array(e.length * 2);
+    for (var j = 0; j < e.length; j++) {
+      edges[j * 2] = e[j][0];
+      edges[j * 2 + 1] = e[j][1];
+    }
+    return { verts: verts, count: n, edges: edges, edgeCount: e.length, faces: f || [] };
+  }
+
+  function mergeGeos() {
+    var v = [], e = [], f = [];
+    for (var gi = 0; gi < arguments.length; gi++) {
+      var g = arguments[gi];
+      var off = v.length;
+      for (var i = 0; i < g.v.length; i++) v.push(g.v[i]);
+      for (var j = 0; j < g.e.length; j++) e.push([g.e[j][0] + off, g.e[j][1] + off]);
+      if (g.f) {
+        for (var k = 0; k < g.f.length; k++) {
+          var face = g.f[k];
+          var nf = new Array(face.length);
+          for (var m = 0; m < face.length; m++) nf[m] = face[m] + off;
+          f.push(nf);
+        }
+      }
+    }
+    return { v: v, e: e, f: f };
+  }
+
+  function geoCube(s) {
+    var v = [], e = [], f = [];
+    var p = [-s, s];
+    for (var i = 0; i < 2; i++)
+      for (var j = 0; j < 2; j++)
+        for (var k = 0; k < 2; k++) v.push([p[i], p[j], p[k]]);
+
+    function idx(i, j, k) { return i * 4 + j * 2 + k; }
+
+    for (var i2 = 0; i2 < 2; i2++)
+      for (var j2 = 0; j2 < 2; j2++)
+        for (var k2 = 0; k2 < 2; k2++) {
+          if (i2 === 0) e.push([idx(0, j2, k2), idx(1, j2, k2)]);
+          if (j2 === 0) e.push([idx(i2, 0, k2), idx(i2, 1, k2)]);
+          if (k2 === 0) e.push([idx(i2, j2, 0), idx(i2, j2, 1)]);
+        }
+
+    f.push([idx(1, 0, 0), idx(1, 0, 1), idx(1, 1, 1), idx(1, 1, 0)]);
+    f.push([idx(0, 0, 0), idx(0, 1, 0), idx(0, 1, 1), idx(0, 0, 1)]);
+    f.push([idx(0, 1, 0), idx(1, 1, 0), idx(1, 1, 1), idx(0, 1, 1)]);
+    f.push([idx(0, 0, 0), idx(0, 0, 1), idx(1, 0, 1), idx(1, 0, 0)]);
+    f.push([idx(0, 0, 1), idx(0, 1, 1), idx(1, 1, 1), idx(1, 0, 1)]);
+    f.push([idx(0, 0, 0), idx(1, 0, 0), idx(1, 1, 0), idx(0, 1, 0)]);
+
+    return { v: v, e: e, f: f };
+  }
+
+  function geoOctahedron(s) {
+    var v = [[s, 0, 0], [-s, 0, 0], [0, s, 0], [0, -s, 0], [0, 0, s], [0, 0, -s]];
+    var e = [], f = [];
+    var opp = { '0-1': 1, '1-0': 1, '2-3': 1, '3-2': 1, '4-5': 1, '5-4': 1 };
+    for (var i = 0; i < 6; i++)
+      for (var j = i + 1; j < 6; j++) {
+        if (opp[i + '-' + j]) continue;
+        e.push([i, j]);
+      }
+    f.push([0, 2, 4]); f.push([2, 1, 4]); f.push([1, 3, 4]); f.push([3, 0, 4]);
+    f.push([2, 0, 5]); f.push([1, 2, 5]); f.push([3, 1, 5]); f.push([0, 3, 5]);
+    return { v: v, e: e, f: f };
+  }
+
+  function geoSphere(radius, seg, rings) {
+    var v = [], e = [], f = [];
+    seg = Math.max(4, seg | 0);
+    rings = Math.max(3, rings | 0);
+
+    for (var i = 0; i <= rings; i++) {
+      var phi = -Math.PI / 2 + Math.PI * i / rings;
+      var y = Math.sin(phi) * radius;
+      var r = Math.cos(phi) * radius;
+      for (var j = 0; j < seg; j++) {
+        var th = TAU * j / seg;
+        v.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+      }
+    }
+
+    function id(i, j) {
+      var jj = ((j % seg) + seg) % seg;
+      return i * seg + jj;
+    }
+
+    for (var i2 = 0; i2 <= rings; i2++)
+      for (var j2 = 0; j2 < seg; j2++) {
+        if (i2 < rings) e.push([id(i2, j2), id(i2 + 1, j2)]);
+        if (i2 > 0 && i2 < rings) e.push([id(i2, j2), id(i2, j2 + 1)]);
+      }
+
+    for (var i3 = 0; i3 < rings; i3++)
+      for (var j3 = 0; j3 < seg; j3++)
+        f.push([id(i3, j3), id(i3, j3 + 1), id(i3 + 1, j3 + 1), id(i3 + 1, j3)]);
+
+    return { v: v, e: e, f: f };
+  }
+
+  function geoPyramid() {
+    var b = 0.82, top = 1.15;
+    var v = [
+      [-b, -b, -b], [b, -b, -b], [b, -b, b], [-b, -b, b],
+      [0, top, 0]
+    ];
+    var e = [[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]];
+    var f = [[0,3,2,1],[0,1,4],[1,2,4],[2,3,4],[3,0,4]];
+    return { v: v, e: e, f: f };
+  }
+
+  function geoTorus(R, r, segU, segV) {
+    var v = [], e = [], f = [];
+    segU = Math.max(6, segU | 0);
+    segV = Math.max(4, segV | 0);
+
+    for (var i = 0; i < segU; i++) {
+      var u = TAU * i / segU;
+      var cu = Math.cos(u), su = Math.sin(u);
+      for (var j = 0; j < segV; j++) {
+        var vv = TAU * j / segV;
+        var cv = Math.cos(vv), sv = Math.sin(vv);
+        v.push([(R + r * cv) * cu, r * sv, (R + r * cv) * su]);
+      }
+    }
+
+    function id(i, j) {
+      var ii = ((i % segU) + segU) % segU;
+      var jj = ((j % segV) + segV) % segV;
+      return ii * segV + jj;
+    }
+
+    for (var i2 = 0; i2 < segU; i2++)
+      for (var j2 = 0; j2 < segV; j2++) {
+        e.push([id(i2, j2), id(i2 + 1, j2)]);
+        e.push([id(i2, j2), id(i2, j2 + 1)]);
+        f.push([id(i2, j2), id(i2 + 1, j2), id(i2 + 1, j2 + 1), id(i2, j2 + 1)]);
+      }
+
+    return { v: v, e: e, f: f };
+  }
+
+  function geoCrystal() {
+    var v = [], e = [], f = [];
+    var seg = 6;
+    var rA = 0.78, yA = -0.5;
+    var rB = 0.78, yB = 0.5;
+    var rInner = 0.34, yInner = 0;
+
+    for (var j = 0; j < seg; j++) {
+      var th = TAU * j / seg;
+      v.push([Math.cos(th) * rA, yA, Math.sin(th) * rA]);
+    }
+    for (var j2 = 0; j2 < seg; j2++) {
+      var th2 = TAU * j2 / seg + Math.PI / seg;
+      v.push([Math.cos(th2) * rB, yB, Math.sin(th2) * rB]);
+    }
+    for (var j3 = 0; j3 < seg; j3++) {
+      var th3 = TAU * j3 / seg;
+      v.push([Math.cos(th3) * rInner, yInner, Math.sin(th3) * rInner]);
+    }
+    v.push([0, 1.4, 0]);
+    v.push([0, -1.4, 0]);
+
+    function A(j) { return ((j % seg) + seg) % seg; }
+    function B(j) { return seg + ((j % seg) + seg) % seg; }
+    function C(j) { return seg * 2 + ((j % seg) + seg) % seg; }
+    var TOP = seg * 3;
+    var BOT = seg * 3 + 1;
+
+    for (var j4 = 0; j4 < seg; j4++) {
+      e.push([A(j4), A(j4 + 1)]);
+      e.push([B(j4), B(j4 + 1)]);
+      e.push([C(j4), C(j4 + 1)]);
+      e.push([A(j4), B(j4)]);
+      e.push([A(j4), B(j4 + 1)]);
+      e.push([A(j4), TOP]); e.push([A(j4), BOT]);
+      e.push([B(j4), TOP]); e.push([B(j4), BOT]);
+      e.push([C(j4), A(j4)]);
+      e.push([C(j4), B(j4)]);
+      f.push([A(j4), A(j4 + 1), B(j4 + 1), B(j4)]);
+      f.push([A(j4), TOP, B(j4)]);
+      f.push([A(j4 + 1), BOT, A(j4)]);
+    }
+
+    return { v: v, e: e, f: f };
+  }
+
+  function geoSatellite() {
+    var body = geoSphere(0.44, 8, 6);
+    var v = [], e = [], f = [];
+
+    function panel(side) {
+      var base = v.length;
+      var x = 0.92 * side;
+      var py = 0.32, pz = 0.44;
+      v.push([x, py, pz], [x, py, -pz], [x, -py, -pz], [x, -py, pz]);
+      e.push([base, base + 1], [base + 1, base + 2], [base + 2, base + 3], [base + 3, base]);
+      e.push([base, base + 2], [base + 1, base + 3]);
+      f.push([base, base + 1, base + 2, base + 3]);
+    }
+    panel(1);
+    panel(-1);
+
+    var a0 = v.length;
+    v.push([0, 0.44, 0], [0, 1.1, 0], [0.22, 1.32, 0], [-0.22, 1.32, 0], [0, 1.32, 0.22], [0, 1.32, -0.22]);
+    e.push([a0, a0 + 1]);
+    for (var i = 2; i < 6; i++) e.push([a0 + 1, a0 + i]);
+
+    return mergeGeos(
+      { v: body.v, e: body.e, f: body.f },
+      { v: v, e: e, f: f }
+    );
+  }
+
+  function geoExperimental(n) {
+    n = Math.max(18, n | 0);
+    var v = [];
+    var ga = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < n; i++) {
+      var y = 1 - (i / Math.max(1, n - 1)) * 2;
+      var r = Math.sqrt(Math.max(0, 1 - y * y));
+      var th = ga * i;
+      var s = 1.12;
+      v.push([Math.cos(th) * r * s, y * s, Math.sin(th) * r * s]);
+    }
+
+    var e = [];
+    var seen = {};
+    for (var i2 = 0; i2 < n; i2++) {
+      var dists = [];
+      for (var j = 0; j < n; j++) {
+        if (j === i2) continue;
+        var dx = v[i2][0] - v[j][0], dy = v[i2][1] - v[j][1], dz = v[i2][2] - v[j][2];
+        dists.push([dx * dx + dy * dy + dz * dz, j]);
+      }
+      dists.sort(function (a, b) { return a[0] - b[0]; });
+      var links = Math.min(3, dists.length);
+      for (var k = 0; k < links; k++) {
+        var jj = dists[k][1];
+        var key = i2 < jj ? i2 + '_' + jj : jj + '_' + i2;
+        if (seen[key]) continue;
+        seen[key] = 1;
+        e.push([i2, jj]);
+      }
+    }
+
+    return { v: v, e: e, f: [] };
+  }
+
+  function buildGeometry() {
+    var c = state.complexity / 100;
+    var perf = state.perfMode ? 0.62 : 1;
+    var g;
+
+    switch (state.object) {
+      case 'CUBE': g = geoCube(1.0); break;
+      case 'SPHERE': {
+        var seg = Math.max(8, Math.round((12 + c * 22) * perf));
+        g = geoSphere(1.14, seg, Math.max(5, Math.round(seg * 0.5)));
+        break;
+      }
+      case 'PYRAMID': g = geoPyramid(); break;
+      case 'TORUS': {
+        var su = Math.max(10, Math.round((16 + c * 20) * perf));
+        var sv = Math.max(6, Math.round(su * 0.42));
+        g = geoTorus(0.86, 0.34, su, sv);
+        break;
+      }
+      case 'CRYSTAL': g = geoCrystal(); break;
+      case 'SATELLITE': g = geoSatellite(); break;
+      case 'EXPERIMENTAL': {
+        var n = Math.max(26, Math.round((40 + c * 60) * perf));
+        g = geoExperimental(n);
+        break;
+      }
+      default: {
+        var seg2 = Math.max(8, Math.round((10 + c * 16) * perf));
+        g = mergeGeos(
+          geoCube(0.44),
+          geoOctahedron(0.72),
+          geoSphere(1.08, seg2, Math.max(5, Math.round(seg2 * 0.45)))
+        );
+        break;
+      }
+    }
+
+    rt.geom = finalize(g.v, g.e, g.f);
+    allocateBuffers(rt.geom.count, rt.geom.edgeCount, rt.geom.faces.length);
+  }
+
+  /* ============================================================
+     SECTION: 3D BUFFERS
+     ============================================================ */
+
+  var rx3, ry3, rz3, vzc, psx, psy, pscale, palpha;
+
+  function allocateBuffers(n, en, fn) {
+    rx3 = new Float32Array(n);
+    ry3 = new Float32Array(n);
+    rz3 = new Float32Array(n);
+    vzc = new Float32Array(n);
+    psx = new Float32Array(n);
+    psy = new Float32Array(n);
+    pscale = new Float32Array(n);
+    palpha = new Float32Array(n);
+    rt.edgeBucket = new Uint8Array(en);
+    rt.faceDepth = new Float32Array(Math.max(1, fn));
+    rt.faceOrder = new Array(fn);
+    for (var i = 0; i < fn; i++) rt.faceOrder[i] = i;
+  }
+
+  /* ============================================================
+     SECTION: PARTICLE SYSTEM
+     ============================================================ */
+
+  function spawnParticle(p, anywhere) {
+    var r = anywhere ? (0.6 + Math.random() * 2.3) : (1.1 + Math.random() * 1.6);
+    var th = Math.random() * TAU;
+    var ph = Math.acos(2 * Math.random() - 1);
+    var sp = Math.sin(ph);
+    p.x = r * sp * Math.cos(th);
+    p.y = r * Math.cos(ph) * 0.8;
+    p.z = r * sp * Math.sin(th);
+    p.vx = (Math.random() - 0.5) * 0.16;
+    p.vy = 0.04 + Math.random() * 0.14;
+    p.vz = (Math.random() - 0.5) * 0.16;
+    p.maxLife = 3 + Math.random() * 6;
+    p.life = anywhere ? Math.random() * p.maxLife : 0;
+    p.size = 0.55 + Math.random() * 1.5;
+    p.phase = Math.random() * TAU;
+  }
+
+  function initParticles() {
+    var max = state.perfMode ? CONFIG.particlePerfMax : CONFIG.particleMax;
+    rt.particles.length = 0;
+    for (var i = 0; i < max; i++) {
+      var p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, size: 1, phase: 0 };
+      spawnParticle(p, true);
+      rt.particles.push(p);
+    }
+    updateParticleCount();
+  }
+
+  function updateParticleCount() {
+    var max = state.perfMode ? CONFIG.particlePerfMax : CONFIG.particleMax;
+    var v = Math.round(max * clamp(state.particleDensity / 100, 0, 2) * 0.5);
+    rt.particleActive = clamp(v, 0, max);
+  }
+
+  function updateParticles(dt) {
+    var n = rt.particleActive;
+    if (n <= 0) return;
+    var turb = (state.turbulence / 100) * (state.perfMode ? 0.5 : 1);
+    var t = rt.simTime;
+
+    for (var i = 0; i < n; i++) {
+      var p = rt.particles[i];
+      p.life += dt;
+      if (p.life > p.maxLife) { spawnParticle(p, false); continue; }
+
+      var ax = Math.sin(t * 1.3 + p.phase) * 0.06 * turb;
+      var ay = Math.cos(t * 1.1 + p.phase * 1.7) * 0.05 * turb;
+      var az = Math.sin(t * 0.9 + p.phase * 2.3) * 0.06 * turb;
+
+      p.vx += ax * dt; p.vy += ay * dt; p.vz += az * dt;
+      p.vx *= (1 - 0.35 * dt);
+      p.vy *= (1 - 0.35 * dt);
+      p.vz *= (1 - 0.35 * dt);
+
+      p.x += p.vx * dt * 1.4;
+      p.y += p.vy * dt * 1.4;
+      p.z += p.vz * dt * 1.4;
+
+      var sw = 0.12 * dt;
+      var nx = p.x * Math.cos(sw) - p.z * Math.sin(sw);
+      var nz = p.x * Math.sin(sw) + p.z * Math.cos(sw);
+      p.x = nx; p.z = nz;
+
+      var d = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+      if (d > 3.4) spawnParticle(p, false);
+    }
+  }
+
+  /* ============================================================
+     SECTION: ORBITING OBJECTS
+     ============================================================ */
+
+  function initOrbiters() {
+    rt.orbits = [
+      { r: 2.05, a: 0.0, inc: 0.22, speed: 0.55, size: 0.11, type: 'cube' },
+      { r: 1.72, a: 2.1, inc: -0.55, speed: -0.78, size: 0.085, type: 'dot' },
+      { r: 2.35, a: 4.0, inc: 0.75, speed: 0.42, size: 0.10, type: 'tri' },
+      { r: 1.55, a: 1.2, inc: -1.15, speed: 1.05, size: 0.075, type: 'ring' },
+      { r: 2.6, a: 5.2, inc: 0.35, speed: -0.33, size: 0.095, type: 'dot' },
+      { r: 1.9, a: 3.4, inc: 1.35, speed: 0.66, size: 0.08, type: 'cube' },
+      { r: 2.2, a: 0.8, inc: -0.9, speed: -0.5, size: 0.07, type: 'ring' }
+    ];
+  }
+
+  /* ============================================================
+     SECTION: ROTATION STATE
+     ============================================================ */
+
+  var RS = { cx: 1, sx: 0, cy: 1, sy: 0, cz: 1, sz: 0 };
+
+  function updateRotationState() {
+    RS.cx = Math.cos(rt.rotX); RS.sx = Math.sin(rt.rotX);
+    RS.cy = Math.cos(rt.rotY); RS.sy = Math.sin(rt.rotY);
+    RS.cz = Math.cos(rt.rotZ); RS.sz = Math.sin(rt.rotZ);
+  }
+
+  function rotateObj(x, y, z, out) {
+    var x1 = x * RS.cz - y * RS.sz;
+    var y1 = x * RS.sz + y * RS.cz;
+    var z1 = z;
+    var y2 = y1 * RS.cx - z1 * RS.sx;
+    var z2 = y1 * RS.sx + z1 * RS.cx;
+    var x3 = x1 * RS.cy + z2 * RS.sy;
+    var z3 = -x1 * RS.sy + z2 * RS.cy;
+    out[0] = x3; out[1] = y2; out[2] = z3;
+    return out;
+  }
+
+  function projectWorld(x, y, z) {
+    var zc = z + state.camDist;
+    if (zc < 0.42) return null;
+    var persp = state.camDist / zc;
+    var f = 1 + (persp - 1) * (state.perspective / 100);
+    var s = f * unitPx;
+    return [CX + x * s, CY - y * s, s, zc];
+  }
+
+  /* ============================================================
+     SECTION: TRANSFORM
+     ============================================================ */
+
+  function transformGeometry() {
+    var g = rt.geom;
+    if (!g || g.count === 0) return;
+
+    var n = g.count;
+    var verts = g.verts;
+    var cam = state.camDist;
+    var perspAmt = state.perspective / 100;
+    var distAmt = state.fxDistortion ? state.distortion / 100 : 0;
+    var distScale = distAmt * (state.perfMode ? 4.5 : 9.5);
+    var t = rt.simTime;
+
+    var cx = RS.cx, sx_ = RS.sx, cy = RS.cy, sy_ = RS.sy, cz = RS.cz, sz_ = RS.sz;
+
+    for (var i = 0, j = 0; i < n; i++, j += 3) {
+      var x0 = verts[j], y0 = verts[j + 1], z0 = verts[j + 2];
+
+      var x1 = x0 * cz - y0 * sz_;
+      var y1 = x0 * sz_ + y0 * cz;
+      var z1 = z0;
+
+      var y2 = y1 * cx - z1 * sx_;
+      var z2 = y1 * sx_ + z1 * cx;
+
+      var x3 = x1 * cy + z2 * sy_;
+      var z3 = -x1 * sy_ + z2 * cy;
+
+      rx3[i] = x3; ry3[i] = y2; rz3[i] = z3;
+
+      var zc = z3 + cam;
+      vzc[i] = zc;
+
+      var persp = cam / (zc > 0.4 ? zc : 0.4);
+      var f = 1 + (persp - 1) * perspAmt;
+      var s = f * unitPx;
+      pscale[i] = s;
+
+      var px = CX + x3 * s;
+      var py = CY - y2 * s;
+
+      if (distScale > 0.01) {
+        var wob = 1 + zc * 0.08;
+        px += Math.sin(t * 2.1 + y2 * 6.5 + i * 0.37) * distScale * wob;
+        py += Math.cos(t * 1.7 + x3 * 6.5 + i * 0.53) * distScale * wob;
+      }
+
+      psx[i] = px;
+      psy[i] = py;
+
+      var tt = (zc - (cam - 1.5)) / 3.0;
+      palpha[i] = 1 - clamp(tt, 0, 1) * 0.72;
+    }
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — BACKGROUND
+     ============================================================ */
+
+  function drawBackground() {
+    var ghostAlpha = state.fxGhost ? clamp(state.ghostPersistence / 100, 0.03, 0.45) : 1;
+    ctx.globalAlpha = ghostAlpha;
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = glowGrad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = vignetteGrad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — FLOOR GRID
+     ============================================================ */
+
+  function drawFloor(flick) {
+    var T = PAL.T;
+    var y = -1.78;
+    var N = Math.max(3, Math.round(6 * (state.gridDensity / 100)) + 2);
+    var E = 4.4;
+    var step = E / N;
+    var scroll = (rt.simTime * 0.3) % step;
+    var baseA = (state.brightness / 100) * 0.55 * flick * (state.perfMode ? 0.85 : 1);
+
+    ctx.strokeStyle = PAL.rgb;
+    ctx.lineWidth = 1;
+
+    if (T.additive) ctx.globalCompositeOperation = 'lighter';
+
+    var i, z, p1, p2, fade, x;
+
+    for (i = -N; i <= N; i++) {
+      z = i * step + scroll;
+      if (Math.abs(z) > E) continue;
+      p1 = projectWorld(-E, y, z);
+      p2 = projectWorld(E, y, z);
+      if (!p1 || !p2) continue;
+      fade = 1 - Math.abs(z) / E;
+      ctx.globalAlpha = baseA * fade * fade * 0.8;
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+    }
+
+    for (i = -N; i <= N; i++) {
+      x = i * step;
+      if (Math.abs(x) > E) continue;
+      p1 = projectWorld(x, y, -E);
+      p2 = projectWorld(x, y, E);
+      if (!p1 || !p2) continue;
+      fade = 1 - Math.abs(x) / E;
+      ctx.globalAlpha = baseA * fade * fade * 0.8;
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+    }
+
+    var R = 1.75;
+    var SEGS = 48;
+    ctx.globalAlpha = baseA * 0.7;
+    ctx.beginPath();
+    var started = false;
+    for (i = 0; i <= SEGS; i++) {
+      var a = (i / SEGS) * TAU;
+      var p = projectWorld(Math.cos(a) * R, y, Math.sin(a) * R);
+      if (!p) { started = false; continue; }
+      if (!started) { ctx.moveTo(p[0], p[1]); started = true; }
+      else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — PROJECTION RINGS
+     ============================================================ */
+
+  function drawRings(flick) {
+    var T = PAL.T;
+    var rings = [
+      { r: 1.62, tx: 0.0, tz: 0.0, spin: 0.10 },
+      { r: 1.82, tx: 1.05, tz: 0.0, spin: -0.07 },
+      { r: 1.38, tx: -0.72, tz: 0.55, spin: 0.14 }
+    ];
+
+    var baseA = (state.brightness / 100) * clamp(state.opacity / 100 + 0.25, 0, 1) * flick * 0.75;
+    var SEGS = 56;
+    var out = [0, 0, 0];
+
+    if (T.additive) ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = PAL.rgb;
+    ctx.lineWidth = 1.1;
+
+    for (var ri = 0; ri < rings.length; ri++) {
+      var ring = rings[ri];
+      var spin = rt.simTime * ring.spin;
+      var ctx0 = Math.cos(ring.tx), stx = Math.sin(ring.tx);
+      var ctz = Math.cos(ring.tz), stz = Math.sin(ring.tz);
+
+      ctx.beginPath();
+      var started = false;
+      var sumAlpha = 0, cnt = 0;
+
+      for (var i = 0; i <= SEGS; i++) {
+        var a = (i / SEGS) * TAU + spin;
+        var x = Math.cos(a) * ring.r;
+        var yv = 0;
+        var z = Math.sin(a) * ring.r;
+
+        var x1 = x * ctz - yv * stz;
+        var y1 = x * stz + yv * ctz;
+        var y2 = y1 * ctx0 - z * stx;
+        var z2 = y1 * stx + z * ctx0;
+
+        rotateObj(x1, y2, z2, out);
+        var zc = out[2] + state.camDist;
+        if (zc < 0.42) { started = false; continue; }
+        var persp = state.camDist / zc;
+        var f = 1 + (persp - 1) * (state.perspective / 100);
+        var s = f * unitPx;
+        var px = CX + out[0] * s;
+        var py = CY - out[1] * s;
+
+        sumAlpha += 1 - clamp((zc - (state.camDist - 1.5)) / 3.0, 0, 1) * 0.7;
+        cnt++;
+
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+
+      var avg = cnt ? sumAlpha / cnt : 0.5;
+      ctx.globalAlpha = baseA * avg * 0.6;
+      ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — PARTICLES
+     ============================================================ */
+
+  function drawParticles(flick) {
+    var n = rt.particleActive;
+    if (n <= 0) return;
+
+    var T = PAL.T;
+    var bright = state.brightness / 100;
+    var out = [0, 0, 0];
+
+    if (T.additive) ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = PAL.rgb;
+
+    for (var i = 0; i < n; i++) {
+      var p = rt.particles[i];
+      rotateObj(p.x, p.y, p.z, out);
+      var zc = out[2] + state.camDist;
+      if (zc < 0.5) continue;
+
+      var persp = state.camDist / zc;
+      var f = 1 + (persp - 1) * (state.perspective / 100);
+      var s = f * unitPx;
+      var px = CX + out[0] * s;
+      var py = CY - out[1] * s;
+
+      if (px < -20 || px > W + 20 || py < -20 || py > H + 20) continue;
+
+      var lifeT = p.life / p.maxLife;
+      var fade = Math.sin(Math.PI * clamp(lifeT, 0, 1));
+      var depthA = 1 - clamp((zc - (state.camDist - 1.5)) / 3.5, 0, 1) * 0.7;
+      var alpha = fade * depthA * bright * 0.9;
+      if (alpha < 0.02) continue;
+
+      var size = clamp(p.size * f * 1.5, 0.6, 3.4);
+
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(px - size * 0.5, py - size * 0.5, size, size);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — SCAN BEAM
+     ============================================================ */
+
+  function drawBeam(flick) {
+    var T = PAL.T;
+    var y = rt.scanY;
+    var E = 1.95;
+    var N = 6;
+    var a = 0.20 * (state.brightness / 100) * flick;
+
+    if (T.additive) ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = PAL.rgb;
+    ctx.lineWidth = 1;
+
+    ctx.globalAlpha = a * 0.55;
+    ctx.beginPath();
+    for (var i = -N; i <= N; i++) {
+      var t = (i / N) * E;
+      var p1 = projectWorld(-E, y, t);
+      var p2 = projectWorld(E, y, t);
+      if (p1 && p2) { ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); }
+      var p3 = projectWorld(t, y, -E);
+      var p4 = projectWorld(t, y, E);
+      if (p3 && p4) { ctx.moveTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]); }
+    }
+    ctx.stroke();
+
+    ctx.globalAlpha = a;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    var started = false;
+    for (var k = 0; k <= 40; k++) {
+      var ang = (k / 40) * TAU;
+      var p = projectWorld(Math.cos(ang) * E, y, Math.sin(ang) * E);
+      if (!p) { started = false; continue; }
+      if (!started) { ctx.moveTo(p[0], p[1]); started = true; }
+      else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — OBJECT
+     ============================================================ */
+
+  var LIGHT_DIR = (function () {
+    var v = [-0.42, 0.76, -0.5];
+    var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    return [v[0] / l, v[1] / l, v[2] / l];
+  })();
+
+  function drawSurfaces(flick, baseA) {
+    var g = rt.geom;
+    var faces = g.faces;
+    var fn = faces.length;
+    if (fn === 0) return;
+
+    var depths = rt.faceDepth;
+    var order = rt.faceOrder;
+
+    for (var i = 0; i < fn; i++) {
+      var face = faces[i];
+      var z = 0;
+      for (var k = 0; k < face.length; k++) z += vzc[face[k]];
+      depths[i] = z / face.length;
+    }
+
+    order.sort(function (a, b) { return depths[b] - depths[a]; });
+
+    var T = PAL.T;
+    if (T.additive) ctx.globalCompositeOperation = 'lighter';
+
+    var r = PAL.r, gg = PAL.g, b = PAL.b;
+
+    for (var oi = 0; oi < fn; oi++) {
+      var fi = order[oi];
+      var f = faces[fi];
+
+      var i0 = f[0], i1 = f[1], i2 = f[2];
+
+      var e1x = rx3[i1] - rx3[i0], e1y = ry3[i1] - ry3[i0], e1z = rz3[i1] - rz3[i0];
+      var e2x = rx3[i2] - rx3[i0], e2y = ry3[i2] - ry3[i0], e2z = rz3[i2] - rz3[i0];
+
+      var nx = e1y * e2z - e1z * e2y;
+      var ny = e1z * e2x - e1x * e2z;
+      var nz = e1x * e2y - e1y * e2x;
+      var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+
+      var dot = Math.abs(nx * LIGHT_DIR[0] + ny * LIGHT_DIR[1] + nz * LIGHT_DIR[2]);
+      var shade = 0.14 + 0.86 * dot;
+
+      var zc = depths[fi];
+      var depthA = 1 - clamp((zc - (state.camDist - 1.5)) / 3.0, 0, 1) * 0.7;
+
+      var alpha = baseA * depthA * shade * 0.34;
+      if (alpha < 0.008) continue;
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgb(' + r + ',' + gg + ',' + b + ')';
+
+      ctx.beginPath();
+      var p0 = f[0];
+      ctx.moveTo(psx[p0], psy[p0]);
+      for (var kk = 1; kk < f.length; kk++) {
+        var pk = f[kk];
+        ctx.lineTo(psx[pk], psy[pk]);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawEdges(flick, baseA, glowAmt) {
+    var g = rt.geom;
+    var en = g.edgeCount;
+    if (en === 0) return;
+
+    var edges = g.edges;
+    var buckets = rt.edgeBucket;
+
+    for (var i = 0; i < en; i++) {
+      var a = edges[i * 2];
+      var b = edges[i * 2 + 1];
+      var d = (palpha[a] + palpha[b]) * 0.5;
+      var bi;
+      if (d < 0.45) bi = 0;
+      else if (d < 0.62) bi = 1;
+      else if (d < 0.82) bi = 2;
+      else bi = 3;
+      buckets[i] = bi;
+    }
+
+    var bucketAlpha = [0.16, 0.34, 0.62, 1.0];
+
+    ctx.strokeStyle = PAL.rgb;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    ctx.lineWidth = 1.05;
+    for (var b = 0; b < 4; b++) {
+      ctx.beginPath();
+      var any = false;
+      for (var k = 0; k < en; k++) {
+        if (buckets[k] !== b) continue;
+        var aa = edges[k * 2];
+        var cc = edges[k * 2 + 1];
+        ctx.moveTo(psx[aa], psy[aa]);
+        ctx.lineTo(psx[cc], psy[cc]);
+        any = true;
+      }
+      if (!any) continue;
+      ctx.globalAlpha = bucketAlpha[b] * baseA;
+      ctx.stroke();
+    }
+
+    if (glowAmt > 0.04) {
+      ctx.lineWidth = 3.2;
+      for (var b2 = 2; b2 < 4; b2++) {
+        ctx.beginPath();
+        var any2 = false;
+        for (var k2 = 0; k2 < en; k2++) {
+          if (buckets[k2] !== b2) continue;
+          var aa2 = edges[k2 * 2];
+          var cc2 = edges[k2 * 2 + 1];
+          ctx.moveTo(psx[aa2], psy[aa2]);
+          ctx.lineTo(psx[cc2], psy[cc2]);
+          any2 = true;
+        }
+        if (!any2) continue;
+        ctx.globalAlpha = bucketAlpha[b2] * baseA * glowAmt * 0.16;
+        ctx.stroke();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPoints(flick, baseA, glowAmt) {
+    var n = rt.geom.count;
+    if (n === 0) return;
+
+    var T = PAL.T;
+    var doGlow = glowAmt > 0.05;
+
+    if (T.additive) ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = PAL.rgb;
+
+    for (var i = 0; i < n; i++) {
+      var zc = vzc[i];
+      if (zc < 0.45) continue;
+      var f = pscale[i] / unitPx;
+      var size = clamp(1.9 * f, 0.8, 4.2);
+      var alpha = palpha[i] * baseA * 0.95;
+      if (alpha < 0.02) continue;
+
+      var px = psx[i], py = psy[i];
+
+      if (doGlow) {
+        ctx.globalAlpha = alpha * glowAmt * 0.22;
+        ctx.fillRect(px - size, py - size, size * 2, size * 2);
+      }
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(px - size * 0.5, py - size * 0.5, size, size);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawScanHighlight(flick, baseA) {
+    var n = rt.geom.count;
+    var y = rt.scanY;
+    var band = 0.30;
+
+    var T = PAL.T;
+    if (T.additive) ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = PAL.rgb;
+
+    for (var i = 0; i < n; i++) {
+      var d = Math.abs(ry3[i] - y);
+      if (d > band) continue;
+      var k = 1 - d / band;
+      var alpha = k * k * baseA * 1.1;
+      if (alpha < 0.03) continue;
+      var size = clamp(2.2 * (pscale[i] / unitPx) * (0.6 + k), 1, 6);
+      ctx.globalAlpha = alpha;
+      ctx.fillRect(psx[i] - size * 0.5, psy[i] - size * 0.5, size, size);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawObject(flick) {
+    var g = rt.geom;
+    if (!g || g.count === 0) return;
+
+    var T = PAL.T;
+    var bright = state.brightness / 100;
+    var opac = state.opacity / 100;
+    var glowAmt = (state.glow / 100) * T.glowScale * (state.perfMode ? 0.35 : 1);
+    var baseA = clamp(bright * opac * flick, 0, 2);
+
+    if (state.showSurfaces && g.faces.length) drawSurfaces(flick, baseA);
+    if (state.showWire && g.edgeCount) drawEdges(flick, baseA, glowAmt);
+    if (state.showPoints) drawPoints(flick, baseA, glowAmt);
+    if (state.scanMode) drawScanHighlight(flick, baseA);
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — ORBITERS
+     ============================================================ */
+
+  function drawOrbiters(flick) {
+    var T = PAL.T;
+    var bright = state.brightness / 100;
+    var speedMul = state.orbitSpeed / 100;
+    var out = [0, 0, 0];
+
+    if (T.additive) ctx.globalCompositeOperation = 'lighter';
+
+    for (var i = 0; i < rt.orbits.length; i++) {
+      var o = rt.orbits[i];
+      var ang = o.a + rt.simTime * o.speed * speedMul;
+      var x = Math.cos(ang) * o.r;
+      var z = Math.sin(ang) * o.r;
+      var yv = 0;
+
+      var ci = Math.cos(o.inc), si = Math.sin(o.inc);
+      var y2 = yv * ci - z * si;
+      var z2 = yv * si + z * ci;
+
+      rotateObj(x, y2, z2, out);
+
+      var zc = out[2] + state.camDist;
+      if (zc < 0.5) continue;
+      var persp = state.camDist / zc;
+      var f = 1 + (persp - 1) * (state.perspective / 100);
+      var s = f * unitPx;
+
+      var px = CX + out[0] * s;
+      var py = CY - out[1] * s;
+
+      if (px < -30 || px > W + 30 || py < -30 || py > H + 30) continue;
+
+      var depthA = 1 - clamp((zc - (state.camDist - 1.5)) / 3.5, 0, 1) * 0.65;
+      var alpha = depthA * bright * flick * 0.9;
+      var size = clamp(o.size * f * 26, 2, 16);
+
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = PAL.rgb;
+      ctx.fillStyle = PAL.rgb;
+      ctx.lineWidth = 1.2;
+
+      if (o.type === 'ring') {
+        ctx.beginPath();
+        ctx.arc(px, py, size * 0.7, 0, TAU);
+        ctx.stroke();
+      } else if (o.type === 'tri') {
+        ctx.beginPath();
+        ctx.moveTo(px, py - size * 0.75);
+        ctx.lineTo(px + size * 0.7, py + size * 0.5);
+        ctx.lineTo(px - size * 0.7, py + size * 0.5);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (o.type === 'cube') {
+        ctx.strokeRect(px - size * 0.5, py - size * 0.5, size, size);
+      } else {
+        ctx.fillRect(px - size * 0.28, py - size * 0.28, size * 0.56, size * 0.56);
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — SCANLINES
+     ============================================================ */
+
+  function drawScanlines() {
+    var T = PAL.T;
+    var step = 4;
+    var alpha = T.scanlineAlpha * (state.brightness / 100);
+    if (alpha <= 0.001) return;
+
+    ctx.fillStyle = PAL.rgb;
+    ctx.globalAlpha = alpha;
+    for (var y = 0; y < H; y += step) {
+      ctx.fillRect(0, y, W, 1);
+    }
+
+    var bandY = ((rt.simTime * 70) % (H + 240)) - 120;
+    ctx.globalAlpha = alpha * 1.6;
+    ctx.fillRect(0, bandY - 26, W, 52);
+
+    ctx.globalAlpha = 1;
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — TARGETING HUD
+     ============================================================ */
+
+  function drawHUD() {
+    var g = rt.geom;
+    if (!g || g.count === 0) return;
+    if (state.cinematicHudHidden) return;
+
+    var T = PAL.T;
+
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (var i = 0; i < g.count; i++) {
+      var x = psx[i], y = psy[i];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    if (!isFinite(minX)) return;
+
+    var pad = 26;
+    minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+
+    var cxm = (minX + maxX) * 0.5;
+    var cym = (minY + maxY) * 0.5;
+    var bw = maxX - minX;
+    var bh = maxY - minY;
+
+    ctx.save();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = T.hud;
+    ctx.globalAlpha = 1;
+
+    var L = Math.min(20, bw * 0.22, bh * 0.22);
+
+    ctx.beginPath();
+    ctx.moveTo(minX, minY + L); ctx.lineTo(minX, minY); ctx.lineTo(minX + L, minY);
+    ctx.moveTo(maxX - L, minY); ctx.lineTo(maxX, minY); ctx.lineTo(maxX, minY + L);
+    ctx.moveTo(maxX, maxY - L); ctx.lineTo(maxX, maxY); ctx.lineTo(maxX - L, maxY);
+    ctx.moveTo(minX + L, maxY); ctx.lineTo(minX, maxY); ctx.lineTo(minX, maxY - L);
+    ctx.stroke();
+
+    var rad = Math.max(bw, bh) * 0.58;
+    var rot = rt.simTime * 0.35;
+    ctx.save();
+    ctx.translate(cxm, cym);
+    ctx.rotate(rot);
+    ctx.strokeStyle = T.hudFaint;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([10, 14]);
+    ctx.beginPath();
+    ctx.arc(0, 0, rad, 0, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(cxm, cym);
+    ctx.strokeStyle = T.hud;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (var t = 0; t < 4; t++) {
+      var a = rot * -0.6 + (t / 4) * TAU;
+      var r1 = rad - 7, r2 = rad + 7;
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = T.hudFaint;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cxm - 12, cym); ctx.lineTo(cxm - 4, cym);
+    ctx.moveTo(cxm + 4, cym); ctx.lineTo(cxm + 12, cym);
+    ctx.moveTo(cxm, cym - 12); ctx.lineTo(cxm, cym - 4);
+    ctx.moveTo(cxm, cym + 4); ctx.lineTo(cxm, cym + 12);
+    ctx.stroke();
+
+    var dist = (state.camDist / state.zoom).toFixed(2);
+    var stabilityLabel = rt.stability > 80 ? 'STABLE' : (rt.stability > 60 ? 'FLUCTUATING' : 'UNSTABLE');
+
+    ctx.font = '600 10px "Segoe UI", Arial, sans-serif';
+    ctx.textBaseline = 'middle';
+
+    var lines = [
+      'TARGET: HOLO-034',
+      'STATUS: ' + stabilityLabel,
+      'DIST: ' + dist + 'm',
+      'MODE: ' + state.mode
+    ];
+
+    var ly = Math.max(12, minY - 8 - (lines.length - 1) * 13);
+    var lx = clamp(minX + 2, 8, W - 170);
+
+    for (var li = 0; li < lines.length; li++) {
+      var yy = ly + li * 13;
+      if (yy < 10 || yy > H - 10) continue;
+      ctx.fillStyle = T.hudStrong;
+      ctx.globalAlpha = li === 0 ? 0.95 : 0.72;
+      ctx.fillText(lines[li], lx, yy);
+    }
+
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = T.hudStrong;
+    ctx.font = '600 9px "Segoe UI", Arial, sans-serif';
+    var tag = 'ID 034·A';
+    var tagW = ctx.measureText(tag).width;
+    var tagX = clamp(maxX - tagW, 8, W - tagW - 8);
+    var tagY = clamp(maxY + 14, 12, H - 12);
+    ctx.fillText(tag, tagX, tagY);
+
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  /* ============================================================
+     SECTION: RENDERING — AXIS INDICATOR
+     ============================================================ */
+
+  var AXES = [
+    { v: [1, 0, 0], label: 'X', color: '#ff6b7a' },
+    { v: [0, 1, 0], label: 'Y', color: '#6bffa0' },
+    { v: [0, 0, 1], label: 'Z', color: '#6bb0ff' }
+  ];
+
+  function drawAxisIndicator() {
+    var a = axisCtx;
+    var w = axisW, h = axisH;
+    a.clearRect(0, 0, w, h);
+
+    var cx = w * 0.5, cy = h * 0.5;
+    var L = Math.min(w, h) * 0.30;
+
+    var out = [0, 0, 0];
+
+    a.strokeStyle = PAL.T.hudFaint;
+    a.lineWidth = 1;
+    a.beginPath();
+    a.arc(cx, cy, Math.min(w, h) * 0.42, 0, TAU);
+    a.stroke();
+
+    var proj = [];
+    for (var i = 0; i < AXES.length; i++) {
+      var ax = AXES[i];
+      rotateObj(ax.v[0], ax.v[1], ax.v[2], out);
+      var persp = state.camDist / (out[2] + state.camDist);
+      var f = 1 + (persp - 1) * (state.perspective / 100);
+      var scale = L * (0.65 + 0.35 * f);
+      proj.push({
+        x: cx + out[0] * scale,
+        y: cy - out[1] * scale,
+        z: out[2],
+        label: ax.label,
+        color: ax.color
+      });
+    }
+
+    proj.sort(function (p, q) { return q.z - p.z; });
+
+    a.lineWidth = 1.6;
+    a.lineCap = 'round';
+
+    for (var j = 0; j < proj.length; j++) {
+      var p = proj[j];
+      a.globalAlpha = 0.85;
+      a.strokeStyle = p.color;
+      a.beginPath();
+      a.moveTo(cx, cy);
+      a.lineTo(p.x, p.y);
+      a.stroke();
+
+      a.fillStyle = p.color;
+      a.globalAlpha = 0.95;
+      a.beginPath();
+      a.arc(p.x, p.y, 2.2, 0, TAU);
+      a.fill();
+
+      a.globalAlpha = 0.9;
+      a.font = '700 9px "Segoe UI", Arial, sans-serif';
+      a.textAlign = 'center';
+      a.textBaseline = 'middle';
+      a.fillStyle = p.color;
+      var lx = cx + (p.x - cx) * 1.22;
+      var ly = cy + (p.y - cy) * 1.22;
+      a.fillText(p.label, lx, ly);
+    }
+
+    a.globalAlpha = 0.6;
+    a.fillStyle = PAL.rgb;
+    a.beginPath();
+    a.arc(cx, cy, 2, 0, TAU);
+    a.fill();
+
+    a.globalAlpha = 1;
+    a.textAlign = 'start';
+  }
+
+  /* ============================================================
+     SECTION: FLICKER
+     ============================================================ */
+
+  function computeFlicker() {
+    if (!state.fxFlicker) return 1;
+    var t = rt.simTime;
+    var f = 1 - (Math.sin(t * 37.1) * 0.5 + 0.5) * 0.030 - Math.sin(t * 11.3) * 0.018;
+    if (Math.random() < 0.008) f *= 0.74;
+    return clamp(f, 0.58, 1);
+  }
+
+  /* ============================================================
+     SECTION: STABILITY / STATUS
+     ============================================================ */
+
+  function computeStability(dt) {
+    var s = 100;
+
+    if (state.fxDistortion) s -= state.distortion * 0.24;
+    if (state.fxParticles) s -= (state.particleDensity / 100) * 7;
+    s -= (state.complexity / 100) * 9;
+    if (state.showSurfaces) s -= 3;
+    if (state.mode === 'SCAN') s -= 2;
+    if (state.perfMode) s += 7;
+    if (!state.running) s = Math.min(s, 97);
+
+    s += Math.sin(rt.simTime * 1.7) * 1.1 + Math.sin(rt.simTime * 4.3) * 0.5;
+
+    rt.stabilityTarget = clamp(s, 34, 100);
+    rt.stability = lerp(rt.stability, rt.stabilityTarget, clamp(dt * 3, 0, 1));
+  }
+
+  function updateStatus() {
+    var text = 'SYSTEM ONLINE';
+    var cls = '';
+
+    if (!state.running) { text = 'PROJECTION PAUSED'; cls = 'idle'; }
+    else if (rt.calibrating > 0) { text = 'CALIBRATING'; cls = ''; }
+    else if (state.perfMode) { text = 'PERFORMANCE MODE'; cls = 'warn'; }
+    else if (rt.stability < 62) { text = 'LOW STABILITY'; cls = 'bad'; }
+    else if (rt.stability < 78) { text = 'STABILITY FLUCTUATING'; cls = 'warn'; }
+
+    if (dom.statusText.textContent !== text) {
+      dom.statusText.textContent = text;
+      dom.statusPill.className = 'status-pill' + (cls ? ' ' + cls : '');
+    }
+
+    var fs = state.running ? (state.perfMode ? 'PERF MODE' : 'NOMINAL') : 'PAUSED';
+    if (dom.footerStatus.textContent !== fs) dom.footerStatus.textContent = fs;
+  }
+
+  /* ============================================================
+     SECTION: UPDATE LOOP
+     ============================================================ */
+
+  function update(dt) {
+    if (state.running) {
+      rt.simTime += dt;
+      if (rt.calibrating > 0) rt.calibrating -= dt;
+    } else if (rt.calibrating > 0) {
+      rt.calibrating -= dt;
+    }
+
+    var dirMul = state.reverse ? -1 : 1;
+    var speedMul = state.rotSpeed / 100;
+
+    if (state.autoRotate && state.running) {
+      rt.rotY += dt * 0.45 * speedMul * dirMul;
+      rt.rotX += dt * 0.16 * speedMul * dirMul;
+      rt.rotZ += dt * 0.07 * speedMul * dirMul;
+    }
+
+    if (!dragging) {
+      rt.rotY += rt.velY * dt;
+      rt.rotX += rt.velX * dt;
+      var damp = Math.pow(0.0016, dt);
+      rt.velY *= damp;
+      rt.velX *= damp;
+      if (Math.abs(rt.velY) < 0.0005) rt.velY = 0;
+      if (Math.abs(rt.velX) < 0.0005) rt.velX = 0;
+    }
+
+    if (rt.rotX > 2.4) rt.rotX = 2.4;
+    if (rt.rotX < -2.4) rt.rotX = -2.4;
+
+    if (rt.rotY > TAU) rt.rotY -= TAU;
+    if (rt.rotY < -TAU) rt.rotY += TAU;
+
+    if (rt.rotZ > TAU) rt.rotZ -= TAU;
+    if (rt.rotZ < -TAU) rt.rotZ += TAU;
+
+    rt.scanY = Math.sin(rt.simTime * 0.85 * (state.scanFreq / 100)) * 1.45;
+
+    if (state.running && state.fxParticles) updateParticles(dt);
+
+    computeStability(dt);
+    updateStatus();
+  }
+
+  /* ============================================================
+     SECTION: RENDER
+     ============================================================ */
+
+  function render() {
+    if (!bgGrad) buildGradients();
+
+    unitPx = Math.min(W, H) * CONFIG.unitFactor * state.zoom * (state.projScale / 100);
+
+    updateRotationState();
+
+    var flick = computeFlicker();
+
+    drawBackground();
+
+    if (state.fxGrid) drawFloor(flick);
+    if (state.fxRings) drawRings(flick);
+    if (state.fxParticles) drawParticles(flick);
+    if (state.fxBeam) drawBeam(flick);
+
+    transformGeometry();
+    drawObject(flick);
+    drawOrbiters(flick);
+
+    if (state.fxScanlines) drawScanlines();
+
+    drawHUD();
+    drawAxisIndicator();
+  }
+
+  /* ============================================================
+     SECTION: ANIMATION LOOP
+     ============================================================ */
+
+  var lastFrameTime = 0;
+  var fpsAccum = 0;
+  var fpsFrames = 0;
+  var telemetryAccum = 0;
+  var rafId = 0;
+
+  function loop(ts) {
+    rafId = requestAnimationFrame(loop);
+
+    var now = ts / 1000;
+    var dt = lastFrameTime ? Math.min(0.06, now - lastFrameTime) : 1 / 60;
+    lastFrameTime = now;
+    if (dt <= 0) dt = 1 / 60;
+
+    fpsAccum += dt;
+    fpsFrames++;
+    if (fpsAccum >= 0.5) {
+      rt.fps = fpsFrames / fpsAccum;
+      fpsAccum = 0;
+      fpsFrames = 0;
+    }
+
+    if (!document.hidden) {
+      update(dt);
+      render();
+    }
+
+    telemetryAccum += dt;
+    if (telemetryAccum >= 0.22) {
+      telemetryAccum = 0;
+      updateTelemetry();
+    }
+  }
+
+  /* ============================================================
+     SECTION: TELEMETRY
+     ============================================================ */
+
+  function updateTelemetry() {
+    dom.tFps.textContent = Math.round(rt.fps);
+    dom.tVerts.textContent = rt.geom ? rt.geom.count : 0;
+    dom.tEdges.textContent = rt.geom ? rt.geom.edgeCount : 0;
+    dom.tParticles.textContent = state.fxParticles ? rt.particleActive : 0;
+    dom.tRotX.textContent = (((rt.rotX * 180 / Math.PI) % 360) | 0) + '°';
+    dom.tRotY.textContent = (((rt.rotY * 180 / Math.PI) % 360) | 0) + '°';
+    dom.tRotZ.textContent = (((rt.rotZ * 180 / Math.PI) % 360) | 0) + '°';
+    dom.tZoom.textContent = Math.round(state.zoom * 100) + '%';
+    dom.tMode.textContent = state.mode;
+    dom.tStability.textContent = Math.round(rt.stability) + '%';
+    dom.tTime.textContent = formatTime(rt.simTime);
+    dom.tObject.textContent = state.object;
+
+    var s = rt.stability;
+    dom.stabVal.textContent = Math.round(s) + '%';
+    dom.stabFill.style.width = clamp(s, 0, 100) + '%';
+    dom.stabFill.className = 'stability-fill' + (s < 62 ? ' bad' : s < 78 ? ' warn' : '');
+
+    if (dom.modeBadge.textContent !== state.mode) dom.modeBadge.textContent = state.mode;
+  }
+
+  /* ============================================================
+     SECTION: UI SYNC
+     ============================================================ */
+
+  var SYNC_FNS = [];
+
+  function syncUI() {
+    for (var i = 0; i < SYNC_FNS.length; i++) SYNC_FNS[i]();
+
+    var modeBtns = dom.modeRow.querySelectorAll('[data-mode]');
+    for (var m = 0; m < modeBtns.length; m++) {
+      modeBtns[m].classList.toggle('active', modeBtns[m].getAttribute('data-mode') === state.mode);
+    }
+
+    var objBtns = dom.objectRow.querySelectorAll('[data-object]');
+    for (var o = 0; o < objBtns.length; o++) {
+      objBtns[o].classList.toggle('active', objBtns[o].getAttribute('data-object') === state.object);
+    }
+
+    var swatches = dom.swatchRow.querySelectorAll('[data-color]');
+    for (var s = 0; s < swatches.length; s++) {
+      swatches[s].classList.toggle('active',
+        swatches[s].getAttribute('data-color').toLowerCase() === String(state.color).toLowerCase());
+    }
+
+    dom.customColor.value = /^#[0-9a-f]{6}$/i.test(state.color) ? state.color : '#38e8ff';
+
+    dom.experimentCard.classList.toggle('hidden', !state.experiment);
+
+    dom.pauseBtn.textContent = state.running ? 'Pause ❚❚' : 'Resume ▶';
+    dom.pauseBtn.classList.toggle('active', !state.running);
+    dom.reverseBtn.classList.toggle('active', state.reverse);
+
+    dom.cinematicBtn.classList.toggle('active', dom.app.classList.contains('cinematic'));
+
+    updateTelemetry();
+  }
+
+  /* ============================================================
+     SECTION: UI BINDINGS
+     ============================================================ */
+
+  function bindSlider(id, key, fmt, onChange) {
+    var el = $(id);
+    var out = $(id + 'Val');
+    if (!el) return;
+
+    el.addEventListener('input', function () {
+      state[key] = parseFloat(el.value);
+      if (out) out.textContent = fmt(state[key]);
+      if (onChange) onChange();
+      scheduleSave();
+    });
+
+    SYNC_FNS.push(function () {
+      el.value = state[key];
+      if (out) out.textContent = fmt(state[key]);
+    });
+  }
+
+  function bindToggle(id, key, onChange) {
+    var el = $(id);
+    if (!el) return;
+
+    el.addEventListener('change', function () {
+      state[key] = el.checked;
+      if (onChange) onChange();
+      scheduleSave();
+    });
+
+    SYNC_FNS.push(function () { el.checked = !!state[key]; });
+  }
+
+  function setupControls() {
+    bindSlider('brightness', 'brightness', function (v) { return Math.round(v) + '%'; });
+    bindSlider('glow', 'glow', function (v) { return Math.round(v) + '%'; });
+    bindSlider('opacity', 'opacity', function (v) { return Math.round(v) + '%'; });
+    bindSlider('rotSpeed', 'rotSpeed', function (v) { return Math.round(v) + '%'; });
+    bindSlider('orbitSpeed', 'orbitSpeed', function (v) { return Math.round(v) + '%'; });
+    bindSlider('complexity', 'complexity', function (v) { return Math.round(v) + '%'; }, function () { buildGeometry(); });
+    bindSlider('distortion', 'distortion', function (v) { return Math.round(v) + '%'; });
+    bindSlider('particleDensity', 'particleDensity', function (v) { return Math.round(v) + '%'; }, function () { updateParticleCount(); });
+    bindSlider('gridDensity', 'gridDensity', function (v) { return Math.round(v) + '%'; });
+    bindSlider('perspective', 'perspective', function (v) { return Math.round(v) + '%'; });
+    bindSlider('camDist', 'camDist', function (v) { return v.toFixed(1) + ' m'; });
+    bindSlider('projScale', 'projScale', function (v) { return Math.round(v) + '%'; });
+    bindSlider('turbulence', 'turbulence', function (v) { return Math.round(v) + '%'; });
+    bindSlider('scanFreq', 'scanFreq', function (v) { return Math.round(v) + '%'; });
+    bindSlider('ghostPersistence', 'ghostPersistence', function (v) { return Math.round(v) + '%'; });
+
+    dom.zoomSlider.addEventListener('input', function () {
+      state.zoom = clamp(parseInt(dom.zoomSlider.value, 10) / 100, CONFIG.minZoom, CONFIG.maxZoom);
+      dom.zoomVal.textContent = Math.round(state.zoom * 100) + '%';
+      scheduleSave();
+    });
+    SYNC_FNS.push(function () {
+      dom.zoomSlider.value = Math.round(state.zoom * 100);
+      dom.zoomVal.textContent = Math.round(state.zoom * 100) + '%';
+    });
+
+    bindToggle('autoRotate', 'autoRotate');
+    bindToggle('fxScanlines', 'fxScanlines');
+    bindToggle('fxFlicker', 'fxFlicker');
+    bindToggle('fxGhost', 'fxGhost');
+    bindToggle('fxParticles', 'fxParticles', function () { updateParticleCount(); });
+    bindToggle('fxGrid', 'fxGrid');
+    bindToggle('fxRings', 'fxRings');
+    bindToggle('fxBeam', 'fxBeam');
+    bindToggle('fxDistortion', 'fxDistortion');
+    bindToggle('experimentMode', 'experiment');
+
+    bindToggle('perfMode', 'perfMode', function () {
+      initParticles();
+      buildGeometry();
+      resizeCanvases();
+    });
+
+    bindToggle('showWire', 'showWire', function () {
+      state.mode = deriveMode();
+      state.scanMode = (state.mode === 'SCAN');
+      syncUI();
+    });
+    bindToggle('showPoints', 'showPoints', function () {
+      state.mode = deriveMode();
+      state.scanMode = (state.mode === 'SCAN');
+      syncUI();
+    });
+    bindToggle('showSurfaces', 'showSurfaces', function () {
+      state.mode = deriveMode();
+      state.scanMode = (state.mode === 'SCAN');
+      syncUI();
+    });
+
+    dom.modeRow.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-mode]');
+      if (!btn) return;
+      setMode(btn.getAttribute('data-mode'));
+      syncUI();
+      scheduleSave();
+    });
+
+    dom.objectRow.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-object]');
+      if (!btn) return;
+      state.object = btn.getAttribute('data-object');
+      buildGeometry();
+      syncUI();
+      scheduleSave();
+    });
+
+    dom.swatchRow.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-color]');
+      if (!btn) return;
+      setColor(btn.getAttribute('data-color'));
+    });
+
+    dom.customColor.addEventListener('input', function () {
+      setColor(dom.customColor.value, true);
+    });
+
+    dom.reverseBtn.addEventListener('click', function () {
+      state.reverse = !state.reverse;
+      syncUI();
+      scheduleSave();
+    });
+
+    dom.pauseBtn.addEventListener('click', function () { togglePause(); });
+
+    dom.zoomInBtn.addEventListener('click', function () { zoomBy(1.18); });
+    dom.zoomOutBtn.addEventListener('click', function () { zoomBy(1 / 1.18); });
+    dom.resetViewBtn.addEventListener('click', function () { resetView(); });
+
+    dom.resetAllBtn.addEventListener('click', function () { resetExperiment(); });
+    dom.cinematicChip.addEventListener('click', function () { toggleCinematic(); });
+    dom.cinematicBtn.addEventListener('click', function () { toggleCinematic(); });
+    dom.fullscreenBtn.addEventListener('click', function () { toggleFullscreen(); });
+    dom.themeToggle.addEventListener('click', function () { toggleTheme(); });
+
+    dom.presetRow.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-preset]');
+      if (!btn) return;
+      applyPreset(btn.getAttribute('data-preset'));
+    });
+
+    var cards = document.querySelectorAll('[data-card]');
+    for (var i = 0; i < cards.length; i++) {
+      (function (card) {
+        var head = card.querySelector('.card-head');
+        if (!head) return;
+        head.addEventListener('click', function () { card.classList.toggle('collapsed'); });
+        head.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            card.classList.toggle('collapsed');
+          }
+        });
+      })(cards[i]);
+    }
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    state.scanMode = (mode === 'SCAN');
+    switch (mode) {
+      case 'WIREFRAME':
+        state.showWire = true; state.showPoints = false; state.showSurfaces = false;
+        break;
+      case 'POINTS':
+        state.showWire = false; state.showPoints = true; state.showSurfaces = false;
+        break;
+      case 'SOLID':
+        state.showWire = false; state.showPoints = false; state.showSurfaces = true;
+        break;
+      case 'HYBRID':
+        state.showWire = true; state.showPoints = true; state.showSurfaces = true;
+        break;
+      case 'SCAN':
+        state.showWire = true; state.showPoints = true; state.showSurfaces = false;
+        break;
+    }
+    scheduleSave();
+  }
+
+  function deriveMode() {
+    var w = state.showWire, p = state.showPoints, s = state.showSurfaces;
+    if (w && !p && !s) return 'WIREFRAME';
+    if (!w && p && !s) return 'POINTS';
+    if (!w && !p && s) return 'SOLID';
+    if (w && p && s) return 'HYBRID';
+    if (w && p && !s) return 'SCAN';
+    return 'HYBRID';
+  }
+
+  function setColor(hex, fromCustom) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    state.color = hex.toLowerCase();
+    if (!fromCustom) dom.customColor.value = state.color;
+    updatePalette();
+    syncUI();
+    scheduleSave();
+  }
+
+  function zoomBy(factor) {
+    state.zoom = clamp(state.zoom * factor, CONFIG.minZoom, CONFIG.maxZoom);
+    syncUI();
+    scheduleSave();
+  }
+
+  function resetView() {
+    rt.rotX = -0.42;
+    rt.rotY = 0.66;
+    rt.rotZ = 0.0;
+    rt.velX = 0;
+    rt.velY = 0;
+    state.zoom = 1;
+    syncUI();
+    flashHint('VIEW RESET');
+  }
+
+  function togglePause() {
+    state.running = !state.running;
+    syncUI();
+    scheduleSave();
+    flashHint(state.running ? 'PROJECTION RESUMED' : 'PROJECTION PAUSED');
+  }
+
+  function toggleCinematic() {
+    var active = dom.app.classList.toggle('cinematic');
+    dom.cinematicBtn.classList.toggle('active', active);
+    setTimeout(resizeCanvases, 60);
+    flashHint(active ? 'CINEMATIC MODE' : 'CONTROL MODE');
+  }
+
+  /* ============================================================
+     SECTION: PRESETS
+     ============================================================ */
+
+  var PRESETS = {
+    STANDARD: {
+      color: '#38e8ff', mode: 'HYBRID', object: 'CORE', brightness: 100, glow: 45, opacity: 90,
+      complexity: 55, distortion: 30, particleDensity: 100, gridDensity: 100,
+      rotSpeed: 100, orbitSpeed: 100, perspective: 100, camDist: 4.6, projScale: 100,
+      fxScanlines: true, fxFlicker: true, fxGhost: false, fxParticles: true,
+      fxGrid: true, fxRings: true, fxBeam: false, fxDistortion: false, perfMode: false
+    },
+    DEEP_SPACE: {
+      color: '#4a7dff', mode: 'WIREFRAME', object: 'SPHERE', brightness: 118, glow: 62, opacity: 82,
+      complexity: 72, distortion: 18, particleDensity: 150, gridDensity: 60,
+      rotSpeed: 70, orbitSpeed: 55, perspective: 120, camDist: 5.4, projScale: 105,
+      fxScanlines: true, fxFlicker: false, fxGhost: true, fxParticles: true,
+      fxGrid: true, fxRings: true, fxBeam: false, fxDistortion: false, perfMode: false
+    },
+    MEDICAL: {
+      color: '#7ff6ff', mode: 'SOLID', object: 'CORE', brightness: 138, glow: 58, opacity: 96,
+      complexity: 68, distortion: 8, particleDensity: 55, gridDensity: 110,
+      rotSpeed: 55, orbitSpeed: 70, perspective: 110, camDist: 4.2, projScale: 100,
+      fxScanlines: true, fxFlicker: false, fxGhost: false, fxParticles: true,
+      fxGrid: true, fxRings: true, fxBeam: true, fxDistortion: false, perfMode: false
+    },
+    INDUSTRIAL: {
+      color: '#ffb020', mode: 'SCAN', object: 'CRYSTAL', brightness: 112, glow: 35, opacity: 88,
+      complexity: 60, distortion: 42, particleDensity: 70, gridDensity: 140,
+      rotSpeed: 90, orbitSpeed: 120, perspective: 105, camDist: 4.8, projScale: 100,
+      fxScanlines: true, fxFlicker: true, fxGhost: false, fxParticles: true,
+      fxGrid: true, fxRings: false, fxBeam: true, fxDistortion: false, perfMode: false
+    },
+    GLITCH: {
+      color: '#ff4fd8', mode: 'HYBRID', object: 'EXPERIMENTAL', brightness: 124, glow: 72, opacity: 84,
+      complexity: 78, distortion: 88, particleDensity: 160, gridDensity: 90,
+      rotSpeed: 145, orbitSpeed: 165, perspective: 130, camDist: 4.3, projScale: 104,
+      fxScanlines: true, fxFlicker: true, fxGhost: true, fxParticles: true,
+      fxGrid: true, fxRings: true, fxBeam: true, fxDistortion: true, perfMode: false
+    },
+    MINIMAL: {
+      color: '#e8f4ff', mode: 'WIREFRAME', object: 'CUBE', brightness: 92, glow: 16, opacity: 78,
+      complexity: 30, distortion: 0, particleDensity: 30, gridDensity: 70,
+      rotSpeed: 62, orbitSpeed: 40, perspective: 100, camDist: 4.8, projScale: 100,
+      fxScanlines: false, fxFlicker: false, fxGhost: false, fxParticles: true,
+      fxGrid: true, fxRings: false, fxBeam: false, fxDistortion: false, perfMode: false
+    }
+  };
+
+  function applyPreset(name) {
+    var p = PRESETS[name];
+    if (!p) return;
+
+    Object.keys(p).forEach(function (k) {
+      if (k === 'mode') {
+        setMode(p.mode);
+      } else if (k !== 'object') {
+        state[k] = p[k];
+      }
+    });
+
+    if (p.object && p.object !== state.object) {
+      state.object = p.object;
+      buildGeometry();
+    }
+
+    updatePalette();
+    updateParticleCount();
+    syncUI();
+    scheduleSave();
+    flashHint('PRESET: ' + name.replace('_', ' '));
+  }
+
+  /* ============================================================
+     SECTION: RESET
+     ============================================================ */
+
+  function resetExperiment() {
+    var keepTheme = theme;
+    var keepExperiment = state.experiment;
+
+    Object.keys(DEFAULTS).forEach(function (k) { state[k] = DEFAULTS[k]; });
+    state.experiment = keepExperiment;
+
+    rt.rotX = -0.42;
+    rt.rotY = 0.66;
+    rt.rotZ = 0.0;
+    rt.velX = 0;
+    rt.velY = 0;
+    rt.simTime = 0;
+    rt.stability = 100;
+    rt.calibrating = 2.2;
+
+    if (theme !== keepTheme) setTheme(keepTheme);
+
+    initParticles();
+    buildGeometry();
+    updatePalette();
+    syncUI();
+    scheduleSave();
+    flashHint('EXPERIMENT RESET');
+  }
+
+  /* ============================================================
+     SECTION: HINT OVERLAY
+     ============================================================ */
+
+  var hintTimer = 0;
+
+  function flashHint(text) {
+    if (!dom.hint) return;
+    dom.hint.textContent = text;
+    dom.hint.style.opacity = '1';
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () {
+      dom.hint.textContent = 'DRAG TO ROTATE · SCROLL TO ZOOM';
+      dom.hint.style.opacity = '';
+    }, 1600);
+  }
+
+  /* ============================================================
+     SECTION: INPUT
+     ============================================================ */
+
+  var dragging = false;
+  var activePointers = new Map();
+  var lastPointer = { x: 0, y: 0 };
+  var lastPinchDist = 0;
+
+  function setupInput() {
+    var el = dom.canvas;
+
+    el.addEventListener('pointerdown', function (e) {
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        dragging = true;
+        lastPointer.x = e.clientX;
+        lastPointer.y = e.clientY;
+        rt.velX = 0;
+        rt.velY = 0;
+        el.classList.add('dragging');
+      } else if (activePointers.size === 2) {
+        dragging = false;
+        var pts = Array.from(activePointers.values());
+        lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+
+    el.addEventListener('pointermove', function (e) {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1 && dragging) {
+        var dx = e.clientX - lastPointer.x;
+        var dy = e.clientY - lastPointer.y;
+        lastPointer.x = e.clientX;
+        lastPointer.y = e.clientY;
+
+        var rotScale = 0.0072;
+        var dRotY = dx * rotScale;
+        var dRotX = dy * rotScale;
+
+        rt.rotY += dRotY;
+        rt.rotX += dRotX;
+
+        rt.velY = dRotY * 14;
+        rt.velX = dRotX * 14;
+
+        rt.rotX = clamp(rt.rotX, -2.4, 2.4);
+      } else if (activePointers.size === 2) {
+        var pts2 = Array.from(activePointers.values());
+        var dist = Math.hypot(pts2[0].x - pts2[1].x, pts2[0].y - pts2[1].y);
+        if (lastPinchDist > 0) {
+          var ratio = dist / lastPinchDist;
+          state.zoom = clamp(state.zoom * ratio, CONFIG.minZoom, CONFIG.maxZoom);
+          syncUI();
+          scheduleSave();
+        }
+        lastPinchDist = dist;
+      }
+    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0) {
+        dragging = false;
+        el.classList.remove('dragging');
+      } else if (activePointers.size === 1) {
+        var remaining = Array.from(activePointers.values())[0];
+        lastPointer.x = remaining.x;
+        lastPointer.y = remaining.y;
+        dragging = true;
+        lastPinchDist = 0;
+      }
+    }
+
+    el.addEventListener('pointerup', endPointer);
+    el.addEventListener('pointercancel', endPointer);
+    el.addEventListener('pointerleave', function (e) {
+      if (activePointers.has(e.pointerId)) endPointer(e);
+    });
+
+    el.addEventListener('dblclick', function () { resetView(); });
+
+    el.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var factor = Math.exp(-e.deltaY * 0.0012);
+      state.zoom = clamp(state.zoom * factor, CONFIG.minZoom, CONFIG.maxZoom);
+      syncUI();
+      scheduleSave();
+    }, { passive: false });
+
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  /* ============================================================
+     SECTION: KEYBOARD
+     ============================================================ */
+
+  function setupKeyboard() {
+    window.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) {
+        return;
+      }
+
+      switch (e.key) {
+        case ' ':
+          e.preventDefault();
+          togglePause();
+          break;
+        case 'r': case 'R':
+          resetView();
+          break;
+        case 'a': case 'A':
+          state.autoRotate = !state.autoRotate;
+          syncUI();
+          scheduleSave();
+          flashHint('AUTO ROTATE ' + (state.autoRotate ? 'ON' : 'OFF'));
+          break;
+        case 'g': case 'G':
+          state.fxGrid = !state.fxGrid;
+          syncUI();
+          scheduleSave();
+          flashHint('GRID ' + (state.fxGrid ? 'ON' : 'OFF'));
+          break;
+        case 'p': case 'P':
+          state.fxParticles = !state.fxParticles;
+          updateParticleCount();
+          syncUI();
+          scheduleSave();
+          flashHint('PARTICLES ' + (state.fxParticles ? 'ON' : 'OFF'));
+          break;
+        case 's': case 'S':
+          state.fxScanlines = !state.fxScanlines;
+          syncUI();
+          scheduleSave();
+          flashHint('SCANLINES ' + (state.fxScanlines ? 'ON' : 'OFF'));
+          break;
+        case 'f': case 'F':
+          toggleFullscreen();
+          break;
+        case '+': case '=':
+          e.preventDefault();
+          zoomBy(1.16);
+          break;
+        case '-': case '_':
+          e.preventDefault();
+          zoomBy(1 / 1.16);
+          break;
+        case 'Escape':
+          if (dom.app.classList.contains('cinematic')) toggleCinematic();
+          break;
+      }
+    });
+  }
+
+  /* ============================================================
+     SECTION: FULLSCREEN
+     ============================================================ */
+
+  function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        var el = dom.app;
+        if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else flashHint('FULLSCREEN UNAVAILABLE');
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (err) {
+      flashHint('FULLSCREEN UNAVAILABLE');
+    }
+  }
+
+  function setupFullscreen() {
+    var onChange = function () {
+      var active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      dom.fullscreenBtn.classList.toggle('active', active);
+      setTimeout(resizeCanvases, 80);
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    document.addEventListener('webkitfullscreenchange', onChange);
+  }
+
+  /* ============================================================
+     SECTION: THEME
+     ============================================================ */
+
+  function setTheme(next) {
+    theme = (next === 'light') ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    dom.themeToggle.textContent = theme === 'light' ? '☀️' : '🌙';
+    updatePalette();
+    scheduleSave();
+  }
+
+  function toggleTheme() {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+    flashHint(theme === 'light' ? 'LIGHT CHAMBER' : 'DARK CHAMBER');
+  }
+
+  /* ============================================================
+     SECTION: PERSISTENCE
+     ============================================================ */
+
+  var saveTimer = 0;
+
+  var PERSIST_KEYS = [
+    'autoRotate', 'reverse', 'rotSpeed', 'orbitSpeed', 'zoom', 'mode', 'scanMode', 'color',
+    'brightness', 'glow', 'opacity', 'object', 'complexity',
+    'showWire', 'showPoints', 'showSurfaces',
+    'fxScanlines', 'fxFlicker', 'fxGhost', 'fxParticles', 'fxGrid', 'fxRings', 'fxBeam', 'fxDistortion',
+    'particleDensity', 'gridDensity', 'distortion', 'turbulence', 'scanFreq', 'ghostPersistence',
+    'perspective', 'camDist', 'projScale', 'perfMode', 'experiment', 'running'
+  ];
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveSettings, CONFIG.saveDebounce);
+  }
+
+  function saveSettings() {
+    try {
+      var data = { theme: theme };
+      for (var i = 0; i < PERSIST_KEYS.length; i++) {
+        var k = PERSIST_KEYS[i];
+        data[k] = state[k];
+      }
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(data));
+    } catch (err) { /* localStorage unavailable */ }
+  }
+
+  function loadSettings() {
+    try {
+      var raw = localStorage.getItem(CONFIG.storageKey);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+
+      for (var i = 0; i < PERSIST_KEYS.length; i++) {
+        var k = PERSIST_KEYS[i];
+        if (Object.prototype.hasOwnProperty.call(data, k) && typeof data[k] === typeof DEFAULTS[k]) {
+          state[k] = data[k];
+        }
+      }
+
+      if (data.theme === 'light' || data.theme === 'dark') theme = data.theme;
+
+      state.zoom = clamp(state.zoom, CONFIG.minZoom, CONFIG.maxZoom);
+      state.brightness = clamp(state.brightness, 0, 200);
+      state.glow = clamp(state.glow, 0, 100);
+      state.opacity = clamp(state.opacity, 10, 100);
+      state.rotSpeed = clamp(state.rotSpeed, 0, 200);
+      state.orbitSpeed = clamp(state.orbitSpeed, 0, 200);
+      state.complexity = clamp(state.complexity, 0, 100);
+      state.distortion = clamp(state.distortion, 0, 100);
+      state.particleDensity = clamp(state.particleDensity, 0, 200);
+      state.gridDensity = clamp(state.gridDensity, 20, 200);
+      state.perspective = clamp(state.perspective, 0, 150);
+      state.camDist = clamp(state.camDist, 2.5, 9);
+      state.projScale = clamp(state.projScale, 50, 200);
+      state.turbulence = clamp(state.turbulence, 0, 200);
+      state.scanFreq = clamp(state.scanFreq, 20, 300);
+      state.ghostPersistence = clamp(state.ghostPersistence, 5, 45);
+    } catch (err) { /* ignore */ }
+  }
+
+  /* ============================================================
+     SECTION: INITIALIZATION
+     ============================================================ */
+
+  function init() {
+    loadSettings();
+
+    document.documentElement.dataset.theme = theme;
+    dom.themeToggle.textContent = theme === 'light' ? '☀️' : '🌙';
+
+    updatePalette();
+
+    initOrbiters();
+    initParticles();
+    buildGeometry();
+
+    setupControls();
+    setupInput();
+    setupKeyboard();
+    setupFullscreen();
+
+    // Synchronous resize, then once more after paint
+    doResize();
+    requestAnimationFrame(doResize);
+
+    syncUI();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      var ro = new ResizeObserver(function () { resizeCanvases(); });
+      ro.observe(dom.viewport);
+    } else {
+      window.addEventListener('resize', resizeCanvases);
+    }
+    window.addEventListener('orientationchange', function () { setTimeout(resizeCanvases, 150); });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) lastFrameTime = 0;
+    });
+
+    if (window.innerWidth < 900) {
+      var cards = document.querySelectorAll('[data-card]');
+      for (var i = 0; i < cards.length; i++) {
+        var name = cards[i].querySelector('.card-head span');
+        if (name && (name.textContent === 'Keyboard Shortcuts' || name.textContent === 'Experiment Parameters')) {
+          cards[i].classList.add('collapsed');
+        }
+      }
+    }
+
+    rt.calibrating = 2.6;
+    updateStatus();
+    flashHint('SYSTEM ONLINE');
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('pagehide', function () {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+  });
+
+  init();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 032 — THE NEURAL NETWORK</title>
+<style>
+/* ============================================================
+   KAITC // 032 — THE NEURAL NETWORK
+   Theme variables
+   ============================================================ */
+:root{
+  --bg:#050805;
+  --bg2:#020402;
+  --card:#0B110B;
+  --card-inner:#070C07;
+  --dark-green:#0D160D;
+  --neon:#19FF5B;
+  --bright:#32ED66;
+  --text:#D6F5E0;
+  --text-dim:#7A9C86;
+  --border:#16261A;
+  --border-strong:#25402C;
+  --accent:#19FF5B;
+  --neg:#FF4D6D;
+  --warn:#FFB020;
+  --grid-line:rgba(25,255,91,.035);
+  --shadow:0 0 0 1px rgba(25,255,91,.05), 0 8px 24px rgba(0,0,0,.5);
+  --pos-strong:#19FF5B;
+  --pos-weak:#0C4A22;
+  --neg-strong:#FF4D6D;
+  --neg-weak:#4A1220;
+  --node-fill:#0F1A11;
+  --node-stroke:#2A4A32;
+}
+[data-theme="light"]{
+  --bg:#EEF4EF;
+  --bg2:#E3EDE5;
+  --card:#FFFFFF;
+  --card-inner:#F5FAF6;
+  --dark-green:#E2EFE5;
+  --neon:#0A8A2E;
+  --bright:#067020;
+  --text:#0A1A0E;
+  --text-dim:#4A6A54;
+  --border:#CFE0D5;
+  --border-strong:#9CC0A8;
+  --accent:#0A8A2E;
+  --neg:#C02040;
+  --warn:#B07000;
+  --grid-line:rgba(10,138,46,.05);
+  --shadow:0 0 0 1px rgba(10,138,46,.06), 0 6px 18px rgba(0,40,10,.08);
+  --pos-strong:#0A8A2E;
+  --pos-weak:#BFE3CB;
+  --neg-strong:#C02040;
+  --neg-weak:#F0C8D0;
+  --node-fill:#F2FAF4;
+  --node-stroke:#9CC0A8;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"Segoe UI","Segoe UI Web (West European)",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  font-size:14px;
+  line-height:1.45;
+  background-image:
+    linear-gradient(var(--grid-line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:34px 34px;
+  background-attachment:fixed;
+  -webkit-text-size-adjust:100%;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit;}
+button{cursor:pointer;}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;
+  padding:10px 16px;
+  background:linear-gradient(180deg,var(--bg2) 0%,color-mix(in srgb,var(--bg) 88%,transparent) 100%);
+  border-bottom:2px solid var(--border-strong);
+  backdrop-filter:blur(10px);
+}
+.brand{min-width:0;flex:1 1 auto;}
+.brand-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.brand-id{
+  font-size:12px;font-weight:800;letter-spacing:2.5px;color:var(--neon);
+  text-shadow:0 0 12px color-mix(in srgb,var(--neon) 40%,transparent);
+  white-space:nowrap;
+}
+.brand-line2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:1px;}
+.brand-title{
+  margin:0;font-size:19px;font-weight:800;letter-spacing:2px;
+  color:var(--text);white-space:nowrap;
+}
+.brand-tag{
+  font-size:10px;letter-spacing:2.2px;color:var(--text-dim);font-weight:600;
+  white-space:nowrap;
+}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto;}
+
+.status-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:999px;
+  border:1px solid var(--border-strong);
+  background:var(--card);
+  font-size:10.5px;letter-spacing:1.6px;font-weight:700;
+  color:var(--text-dim);
+  white-space:nowrap;
+}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;flex:0 0 auto;}
+.status-pill[data-status="idle"]{color:var(--text-dim);}
+.status-pill[data-status="training"]{color:var(--neon);}
+.status-pill[data-status="training"] .dot{animation:pulse 1s ease-in-out infinite;}
+.status-pill[data-status="paused"]{color:var(--warn);}
+.status-pill[data-status="ready"]{color:var(--neon);}
+.status-pill[data-status="error"]{color:var(--neg);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+@media (max-width:640px){
+  .topbar{padding:8px 10px;gap:6px;}
+  .brand-title{font-size:14px;letter-spacing:1.4px;}
+  .brand-tag{display:none;}
+  .brand-id{font-size:10.5px;letter-spacing:1.8px;}
+  .status-pill{font-size:9.5px;padding:2px 8px;letter-spacing:1.2px;}
+}
+
+/* ============================================================
+   Layout
+   ============================================================ */
+.app{
+  display:grid;
+  grid-template-columns:270px minmax(0,1fr) 310px;
+  gap:12px;
+  padding:12px;
+  max-width:1900px;
+  margin:0 auto;
+  align-items:start;
+}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0;}
+
+@media (max-width:1250px){
+  .app{grid-template-columns:250px minmax(0,1fr);}
+  .col-right{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+}
+@media (max-width:880px){
+  .col-right{grid-template-columns:1fr;}
+}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;padding:10px;gap:10px;}
+  .col-right{grid-column:auto;}
+}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+.card{
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  min-width:0;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;
+  border-bottom:1.5px solid var(--border);
+  background:linear-gradient(180deg,var(--dark-green),transparent);
+  font-size:10.5px;font-weight:800;letter-spacing:1.8px;
+  color:var(--text-dim);
+  text-transform:uppercase;
+}
+.card-head .hint{font-size:9.5px;letter-spacing:.8px;font-weight:600;text-transform:none;color:var(--text-dim);opacity:.8;}
+.card-body{padding:12px;}
+.card-body.tight{padding:8px;}
+
+/* ============================================================
+   Controls
+   ============================================================ */
+.field{margin-bottom:10px;}
+.field:last-child{margin-bottom:0;}
+.field > label,.field-label{
+  display:block;
+  font-size:10px;font-weight:800;letter-spacing:1.4px;
+  color:var(--text-dim);text-transform:uppercase;
+  margin-bottom:5px;
+}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+
+select,input[type="number"],input[type="text"]{
+  width:100%;
+  background:var(--card-inner);
+  border:1.5px solid var(--border);
+  border-radius:9px;
+  padding:8px 10px;
+  outline:none;
+  transition:border-color .15s,box-shadow .15s;
+  min-width:0;
+}
+select:focus,input:focus{
+  border-color:var(--neon);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--neon) 14%,transparent);
+}
+select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--text-dim) 50%),linear-gradient(135deg,var(--text-dim) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+  padding-right:30px;
+}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--card-inner);
+  border:1.5px solid var(--border-strong);
+  color:var(--text);
+  border-radius:9px;
+  padding:9px 13px;
+  font-size:12px;font-weight:700;letter-spacing:.6px;
+  transition:background .13s,border-color .13s,transform .08s,box-shadow .13s;
+  min-height:40px;
+  user-select:none;
+  white-space:nowrap;
+}
+.btn:hover{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 8%,var(--card-inner));}
+.btn:active{transform:translateY(1px);}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none;}
+.btn.primary{
+  background:color-mix(in srgb,var(--neon) 16%,var(--card-inner));
+  border-color:var(--neon);
+  color:var(--neon);
+  box-shadow:0 0 14px color-mix(in srgb,var(--neon) 18%,transparent);
+}
+.btn.primary:hover{background:color-mix(in srgb,var(--neon) 26%,var(--card-inner));}
+.btn.danger{border-color:color-mix(in srgb,var(--neg) 60%,var(--border-strong));color:var(--neg);}
+.btn.danger:hover{background:color-mix(in srgb,var(--neg) 12%,var(--card-inner));}
+.btn.small{padding:6px 10px;font-size:11px;min-height:34px;border-radius:8px;}
+.btn.icon{padding:6px 9px;min-height:34px;font-size:15px;line-height:1;}
+.btn.wide{width:100%;}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.btn-grid.three{grid-template-columns:1fr 1fr 1fr;}
+.btn-grid.four{grid-template-columns:repeat(4,1fr);}
+
+.chip-row{display:flex;gap:5px;flex-wrap:wrap;}
+.chip{
+  flex:1 1 auto;
+  padding:7px 8px;
+  background:var(--card-inner);
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  font-size:11px;font-weight:700;letter-spacing:.6px;
+  color:var(--text-dim);
+  text-align:center;
+  transition:all .13s;
+  min-height:36px;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.chip:hover{border-color:var(--border-strong);color:var(--text);}
+.chip.active{
+  background:color-mix(in srgb,var(--neon) 14%,var(--card-inner));
+  border-color:var(--neon);
+  color:var(--neon);
+}
+
+.hidden-sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.hidden-sizes input{padding:7px 4px;text-align:center;font-weight:700;}
+
+.range-row{display:flex;align-items:center;gap:8px;}
+.range-row input[type="range"]{
+  flex:1;appearance:none;height:5px;border-radius:3px;
+  background:var(--border-strong);outline:none;padding:0;
+}
+.range-row input[type="range"]::-webkit-slider-thumb{
+  appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--neon);border:2px solid var(--bg);cursor:pointer;
+  box-shadow:0 0 8px color-mix(in srgb,var(--neon) 55%,transparent);
+}
+.range-row input[type="range"]::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;
+  background:var(--neon);border:2px solid var(--bg);cursor:pointer;
+}
+.range-val{
+  font-size:11px;font-weight:800;color:var(--neon);
+  min-width:46px;text-align:right;
+}
+
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 0;
+  font-size:12px;
+  border-bottom:1px dashed var(--border);
+}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-row span.lbl{color:var(--text);font-weight:600;}
+.switch{
+  position:relative;width:40px;height:22px;flex:0 0 auto;
+  background:var(--border-strong);border-radius:999px;
+  border:none;padding:0;transition:background .18s;
+}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
+  border-radius:50%;background:var(--text-dim);transition:transform .18s,background .18s;
+}
+.switch[aria-checked="true"]{background:color-mix(in srgb,var(--neon) 45%,var(--border-strong));}
+.switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--neon);}
+
+.section-label{
+  font-size:9.5px;font-weight:800;letter-spacing:1.6px;color:var(--text-dim);
+  text-transform:uppercase;margin:14px 0 7px;
+  display:flex;align-items:center;gap:7px;
+}
+.section-label::after{content:"";flex:1;height:1px;background:var(--border);}
+.section-label:first-child{margin-top:0;}
+
+/* ============================================================
+   Network visualization
+   ============================================================ */
+.net-wrap{
+  position:relative;
+  width:100%;
+  height:420px;
+  background:
+    radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--neon) 5%,transparent),transparent 62%),
+    var(--card-inner);
+  border-radius:0;
+  overflow:hidden;
+}
+.net-wrap svg{display:block;width:100%;height:100%;}
+@media (max-width:820px){.net-wrap{height:300px;}}
+@media (max-width:400px){.net-wrap{height:260px;}}
+
+.net-layer-label{
+  font-size:9.5px;font-weight:800;letter-spacing:1.4px;
+  fill:var(--text-dim);text-anchor:middle;
+}
+.net-edge{transition:stroke .18s,stroke-width .18s,stroke-opacity .18s;cursor:pointer;}
+.net-edge.hit{stroke:transparent;stroke-width:10;cursor:pointer;}
+.net-node{cursor:pointer;transition:r .15s;}
+.net-node:hover{filter:brightness(1.35);}
+.net-node-label{
+  font-size:9px;font-weight:700;text-anchor:middle;
+  pointer-events:none;fill:var(--text);
+}
+.net-edge.pulse{stroke:var(--neon) !important;stroke-opacity:1 !important;stroke-width:3.4 !important;}
+
+/* ============================================================
+   Data space canvas
+   ============================================================ */
+.canvas-wrap{position:relative;width:100%;}
+#dataCanvas{
+  display:block;width:100%;
+  aspect-ratio:4/3;
+  max-height:330px;
+  border-radius:9px;
+  border:1.5px solid var(--border);
+  background:var(--card-inner);
+  touch-action:manipulation;
+  cursor:crosshair;
+}
+#dataCanvas.disabled{cursor:default;}
+.canvas-note{
+  font-size:10px;color:var(--text-dim);margin-top:6px;letter-spacing:.4px;
+}
+
+/* ============================================================
+   Loss graph
+   ============================================================ */
+#lossCanvas{
+  display:block;width:100%;height:180px;
+  border-radius:9px;
+  border:1.5px solid var(--border);
+  background:var(--card-inner);
+}
+
+/* ============================================================
+   Stats
+   ============================================================ */
+.stat-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;
+}
+.stat{
+  background:var(--card-inner);
+  border:1.5px solid var(--border);
+  border-radius:9px;
+  padding:8px 10px;
+  min-width:0;
+}
+.stat .k{
+  font-size:9px;font-weight:800;letter-spacing:1.2px;color:var(--text-dim);
+  text-transform:uppercase;display:block;margin-bottom:2px;
+}
+.stat .v{
+  font-size:15px;font-weight:800;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.stat .v.accent{color:var(--neon);}
+.stat .v.warn{color:var(--warn);}
+.stat .v.neg{color:var(--neg);}
+
+/* ============================================================
+   Inspector
+   ============================================================ */
+.inspector-empty{
+  font-size:11.5px;color:var(--text-dim);text-align:center;padding:18px 10px;
+  border:1.5px dashed var(--border);border-radius:9px;line-height:1.6;
+}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--border);font-size:12px;}
+.kv:last-child{border-bottom:none;}
+.kv .k{color:var(--text-dim);font-weight:600;flex:0 0 auto;}
+.kv .v{font-weight:700;text-align:right;word-break:break-all;}
+
+.wlist{
+  max-height:170px;overflow:auto;
+  border:1.5px solid var(--border);border-radius:9px;
+  background:var(--card-inner);
+  margin-top:6px;
+}
+.wlist table{width:100%;border-collapse:collapse;font-size:11px;}
+.wlist th{
+  position:sticky;top:0;background:var(--dark-green);
+  font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--text-dim);padding:5px 8px;text-align:left;
+  border-bottom:1px solid var(--border);
+}
+.wlist td{padding:4px 8px;border-bottom:1px solid var(--border);}
+.wlist tr:last-child td{border-bottom:none;}
+.wlist .num{font-weight:700;}
+.wlist .num.pos{color:var(--neon);}
+.wlist .num.neg{color:var(--neg);}
+
+/* ============================================================
+   Predict panel
+   ============================================================ */
+.pred-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:7px;margin-bottom:9px;}
+.pred-field{display:flex;flex-direction:column;gap:3px;}
+.pred-field span{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase;}
+.pred-field input{padding:8px 6px;text-align:center;font-weight:700;}
+.pred-result{
+  margin-top:9px;padding:10px 12px;border-radius:9px;
+  background:var(--card-inner);border:1.5px solid var(--border);
+  display:none;
+}
+.pred-result.show{display:block;}
+.pred-big{
+  font-size:26px;font-weight:800;letter-spacing:1px;text-align:center;
+  margin:2px 0 6px;
+}
+.pred-big.pos{color:var(--neon);}
+.pred-big.neg{color:var(--neg);}
+
+/* ============================================================
+   Explain bar
+   ============================================================ */
+.explain-bar{
+  font-size:11.5px;line-height:1.55;
+  padding:9px 11px;border-radius:9px;
+  background:var(--card-inner);
+  border:1.5px solid var(--border);
+  border-left:3px solid var(--neon);
+  color:var(--text);
+  min-height:38px;
+  word-break:break-word;
+}
+.explain-bar b{color:var(--neon);}
+
+/* ============================================================
+   Raw data
+   ============================================================ */
+details.raw{border:1.5px solid var(--border);border-radius:10px;background:var(--card-inner);margin-bottom:8px;overflow:hidden;}
+details.raw summary{
+  padding:8px 11px;cursor:pointer;font-size:11px;font-weight:800;
+  letter-spacing:1.2px;color:var(--text-dim);text-transform:uppercase;
+  list-style:none;user-select:none;
+}
+details.raw summary::-webkit-details-marker{display:none;}
+details.raw summary::before{content:"▸ ";color:var(--neon);}
+details.raw[open] summary::before{content:"▾ ";}
+details.raw .raw-body{padding:0 10px 10px;}
+
+/* ============================================================
+   Education
+   ============================================================ */
+.edu-item{padding:8px 0;border-bottom:1px dashed var(--border);}
+.edu-item:last-child{border-bottom:none;}
+.edu-item h4{margin:0 0 3px;font-size:11.5px;font-weight:800;letter-spacing:.6px;color:var(--neon);}
+.edu-item p{margin:0;font-size:11.5px;color:var(--text);line-height:1.55;}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+  background:var(--card);border:1.5px solid var(--border-strong);
+  border-radius:11px;padding:10px 16px;font-size:12px;font-weight:600;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+  z-index:200;max-width:min(90vw,420px);text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.err{border-color:var(--neg);color:var(--neg);}
+#toast.ok{border-color:var(--neon);color:var(--neon);}
+
+/* scrollbars */
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-track{background:var(--card-inner);}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--neon);}
+
+.advanced-only{display:none;}
+body.advanced .advanced-only{display:block;}
+body.advanced .advanced-only.inline{display:inline-flex;}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-line">
+      <span class="brand-id">KAITC // 032</span>
+      <span class="status-pill" id="statusPill" data-status="idle"><span class="dot"></span><span class="txt">IDLE</span></span>
+    </div>
+    <div class="brand-line2">
+      <h1 class="brand-title">THE NEURAL NETWORK</h1>
+      <span class="brand-tag">LEARN. PROPAGATE. ADAPT.</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn small" id="modeBtn" title="Switch between Beginner and Advanced mode">BEGINNER</button>
+    <button class="btn small icon" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- ================= LEFT COLUMN — CONTROLS ================= -->
+  <aside class="col col-left">
+
+    <div class="card">
+      <div class="card-head">Configuration</div>
+      <div class="card-body">
+
+        <div class="field">
+          <label for="datasetSel">Dataset</label>
+          <select id="datasetSel">
+            <option value="xor">XOR — nonlinear classic</option>
+            <option value="and">AND — linearly separable</option>
+            <option value="or">OR — linearly separable</option>
+            <option value="not">NOT — single input</option>
+            <option value="circle">CIRCLE — radial boundary</option>
+            <option value="custom">CUSTOM — click to draw</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Architecture presets</div>
+          <div class="chip-row" id="presetRow">
+            <button class="chip" data-preset="2,4,1">2→4→1</button>
+            <button class="chip" data-preset="2,6,1">2→6→1</button>
+            <button class="chip" data-preset="2,8,8,4,1">DEEP</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Hidden layers</div>
+          <div class="chip-row" id="layerCountRow">
+            <button class="chip" data-layers="1">1</button>
+            <button class="chip" data-layers="2">2</button>
+            <button class="chip" data-layers="3">3</button>
+            <button class="chip" data-layers="4">4</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Neurons per hidden layer</div>
+          <div class="hidden-sizes" id="hiddenSizes"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label" id="archSummary">2 → 4 → 1</div>
+        </div>
+
+        <div class="field advanced-only">
+          <label for="hiddenActSel">Hidden activation</label>
+          <select id="hiddenActSel">
+            <option value="relu">ReLU — max(0, x)</option>
+            <option value="sigmoid">Sigmoid — 1/(1+e⁻ˣ)</option>
+            <option value="tanh">Tanh — hyperbolic tangent</option>
+          </select>
+        </div>
+
+        <div class="field advanced-only">
+          <label for="outputActSel">Output activation</label>
+          <select id="outputActSel">
+            <option value="sigmoid">Sigmoid — binary</option>
+            <option value="tanh">Tanh — [-1, 1]</option>
+            <option value="linear">Linear — regression</option>
+            <option value="softmax">Softmax — multi-class</option>
+          </select>
+        </div>
+
+        <div class="field advanced-only">
+          <label for="lossSel">Loss function</label>
+          <select id="lossSel">
+            <option value="bce">Binary Cross Entropy</option>
+            <option value="mse">Mean Squared Error</option>
+            <option value="cce">Categorical Cross Entropy</option>
+          </select>
+        </div>
+
+        <div class="field advanced-only">
+          <label for="initSel">Initialization</label>
+          <select id="initSel">
+            <option value="xavier">Xavier / Glorot</option>
+            <option value="he">He (Kaiming)</option>
+            <option value="uniform">Uniform ±0.5</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Training</div>
+      <div class="card-body">
+
+        <div class="field">
+          <label for="lrRange">Learning rate</label>
+          <div class="range-row">
+            <input type="range" id="lrRange" min="0.001" max="3" step="0.001" value="0.5">
+            <span class="range-val" id="lrVal">0.500</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="epochInput">Epochs to run</label>
+          <input type="number" id="epochInput" min="1" max="200000" step="100" value="2000">
+        </div>
+
+        <div class="field">
+          <label for="batchInput">Batch size</label>
+          <input type="number" id="batchInput" min="1" max="256" step="1" value="4">
+        </div>
+
+        <div class="field">
+          <label for="speedRange">Speed (epochs / frame)</label>
+          <div class="range-row">
+            <input type="range" id="speedRange" min="1" max="60" step="1" value="8">
+            <span class="range-val" id="speedVal">8</span>
+          </div>
+        </div>
+
+        <div class="btn-grid" style="margin-bottom:6px;">
+          <button class="btn primary" id="trainBtn">▶ Train</button>
+          <button class="btn" id="pauseBtn">⏸ Pause</button>
+        </div>
+        <div class="btn-grid" style="margin-bottom:6px;">
+          <button class="btn" id="stepBtn">⇥ Step 1 epoch</button>
+          <button class="btn" id="stopBtn">⏹ Stop</button>
+        </div>
+        <div class="btn-grid">
+          <button class="btn" id="randomBtn">🎲 Randomize</button>
+          <button class="btn danger" id="resetBtn">↻ Reset</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card advanced-only">
+      <div class="card-head">Advanced options</div>
+      <div class="card-body">
+        <div class="toggle-row">
+          <span class="lbl">Explain mode</span>
+          <button class="switch" id="explainSwitch" role="switch" aria-checked="false" aria-label="Explain mode"></button>
+        </div>
+        <div class="toggle-row">
+          <span class="lbl">Signal animation</span>
+          <button class="switch" id="animSwitch" role="switch" aria-checked="true" aria-label="Signal animation"></button>
+        </div>
+        <div class="toggle-row">
+          <span class="lbl">Show numeric labels</span>
+          <button class="switch" id="numSwitch" role="switch" aria-checked="true" aria-label="Numeric labels"></button>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ================= CENTER COLUMN — VISUALIZATION ================= -->
+  <section class="col col-center">
+
+    <div class="card">
+      <div class="card-head">
+        <span>Network Visualization</span>
+        <span class="hint" id="archHint">2 → 4 → 1</span>
+      </div>
+      <div class="net-wrap" id="netWrap">
+        <svg id="netSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <div class="center-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" id="centerRow">
+
+      <div class="card">
+        <div class="card-head">
+          <span>Data Space &amp; Decision Boundary</span>
+        </div>
+        <div class="card-body">
+          <div class="canvas-wrap">
+            <canvas id="dataCanvas"></canvas>
+          </div>
+          <div class="canvas-note" id="canvasNote">Decision boundary computed from live network predictions.</div>
+          <div class="row" style="margin-top:8px;" id="customTools" hidden>
+            <button class="chip active" data-class="1" id="class1Btn">Add class 1</button>
+            <button class="chip" data-class="0" id="class0Btn">Add class 0</button>
+            <button class="chip" id="clearPtsBtn">Clear</button>
+            <button class="chip" id="randPtsBtn">Random</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span>Loss vs Epoch</span>
+          <span class="hint" id="lossHint">no data</span>
+        </div>
+        <div class="card-body tight">
+          <canvas id="lossCanvas"></canvas>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn small" id="clearGraphBtn">Clear graph</button>
+            <button class="btn small" id="logScaleBtn">Scale: linear</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span>Prediction</span>
+        <span class="hint">runs a real forward pass</span>
+      </div>
+      <div class="card-body">
+        <div class="pred-inputs" id="predInputs"></div>
+        <div class="btn-grid">
+          <button class="btn primary" id="predictBtn">PREDICT</button>
+          <button class="btn" id="fillRandomBtn">Random input</button>
+        </div>
+        <div class="pred-result" id="predResult">
+          <div class="pred-big" id="predBig">—</div>
+          <div class="kv"><span class="k">Raw output</span><span class="v" id="predRaw">—</span></div>
+          <div class="kv"><span class="k">Interpretation</span><span class="v" id="predInterp">—</span></div>
+          <div class="kv"><span class="k">Confidence</span><span class="v" id="predConf">—</span></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= RIGHT COLUMN — MONITOR / INSPECTOR ================= -->
+  <aside class="col col-right">
+
+    <div class="card">
+      <div class="card-head">Training Monitor</div>
+      <div class="card-body">
+        <div class="stat-grid">
+          <div class="stat"><span class="k">Epoch</span><span class="v" id="stEpoch">0</span></div>
+          <div class="stat"><span class="k">Loss</span><span class="v accent" id="stLoss">—</span></div>
+          <div class="stat"><span class="k">Best loss</span><span class="v" id="stBest">—</span></div>
+          <div class="stat"><span class="k">Accuracy</span><span class="v" id="stAcc">—</span></div>
+          <div class="stat"><span class="k">Learning rate</span><span class="v" id="stLr">0.500</span></div>
+          <div class="stat"><span class="k">Parameters</span><span class="v" id="stParams">0</span></div>
+        </div>
+        <div style="margin-top:9px;">
+          <div class="explain-bar" id="explainBar">Ready. Configure a network and press Train, Step, or Predict.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Inspector</div>
+      <div class="card-body">
+        <div id="inspectorBody">
+          <div class="inspector-empty">Click a neuron or a connection in the network diagram to inspect its real parameters.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card advanced-only">
+      <div class="card-head">Raw Parameters</div>
+      <div class="card-body" id="rawBody">
+        <div class="inspector-empty">No data yet.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">Concepts</div>
+      <div class="card-body">
+        <details class="raw"><summary>What is a neuron?</summary><div class="raw-body"><div class="edu-item"><p>A neuron computes a weighted sum of its inputs, adds a bias, and passes the result through an activation function: <b>a = f(Σ wᵢxᵢ + b)</b>. That single number is its activation.</p></div></div></details>
+        <details class="raw"><summary>What is a weight?</summary><div class="raw-body"><div class="edu-item"><p>A weight scales how strongly one neuron's output affects another. Positive weights excite, negative weights inhibit, and near-zero weights mean the connection barely matters.</p></div></div></details>
+        <details class="raw"><summary>What is a bias?</summary><div class="raw-body"><div class="edu-item"><p>A bias is a constant added to a neuron's weighted sum. It shifts the activation threshold, letting a neuron fire even when all inputs are zero.</p></div></div></details>
+        <details class="raw"><summary>What is an activation function?</summary><div class="raw-body"><div class="edu-item"><p>A nonlinear function applied after the weighted sum. Without it, stacking layers would collapse into a single linear transform. ReLU, sigmoid and tanh are common choices.</p></div></div></details>
+        <details class="raw"><summary>What is forward propagation?</summary><div class="raw-body"><div class="edu-item"><p>The process of pushing an input through the network layer by layer, computing <b>z = W·a + b</b> and <b>a = f(z)</b>, until an output is produced.</p></div></div></details>
+        <details class="raw"><summary>What is a loss function?</summary><div class="raw-body"><div class="edu-item"><p>A number measuring how wrong the prediction is. MSE is used for regression, Binary Cross Entropy for binary classification, Categorical Cross Entropy for multi-class.</p></div></div></details>
+        <details class="raw"><summary>What is backpropagation?</summary><div class="raw-body"><div class="edu-item"><p>The chain rule applied layer by layer from the output backwards. It computes ∂Loss/∂w for every weight, telling us which direction to nudge each parameter.</p></div></div></details>
+        <details class="raw"><summary>What is gradient descent?</summary><div class="raw-body"><div class="edu-item"><p>An update rule: <b>w ← w − η·∂Loss/∂w</b>. The learning rate η controls step size. Repeat many times and the loss usually decreases.</p></div></div></details>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================================
+   KAITC // 032 — THE NEURAL NETWORK
+   A real neural-network laboratory. All math is genuine.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------------------
+   1. ACTIVATION FUNCTIONS
+   --------------------------------------------------------------------------- */
+const ACTIVATIONS = {
+  relu: {
+    f: x => (x > 0 ? x : 0),
+    // df receives (z, a). For ReLU the derivative depends on z.
+    df: (z, a) => (z > 0 ? 1 : 0)
+  },
+  sigmoid: {
+    f: x => 1 / (1 + Math.exp(-x)),
+    // For sigmoid, derivative depends on the output a.
+    df: (z, a) => a * (1 - a)
+  },
+  tanh: {
+    f: x => Math.tanh(x),
+    df: (z, a) => 1 - a * a
+  },
+  linear: {
+    f: x => x,
+    df: () => 1
+  }
+};
+
+/* Softmax is handled separately because it needs the whole vector. */
+function softmaxStable(z) {
+  const n = z.length;
+  let max = -Infinity;
+  for (let i = 0; i < n; i++) if (z[i] > max) max = z[i];
+  const out = new Array(n);
+  let sum = 0;
+  for (let i = 0; i < n; i++) { out[i] = Math.exp(z[i] - max); sum += out[i]; }
+  for (let i = 0; i < n; i++) out[i] /= sum;
+  return out;
+}
+
+/* ---------------------------------------------------------------------------
+   2. UTILITIES
+   --------------------------------------------------------------------------- */
+function gaussianRandom() {
+  // Box–Muller transform
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function formatNum(v, digits) {
+  if (digits === undefined) digits = 4;
+  if (typeof v !== 'number' || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a === 0) return '0';
+  if (a < 1e-4 || a >= 1e5) return v.toExponential(2);
+  return v.toFixed(digits);
+}
+
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+/* ---------------------------------------------------------------------------
+   3. NEURAL NETWORK ENGINE
+   --------------------------------------------------------------------------- */
+class NeuralNetwork {
+  constructor(sizes, opts) {
+    opts = opts || {};
+    this.sizes = sizes.slice();
+    this.hiddenActivation = opts.hiddenActivation || 'relu';
+    this.outputActivation = opts.outputActivation || 'sigmoid';
+    this.loss = opts.loss || 'bce';
+    this.initMethod = opts.init || 'xavier';
+    this.initWeights();
+    this.resetState();
+  }
+
+  /* Allocate weight matrices, bias vectors and their gradient accumulators. */
+  initWeights() {
+    const L = this.sizes.length - 1;
+    this.weights = [];
+    this.biases = [];
+    this.dWeights = [];
+    this.dBiases = [];
+
+    for (let l = 0; l < L; l++) {
+      const inN = this.sizes[l];
+      const outN = this.sizes[l + 1];
+
+      let scale;
+      if (this.initMethod === 'xavier') scale = Math.sqrt(1 / inN);
+      else if (this.initMethod === 'he') scale = Math.sqrt(2 / inN);
+      else scale = 0.5;
+
+      const W = [], b = [], dW = [], db = [];
+      for (let i = 0; i < outN; i++) {
+        const row = [], drow = [];
+        for (let j = 0; j < inN; j++) {
+          row.push(gaussianRandom() * scale);
+          drow.push(0);
+        }
+        W.push(row);
+        dW.push(drow);
+        b.push(0);
+        db.push(0);
+      }
+      this.weights.push(W);
+      this.biases.push(b);
+      this.dWeights.push(dW);
+      this.dBiases.push(db);
+    }
+  }
+
+  /* Zero out activations, pre-activations, and deltas. */
+  resetState() {
+    const L = this.sizes.length;
+    this.activations = [];
+    this.zs = [];
+    this.deltas = [];
+    for (let l = 0; l < L; l++) {
+      this.activations.push(new Array(this.sizes[l]).fill(0));
+      this.zs.push(new Array(this.sizes[l]).fill(0));
+      this.deltas.push(new Array(this.sizes[l]).fill(0));
+    }
+  }
+
+  /* ---- Forward pass (stores state for backprop / visualization) ---- */
+  forward(input) {
+    const L = this.sizes.length - 1;
+    this.activations[0] = input.slice();
+
+    for (let l = 0; l < L; l++) {
+      const W = this.weights[l];
+      const b = this.biases[l];
+      const a = this.activations[l];
+      const inN = this.sizes[l];
+      const outN = this.sizes[l + 1];
+      const z = this.zs[l + 1];
+      const act = this.activations[l + 1];
+      const isOutput = (l === L - 1);
+      const actName = isOutput ? this.outputActivation : this.hiddenActivation;
+
+      // z = W·a + b
+      for (let i = 0; i < outN; i++) {
+        const Wi = W[i];
+        let s = b[i];
+        for (let j = 0; j < inN; j++) s += Wi[j] * a[j];
+        z[i] = s;
+      }
+
+      // a = f(z)
+      if (isOutput && actName === 'softmax') {
+        const sm = softmaxStable(z);
+        for (let i = 0; i < outN; i++) act[i] = sm[i];
+      } else {
+        const fn = ACTIVATIONS[actName].f;
+        for (let i = 0; i < outN; i++) act[i] = fn(z[i]);
+      }
+    }
+    return this.activations[L];
+  }
+
+  /* ---- Non-mutating forward pass (used for the decision boundary) ---- */
+  predict(input) {
+    let a = input.slice();
+    const L = this.weights.length;
+    for (let l = 0; l < L; l++) {
+      const W = this.weights[l];
+      const b = this.biases[l];
+      const inN = this.sizes[l];
+      const outN = this.sizes[l + 1];
+      const isOutput = (l === L - 1);
+      const actName = isOutput ? this.outputActivation : this.hiddenActivation;
+
+      const z = new Array(outN);
+      for (let i = 0; i < outN; i++) {
+        const Wi = W[i];
+        let s = b[i];
+        for (let j = 0; j < inN; j++) s += Wi[j] * a[j];
+        z[i] = s;
+      }
+
+      const out = new Array(outN);
+      if (isOutput && actName === 'softmax') {
+        const sm = softmaxStable(z);
+        for (let i = 0; i < outN; i++) out[i] = sm[i];
+      } else {
+        const fn = ACTIVATIONS[actName].f;
+        for (let i = 0; i < outN; i++) out[i] = fn(z[i]);
+      }
+      a = out;
+    }
+    return a;
+  }
+
+  /* ---- Loss ---- */
+  computeLoss(output, target) {
+    const n = output.length;
+    let loss = 0;
+    if (this.loss === 'mse') {
+      for (let i = 0; i < n; i++) {
+        const d = output[i] - target[i];
+        loss += d * d;
+      }
+      loss /= n;
+    } else if (this.loss === 'bce') {
+      const eps = 1e-7;
+      for (let i = 0; i < n; i++) {
+        const p = clamp(output[i], eps, 1 - eps);
+        loss += -(target[i] * Math.log(p) + (1 - target[i]) * Math.log(1 - p));
+      }
+      loss /= n;
+    } else if (this.loss === 'cce') {
+      const eps = 1e-7;
+      for (let i = 0; i < n; i++) {
+        const p = Math.max(output[i], eps);
+        loss += -target[i] * Math.log(p);
+      }
+    }
+    return loss;
+  }
+
+  /* ---- Backpropagation (assumes forward() was just called) ---- */
+  backward(input, target) {
+    const L = this.sizes.length - 1;
+    const output = this.activations[L];
+    const outN = this.sizes[L];
+    const outDelta = this.deltas[L];
+    const lossFn = this.loss;
+    const outAct = this.outputActivation;
+
+    // --- Output layer delta = ∂Loss/∂z ---
+    const fused =
+      (lossFn === 'bce' && outAct === 'sigmoid') ||
+      (lossFn === 'cce' && outAct === 'softmax');
+
+    if (fused) {
+      // These combinations collapse to the clean form (a − t).
+      for (let i = 0; i < outN; i++) outDelta[i] = output[i] - target[i];
+    } else {
+      const actDef = ACTIVATIONS[outAct] || ACTIVATIONS.linear;
+      for (let i = 0; i < outN; i++) {
+        let dLda;
+        if (lossFn === 'mse') {
+          dLda = (2 * (output[i] - target[i])) / outN;
+        } else if (lossFn === 'bce') {
+          const p = clamp(output[i], 1e-7, 1 - 1e-7);
+          dLda = -((target[i] / p) - ((1 - target[i]) / (1 - p))) / outN;
+        } else { // cce
+          const p = Math.max(output[i], 1e-7);
+          dLda = -target[i] / p;
+        }
+        outDelta[i] = dLda * actDef.df(this.zs[L][i], output[i]);
+      }
+    }
+
+    // --- Walk backwards through the layers ---
+    for (let l = L - 1; l >= 0; l--) {
+      const W = this.weights[l];
+      const delta = this.deltas[l + 1];
+      const prevAct = this.activations[l];
+      const inN = this.sizes[l];
+      const outN2 = this.sizes[l + 1];
+      const dW = this.dWeights[l];
+      const db = this.dBiases[l];
+
+      // Accumulate weight and bias gradients
+      for (let i = 0; i < outN2; i++) {
+        const d = delta[i];
+        db[i] += d;
+        const dWi = dW[i];
+        for (let j = 0; j < inN; j++) dWi[j] += d * prevAct[j];
+      }
+
+      // Propagate to the previous layer (skip the input layer)
+      if (l > 0) {
+        const prevDelta = this.deltas[l];
+        const prevZ = this.zs[l];
+        const actDef = ACTIVATIONS[this.hiddenActivation];
+        for (let j = 0; j < inN; j++) {
+          let s = 0;
+          for (let i = 0; i < outN2; i++) s += W[i][j] * delta[i];
+          prevDelta[j] = s * actDef.df(prevZ[j], prevAct[j]);
+        }
+      }
+    }
+  }
+
+  /* ---- Gradient descent step. Resets accumulators afterwards. ---- */
+  applyGradients(lr, batchSize) {
+    const L = this.weights.length;
+    const inv = 1 / Math.max(1, batchSize);
+    for (let l = 0; l < L; l++) {
+      const W = this.weights[l], dW = this.dWeights[l];
+      const b = this.biases[l], db = this.dBiases[l];
+      for (let i = 0; i < W.length; i++) {
+        const Wi = W[i], dWi = dW[i];
+        for (let j = 0; j < Wi.length; j++) {
+          Wi[j] -= lr * dWi[j] * inv;
+          dWi[j] = 0;
+        }
+        b[i] -= lr * db[i] * inv;
+        db[i] = 0;
+      }
+    }
+  }
+
+  countParameters() {
+    let total = 0;
+    for (let l = 0; l < this.weights.length; l++) {
+      total += this.weights[l].length * this.weights[l][0].length;
+      total += this.biases[l].length;
+    }
+    return total;
+  }
+
+  maxWeightMagnitude() {
+    let m = 0;
+    for (let l = 0; l < this.weights.length; l++) {
+      const W = this.weights[l];
+      for (let i = 0; i < W.length; i++)
+        for (let j = 0; j < W[i].length; j++) {
+          const a = Math.abs(W[i][j]);
+          if (a > m) m = a;
+        }
+    }
+    return m || 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   4. DATASETS
+   --------------------------------------------------------------------------- */
+function makeCircleDataset(n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    let x, y;
+    // Rejection-free sampling inside [-1,1]^2
+    x = Math.random() * 2 - 1;
+    y = Math.random() * 2 - 1;
+    const r = Math.sqrt(x * x + y * y);
+    const inside = r < 0.55 ? 1 : 0;
+    // Add a little noise near the boundary for realism
+    const noisy = Math.random() < 0.06 ? 1 - inside : inside;
+    pts.push({ x: [x, y], y: [noisy] });
+  }
+  return pts;
+}
+
+const DATASETS = {
+  xor: {
+    label: 'XOR',
+    inputs: 2, outputs: 1,
+    domain: [[-0.35, 1.35], [-0.35, 1.35]],
+    axisLabels: ['x₁', 'x₂'],
+    data: [
+      { x: [0, 0], y: [0] },
+      { x: [0, 1], y: [1] },
+      { x: [1, 0], y: [1] },
+      { x: [1, 1], y: [0] }
+    ]
+  },
+  and: {
+    label: 'AND',
+    inputs: 2, outputs: 1,
+    domain: [[-0.35, 1.35], [-0.35, 1.35]],
+    axisLabels: ['x₁', 'x₂'],
+    data: [
+      { x: [0, 0], y: [0] },
+      { x: [0, 1], y: [0] },
+      { x: [1, 0], y: [0] },
+      { x: [1, 1], y: [1] }
+    ]
+  },
+  or: {
+    label: 'OR',
+    inputs: 2, outputs: 1,
+    domain: [[-0.35, 1.35], [-0.35, 1.35]],
+    axisLabels: ['x₁', 'x₂'],
+    data: [
+      { x: [0, 0], y: [0] },
+      { x: [0, 1], y: [1] },
+      { x: [1, 0], y: [1] },
+      { x: [1, 1], y: [1] }
+    ]
+  },
+  not: {
+    label: 'NOT',
+    inputs: 1, outputs: 1,
+    domain: [[-0.35, 1.35], [-0.2, 1.2]],
+    axisLabels: ['x₁', ''],
+    data: [
+      { x: [0], y: [1] },
+      { x: [1], y: [0] }
+    ]
+  },
+  circle: {
+    label: 'CIRCLE',
+    inputs: 2, outputs: 1,
+    domain: [[-1.25, 1.25], [-1.25, 1.25]],
+    axisLabels: ['x₁', 'x₂'],
+    data: null // generated on demand
+  },
+  custom: {
+    label: 'CUSTOM',
+    inputs: 2, outputs: 1,
+    domain: [[-1.25, 1.25], [-1.25, 1.25]],
+    axisLabels: ['x₁', 'x₂'],
+    data: null // user-defined
+  }
+};
+
+/* ---------------------------------------------------------------------------
+   5. GLOBAL STATE
+   --------------------------------------------------------------------------- */
+const MAX_HISTORY = 1200;
+const MAX_EPOCHS_HARD = 500000;
+
+const state = {
+  mode: 'beginner',
+  theme: 'dark',
+  explain: false,
+  animate: true,
+  showNumbers: true,
+  logScale: false,
+
+  datasetKey: 'xor',
+  dataset: [],
+  customPoints: [],
+  customClass: 1,
+
+  hiddenLayers: [4],
+  hiddenActivation: 'relu',
+  outputActivation: 'sigmoid',
+  lossFn: 'bce',
+  initMethod: 'xavier',
+
+  lr: 0.5,
+  targetEpochs: 2000,
+  batchSize: 4,
+  speed: 8,
+
+  epoch: 0,
+  loss: null,
+  bestLoss: Infinity,
+  lossHistory: [],
+  accuracy: null,
+
+  status: 'idle',
+  selectedNeuron: null, // {layer, index}
+  selectedEdge: null,   // {layer, from, to}
+  running: false,
+  rafId: null,
+  lastVisualUpdate: 0
+};
+
+let net = null;
+
+/* ---------------------------------------------------------------------------
+   6. DOM REFERENCES
+   --------------------------------------------------------------------------- */
+const els = {
+  statusPill: document.getElementById('statusPill'),
+  modeBtn: document.getElementById('modeBtn'),
+  themeBtn: document.getElementById('themeBtn'),
+
+  datasetSel: document.getElementById('datasetSel'),
+  presetRow: document.getElementById('presetRow'),
+  layerCountRow: document.getElementById('layerCountRow'),
+  hiddenSizes: document.getElementById('hiddenSizes'),
+  archSummary: document.getElementById('archSummary'),
+
+  hiddenActSel: document.getElementById('hiddenActSel'),
+  outputActSel: document.getElementById('outputActSel'),
+  lossSel: document.getElementById('lossSel'),
+  initSel: document.getElementById('initSel'),
+
+  lrRange: document.getElementById('lrRange'),
+  lrVal: document.getElementById('lrVal'),
+  epochInput: document.getElementById('epochInput'),
+  batchInput: document.getElementById('batchInput'),
+  speedRange: document.getElementById('speedRange'),
+  speedVal: document.getElementById('speedVal'),
+
+  trainBtn: document.getElementById('trainBtn'),
+  pauseBtn: document.getElementById('pauseBtn'),
+  stepBtn: document.getElementById('stepBtn'),
+  stopBtn: document.getElementById('stopBtn'),
+  randomBtn: document.getElementById('randomBtn'),
+  resetBtn: document.getElementById('resetBtn'),
+
+  explainSwitch: document.getElementById('explainSwitch'),
+  animSwitch: document.getElementById('animSwitch'),
+  numSwitch: document.getElementById('numSwitch'),
+
+  netWrap: document.getElementById('netWrap'),
+  netSvg: document.getElementById('netSvg'),
+  archHint: document.getElementById('archHint'),
+
+  dataCanvas: document.getElementById('dataCanvas'),
+  canvasNote: document.getElementById('canvasNote'),
+  customTools: document.getElementById('customTools'),
+  class0Btn: document.getElementById('class0Btn'),
+  class1Btn: document.getElementById('class1Btn'),
+  clearPtsBtn: document.getElementById('clearPtsBtn'),
+  randPtsBtn: document.getElementById('randPtsBtn'),
+
+  lossCanvas: document.getElementById('lossCanvas'),
+  lossHint: document.getElementById('lossHint'),
+  clearGraphBtn: document.getElementById('clearGraphBtn'),
+  logScaleBtn: document.getElementById('logScaleBtn'),
+
+  predInputs: document.getElementById('predInputs'),
+  predictBtn: document.getElementById('predictBtn'),
+  fillRandomBtn: document.getElementById('fillRandomBtn'),
+  predResult: document.getElementById('predResult'),
+  predBig: document.getElementById('predBig'),
+  predRaw: document.getElementById('predRaw'),
+  predInterp: document.getElementById('predInterp'),
+  predConf: document.getElementById('predConf'),
+
+  stEpoch: document.getElementById('stEpoch'),
+  stLoss: document.getElementById('stLoss'),
+  stBest: document.getElementById('stBest'),
+  stAcc: document.getElementById('stAcc'),
+  stLr: document.getElementById('stLr'),
+  stParams: document.getElementById('stParams'),
+  explainBar: document.getElementById('explainBar'),
+
+  inspectorBody: document.getElementById('inspectorBody'),
+  rawBody: document.getElementById('rawBody'),
+
+  toast: document.getElementById('toast'),
+  centerRow: document.getElementById('centerRow')
+};
+
+/* ---------------------------------------------------------------------------
+   7. TOAST / STATUS HELPERS
+   --------------------------------------------------------------------------- */
+let toastTimer = null;
+function toast(msg, kind) {
+  els.toast.textContent = msg;
+  els.toast.className = 'show' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { els.toast.className = ''; }, 2600);
+}
+
+function setStatus(s) {
+  state.status = s;
+  const map = {
+    idle: 'IDLE', training: 'TRAINING', paused: 'PAUSED',
+    ready: 'READY', error: 'ERROR'
+  };
+  els.statusPill.dataset.status = s;
+  els.statusPill.querySelector('.txt').textContent = map[s] || 'IDLE';
+}
+
+function explain(html) {
+  if (!state.explain) return;
+  els.explainBar.innerHTML = html;
+}
+function explainAlways(html) {
+  els.explainBar.innerHTML = html;
+}
+
+/* ---------------------------------------------------------------------------
+   8. THEME
+   --------------------------------------------------------------------------- */
+function applyTheme(t) {
+  state.theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  els.themeBtn.textContent = t === 'dark' ? '🌙' : '☀️';
+  try { localStorage.setItem('kaitc032.theme', t); } catch (e) {}
+  // Colors used inside SVG/canvas need a repaint
+  if (net) { renderNetwork(); drawLossGraph(); drawDataCanvas(); renderRawData(); }
+}
+
+/* ---------------------------------------------------------------------------
+   9. ARCHITECTURE UI
+   --------------------------------------------------------------------------- */
+function currentInputSize() {
+  const d = DATASETS[state.datasetKey];
+  return d.inputs;
+}
+function currentOutputSize() {
+  const d = DATASETS[state.datasetKey];
+  return d.outputs;
+}
+
+function buildHiddenSizeInputs() {
+  const n = state.hiddenLayers.length;
+  els.hiddenSizes.innerHTML = '';
+  els.hiddenSizes.style.gridTemplateColumns = 'repeat(' + Math.min(n, 4) + ',1fr)';
+  for (let i = 0; i < n; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '1';
+    inp.max = '32';
+    inp.step = '1';
+    inp.value = String(state.hiddenLayers[i]);
+    inp.dataset.idx = String(i);
+    inp.setAttribute('aria-label', 'Neurons in hidden layer ' + (i + 1));
+    inp.addEventListener('change', onHiddenSizeChange);
+    els.hiddenSizes.appendChild(inp);
+  }
+  updateLayerCountChips();
+}
+
+function updateLayerCountChips() {
+  const chips = els.layerCountRow.querySelectorAll('.chip');
+  chips.forEach(c => {
+    c.classList.toggle('active', parseInt(c.dataset.layers, 10) === state.hiddenLayers.length);
+  });
+}
+
+function onHiddenSizeChange(e) {
+  const idx = parseInt(e.target.dataset.idx, 10);
+  let v = parseInt(e.target.value, 10);
+  if (!isFinite(v) || v < 1) { v = 1; }
+  if (v > 32) { v = 32; toast('Maximum 32 neurons per hidden layer.', 'err'); }
+  state.hiddenLayers[idx] = v;
+  e.target.value = String(v);
+  rebuildNetwork();
+}
+
+function currentArchitecture() {
+  return [currentInputSize()].concat(state.hiddenLayers).concat([currentOutputSize()]);
+}
+
+function archLabel() {
+  return currentArchitecture().join(' → ');
+}
+
+function updateArchSummary() {
+  els.archSummary.textContent = archLabel();
+  els.archHint.textContent = archLabel();
+}
+
+/* ---------------------------------------------------------------------------
+   10. NETWORK BUILD / RESET / RANDOMIZE
+   --------------------------------------------------------------------------- */
+function validateConfig() {
+  const sizes = currentArchitecture();
+  for (let i = 0; i < sizes.length; i++) {
+    if (!isFinite(sizes[i]) || sizes[i] < 1 || sizes[i] > 32) {
+      return 'Invalid layer size at position ' + i + '.';
+    }
+  }
+  // Softmax needs at least 2 outputs to be meaningful
+  if (state.outputActivation === 'softmax' && sizes[sizes.length - 1] < 2) {
+    return 'Softmax requires an output layer with at least 2 neurons.';
+  }
+  if (state.lossFn === 'cce' && state.outputActivation !== 'softmax') {
+    return 'Categorical Cross Entropy requires a Softmax output.';
+  }
+  if (state.lossFn === 'bce' && state.outputActivation !== 'sigmoid') {
+    return 'Binary Cross Entropy works best with a Sigmoid output.';
+  }
+  if (!isFinite(state.lr) || state.lr <= 0 || state.lr > 10) {
+    return 'Learning rate must be between 0 and 10.';
+  }
+  return null;
+}
+
+function rebuildNetwork(opts) {
+  opts = opts || {};
+  const err = validateConfig();
+  if (err) {
+    setStatus('error');
+    explainAlways('<b>Configuration error:</b> ' + err);
+    toast(err, 'err');
+    return false;
+  }
+
+  const sizes = currentArchitecture();
+  net = new NeuralNetwork(sizes, {
+    hiddenActivation: state.hiddenActivation,
+    outputActivation: state.outputActivation,
+    loss: state.lossFn,
+    init: state.initMethod
+  });
+
+  if (!opts.keepHistory) {
+    state.epoch = 0;
+    state.loss = null;
+    state.bestLoss = Infinity;
+    state.lossHistory = [];
+    state.accuracy = null;
+  }
+  state.selectedNeuron = null;
+  state.selectedEdge = null;
+
+  buildNetworkSVG();
+  renderNetwork();
+  renderPredictionInputs();
+  renderInspector();
+  renderRawData();
+  updateTrainingUI();
+  drawLossGraph();
+  drawDataCanvas();
+  updateArchSummary();
+
+  setStatus('idle');
+  explainAlways('Network built: <b>' + sizes.join(' → ') + '</b> · ' +
+    net.countParameters() + ' trainable parameters.');
+  return true;
+}
+
+/* ---------------------------------------------------------------------------
+   11. DATASET HANDLING
+   --------------------------------------------------------------------------- */
+function loadDataset(key) {
+  state.datasetKey = key;
+  const d = DATASETS[key];
+  if (key === 'circle') {
+    if (!d.data) d.data = makeCircleDataset(140);
+    state.dataset = d.data.slice();
+  } else if (key === 'custom') {
+    state.dataset = state.customPoints.slice();
+  } else {
+    state.dataset = d.data.slice();
+  }
+
+  // Adjust architecture input size automatically
+  els.datasetSel.value = key;
+  els.customTools.hidden = (key !== 'custom');
+  els.dataCanvas.classList.toggle('disabled', key !== 'custom');
+  if (key === 'custom') {
+    els.canvasNote.textContent = 'Click inside the canvas to add points of the selected class.';
+  } else {
+    els.canvasNote.textContent = 'Decision boundary computed from live network predictions.';
+  }
+
+  // Reset hidden layers if input/output dims changed drastically
+  buildHiddenSizeInputs();
+  rebuildNetwork();
+  updateCustomClassChips();
+}
+
+function updateCustomClassChips() {
+  els.class0Btn.classList.toggle('active', state.customClass === 0);
+  els.class1Btn.classList.toggle('active', state.customClass === 1);
+}
+
+/* ---------------------------------------------------------------------------
+   12. NETWORK SVG — BUILD & LAYOUT
+   --------------------------------------------------------------------------- */
+let nodePositions = [];   // nodePositions[layer][index] = {x, y, r}
+let edgeElements = [];    // edgeElements[layer][to][from] = {line, hit}
+let nodeElements = [];    // nodeElements[layer][index] = {circle, label}
+let layerLabelElements = [];
+
+function buildNetworkSVG() {
+  const svg = els.netSvg;
+  svg.innerHTML = '';
+  nodePositions = [];
+  edgeElements = [];
+  nodeElements = [];
+  layerLabelElements = [];
+
+  const rect = els.netWrap.getBoundingClientRect();
+  const W = Math.max(280, Math.round(rect.width) || 640);
+  const H = Math.max(220, Math.round(rect.height) || 420);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+  const sizes = net.sizes;
+  const L = sizes.length;
+  const maxNeurons = Math.max.apply(null, sizes);
+
+  const padX = L > 4 ? 34 : 48;
+  const padTop = 34;
+  const padBottom = 26;
+
+  const colGap = (W - padX * 2) / Math.max(1, L - 1);
+  const usableH = H - padTop - padBottom;
+  const rowGap = maxNeurons > 1 ? usableH / (maxNeurons - 1) : 0;
+  const nodeR = clamp(rowGap * 0.34, 4.5, 17);
+
+  // --- Positions ---
+  for (let l = 0; l < L; l++) {
+    const n = sizes[l];
+    const arr = [];
+    const totalH = (n - 1) * rowGap;
+    const startY = padTop + (usableH - totalH) / 2;
+    for (let i = 0; i < n; i++) {
+      arr.push({
+        x: padX + l * colGap,
+        y: n === 1 ? padTop + usableH / 2 : startY + i * rowGap,
+        r: nodeR
+      });
+    }
+    nodePositions.push(arr);
+  }
+
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // --- Layer labels ---
+  for (let l = 0; l < L; l++) {
+    const t = document.createElementNS(ns, 'text');
+    t.setAttribute('class', 'net-layer-label');
+    t.setAttribute('x', nodePositions[l][0].x);
+    t.setAttribute('y', 16);
+    let name;
+    if (l === 0) name = 'INPUT';
+    else if (l === L - 1) name = 'OUTPUT';
+    else name = 'HIDDEN ' + l;
+    t.textContent = name;
+    svg.appendChild(t);
+    layerLabelElements.push(t);
+  }
+
+  // --- Edges (drawn first so nodes appear on top) ---
+  const edgeGroup = document.createElementNS(ns, 'g');
+  svg.appendChild(edgeGroup);
+
+  for (let l = 0; l < L - 1; l++) {
+    const toN = sizes[l + 1];
+    const fromN = sizes[l];
+    const layerEdges = [];
+    for (let i = 0; i < toN; i++) {
+      const row = [];
+      for (let j = 0; j < fromN; j++) {
+        const p1 = nodePositions[l][j];
+        const p2 = nodePositions[l + 1][i];
+
+        const hit = document.createElementNS(ns, 'line');
+        hit.setAttribute('class', 'net-edge hit');
+        hit.setAttribute('x1', p1.x); hit.setAttribute('y1', p1.y);
+        hit.setAttribute('x2', p2.x); hit.setAttribute('y2', p2.y);
+        hit.dataset.layer = String(l);
+        hit.dataset.from = String(j);
+        hit.dataset.to = String(i);
+        hit.addEventListener('click', onEdgeClick);
+        edgeGroup.appendChild(hit);
+
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('class', 'net-edge');
+        line.setAttribute('x1', p1.x); line.setAttribute('y1', p1.y);
+        line.setAttribute('x2', p2.x); line.setAttribute('y2', p2.y);
+        line.setAttribute('stroke-linecap', 'round');
+        line.dataset.layer = String(l);
+        line.dataset.from = String(j);
+        line.dataset.to = String(i);
+        edgeGroup.appendChild(line);
+
+        row.push({ line: line, hit: hit });
+      }
+      layerEdges.push(row);
+    }
+    edgeElements.push(layerEdges);
+  }
+
+  // --- Nodes ---
+  const nodeGroup = document.createElementNS(ns, 'g');
+  svg.appendChild(nodeGroup);
+
+  for (let l = 0; l < L; l++) {
+    const layerNodes = [];
+    for (let i = 0; i < sizes[l]; i++) {
+      const p = nodePositions[l][i];
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', p.x);
+      c.setAttribute('cy', p.y);
+      c.setAttribute('r', p.r);
+      c.setAttribute('class', 'net-node');
+      c.dataset.layer = String(l);
+      c.dataset.index = String(i);
+      c.addEventListener('click', onNodeClick);
+      nodeGroup.appendChild(c);
+
+      const txt = document.createElementNS(ns, 'text');
+      txt.setAttribute('class', 'net-node-label');
+      txt.setAttribute('x', p.x);
+      txt.setAttribute('y', p.y + 3);
+      txt.textContent = '';
+      nodeGroup.appendChild(txt);
+
+      layerNodes.push({ circle: c, label: txt });
+    }
+    nodeElements.push(layerNodes);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   13. NETWORK RENDERING (colors from real weights/activations)
+   --------------------------------------------------------------------------- */
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function lerpColor(c1, c2, t) {
+  // c1, c2 as [r,g,b]
+  const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+  const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+  const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+function hexToRgb(hex) {
+  hex = hex.replace('#', '');
+  if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+  const n = parseInt(hex, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function renderNetwork() {
+  if (!net) return;
+
+  const isDark = state.theme === 'dark';
+  const posStrong = hexToRgb(isDark ? '#19FF5B' : '#0A8A2E');
+  const posWeak = hexToRgb(isDark ? '#0B2413' : '#D8EDDF');
+  const negStrong = hexToRgb(isDark ? '#FF4D6D' : '#C02040');
+  const negWeak = hexToRgb(isDark ? '#2A0D15' : '#F5DDE2');
+  const nodeFill = cssVar('--node-fill') || (isDark ? '#0F1A11' : '#F2FAF4');
+  const nodeStroke = cssVar('--node-stroke') || '#2A4A32';
+  const neon = isDark ? '#19FF5B' : '#0A8A2E';
+
+  const maxW = net.maxWeightMagnitude();
+
+  // --- Edges ---
+  for (let l = 0; l < net.weights.length; l++) {
+    const W = net.weights[l];
+    for (let i = 0; i < W.length; i++) {
+      for (let j = 0; j < W[i].length; j++) {
+        const el = edgeElements[l][i][j].line;
+        const w = W[i][j];
+        const mag = Math.abs(w);
+        // Normalize magnitude against the network's current maximum
+        const t = clamp(mag / (maxW * 0.9 + 1e-9), 0, 1);
+
+        let color;
+        if (w >= 0) color = lerpColor(posWeak, posStrong, t);
+        else color = lerpColor(negWeak, negStrong, t);
+
+        el.setAttribute('stroke', color);
+        el.setAttribute('stroke-width', (0.4 + t * 3.2).toFixed(2));
+        el.setAttribute('stroke-opacity', (0.10 + t * 0.82).toFixed(2));
+      }
+    }
+  }
+
+  // --- Nodes ---
+  const L = net.sizes.length;
+  for (let l = 0; l < L; l++) {
+    const acts = net.activations[l] || [];
+    const maxA = Math.max(1e-6, Math.max.apply(null, acts.map(a => Math.abs(a))));
+    for (let i = 0; i < net.sizes[l]; i++) {
+      const node = nodeElements[l][i];
+      const a = acts[i] || 0;
+      const intensity = clamp(Math.abs(a) / maxA, 0, 1);
+      const fill = lerpColor(hexToRgb(isDark ? '#0F1A11' : '#F2FAF4'),
+        hexToRgb(neon), intensity * 0.75);
+      node.circle.setAttribute('fill', fill);
+      node.circle.setAttribute('stroke', intensity > 0.5 ? neon : nodeStroke);
+      node.circle.setAttribute('stroke-width', intensity > 0.5 ? 2 : 1.4);
+
+      // Highlight the selected neuron
+      if (state.selectedNeuron && state.selectedNeuron.layer === l && state.selectedNeuron.index === i) {
+        node.circle.setAttribute('stroke', '#FFB020');
+        node.circle.setAttribute('stroke-width', 2.6);
+      }
+
+      const r = nodePositions[l][i].r;
+      if (state.showNumbers && r >= 8.5) {
+        node.label.textContent = formatNum(a, 2);
+        node.label.setAttribute('font-size', Math.max(7, Math.min(10, r * 0.85)));
+      } else {
+        node.label.textContent = '';
+      }
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   14. SIGNAL PROPAGATION ANIMATION
+   --------------------------------------------------------------------------- */
+let animTimers = [];
+function clearAnimations() {
+  animTimers.forEach(t => clearTimeout(t));
+  animTimers = [];
+  if (!net) return;
+  for (let l = 0; l < edgeElements.length; l++)
+    for (let i = 0; i < edgeElements[l].length; i++)
+      for (let j = 0; j < edgeElements[l][i].length; j++)
+        edgeElements[l][i][j].line.classList.remove('pulse');
+}
+
+function animateSignal() {
+  if (!state.animate || !net) return;
+  clearAnimations();
+  const L = net.sizes.length - 1;
+  for (let l = 0; l < L; l++) {
+    const delay = l * 90;
+    const t = setTimeout(() => {
+      for (let i = 0; i < edgeElements[l].length; i++) {
+        for (let j = 0; j < edgeElements[l][i].length; j++) {
+          const el = edgeElements[l][i][j].line;
+          el.classList.add('pulse');
+          const t2 = setTimeout(() => el.classList.remove('pulse'), 190);
+          animTimers.push(t2);
+        }
+      }
+    }, delay);
+    animTimers.push(t);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   15. INSPECTOR (neurons & weights)
+   --------------------------------------------------------------------------- */
+function onNodeClick(e) {
+  const l = parseInt(e.target.dataset.layer, 10);
+  const i = parseInt(e.target.dataset.index, 10);
+  state.selectedNeuron = { layer: l, index: i };
+  state.selectedEdge = null;
+  renderNetwork();
+  renderInspector();
+}
+
+function onEdgeClick(e) {
+  const l = parseInt(e.target.dataset.layer, 10);
+  const from = parseInt(e.target.dataset.from, 10);
+  const to = parseInt(e.target.dataset.to, 10);
+  state.selectedEdge = { layer: l, from: from, to: to };
+  state.selectedNeuron = null;
+  renderNetwork();
+  renderInspector();
+}
+
+function renderInspector() {
+  if (!net) { els.inspectorBody.innerHTML = '<div class="inspector-empty">No network.</div>'; return; }
+
+  if (state.selectedNeuron) {
+    const { layer, index } = state.selectedNeuron;
+    if (layer >= net.sizes.length || index >= net.sizes[layer]) {
+      state.selectedNeuron = null;
+      renderInspector();
+      return;
+    }
+    const layerName = layer === 0 ? 'Input' : (layer === net.sizes.length - 1 ? 'Output' : 'Hidden ' + layer);
+    const a = net.activations[layer][index];
+    const z = net.zs[layer][index];
+    const d = net.deltas[layer][index];
+    const b = layer > 0 ? net.biases[layer - 1][index] : null;
+
+    let html = '<div style="font-size:11px;letter-spacing:1.2px;color:var(--neon);font-weight:800;text-transform:uppercase;margin-bottom:6px;">' +
+      layerName + ' · neuron ' + index + '</div>';
+    html += '<div class="kv"><span class="k">Activation</span><span class="v">' + formatNum(a) + '</span></div>';
+    html += '<div class="kv"><span class="k">Pre-activation (z)</span><span class="v">' + formatNum(z) + '</span></div>';
+    if (b !== null) html += '<div class="kv"><span class="k">Bias</span><span class="v">' + formatNum(b) + '</span></div>';
+    html += '<div class="kv"><span class="k">Gradient (δ)</span><span class="v">' + formatNum(d) + '</span></div>';
+
+    // Incoming weights
+    if (layer > 0) {
+      const W = net.weights[layer - 1][index];
+      const dW = net.dWeights[layer - 1][index];
+      html += '<div class="section-label" style="margin-top:10px;">Incoming weights</div>';
+      html += '<div class="wlist"><table><thead><tr><th>#</th><th>Weight</th><th>Gradient</th></tr></thead><tbody>';
+      for (let j = 0; j < W.length; j++) {
+        const cls = W[j] >= 0 ? 'pos' : 'neg';
+        html += '<tr><td>' + j + '</td><td class="num ' + cls + '">' + formatNum(W[j]) +
+          '</td><td class="num">' + formatNum(dW[j]) + '</td></tr>';
+      }
+      html += '</tbody></table></div>';
+    }
+
+    // Outgoing weights
+    if (layer < net.weights.length) {
+      const outW = net.weights[layer];
+      html += '<div class="section-label" style="margin-top:10px;">Outgoing weights</div>';
+      html += '<div class="wlist"><table><thead><tr><th>To</th><th>Weight</th></tr></thead><tbody>';
+      for (let i2 = 0; i2 < outW.length; i2++) {
+        const w = outW[i2][index];
+        const cls = w >= 0 ? 'pos' : 'neg';
+        html += '<tr><td>' + i2 + '</td><td class="num ' + cls + '">' + formatNum(w) + '</td></tr>';
+      }
+      html += '</tbody></table></div>';
+    }
+
+    els.inspectorBody.innerHTML = html;
+    return;
+  }
+
+  if (state.selectedEdge) {
+    const { layer, from, to } = state.selectedEdge;
+    if (layer >= net.weights.length ||
+        to >= net.weights[layer].length ||
+        from >= net.weights[layer][0].length) {
+      state.selectedEdge = null;
+      renderInspector();
+      return;
+    }
+    const w = net.weights[layer][to][from];
+    const dW = net.dWeights[layer][to][from];
+    const mag = Math.abs(w);
+    const maxW = net.maxWeightMagnitude();
+    const rel = mag / maxW;
+
+    let html = '<div style="font-size:11px;letter-spacing:1.2px;color:var(--neon);font-weight:800;text-transform:uppercase;margin-bottom:6px;">Connection weight</div>';
+    html += '<div class="kv"><span class="k">From</span><span class="v">L' + layer + ' · n' + from + '</span></div>';
+    html += '<div class="kv"><span class="k">To</span><span class="v">L' + (layer + 1) + ' · n' + to + '</span></div>';
+    html += '<div class="kv"><span class="k">Weight</span><span class="v" style="color:' + (w >= 0 ? 'var(--neon)' : 'var(--neg)') + '">' + formatNum(w, 6) + '</span></div>';
+    html += '<div class="kv"><span class="k">Gradient</span><span class="v">' + formatNum(dW, 6) + '</span></div>';
+    html += '<div class="kv"><span class="k">|w| / max</span><span class="v">' + (rel * 100).toFixed(1) + '%</span></div>';
+    html += '<div class="kv"><span class="k">Sign</span><span class="v">' + (w >= 0 ? 'excitatory (+)' : 'inhibitory (−)') + '</span></div>';
+    els.inspectorBody.innerHTML = html;
+    return;
+  }
+
+  els.inspectorBody.innerHTML = '<div class="inspector-empty">Click a neuron or a connection in the network diagram to inspect its real parameters.</div>';
+}
+
+/* ---------------------------------------------------------------------------
+   16. RAW DATA VIEW
+   --------------------------------------------------------------------------- */
+function renderRawData() {
+  if (!net) { els.rawBody.innerHTML = '<div class="inspector-empty">No data.</div>'; return; }
+  let html = '';
+
+  for (let l = 0; l < net.weights.length; l++) {
+    const W = net.weights[l];
+    const b = net.biases[l];
+    html += '<details class="raw"><summary>Layer ' + l + ' → ' + (l + 1) + '  (' + W.length + '×' + W[0].length + ')</summary>';
+    html += '<div class="raw-body"><div class="wlist" style="max-height:220px;"><table><thead><tr><th>n</th>';
+    for (let j = 0; j < W[0].length; j++) html += '<th>w' + j + '</th>';
+    html += '<th>b</th></tr></thead><tbody>';
+    for (let i = 0; i < W.length; i++) {
+      html += '<tr><td>' + i + '</td>';
+      for (let j = 0; j < W[i].length; j++) {
+        const cls = W[i][j] >= 0 ? 'pos' : 'neg';
+        html += '<td class="num ' + cls + '">' + formatNum(W[i][j], 3) + '</td>';
+      }
+      html += '<td class="num">' + formatNum(b[i], 3) + '</td></tr>';
+    }
+    html += '</tbody></table></div></div></details>';
+  }
+
+  // Activations + gradients snapshot
+  html += '<details class="raw"><summary>Current activations</summary><div class="raw-body"><div class="wlist" style="max-height:200px;"><table><thead><tr><th>Layer</th><th>Values</th></tr></thead><tbody>';
+  for (let l = 0; l < net.sizes.length; l++) {
+    html += '<tr><td>L' + l + '</td><td class="num">' +
+      net.activations[l].map(v => formatNum(v, 3)).join(', ') + '</td></tr>';
+  }
+  html += '</tbody></table></div></div></details>';
+
+  html += '<details class="raw"><summary>Current gradients (deltas)</summary><div class="raw-body"><div class="wlist" style="max-height:200px;"><table><thead><tr><th>Layer</th><th>δ</th></tr></thead><tbody>';
+  for (let l = 1; l < net.sizes.length; l++) {
+    html += '<tr><td>L' + l + '</td><td class="num">' +
+      net.deltas[l].map(v => formatNum(v, 3)).join(', ') + '</td></tr>';
+  }
+  html += '</tbody></table></div></div></details>';
+
+  els.rawBody.innerHTML = html;
+}
+
+/* ---------------------------------------------------------------------------
+   17. DATA CANVAS + DECISION BOUNDARY
+   --------------------------------------------------------------------------- */
+const BOUNDARY_RES = 56; // grid resolution (56×56 predictions)
+
+function fitCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(1, Math.floor(rect.width));
+  const h = Math.max(1, Math.floor(rect.height));
+  canvas.width = Math.max(1, Math.floor(w * dpr));
+  canvas.height = Math.max(1, Math.floor(h * dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, w: w, h: h };
+}
+
+let boundaryBuf = null;
+let boundaryBufCtx = null;
+function ensureBoundaryBuffer() {
+  if (!boundaryBuf) {
+    boundaryBuf = document.createElement('canvas');
+    boundaryBuf.width = BOUNDARY_RES;
+    boundaryBuf.height = BOUNDARY_RES;
+    boundaryBufCtx = boundaryBuf.getContext('2d');
+  }
+}
+
+function drawDataCanvas() {
+  const canvas = els.dataCanvas;
+  const { ctx, w, h } = fitCanvas(canvas);
+  if (w < 2 || h < 2) return;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const ds = DATASETS[state.datasetKey];
+  const domain = ds.domain;
+  const x0 = domain[0][0], x1 = domain[0][1];
+  const y0 = domain[1][0], y1 = domain[1][1];
+
+  const toPx = (dx, dy) => ({
+    px: ((dx - x0) / (x1 - x0)) * w,
+    py: h - ((dy - y0) / (y1 - y0)) * h
+  });
+
+  // --- Decision boundary heatmap ---
+  if (net && net.sizes[0] === 2) {
+    ensureBoundaryBuffer();
+    const img = boundaryBufCtx.createImageData(BOUNDARY_RES, BOUNDARY_RES);
+    const data = img.data;
+    const isDark = state.theme === 'dark';
+
+    for (let gy = 0; gy < BOUNDARY_RES; gy++) {
+      // canvas row 0 is top → map to highest y
+      const dy = y1 - ((gy + 0.5) / BOUNDARY_RES) * (y1 - y0);
+      for (let gx = 0; gx < BOUNDARY_RES; gx++) {
+        const dx = x0 + ((gx + 0.5) / BOUNDARY_RES) * (x1 - x0);
+        const out = net.predict([dx, dy]);
+        let p;
+        if (out.length === 1) {
+          p = state.outputActivation === 'tanh' ? (out[0] + 1) / 2 : out[0];
+        } else {
+          p = out[0];
+        }
+        p = clamp(p, 0, 1);
+
+        const idx = (gy * BOUNDARY_RES + gx) * 4;
+        // Blend class-0 color and class-1 color by probability
+        let r, g, b;
+        if (isDark) {
+          // class 0: deep indigo, class 1: green
+          r = Math.round(28 + 4 * p);
+          g = Math.round(38 + 150 * p);
+          b = Math.round(72 - 30 * p);
+        } else {
+          r = Math.round(216 - 150 * p);
+          g = Math.round(222 - 40 * p);
+          b = Math.round(240 - 170 * p);
+        }
+        data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
+      }
+    }
+    boundaryBufCtx.putImageData(img, 0, 0);
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = 0.88;
+    ctx.drawImage(boundaryBuf, 0, 0, w, h);
+    ctx.globalAlpha = 1;
+  } else {
+    // No usable boundary (e.g. 1-D input)
+    ctx.fillStyle = state.theme === 'dark' ? '#0A120C' : '#EEF6F0';
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // --- Grid ---
+  ctx.strokeStyle = state.theme === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+  ctx.lineWidth = 1;
+  for (let k = 1; k < 4; k++) {
+    const gx = (k / 4) * w, gy = (k / 4) * h;
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+  }
+
+  // --- Data points ---
+  const pts = state.datasetKey === 'custom' ? state.customPoints : state.dataset;
+  for (let i = 0; i < pts.length; i++) {
+    const pt = pts[i];
+    if (pt.x.length < 2) continue;
+    const { px, py } = toPx(pt.x[0], pt.x[1]);
+    const cls = pt.y[0] > 0.5 ? 1 : 0;
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fillStyle = cls === 1 ? '#19FF5B' : '#FF4D6D';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = state.theme === 'dark' ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.85)';
+    ctx.stroke();
+  }
+
+  // --- Axis labels ---
+  ctx.fillStyle = state.theme === 'dark' ? 'rgba(200,245,215,0.7)' : 'rgba(10,26,14,0.7)';
+  ctx.font = '10px "Segoe UI", sans-serif';
+  ctx.fillText(x0.toFixed(1), 4, h - 4);
+  ctx.fillText(x1.toFixed(1), w - 26, h - 4);
+  if (ds.inputs >= 2) {
+    ctx.fillText(y1.toFixed(1), 4, 12);
+    ctx.fillText(y0.toFixed(1), 4, h - 16);
+  }
+}
+
+function onDataCanvasClick(e) {
+  if (state.datasetKey !== 'custom' || !net) return;
+  const canvas = els.dataCanvas;
+  const rect = canvas.getBoundingClientRect();
+  const rx = (e.clientX - rect.left) / rect.width;
+  const ry = (e.clientY - rect.top) / rect.height;
+  if (rx < 0 || rx > 1 || ry < 0 || ry > 1) return;
+
+  const ds = DATASETS[state.datasetKey];
+  const domain = ds.domain;
+  const x0 = domain[0][0], x1 = domain[0][1];
+  const y0 = domain[1][0], y1 = domain[1][1];
+
+  const dx = x0 + rx * (x1 - x0);
+  const dy = y1 - ry * (y1 - y0);
+
+  state.customPoints.push({ x: [dx, dy], y: [state.customClass] });
+  state.dataset = state.customPoints.slice();
+  drawDataCanvas();
+  updateTrainingUI();
+}
+
+/* ---------------------------------------------------------------------------
+   18. LOSS GRAPH
+   --------------------------------------------------------------------------- */
+function drawLossGraph() {
+  const canvas = els.lossCanvas;
+  const { ctx, w, h } = fitCanvas(canvas);
+  if (w < 4 || h < 4) return;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 44, r: 10, t: 12, b: 22 };
+  const gw = w - pad.l - pad.r;
+  const gh = h - pad.t - pad.b;
+  if (gw < 10 || gh < 10) return;
+
+  const isDark = state.theme === 'dark';
+  const axis = isDark ? 'rgba(200,245,215,0.5)' : 'rgba(10,26,14,0.55)';
+  const grid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+  // Plot area background
+  ctx.fillStyle = isDark ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.03)';
+  ctx.fillRect(pad.l, pad.t, gw, gh);
+
+  const hist = state.lossHistory;
+  if (hist.length < 2) {
+    ctx.fillStyle = axis;
+    ctx.font = '11px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('No training data yet', pad.l + gw / 2, pad.t + gh / 2 + 4);
+    ctx.textAlign = 'left';
+    els.lossHint.textContent = 'no data';
+    return;
+  }
+
+  let maxV = -Infinity, minV = Infinity;
+  for (let i = 0; i < hist.length; i++) {
+    const v = hist[i];
+    if (v > maxV) maxV = v;
+    if (v < minV) minV = v;
+  }
+  if (!isFinite(maxV) || !isFinite(minV)) { maxV = 1; minV = 0; }
+
+  let yMin, yMax, transform;
+  if (state.logScale) {
+    yMin = Math.max(1e-6, minV);
+    yMax = Math.max(maxV, yMin * 10);
+    transform = v => Math.log10(Math.max(v, yMin));
+  } else {
+    yMin = Math.min(0, minV);
+    yMax = maxV;
+    if (yMax - yMin < 1e-9) yMax = yMin + 1;
+    transform = v => v;
+  }
+  const tMin = transform(yMin), tMax = transform(yMax);
+
+  // Horizontal grid + y labels
+  ctx.strokeStyle = grid;
+  ctx.lineWidth = 1;
+  ctx.font = '9.5px "Segoe UI", sans-serif';
+  ctx.fillStyle = axis;
+  ctx.textAlign = 'right';
+  const yTicks = 4;
+  for (let i = 0; i <= yTicks; i++) {
+    const t = tMin + (tMax - tMin) * (i / yTicks);
+    const py = pad.t + gh - ((t - tMin) / (tMax - tMin)) * gh;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, py);
+    ctx.lineTo(pad.l + gw, py);
+    ctx.stroke();
+    const val = state.logScale ? Math.pow(10, t) : t;
+    ctx.fillText(formatNum(val, 3), pad.l - 5, py + 3);
+  }
+  ctx.textAlign = 'left';
+
+  // X axis labels
+  ctx.fillStyle = axis;
+  ctx.fillText('0', pad.l, pad.t + gh + 14);
+  ctx.textAlign = 'right';
+  ctx.fillText(String(state.epoch), pad.l + gw, pad.t + gh + 14);
+  ctx.textAlign = 'left';
+
+  // Best-loss reference line
+  if (isFinite(state.bestLoss) && state.bestLoss > 0 && !state.logScale) {
+    const bt = transform(state.bestLoss);
+    if (bt >= tMin && bt <= tMax) {
+      const by = pad.t + gh - ((bt - tMin) / (tMax - tMin)) * gh;
+      ctx.strokeStyle = 'rgba(255,176,32,0.5)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, by);
+      ctx.lineTo(pad.l + gw, by);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // Loss curve
+  ctx.strokeStyle = isDark ? '#19FF5B' : '#0A8A2E';
+  ctx.lineWidth = 1.8;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  const n = hist.length;
+  for (let i = 0; i < n; i++) {
+    const x = pad.l + (i / (n - 1)) * gw;
+    const t = transform(hist[i]);
+    const y = pad.t + gh - ((t - tMin) / (tMax - tMin)) * gh;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Filled area under curve (subtle)
+  ctx.lineTo(pad.l + gw, pad.t + gh);
+  ctx.lineTo(pad.l, pad.t + gh);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + gh);
+  grad.addColorStop(0, isDark ? 'rgba(25,255,91,0.18)' : 'rgba(10,138,46,0.15)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Border
+  ctx.strokeStyle = axis;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(pad.l, pad.t, gw, gh);
+
+  els.lossHint.textContent = state.lossHistory.length + ' pts';
+}
+
+/* ---------------------------------------------------------------------------
+   19. PREDICTION PANEL
+   --------------------------------------------------------------------------- */
+function renderPredictionInputs() {
+  if (!net) return;
+  const n = net.sizes[0];
+  els.predInputs.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const wrap = document.createElement('label');
+    wrap.className = 'pred-field';
+    const span = document.createElement('span');
+    span.textContent = 'Input ' + (i + 1);
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.step = '0.1';
+    inp.value = '0';
+    inp.dataset.idx = String(i);
+    wrap.appendChild(span);
+    wrap.appendChild(inp);
+    els.predInputs.appendChild(wrap);
+  }
+}
+
+function readPredictionInputs() {
+  const inputs = els.predInputs.querySelectorAll('input');
+  const vals = [];
+  for (let i = 0; i < inputs.length; i++) {
+    let v = parseFloat(inputs[i].value);
+    if (!isFinite(v)) v = 0;
+    vals.push(v);
+  }
+  return vals;
+}
+
+function doPredict() {
+  if (!net) { toast('No network built.', 'err'); return; }
+  const input = readPredictionInputs();
+  if (input.length !== net.sizes[0]) {
+    toast('Input count does not match the network.', 'err');
+    return;
+  }
+
+  const out = net.forward(input);
+  animateSignal();
+  renderNetwork();
+  renderInspector();
+  renderRawData();
+
+  const raw = out.slice();
+  let primary = out.length === 1 ? out[0] : out[0];
+  let interp, conf;
+
+  if (net.sizes[net.sizes.length - 1] === 1) {
+    if (state.outputActivation === 'tanh') {
+      const p = (primary + 1) / 2;
+      interp = p > 0.5 ? 'Class 1' : 'Class 0';
+      conf = (Math.abs(p - 0.5) * 2 * 100).toFixed(1) + '%';
+      primary = p;
+    } else if (state.outputActivation === 'linear') {
+      interp = 'Regression value';
+      conf = 'n/a';
+    } else {
+      interp = primary > 0.5 ? 'Class 1' : 'Class 0';
+      conf = (Math.abs(primary - 0.5) * 2 * 100).toFixed(1) + '%';
+    }
+  } else {
+    // multi-output
+    let bi = 0;
+    for (let i = 1; i < out.length; i++) if (out[i] > out[bi]) bi = i;
+    interp = 'Class ' + bi;
+    conf = (out[bi] * 100).toFixed(1) + '%';
+  }
+
+  els.predResult.classList.add('show');
+  els.predBig.textContent = interp;
+  els.predBig.className = 'pred-big ' + (primary > 0.5 ? 'pos' : 'neg');
+  els.predRaw.textContent = raw.map(v => formatNum(v, 5)).join(' , ');
+  els.predInterp.textContent = interp;
+  els.predConf.textContent = conf;
+
+  explainAlways('<b>Forward pass complete.</b> Input [' + input.map(v => formatNum(v, 3)).join(', ') +
+    '] → output [' + raw.map(v => formatNum(v, 4)).join(', ') + '].');
+}
+
+/* ---------------------------------------------------------------------------
+   20. TRAINING
+   --------------------------------------------------------------------------- */
+function computeAccuracy(out, target) {
+  if (out.length === 1) {
+    const pred = out[0] > 0.5 ? 1 : 0;
+    const want = target[0] > 0.5 ? 1 : 0;
+    return pred === want ? 1 : 0;
+  }
+  let pi = 0, ti = 0;
+  for (let i = 1; i < out.length; i++) {
+    if (out[i] > out[pi]) pi = i;
+    if (target[i] > target[ti]) ti = i;
+  }
+  return pi === ti ? 1 : 0;
+}
+
+function shuffledIndices(n) {
+  const idx = new Array(n);
+  for (let i = 0; i < n; i++) idx[i] = i;
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+  }
+  return idx;
+}
+
+/* Run a single full pass over the dataset and update the parameters. */
+function runOneEpoch() {
+  const data = state.dataset;
+  if (!data || data.length === 0) return null;
+
+  const bs = clamp(state.batchSize | 0, 1, data.length);
+  const idx = shuffledIndices(data.length);
+  const order = state.batchSize > 1 ? idx : idx;
+
+  let totalLoss = 0;
+  let correct = 0;
+  let processed = 0;
+
+  while (processed < data.length) {
+    const batchEnd = Math.min(processed + bs, data.length);
+    const batchN = batchEnd - processed;
+
+    for (let k = processed; k < batchEnd; k++) {
+      const sample = data[order[k]];
+      const out = net.forward(sample.x);
+      totalLoss += net.computeLoss(out, sample.y);
+      correct += computeAccuracy(out, sample.y);
+      net.backward(sample.x, sample.y);
+    }
+    net.applyGradients(state.lr, batchN);
+    processed = batchEnd;
+  }
+
+  return {
+    loss: totalLoss / data.length,
+    acc: correct / data.length
+  };
+}
+
+/* Single training step driven by the user (Step button). */
+function trainingStep() {
+  if (!net) return;
+  if (!state.dataset || state.dataset.length === 0) {
+    toast('No training data.', 'err');
+    setStatus('error');
+    return;
+  }
+  const err = validateConfig();
+  if (err) { toast(err, 'err'); setStatus('error'); return; }
+
+  explainAlways('<b>Forward pass:</b> computing z = W·a + b for every layer…');
+  const r = runOneEpoch();
+  if (!r) return;
+
+  state.epoch++;
+  state.loss = r.loss;
+  state.accuracy = r.acc;
+  if (r.loss < state.bestLoss) state.bestLoss = r.loss;
+  state.lossHistory.push(r.loss);
+  if (state.lossHistory.length > MAX_HISTORY) state.lossHistory.shift();
+
+  // Refresh the last activations so the diagram reflects a real sample
+  if (state.dataset.length > 0) {
+    net.forward(state.dataset[0].x);
+    if (state.animate) animateSignal();
+  }
+
+  renderNetwork();
+  renderInspector();
+  renderRawData();
+  updateTrainingUI();
+  drawLossGraph();
+  drawDataCanvas();
+
+  explainAlways('<b>Epoch ' + state.epoch + ' complete.</b> Loss = ' + formatNum(r.loss, 6) +
+    ' · accuracy = ' + (r.acc * 100).toFixed(1) + '% · learning rate = ' + state.lr.toFixed(3) +
+    '. Backpropagation computed all gradients and gradient descent updated every parameter.');
+
+  setStatus('ready');
+}
+
+/* Continuous training loop using requestAnimationFrame with a time budget. */
+let lastVizTime = 0;
+function trainingLoop() {
+  if (!state.running) return;
+
+  const start = performance.now();
+  const budget = 16; // ms of compute per animation frame
+  let epochsThisFrame = 0;
+  const maxPerFrame = Math.max(1, state.speed);
+
+  while (performance.now() - start < budget && epochsThisFrame < maxPerFrame) {
+    if (state.epoch >= state.targetEpochs) break;
+    if (state.epoch >= MAX_EPOCHS_HARD) break;
+
+    const r = runOneEpoch();
+    if (!r) break;
+
+    state.epoch++;
+    state.loss = r.loss;
+    state.accuracy = r.acc;
+    if (r.loss < state.bestLoss) state.bestLoss = r.loss;
+    state.lossHistory.push(r.loss);
+    if (state.lossHistory.length > MAX_HISTORY) state.lossHistory.shift();
+
+    epochsThisFrame++;
+
+    // Divergence guard: bail out if loss explodes
+    if (!isFinite(r.loss) || r.loss > 1e9) {
+      state.running = false;
+      setStatus('error');
+      explainAlways('<b>Training diverged.</b> Loss exploded to ' + r.loss +
+        '. Try a smaller learning rate or reset the network.');
+      toast('Training diverged — reduce the learning rate.', 'err');
+      updateTrainingUI();
+      return;
+    }
+  }
+
+  // Throttle expensive visualization updates
+  const now = performance.now();
+  if (now - lastVizTime > 90) {
+    lastVizTime = now;
+    if (state.dataset.length > 0) net.forward(state.dataset[0].x);
+    renderNetwork();
+    renderInspector();
+    renderRawData();
+    drawLossGraph();
+    drawDataCanvas();
+    updateTrainingUI();
+  }
+
+  if (state.epoch >= state.targetEpochs) {
+    state.running = false;
+    renderNetwork();
+    drawLossGraph();
+    drawDataCanvas();
+    updateTrainingUI();
+    setStatus('ready');
+    explainAlways('<b>Training complete.</b> Ran ' + state.epoch + ' epochs. Final loss = ' +
+      formatNum(state.loss, 6) + '.');
+    return;
+  }
+
+  state.rafId = requestAnimationFrame(trainingLoop);
+}
+
+/* ---------------------------------------------------------------------------
+   21. UI UPDATES
+   --------------------------------------------------------------------------- */
+function updateTrainingUI() {
+  els.stEpoch.textContent = state.epoch.toLocaleString();
+  els.stLoss.textContent = state.loss === null ? '—' : formatNum(state.loss, 6);
+  els.stBest.textContent = isFinite(state.bestLoss) ? formatNum(state.bestLoss, 6) : '—';
+  els.stAcc.textContent = state.accuracy === null ? '—' : (state.accuracy * 100).toFixed(1) + '%';
+  els.stLr.textContent = state.lr.toFixed(3);
+  els.stParams.textContent = net ? net.countParameters().toLocaleString() : '0';
+}
+
+/* ---------------------------------------------------------------------------
+   22. EVENT HANDLERS
+   --------------------------------------------------------------------------- */
+function startTraining() {
+  if (!net) return;
+  if (state.running) return;
+  if (!state.dataset || state.dataset.length === 0) {
+    toast('No training data available.', 'err');
+    setStatus('error');
+    return;
+  }
+  const err = validateConfig();
+  if (err) { toast(err, 'err'); setStatus('error'); return; }
+
+  state.targetEpochs = clamp(parseInt(els.epochInput.value, 10) || 2000, 1, MAX_EPOCHS_HARD);
+  els.epochInput.value = String(state.targetEpochs);
+
+  // If we already hit the target, extend it
+  if (state.epoch >= state.targetEpochs) {
+    state.targetEpochs = state.epoch + 1000;
+    els.epochInput.value = String(state.targetEpochs);
+  }
+
+  state.running = true;
+  setStatus('training');
+  explainAlways('<b>Training started.</b> Running up to ' + state.targetEpochs +
+    ' epochs with learning rate ' + state.lr.toFixed(3) + '.');
+  state.rafId = requestAnimationFrame(trainingLoop);
+}
+
+function pauseTraining() {
+  if (!state.running) return;
+  state.running = false;
+  if (state.rafId) cancelAnimationFrame(state.rafId);
+  state.rafId = null;
+  setStatus('paused');
+  explainAlways('<b>Training paused</b> at epoch ' + state.epoch + '.');
+  updateTrainingUI();
+}
+
+function stopTraining() {
+  state.running = false;
+  if (state.rafId) cancelAnimationFrame(state.rafId);
+  state.rafId = null;
+  setStatus('idle');
+  explainAlways('<b>Training stopped</b> at epoch ' + state.epoch + '.');
+  updateTrainingUI();
+}
+
+function resetNetwork() {
+  stopTraining();
+  state.customPoints = [];
+  state.epoch = 0;
+  state.loss = null;
+  state.bestLoss = Infinity;
+  state.lossHistory = [];
+  state.accuracy = null;
+  state.selectedNeuron = null;
+  state.selectedEdge = null;
+  els.predResult.classList.remove('show');
+  if (state.datasetKey === 'custom') state.dataset = [];
+  rebuildNetwork();
+  toast('Network reset.', 'ok');
+}
+
+function randomizeNetwork() {
+  stopTraining();
+  if (!net) return;
+  net.initMethod = state.initMethod;
+  net.initWeights();
+  net.resetState();
+  state.epoch = 0;
+  state.loss = null;
+  state.bestLoss = Infinity;
+  state.lossHistory = [];
+  state.accuracy = null;
+  renderNetwork();
+  renderInspector();
+  renderRawData();
+  updateTrainingUI();
+  drawLossGraph();
+  drawDataCanvas();
+  setStatus('idle');
+  explainAlways('<b>Weights randomized</b> using ' + state.initMethod + ' initialization.');
+  toast('Weights randomized.', 'ok');
+}
+
+/* ---- Architecture controls ---- */
+function onPresetClick(e) {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const parts = chip.dataset.preset.split(',').map(Number);
+  // parts includes input and output — take the middle as hidden layers
+  const hidden = parts.slice(1, parts.length - 1);
+  if (hidden.length < 1 || hidden.length > 4) {
+    toast('Preset hidden layer count out of range.', 'err');
+    return;
+  }
+  state.hiddenLayers = hidden.slice();
+  buildHiddenSizeInputs();
+  rebuildNetwork();
+  toast('Preset applied: ' + parts.join(' → '), 'ok');
+}
+
+function onLayerCountClick(e) {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const n = parseInt(chip.dataset.layers, 10);
+  if (!isFinite(n) || n < 1 || n > 4) return;
+  const cur = state.hiddenLayers.slice();
+  const next = [];
+  for (let i = 0; i < n; i++) next.push(cur[i] || 4);
+  state.hiddenLayers = next;
+  buildHiddenSizeInputs();
+  rebuildNetwork();
+}
+
+/* ---------------------------------------------------------------------------
+   23. INITIALIZATION / WIRING
+   --------------------------------------------------------------------------- */
+function wireEvents() {
+  // Theme
+  els.themeBtn.addEventListener('click', () => {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  // Mode
+  els.modeBtn.addEventListener('click', () => {
+    state.mode = state.mode === 'beginner' ? 'advanced' : 'beginner';
+    document.body.classList.toggle('advanced', state.mode === 'advanced');
+    els.modeBtn.textContent = state.mode === 'advanced' ? 'ADVANCED' : 'BEGINNER';
+    try { localStorage.setItem('kaitc032.mode', state.mode); } catch (e) {}
+    // Canvas sizes may change
+    setTimeout(() => { buildNetworkSVG(); renderNetwork(); drawLossGraph(); drawDataCanvas(); }, 30);
+  });
+
+  // Dataset
+  els.datasetSel.addEventListener('change', () => {
+    loadDataset(els.datasetSel.value);
+    try { localStorage.setItem('kaitc032.dataset', els.datasetSel.value); } catch (e) {}
+  });
+
+  // Presets and layer count
+  els.presetRow.addEventListener('click', onPresetClick);
+  els.layerCountRow.addEventListener('click', onLayerCountClick);
+
+  // Advanced selectors
+  els.hiddenActSel.addEventListener('change', () => {
+    state.hiddenActivation = els.hiddenActSel.value;
+    rebuildNetwork();
+  });
+  els.outputActSel.addEventListener('change', () => {
+    state.outputActivation = els.outputActSel.value;
+    // Auto-pick a compatible loss function
+    if (state.outputActivation === 'softmax') {
+      state.lossFn = 'cce';
+      els.lossSel.value = 'cce';
+    } else if (state.outputActivation === 'sigmoid' && state.lossFn === 'cce') {
+      state.lossFn = 'bce';
+      els.lossSel.value = 'bce';
+    }
+    rebuildNetwork();
+  });
+  els.lossSel.addEventListener('change', () => {
+    state.lossFn = els.lossSel.value;
+    if (state.lossFn === 'cce' && state.outputActivation !== 'softmax') {
+      state.outputActivation = 'softmax';
+      els.outputActSel.value = 'softmax';
+    }
+    rebuildNetwork();
+  });
+  els.initSel.addEventListener('change', () => {
+    state.initMethod = els.initSel.value;
+    rebuildNetwork();
+  });
+
+  // Training parameters
+  els.lrRange.addEventListener('input', () => {
+    state.lr = parseFloat(els.lrRange.value);
+    els.lrVal.textContent = state.lr.toFixed(3);
+    updateTrainingUI();
+  });
+  els.epochInput.addEventListener('change', () => {
+    let v = parseInt(els.epochInput.value, 10);
+    if (!isFinite(v) || v < 1) v = 1;
+    if (v > MAX_EPOCHS_HARD) v = MAX_EPOCHS_HARD;
+    els.epochInput.value = String(v);
+  });
+  els.batchInput.addEventListener('change', () => {
+    let v = parseInt(els.batchInput.value, 10);
+    if (!isFinite(v) || v < 1) v = 1;
+    if (v > 256) v = 256;
+    state.batchSize = v;
+    els.batchInput.value = String(v);
+  });
+  els.speedRange.addEventListener('input', () => {
+    state.speed = parseInt(els.speedRange.value, 10);
+    els.speedVal.textContent = String(state.speed);
+  });
+
+  // Training buttons
+  els.trainBtn.addEventListener('click', startTraining);
+  els.pauseBtn.addEventListener('click', pauseTraining);
+  els.stopBtn.addEventListener('click', stopTraining);
+  els.stepBtn.addEventListener('click', trainingStep);
+  els.randomBtn.addEventListener('click', randomizeNetwork);
+  els.resetBtn.addEventListener('click', resetNetwork);
+
+  // Advanced toggles
+  els.explainSwitch.addEventListener('click', () => {
+    state.explain = !state.explain;
+    els.explainSwitch.setAttribute('aria-checked', String(state.explain));
+    if (!state.explain) {
+      els.explainBar.innerHTML = 'Explain mode off.';
+    } else {
+      explainAlways('Explain mode on. Run a step or prediction to see live commentary.');
+    }
+  });
+  els.animSwitch.addEventListener('click', () => {
+    state.animate = !state.animate;
+    els.animSwitch.setAttribute('aria-checked', String(state.animate));
+  });
+  els.numSwitch.addEventListener('click', () => {
+    state.showNumbers = !state.showNumbers;
+    els.numSwitch.setAttribute('aria-checked', String(state.showNumbers));
+    renderNetwork();
+  });
+
+  // Data canvas
+  els.dataCanvas.addEventListener('click', onDataCanvasClick);
+  els.class0Btn.addEventListener('click', () => { state.customClass = 0; updateCustomClassChips(); });
+  els.class1Btn.addEventListener('click', () => { state.customClass = 1; updateCustomClassChips(); });
+  els.clearPtsBtn.addEventListener('click', () => {
+    state.customPoints = [];
+    state.dataset = [];
+    drawDataCanvas();
+    updateTrainingUI();
+    toast('Custom points cleared.');
+  });
+  els.randPtsBtn.addEventListener('click', () => {
+    state.customPoints = [];
+    for (let i = 0; i < 80; i++) {
+      const x = Math.random() * 2.4 - 1.2;
+      const y = Math.random() * 2.4 - 1.2;
+      const cls = (x * x + y * y) < 0.5 ? 1 : 0;
+      state.customPoints.push({ x: [x, y], y: [cls] });
+    }
+    state.dataset = state.customPoints.slice();
+    drawDataCanvas();
+    updateTrainingUI();
+    toast('80 random points generated.');
+  });
+
+  // Loss graph
+  els.clearGraphBtn.addEventListener('click', () => {
+    state.lossHistory = [];
+    state.bestLoss = Infinity;
+    drawLossGraph();
+    toast('Loss graph cleared.');
+  });
+  els.logScaleBtn.addEventListener('click', () => {
+    state.logScale = !state.logScale;
+    els.logScaleBtn.textContent = 'Scale: ' + (state.logScale ? 'log' : 'linear');
+    drawLossGraph();
+  });
+
+  // Prediction
+  els.predictBtn.addEventListener('click', doPredict);
+  els.fillRandomBtn.addEventListener('click', () => {
+    const inputs = els.predInputs.querySelectorAll('input');
+    for (let i = 0; i < inputs.length; i++) {
+      inputs[i].value = (Math.random() * 2 - 1).toFixed(2);
+    }
+  });
+
+  // Window resize → re-layout the SVG
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      buildNetworkSVG();
+      renderNetwork();
+      drawLossGraph();
+      drawDataCanvas();
+    }, 140);
+  });
+
+  // Keyboard shortcut: space toggles train / pause (when not typing)
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (state.running) pauseTraining(); else startTraining();
+    }
+  });
+}
+
+/* ---------------------------------------------------------------------------
+   24. BOOT
+   --------------------------------------------------------------------------- */
+function boot() {
+  // Restore preferences
+  let savedTheme = 'dark';
+  try {
+    savedTheme = localStorage.getItem('kaitc032.theme') || 'dark';
+  } catch (e) {}
+  applyTheme(savedTheme);
+
+  let savedMode = 'beginner';
+  try {
+    savedMode = localStorage.getItem('kaitc032.mode') || 'beginner';
+  } catch (e) {}
+  state.mode = savedMode;
+  document.body.classList.toggle('advanced', state.mode === 'advanced');
+  els.modeBtn.textContent = state.mode === 'advanced' ? 'ADVANCED' : 'BEGINNER';
+
+  // Restore dataset preference
+  let savedDataset = 'xor';
+  try {
+    savedDataset = localStorage.getItem('kaitc032.dataset') || 'xor';
+  } catch (e) {}
+  if (!DATASETS[savedDataset]) savedDataset = 'xor';
+  els.datasetSel.value = savedDataset;
+
+  // Initial UI values
+  state.lr = parseFloat(els.lrRange.value);
+  els.lrVal.textContent = state.lr.toFixed(3);
+  state.batchSize = parseInt(els.batchInput.value, 10);
+  state.speed = parseInt(els.speedRange.value, 10);
+  els.speedVal.textContent = String(state.speed);
+  state.targetEpochs = parseInt(els.epochInput.value, 10);
+
+  // Advanced selectors reflect defaults
+  els.hiddenActSel.value = state.hiddenActivation;
+  els.outputActSel.value = state.outputActivation;
+  els.lossSel.value = state.lossFn;
+  els.initSel.value = state.initMethod;
+
+  wireEvents();
+
+  // Build the network and load the initial dataset
+  loadDataset(savedDataset);
+
+  // Initial renders
+  updateTrainingUI();
+  drawLossGraph();
+  drawDataCanvas();
+
+  setStatus('idle');
+  explainAlways('System ready. Network: <b>' + archLabel() + '</b> · ' +
+    (net ? net.countParameters() : 0) + ' parameters.');
+
+  // One resize pass after layout settles
+  setTimeout(() => {
+    buildNetworkSVG();
+    renderNetwork();
+    drawDataCanvas();
+    drawLossGraph();
+  }, 60);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+
+/* ---------------------------------------------------------------------------
+   Expose a tiny debug API (optional, harmless)
+   --------------------------------------------------------------------------- */
+window.KAITC032 = {
+  get network() { return net; },
+  get state() { return state; },
+  predict: function (input) { return net ? net.predict(input) : null; },
+  step: trainingStep,
+  build: function (arch) {
+    // arch like [2,4,1]
+    if (!Array.isArray(arch) || arch.length < 2) return false;
+    state.hiddenLayers = arch.slice(1, arch.length - 1);
+    buildHiddenSizeInputs();
+    return rebuildNetwork();
+  }
+};
+</script>
+</body>
+</html>

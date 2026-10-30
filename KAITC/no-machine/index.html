@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 039 — THE NO MACHINE</title>
+<style>
+/* ============================================================
+   KAITC // 039 — THE NO MACHINE
+   Single file. No dependencies. Everything local.
+   ============================================================ */
+
+/* ---------- 1. THEME TOKENS ---------- */
+:root{
+  --bg:#050805;
+  --bg-2:#020402;
+  --card:#0B110B;
+  --card-2:#0D160D;
+  --neon:#19FF5B;
+  --bright:#32ED66;
+  --line:#1b3a23;
+  --line-strong:#2a5c37;
+  --text:#dcf7e3;
+  --muted:#82a98d;
+  --btn-text:#04140a;
+  --amber:#ffd166;
+  --danger:#ff6b85;
+  --grid:rgba(25,255,91,.035);
+  --halo:rgba(25,255,91,.10);
+  --glow:0 0 0 1px rgba(25,255,91,.22), 0 0 28px rgba(25,255,91,.14);
+  --shadow:0 12px 34px rgba(0,0,0,.55);
+}
+html[data-theme="light"]{
+  --bg:#eef6ef;
+  --bg-2:#e2eee4;
+  --card:#ffffff;
+  --card-2:#f3fbf4;
+  --neon:#0a9c3c;
+  --bright:#0b8a36;
+  --line:#c3ddc9;
+  --line-strong:#8fc39c;
+  --text:#0a1a0e;
+  --muted:#4c6b55;
+  --btn-text:#03170b;
+  --amber:#9a6b00;
+  --danger:#b3123a;
+  --grid:rgba(10,156,60,.05);
+  --halo:rgba(10,156,60,.10);
+  --glow:0 0 0 1px rgba(10,156,60,.25), 0 6px 20px rgba(10,156,60,.12);
+  --shadow:0 10px 26px rgba(10,60,25,.10);
+}
+
+/* ---------- 2. BASE ---------- */
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:
+    radial-gradient(900px 520px at 50% -18%, var(--halo), transparent 66%),
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 46px);
+}
+body.comic, body.comic *{
+  font-family:"Comic Sans MS","Comic Sans",cursive !important;
+}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+.hidden{display:none !important;}
+
+.wrap{
+  position:relative;
+  z-index:1;
+  max-width:1080px;
+  margin:0 auto;
+  padding:16px 14px 64px;
+}
+
+/* ---------- 3. TOP BAR ---------- */
+.topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  padding:14px 16px;
+  margin-bottom:16px;
+  background:linear-gradient(180deg,var(--card),var(--card-2));
+  border:2px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;}
+.logo{
+  color:var(--neon);
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  width:56px;height:56px;
+  cursor:pointer;
+  border-radius:16px;
+  background:radial-gradient(circle at 50% 40%, rgba(25,255,91,.14), transparent 70%);
+  transition:transform .25s ease;
+}
+.logo:active{transform:scale(.94);}
+.brand-text{min-width:0;}
+.kicker{
+  font-size:.68rem;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:700;
+}
+h1{
+  margin:2px 0 2px;
+  font-size:clamp(1.35rem,5.2vw,2.15rem);
+  letter-spacing:.06em;
+  font-weight:800;
+  color:var(--text);
+  line-height:1.05;
+  text-shadow:0 0 22px rgba(25,255,91,.22);
+}
+html[data-theme="light"] h1{text-shadow:none;}
+.tagline{
+  margin:0;
+  font-size:.86rem;
+  color:var(--muted);
+  letter-spacing:.02em;
+}
+.icon-btn{
+  flex:0 0 auto;
+  min-width:46px;min-height:46px;
+  display:grid;place-items:center;
+  font-size:1.15rem;
+  background:var(--card-2);
+  color:var(--text);
+  border:2px solid var(--line);
+  border-radius:14px;
+  cursor:pointer;
+  transition:border-color .18s ease, transform .12s ease, box-shadow .18s ease;
+}
+.icon-btn:hover{border-color:var(--line-strong);box-shadow:var(--glow);}
+.icon-btn:active{transform:scale(.95);}
+
+/* ---------- 4. LAYOUT ---------- */
+.layout{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px;
+  align-items:start;
+}
+@media (min-width:920px){
+  .layout{grid-template-columns:minmax(0,1fr) 320px;}
+}
+main{display:flex;flex-direction:column;gap:16px;min-width:0;}
+aside{display:flex;flex-direction:column;gap:16px;min-width:0;}
+
+/* ---------- 5. CARDS ---------- */
+.card{
+  background:linear-gradient(180deg,var(--card),var(--card-2));
+  border:2px solid var(--line);
+  border-radius:20px;
+  padding:18px;
+  box-shadow:var(--shadow);
+}
+.card-title{
+  margin:0 0 12px;
+  font-size:.74rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:800;
+}
+
+/* ---------- 6. MACHINE ---------- */
+.machine-head h2{
+  margin:0;
+  font-size:clamp(1rem,4vw,1.25rem);
+  letter-spacing:.14em;
+  font-weight:800;
+  color:var(--bright);
+}
+.machine-head p{
+  margin:4px 0 16px;
+  color:var(--muted);
+  font-size:.88rem;
+}
+.input-shell{
+  position:relative;
+  display:flex;
+  align-items:center;
+  background:var(--bg-2);
+  border:2px solid var(--line);
+  border-radius:16px;
+  padding:0 14px;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+html[data-theme="light"] .input-shell{background:var(--card-2);}
+.input-shell:focus-within{
+  border-color:var(--neon);
+  box-shadow:0 0 0 4px rgba(25,255,91,.12), 0 0 26px rgba(25,255,91,.16);
+}
+#affirmInput{
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+  background:transparent;
+  border:0;
+  outline:none;
+  color:var(--text);
+  font-family:inherit;
+  font-size:clamp(1rem,4.2vw,1.2rem);
+  font-weight:600;
+  padding:16px 0;
+  letter-spacing:.01em;
+}
+#affirmInput::placeholder{color:var(--muted);opacity:.75;font-weight:500;}
+
+.meta-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:10px;
+  font-size:.72rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.meta-row .counts{display:flex;gap:16px;flex-wrap:wrap;}
+.meta-row b{color:var(--text);font-weight:700;}
+
+.readout{
+  margin-top:12px;
+  padding:10px 14px;
+  border:2px dashed var(--line);
+  border-radius:12px;
+  font-size:.74rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.readout .val{color:var(--danger);font-weight:800;}
+.readout .val.on{color:var(--neon);}
+.dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--muted);
+  box-shadow:0 0 10px currentColor;
+  flex:0 0 auto;
+  transition:background .2s ease;
+}
+.dot.on{background:var(--neon);animation:pulse 1.6s ease-in-out infinite;}
+
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
+}
+.chip{
+  font-family:inherit;
+  font-size:.74rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  padding:9px 13px;
+  min-height:38px;
+  border-radius:999px;
+  border:2px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  transition:all .16s ease;
+}
+.chip:hover{
+  color:var(--neon);
+  border-color:var(--line-strong);
+  box-shadow:var(--glow);
+  transform:translateY(-1px);
+}
+.chip:active{transform:translateY(0) scale(.97);}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:16px;
+}
+
+/* ---------- 7. BUTTONS ---------- */
+.btn{
+  font-family:inherit;
+  font-size:.86rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  padding:14px 20px;
+  min-height:48px;
+  border-radius:14px;
+  border:2px solid var(--line);
+  background:var(--card-2);
+  color:var(--text);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  transition:transform .12s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease, color .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  text-align:center;
+}
+.btn:hover{border-color:var(--line-strong);box-shadow:var(--glow);}
+.btn:active{transform:scale(.975);}
+.btn:focus-visible{outline:3px solid var(--bright);outline-offset:2px;}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none;}
+
+.btn-primary{
+  background:linear-gradient(180deg,var(--bright),var(--neon));
+  color:var(--btn-text);
+  border-color:var(--neon);
+  flex:1 1 200px;
+  box-shadow:0 0 0 1px rgba(25,255,91,.3), 0 0 30px rgba(25,255,91,.22);
+}
+.btn-primary:hover{
+  box-shadow:0 0 0 1px rgba(25,255,91,.5), 0 0 42px rgba(25,255,91,.36);
+}
+.btn-ghost{flex:0 1 auto;}
+.btn-ghost.active{
+  border-color:var(--neon);
+  color:var(--neon);
+  box-shadow:var(--glow);
+}
+.btn-small{
+  font-size:.7rem;
+  padding:10px 14px;
+  min-height:40px;
+  letter-spacing:.1em;
+}
+
+/* ---------- 8. RESULT ---------- */
+.result{position:relative;overflow:hidden;}
+.result::after{
+  content:"";
+  position:absolute;
+  inset:auto 0 0 0;
+  height:3px;
+  background:linear-gradient(90deg,transparent,var(--neon),transparent);
+  opacity:.5;
+}
+.io{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  text-align:center;
+}
+.io-block{width:100%;min-width:0;}
+.io-label{
+  font-size:.66rem;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:800;
+  margin-bottom:6px;
+}
+.io-input{
+  font-size:clamp(1rem,4.4vw,1.35rem);
+  font-weight:600;
+  color:var(--text);
+  opacity:.9;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+}
+.io-arrow{
+  color:var(--neon);
+  font-size:1.5rem;
+  line-height:1;
+  opacity:.85;
+  animation:nudge 2.2s ease-in-out infinite;
+}
+.io-output{
+  font-size:clamp(1.7rem,9vw,3.1rem);
+  font-weight:900;
+  letter-spacing:.02em;
+  color:var(--neon);
+  line-height:1.1;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+  text-shadow:0 0 26px rgba(25,255,91,.35);
+}
+html[data-theme="light"] .io-output{text-shadow:none;}
+.io-output.is-dim{
+  color:var(--muted);
+  text-shadow:none;
+  font-weight:800;
+}
+
+.badge{
+  display:inline-block;
+  margin:16px auto 0;
+  padding:7px 15px;
+  border-radius:999px;
+  border:2px solid var(--line-strong);
+  font-size:.68rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  font-weight:800;
+  color:var(--muted);
+  background:var(--card-2);
+}
+.badge.good{color:var(--neon);border-color:var(--neon);box-shadow:0 0 18px rgba(25,255,91,.2);}
+.badge.warn{color:var(--amber);border-color:var(--amber);}
+.badge.bad{color:var(--danger);border-color:var(--danger);}
+
+.note{
+  margin:12px 0 0;
+  text-align:center;
+  font-size:.84rem;
+  color:var(--muted);
+  min-height:1.2em;
+}
+.note strong{color:var(--text);}
+
+.result-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  margin-top:16px;
+}
+
+/* result reveal animation */
+@keyframes popIn{
+  from{opacity:.25;transform:translateY(10px) scale(.985);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+.pop{animation:popIn .34s cubic-bezier(.2,.8,.3,1);}
+
+/* ---------- 9. OPTIONS ---------- */
+.opt-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.opt-row:last-of-type{border-bottom:0;}
+.opt-label{
+  font-size:.72rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  font-weight:800;
+  color:var(--muted);
+}
+select{
+  font-family:inherit;
+  font-size:.82rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  padding:11px 14px;
+  min-height:44px;
+  border-radius:12px;
+  border:2px solid var(--line);
+  background:var(--bg-2);
+  color:var(--text);
+  cursor:pointer;
+  outline:none;
+  min-width:150px;
+}
+html[data-theme="light"] select{background:var(--card-2);}
+select:focus-visible{border-color:var(--neon);box-shadow:var(--glow);}
+
+.switch{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+  font-size:.76rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  font-weight:800;
+  color:var(--muted);
+  min-height:44px;
+  user-select:none;
+}
+.switch input{
+  appearance:none;
+  -webkit-appearance:none;
+  width:46px;height:26px;
+  border-radius:999px;
+  border:2px solid var(--line);
+  background:var(--bg-2);
+  position:relative;
+  cursor:pointer;
+  transition:background .2s ease, border-color .2s ease;
+  flex:0 0 auto;
+}
+html[data-theme="light"] .switch input{background:var(--card-2);}
+.switch input::after{
+  content:"";
+  position:absolute;
+  top:2px;left:2px;
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--muted);
+  transition:transform .2s ease, background .2s ease;
+}
+.switch input:checked{border-color:var(--neon);}
+.switch input:checked::after{transform:translateX(20px);background:var(--neon);}
+.switch input:focus-visible{outline:3px solid var(--bright);outline-offset:2px;}
+.hint{
+  margin:8px 0 0;
+  font-size:.74rem;
+  color:var(--muted);
+  line-height:1.5;
+}
+
+/* ---------- 10. STATS ---------- */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.stat{
+  background:var(--bg-2);
+  border:2px solid var(--line);
+  border-radius:14px;
+  padding:12px 10px;
+  text-align:center;
+  min-width:0;
+}
+html[data-theme="light"] .stat{background:var(--card-2);}
+.stat .num{
+  display:block;
+  font-size:1.35rem;
+  font-weight:900;
+  color:var(--neon);
+  line-height:1.15;
+  word-break:break-all;
+}
+.stat .lbl{
+  display:block;
+  margin-top:4px;
+  font-size:.6rem;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:800;
+}
+
+/* ---------- 11. HISTORY ---------- */
+.hist-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.hist-head .card-title{margin:0;}
+.hist-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-height:340px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:thin;
+}
+.hist-list::-webkit-scrollbar{width:8px;}
+.hist-list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px;}
+.hist-item{
+  width:100%;
+  font-family:inherit;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--bg-2);
+  border:2px solid var(--line);
+  border-radius:12px;
+  padding:10px 12px;
+  cursor:pointer;
+  color:var(--text);
+  font-size:.8rem;
+  transition:border-color .16s ease, box-shadow .16s ease, transform .12s ease;
+  min-height:44px;
+  animation:popIn .28s ease;
+}
+html[data-theme="light"] .hist-item{background:var(--card-2);}
+.hist-item:hover{border-color:var(--line-strong);box-shadow:var(--glow);}
+.hist-item:active{transform:scale(.985);}
+.hist-item .h-in{
+  flex:1 1 40%;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--muted);
+  font-weight:600;
+}
+.hist-item .h-arw{color:var(--neon);flex:0 0 auto;font-weight:800;}
+.hist-item .h-out{
+  flex:1 1 40%;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--neon);
+  font-weight:800;
+  letter-spacing:.02em;
+}
+.empty-note{
+  margin:0;
+  font-size:.78rem;
+  color:var(--muted);
+  text-align:center;
+  padding:14px 4px;
+}
+
+/* ---------- 12. FOOTER ---------- */
+footer{
+  margin-top:26px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+  text-align:center;
+  color:var(--muted);
+  font-size:.74rem;
+  line-height:1.8;
+  letter-spacing:.05em;
+}
+footer .fid{color:var(--text);font-weight:800;letter-spacing:.14em;text-transform:uppercase;}
+
+/* ---------- 13. TOAST ---------- */
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:22px;
+  transform:translate(-50%,140%);
+  background:var(--neon);
+  color:var(--btn-text);
+  font-weight:900;
+  font-size:.76rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  padding:12px 20px;
+  border-radius:999px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4), 0 0 30px rgba(25,255,91,.4);
+  z-index:50;
+  transition:transform .3s cubic-bezier(.2,.8,.3,1), opacity .3s ease;
+  opacity:0;
+  pointer-events:none;
+  max-width:calc(100vw - 32px);
+  text-align:center;
+}
+#toast.show{transform:translate(-50%,0);opacity:1;}
+
+/* ---------- 14. ANIMATIONS ---------- */
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:.45;transform:scale(.82);}
+}
+@keyframes nudge{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(4px);}
+}
+
+/* ---------- 15. RESPONSIVE ---------- */
+@media (max-width:480px){
+  .wrap{padding:12px 10px 56px;}
+  .card{padding:15px;border-radius:16px;}
+  .topbar{padding:12px;border-radius:16px;gap:10px;}
+  .logo{width:46px;height:46px;}
+  .controls .btn{flex:1 1 100%;}
+  .result-actions .btn{flex:1 1 100%;}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:340px){
+  .chips .chip{font-size:.68rem;padding:8px 10px;}
+  h1{font-size:1.15rem;}
+}
+@media (min-width:1280px){
+  .wrap{max-width:1120px;}
+}
+
+/* ---------- 16. REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" id="logo" role="img" aria-label="The No Machine symbol: a prohibition sign reading YES turning into NO">
+        <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="noGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.1" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="3.4" filter="url(#noGlow)"/>
+          <circle cx="32" cy="32" r="20.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".38" stroke-dasharray="3 4"/>
+          <line x1="13.6" y1="50.4" x2="50.4" y2="13.6" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" filter="url(#noGlow)"/>
+          <text x="32" y="26.5" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="currentColor" font-family="Segoe UI, system-ui, sans-serif">YES</text>
+          <text x="32" y="44.5" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="currentColor" font-family="Segoe UI, system-ui, sans-serif">NO</text>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="kicker">KAITC // 039</div>
+        <h1>THE NO MACHINE</h1>
+        <p class="tagline">You say yes. It says no.</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light theme" title="Toggle theme">🌙</button>
+  </header>
+
+  <div class="layout">
+    <main>
+
+      <!-- ============ MACHINE ============ -->
+      <section class="card machine" aria-labelledby="machineTitle">
+        <div class="machine-head">
+          <h2 id="machineTitle">AFFIRMATION INPUT</h2>
+          <p>Give the machine something YES-like.</p>
+        </div>
+
+        <label class="sr-only" for="affirmInput">Affirmative input</label>
+        <div class="input-shell">
+          <input id="affirmInput" type="text" placeholder="Type something affirmative..."
+                 autocomplete="off" autocapitalize="sentences" enterkeyhint="go" spellcheck="false">
+        </div>
+
+        <div class="meta-row">
+          <div class="counts">
+            <span>CHARS <b id="charCount">0</b></span>
+            <span>WORDS <b id="wordCount">0</b></span>
+          </div>
+          <div class="readout" aria-live="polite">
+            <span class="dot" id="yesDot" aria-hidden="true"></span>
+            <span>YES DETECTED: <span class="val" id="yesDetected">FALSE</span></span>
+          </div>
+        </div>
+
+        <div class="chips" role="group" aria-label="Example affirmative inputs">
+          <button class="chip" type="button" data-example="YES">YES</button>
+          <button class="chip" type="button" data-example="YEAH">YEAH</button>
+          <button class="chip" type="button" data-example="YEP">YEP</button>
+          <button class="chip" type="button" data-example="SURE">SURE</button>
+          <button class="chip" type="button" data-example="ABSOLUTELY">ABSOLUTELY</button>
+          <button class="chip" type="button" data-example="OF COURSE">OF COURSE</button>
+          <button class="chip" type="button" data-example="I AGREE">I AGREE</button>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-primary" id="runBtn" type="button">🚫 MAKE IT NO</button>
+          <button class="btn btn-ghost" id="surpriseBtn" type="button">🎲 SURPRISE ME</button>
+        </div>
+      </section>
+
+      <!-- ============ RESULT ============ -->
+      <section class="card result" id="resultCard" aria-live="polite" aria-labelledby="resultTitle">
+        <h2 id="resultTitle" class="sr-only">Transformation result</h2>
+        <div class="io">
+          <div class="io-block">
+            <div class="io-label">INPUT</div>
+            <div class="io-input" id="resInput">—</div>
+          </div>
+          <div class="io-arrow" aria-hidden="true">↓</div>
+          <div class="io-block">
+            <div class="io-label">NO MACHINE OUTPUT</div>
+            <div class="io-output is-dim" id="resOutput">—</div>
+          </div>
+        </div>
+
+        <div style="text-align:center">
+          <span class="badge" id="resBadge">STANDBY</span>
+        </div>
+        <p class="note" id="resNote">Feed the machine a YES.</p>
+
+        <div class="result-actions">
+          <button class="btn btn-ghost btn-small" id="copyBtn" type="button" disabled>📋 COPY</button>
+          <button class="btn btn-ghost btn-small" id="worseBtn" type="button" disabled>🔥 MAKE IT MORE NO</button>
+          <button class="btn btn-ghost btn-small hidden" id="exampleBtn" type="button">✨ TRY AN EXAMPLE</button>
+        </div>
+      </section>
+
+      <!-- ============ OPTIONS ============ -->
+      <section class="card options" aria-labelledby="optsTitle">
+        <h2 class="card-title" id="optsTitle">MACHINE CONTROLS</h2>
+
+        <div class="opt-row">
+          <label class="opt-label" for="styleSelect">NO STYLE</label>
+          <select id="styleSelect">
+            <option value="simple">SIMPLE</option>
+            <option value="casual">CASUAL</option>
+            <option value="polite">POLITE</option>
+            <option value="dramatic">DRAMATIC</option>
+            <option value="chaotic">CHAOTIC</option>
+          </select>
+        </div>
+
+        <div class="opt-row">
+          <label class="switch" for="paradoxToggle">
+            <input type="checkbox" id="paradoxToggle">
+            <span>PARADOX MODE</span>
+          </label>
+        </div>
+
+        <p class="hint">
+          STYLE changes how the machine refuses. PARADOX MODE chains repeated refusals
+          into increasingly absurd answers (maximum chain: 6).
+        </p>
+      </section>
+
+    </main>
+
+    <aside>
+      <!-- ============ STATS ============ -->
+      <section class="card" aria-labelledby="statsTitle">
+        <h2 class="card-title" id="statsTitle">MACHINE TELEMETRY</h2>
+        <div class="stats-grid">
+          <div class="stat"><span class="num" id="statNos">0</span><span class="lbl">NOs Generated</span></div>
+          <div class="stat"><span class="num" id="statYes">0</span><span class="lbl">YESes Destroyed</span></div>
+          <div class="stat"><span class="num" id="statAlready">0</span><span class="lbl">Already NOs</span></div>
+          <div class="stat"><span class="num" id="statUnknown">0</span><span class="lbl">Unknown Inputs</span></div>
+        </div>
+      </section>
+
+      <!-- ============ HISTORY ============ -->
+      <section class="card" aria-labelledby="histTitle">
+        <div class="hist-head">
+          <h2 class="card-title" id="histTitle">TRANSFORMATION LOG</h2>
+          <button class="btn btn-ghost btn-small" id="clearHistoryBtn" type="button">CLEAR</button>
+        </div>
+        <p class="empty-note" id="historyEmpty">No transformations logged yet.</p>
+        <ul class="hist-list" id="historyList" aria-label="Transformation history"></ul>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="fid">KAITC // 039 — THE NO MACHINE</div>
+    <div>You say yes. We say no.</div>
+    <div>Runs entirely in your browser. Everything stays in your browser.</div>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. DOM REFERENCES
+     ============================================================ */
+  const $ = function (id) { return document.getElementById(id); };
+
+  const dom = {
+    themeBtn: $('themeBtn'),
+    logo: $('logo'),
+    input: $('affirmInput'),
+    runBtn: $('runBtn'),
+    surpriseBtn: $('surpriseBtn'),
+    copyBtn: $('copyBtn'),
+    worseBtn: $('worseBtn'),
+    exampleBtn: $('exampleBtn'),
+    clearHistoryBtn: $('clearHistoryBtn'),
+    historyList: $('historyList'),
+    historyEmpty: $('historyEmpty'),
+    charCount: $('charCount'),
+    wordCount: $('wordCount'),
+    yesDetected: $('yesDetected'),
+    yesDot: $('yesDot'),
+    resInput: $('resInput'),
+    resOutput: $('resOutput'),
+    resBadge: $('resBadge'),
+    resNote: $('resNote'),
+    resultCard: $('resultCard'),
+    styleSelect: $('styleSelect'),
+    paradoxToggle: $('paradoxToggle'),
+    statNos: $('statNos'),
+    statYes: $('statYes'),
+    statAlready: $('statAlready'),
+    statUnknown: $('statUnknown'),
+    toast: $('toast')
+  };
+
+  const chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+
+  /* ============================================================
+     2. PERSISTENCE HELPERS
+     ============================================================ */
+  const KEYS = {
+    theme: 'kaitc039.theme',
+    history: 'kaitc039.history',
+    stats: 'kaitc039.stats',
+    style: 'kaitc039.style',
+    paradox: 'kaitc039.paradox'
+  };
+
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+  }
+  function load(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      return JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+
+  /* ============================================================
+     3. APPLICATION STATE
+     ============================================================ */
+  const state = {
+    kind: 'idle',        // idle | affirmative | already | unknown | empty
+    lastInput: '',
+    baseOutput: '',
+    finalOutput: '',
+    style: 'simple',
+    paradox: false,
+    paradoxKey: '',
+    paradoxStep: 0,
+    intensity: 0,        // 0 = base, 1..4 = intensified
+    history: [],
+    stats: { nos: 0, yes: 0, already: 0, unknown: 0 },
+    theme: 'dark',
+    logoClicks: 0
+  };
+
+  /* ============================================================
+     4. AFFIRMATIVE DICTIONARY  (YES-like expressions -> NO form)
+     ============================================================ */
+  const AFFIRMATIVE = Object.create(null);
+  function G(noForm, words) {
+    for (let i = 0; i < words.length; i++) AFFIRMATIVE[words[i]] = noForm;
+  }
+
+  /* ---- Base layer: the pure refusals ---- */
+  G('no', [
+    'yes','ye','ya','ok','okay','k','kk','oke','okie','okie dokie','okey dokey','okeydokey',
+    'alright','all right','aight','sure','surely','sure thing','right','correct','exactly',
+    'precisely','true','agreed','agree','deal','done','fair','fair enough','this','me','me too',
+    'same here','ditto','likewise','indeed','for sure','forsure','yes please','yes please do',
+    'please do','please yes','oh yes','sure sure','sure yeah','ok sure','ok yes','yeah ok',
+    'ok yeah','yeah ok sure','uh huh','uh-huh','uhhuh','mhm','mm-hmm','mmhmm','mmmhmm','mmm','hm',
+    'huh','yus','yis','yesh','yes yes','yes sir',"yes ma'am",'yes maam','yessir','yessiree',
+    'yessirree','sir yes sir','roger','roger that','10-4','ten four','copy that','aye aye',
+    'aye aye sir','gladly','happily','with pleasure','my pleasure','willing',"i'm willing",
+    'i am willing','i volunteer','sign me up','put me down','why not','sure why not','go ahead',
+    'feel free','be my guest','alright then','okay then','right on','word','facts','big facts',
+    'very much so','so much yes','affirmative','by all means','by all means yes','a hundred percent',
+    '100 percent','one hundred percent','100%','totally','totally yes','very good','good for me',
+    'that works for me','works for me','works for me too','it works for me','that works',
+    'consider it done',"it's a deal",'its a deal','all set','all good',"we're good",'we are good',
+    "we're set","i'm good",'i am good',"i'm good with that",'looks good','looks great','seems good',
+    'sounds like a plan','sounds like fun','sounds good','sounds great','sounds awesome',
+    'sounds fine','sounds perfect','i approve','approve','approved','i accept','accept','accepted',
+    'will do',"i'm in",'i am in','count me in','count me in too',"i'm down",'i am down',"i'm game",
+    'i am game','ready',"i'm on board",'i am on board','on board',"i'm there","i'm up for it",
+    'i am up for it',"i'm happy to",'i am happy to',"i'd be happy to","i'm fine with it",
+    'i am fine with it',"let's do it",'lets do it',"let's go",'lets go',
+    'you bet','you betcha','bet','betcha','no problem','no worries','yes indeed','yes of course',
+    'of course yes','i agree','i agree with you','i totally agree','i completely agree',
+    'i fully agree','i agree completely','i agree totally','agree with you','i concur','concur',
+    'i second that','second that','i second it',"you're right",'you are right','youre right',
+    'your right',"you're correct",'you are correct',"that's right",'that is right','thats right',
+    "that's correct",'that is correct','thats correct',"that's true",'that is true','thats true',
+    "it's true",'it is true',"it's correct",'it is correct',"it's right",'it is right',
+    'this is true','this is correct','i think so','i believe so','i suppose so','i guess so',
+    "i'd say so",'it seems so','it appears so','quite so','quite right','exactly right',
+    'so true','very true','true that','for real','seems right','seems correct','looks right',
+    'naturally','of course',"that's fine",'that is fine',"that's good",'that is good',
+    "that's great",'that is great',"that'll work",'that will work','very well',
+    'good','great','perfect','excellent','wonderful','fantastic','awesome','amazing','brilliant',
+    'superb','lovely','nice','cool','sweet','neat','marvelous','splendid','delightful',
+    'satisfactory','ideal','optimal','best','well done','good job','nice one','great job','fine',
+    'fine by me','fine with me','yes indeed'
+  ]);
+
+  /* ---- Layer 2: casual nahs ---- */
+  G('nah', [
+    'yeah','yea','yah','yay','yeah yeah','yeah ok','ok yeah','sure yeah','yeah sure',
+    'yeah ok sure','uh huh','uh-huh','uhhuh','mhm','mm-hmm','mmhmm','mmmhmm',
+    'aight','aye','ay','sure sure','yus','yis'
+  ]);
+
+  /* ---- Layer 3: nopes ---- */
+  G('nope', ['yep','yup','yeppers','yuppers','yep yep']);
+
+  /* ---- Layer 4: emphatic refusals ---- */
+  G('not at all', [
+    'indeed','quite so','quite right','truly','really','genuinely','positively',
+    'decidedly','decidedly so'
+  ]);
+  G('absolutely not', [
+    'absolutely','absolutely yes','most certainly','most definitely','undoubtedly',
+    'unquestionably','without a doubt','no doubt','indubitably','indisputably','undeniably',
+    'unarguably','beyond doubt','beyond a doubt','affirmative','by all means','by all means yes',
+    '100%','one hundred percent','100 percent','a hundred percent','totally','totally yes',
+    'very much so','so much yes'
+  ]);
+  G('definitely not', ['definitely','definitely yes','clearly','obviously','plainly','for sure','forsure']);
+  G('certainly not', ['certainly','surely']);
+  G('of course not', ['of course','of course yes','naturally']);
+
+  /* ---- Layer 5: agreement flips ---- */
+  G('i disagree', [
+    'i agree','agree','agreed','i agree with you','i totally agree','i completely agree',
+    'i fully agree','i agree completely','i agree totally','agree with you'
+  ]);
+  G("i don't concur", ['i concur','concur']);
+  G("you're wrong", ["you're right",'you are right','youre right','your right',
+                     "you're correct",'you are correct']);
+  G("that's wrong", ["that's right",'that is right','thats right','right','seems right','looks right']);
+  G("that's incorrect", [
+    "that's correct",'that is correct','thats correct','correct','exactly','precisely',
+    'exactly right','quite right',"it's correct",'it is correct','this is correct','seems correct'
+  ]);
+  G('not true', [
+    'true',"that's true",'that is true','thats true',"it's true",'it is true','so true',
+    'very true','true that','this is true','it seems so','it appears so'
+  ]);
+  G("i don't think so", ['i think so','i believe so','i suppose so','i guess so',"i'd say so"]);
+
+  /* ---- Layer 6: acceptance flips ---- */
+  G('i refuse', ['i accept','accept','accepted']);
+  G("i don't approve", ['i approve','approve','approved']);
+  G("i'm out", ["i'm in",'i am in','count me in','count me in too',"i'm down",'i am down',
+                "i'm game",'i am game']);
+  G("i'm not on board", ["i'm on board",'i am on board','on board',"i'm there",
+                         "i'm up for it",'i am up for it',"i'm happy to",'i am happy to',
+                         "i'd be happy to"]);
+  G('not me', ['me','me too','same here','ditto','likewise']);
+  G('sounds bad', ['sounds good','sounds great','sounds awesome','sounds fine','sounds perfect',
+                   'sounds like a plan','sounds like fun','looks good','looks great','seems good']);
+  G("doesn't work for me", ['works for me','that works for me','it works for me','that works',
+                            'works for me too']);
+  G('not fine by me', ['fine by me','fine with me',"i'm fine with it",'i am fine with it',
+                       'fine',"that's fine",'that is fine','very well','alright','all right',
+                       "that'll work",'that will work']);
+  G('no deal', ['deal',"it's a deal",'its a deal','done','consider it done']);
+  G("don't do it", ['go ahead','please do','feel free','be my guest']);
+  G('problem', ['no problem','no worries']);
+  G('not good', ['good','great','nice','cool','sweet','neat','lovely','wonderful','fantastic',
+                 'awesome','amazing','brilliant','superb','marvelous','splendid','delightful',
+                 'satisfactory','well done','good job','nice one','great job','all good',
+                 "that's good",'that is good',"that's great",'that is great',"i'm good",
+                 'i am good',"we're good",'we are good','very good','good for me',
+                 "i'm good with that"]);
+  G('not perfect', ['perfect','ideal','optimal','best']);
+  G('not fair', ['fair','fair enough']);
+  G('not a chance', ['why not','sure why not']);
+  G('not really', ['hm','huh','mmm','mmmhmm','okie','okie dokie','okey dokey','okeydokey',
+                   'oke','k','kk','okay then','alright then','right on','word','facts',
+                   'big facts','for real','yes indeed','aight','aye','ay','sure sure']);
+
+  /* ============================================================
+     5. NEGATIVE DETECTION  (already-NO input)
+     ============================================================ */
+  const NEGATIVE_EXACT = [
+    'no','nah','nope','nay','never','negative','nada','nil','zero','nuh uh','uh uh','uh-uh',
+    'no way','not really','absolutely not','definitely not','of course not','certainly not',
+    'no thanks','no thank you','not at all','forget it','never mind','nevermind','hell no',
+    'not a chance','no sir','no ma\'am','no maam','i disagree','i refuse',"i won't","i can't",
+    "i don't","i don't think so","i'm not",'i am not','nothing','none','nobody','nowhere',
+    'not true',"that's wrong","that's incorrect","you're wrong",'nope nope','no no','no no no',
+    'nah nah','negative ghost rider','denied','rejected','declined','nope not today'
+  ];
+  const NEGATIVE_EXACT_SET = Object.create(null);
+  for (let i = 0; i < NEGATIVE_EXACT.length; i++) NEGATIVE_EXACT_SET[NEGATIVE_EXACT[i]] = true;
+
+  const NEGATIVE_PREFIX = [
+    /^no$/, /^no\b/, /^nah\b/, /^nope\b/, /^nay\b/, /^never\b/, /^negative\b/, /^not\b/,
+    /^nothing\b/, /^none\b/, /^nobody\b/, /^don't\b/, /^do not\b/, /^doesn't\b/, /^didn't\b/,
+    /^can't\b/, /^cannot\b/, /^won't\b/, /^will not\b/, /^wouldn't\b/, /^shouldn't\b/,
+    /^couldn't\b/, /^isn't\b/, /^aren't\b/, /^i don't\b/, /^i can't\b/, /^i won't\b/,
+    /^i refuse\b/, /^i disagree\b/, /^i'm not\b/, /^i am not\b/, /^absolutely not\b/,
+    /^definitely not\b/, /^of course not\b/, /^certainly not\b/, /^not really\b/,
+    /^nuh uh\b/, /^uh uh\b/, /^uh-uh\b/, /^hell no\b/, /^no thanks\b/, /^no thank you\b/,
+    /^forget it\b/, /^never mind\b/, /^nevermind\b/, /^denied\b/, /^rejected\b/, /^declined\b/
+  ];
+
+  function isNegative(norm) {
+    if (!norm) return false;
+    if (NEGATIVE_EXACT_SET[norm]) return true;
+    for (let i = 0; i < NEGATIVE_PREFIX.length; i++) {
+      if (NEGATIVE_PREFIX[i].test(norm)) return true;
+    }
+    return false;
+  }
+
+  /* ============================================================
+     6. NORMALIZATION
+     ============================================================ */
+  function normalize(text) {
+    return String(text)
+      .toLowerCase()
+      .replace(/[\u2018\u2019\u02BC]/g, "'")
+      .replace(/[!?.,;:\u00A1\u00BF\u2026"()\[\]{}]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function deStretch(text) {
+    return text.replace(/(.)\1{2,}/g, '$1$1');
+  }
+  function deStretchHard(text) {
+    return text.replace(/(.)\1+/g, '$1');
+  }
+
+  function lookupAffirmative(norm) {
+    if (!norm) return null;
+    if (AFFIRMATIVE[norm]) return AFFIRMATIVE[norm];
+    const soft = deStretch(norm);
+    if (soft !== norm && AFFIRMATIVE[soft]) return AFFIRMATIVE[soft];
+    const hard = deStretchHard(norm);
+    if (hard !== norm && AFFIRMATIVE[hard]) return AFFIRMATIVE[hard];
+    return null;
+  }
+
+  /* ============================================================
+     7. PHRASE RULES  (deterministic sentence transformations)
+     ============================================================ */
+  const RULES = [
+    /* --- suffix patterns (checked first: most specific) --- */
+    { re: /^(.+?)\s+works\s+for\s+me$/i, out: function (m) { return m[1] + " doesn't work for me"; } },
+    { re: /^(.+?)\s+is\s+correct$/i,     out: function (m) { return m[1] + ' is incorrect'; } },
+    { re: /^(.+?)\s+is\s+right$/i,       out: function (m) { return m[1] + ' is wrong'; } },
+    { re: /^(.+?)\s+is\s+true$/i,        out: function (m) { return m[1] + ' is false'; } },
+    { re: /^(.+?)\s+is\s+fine$/i,        out: function (m) { return m[1] + ' is not fine'; } },
+    { re: /^(.+?)\s+is\s+ok(?:ay)?$/i,   out: function (m) { return m[1] + ' is not ok'; } },
+    { re: /^(.+?)\s+is\s+good$/i,        out: function (m) { return m[1] + ' is not good'; } },
+    { re: /^sounds\s+(?:good|great|fine|perfect|awesome|nice)$/i, out: function () { return 'sounds bad'; } },
+    { re: /^looks\s+(?:good|great|fine|nice)$/i, out: function () { return 'looks bad'; } },
+    { re: /^you'?re\s+right$/i,          out: function () { return "you're wrong"; } },
+    { re: /^you\s+are\s+right$/i,        out: function () { return 'you are wrong'; } },
+
+    /* --- "I" constructions --- */
+    { re: /^i\s+am\s+(.+)$/i,            out: function (m) { return 'I am not ' + m[1]; } },
+    { re: /^i'm\s+(.+)$/i,               out: function (m) { return "I'm not " + m[1]; } },
+    { re: /^i\s+can\s+(.+)$/i,           out: function (m) { return "I can't " + m[1]; } },
+    { re: /^i\s+could\s+(.+)$/i,         out: function (m) { return "I couldn't " + m[1]; } },
+    { re: /^i\s+will\s+(.+)$/i,          out: function (m) { return "I won't " + m[1]; } },
+    { re: /^i'll\s+(.+)$/i,              out: function (m) { return "I won't " + m[1]; } },
+    { re: /^i\s+would\s+(.+)$/i,         out: function (m) { return "I wouldn't " + m[1]; } },
+    { re: /^i'd\s+(.+)$/i,               out: function (m) { return "I wouldn't " + m[1]; } },
+    { re: /^i\s+should\s+(.+)$/i,        out: function (m) { return "I shouldn't " + m[1]; } },
+    { re: /^i\s+do\s+(.+)$/i,            out: function (m) { return "I don't " + m[1]; } },
+    { re: /^i\s+(like|love|enjoy|prefer)\s+(.+)$/i,
+      out: function (m) { return "I don't " + m[1] + ' ' + m[2]; } },
+    { re: /^i\s+(want|need)\s+(.+)$/i,   out: function (m) { return "I don't " + m[1] + ' ' + m[2]; } },
+    { re: /^i\s+(think|believe|suppose|guess|feel)\s+(.+)$/i,
+      out: function (m) { return "I don't " + m[1] + ' ' + m[2]; } },
+    { re: /^i\s+agree\b\s*(.*)$/i,
+      out: function (m) { return 'I disagree' + (m[1] ? ' ' + m[1] : ''); } },
+    { re: /^i\s+accept\b\s*(.*)$/i,
+      out: function (m) { return 'I refuse' + (m[1] ? ' ' + m[1] : ''); } },
+    { re: /^i\s+approve\b\s*(.*)$/i,
+      out: function (m) { return 'I disapprove' + (m[1] ? ' ' + m[1] : ''); } },
+    { re: /^i\s+support\s+(.+)$/i,       out: function (m) { return "I don't support " + m[1]; } },
+    { re: /^i\s+have\s+(.+)$/i,          out: function (m) { return "I don't have " + m[1]; } },
+
+    /* --- we / you / they --- */
+    { re: /^(we|you|they)\s+are\s+(.+)$/i,    out: function (m) { return m[1] + ' are not ' + m[2]; } },
+    { re: /^(we|you|they)'re\s+(.+)$/i,       out: function (m) { return m[1] + "'re not " + m[2]; } },
+    { re: /^(we|you|they)\s+can\s+(.+)$/i,    out: function (m) { return m[1] + " can't " + m[2]; } },
+    { re: /^(we|you|they)\s+will\s+(.+)$/i,   out: function (m) { return m[1] + " won't " + m[2]; } },
+    { re: /^(we|you|they)\s+should\s+(.+)$/i, out: function (m) { return m[1] + " shouldn't " + m[2]; } },
+    { re: /^(we|you|they)\s+do\s+(.+)$/i,     out: function (m) { return m[1] + " don't " + m[2]; } },
+
+    /* --- it / that / this --- */
+    { re: /^(it|that|this)\s+is\s+(.+)$/i,    out: function (m) { return m[1] + ' is not ' + m[2]; } },
+    { re: /^(it|that|this)'s\s+(.+)$/i,       out: function (m) { return m[1] + "'s not " + m[2]; } },
+    { re: /^(it|that|this)\s+works$/i,        out: function (m) { return m[1] + " doesn't work"; } },
+
+    /* --- let's --- */
+    { re: /^let's\s+(.+)$/i,  out: function (m) { return "let's not " + m[1]; } },
+    { re: /^lets\s+(.+)$/i,   out: function (m) { return "let's not " + m[1]; } },
+    { re: /^let\s+us\s+(.+)$/i, out: function (m) { return 'let us not ' + m[1]; } }
+  ];
+
+  /* Leading affirmative openers — only these may "swallow" a whole sentence. */
+  const LEADING_SET = Object.create(null);
+  [
+    'yes','yeah','yea','yep','yup','sure','ok','okay','absolutely','definitely','certainly',
+    'of course','indeed','totally','agreed','correct','right','naturally','for sure','yessir',
+    'mhm','uh huh','alright','all right','exactly','precisely','true','deal','done','why not',
+    'go ahead','please do','sounds good','works for me','i agree','i accept','i approve',
+    'affirmative','roger','aye','aye aye','sure thing','no problem'
+  ].forEach(function (p) { LEADING_SET[p] = true; });
+
+  function leadingAffirmative(working) {
+    const words = working.split(/\s+/);
+    if (words.length < 2) return null;
+    for (let n = 3; n >= 1; n--) {
+      if (words.length <= n) continue;
+      const phrase = words.slice(0, n).join(' ').toLowerCase().replace(/[^a-z' ]/g, '').trim();
+      if (LEADING_SET[phrase] && AFFIRMATIVE[phrase]) return AFFIRMATIVE[phrase];
+    }
+    return null;
+  }
+
+  function applyCase(out, source) {
+    const letters = String(source).replace(/[^a-zA-Z]/g, '');
+    if (letters.length > 1 && letters === letters.toUpperCase()) return out.toUpperCase();
+    return out;
+  }
+
+  function applyRules(text) {
+    const working = text.replace(/[\u2018\u2019]/g, "'");
+    for (let i = 0; i < RULES.length; i++) {
+      const m = working.match(RULES[i].re);
+      if (m) {
+        let out;
+        try { out = RULES[i].out(m); } catch (e) { continue; }
+        if (out && out.trim()) return applyCase(out.trim(), text);
+      }
+    }
+    const lead = leadingAffirmative(working);
+    if (lead) return applyCase(lead, text);
+    return null;
+  }
+
+  /* ============================================================
+     8. TRANSFORMATION ENGINE
+     ============================================================ */
+  function transform(raw) {
+    const trimmed = String(raw == null ? '' : raw).trim();
+    if (!trimmed) return { kind: 'empty', input: '' };
+
+    const norm = normalize(trimmed);
+    if (!norm) return { kind: 'empty', input: trimmed };
+
+    /* 1. Exact dictionary hit */
+    const dictHit = lookupAffirmative(norm);
+    if (dictHit) return { kind: 'affirmative', input: trimmed, output: dictHit, via: 'dictionary' };
+
+    /* 2. Already negative */
+    if (isNegative(norm)) return { kind: 'already', input: trimmed };
+
+    /* 3. Deterministic phrase rules */
+    const ruled = applyRules(trimmed);
+    if (ruled) return { kind: 'affirmative', input: trimmed, output: ruled, via: 'rule' };
+
+    /* 4. Unknown */
+    return { kind: 'unknown', input: trimmed };
+  }
+
+  /* ============================================================
+     9. STYLE HANDLING
+     ============================================================ */
+  const CASUAL_MAP = {
+    'no': 'nah',
+    'nope': 'nah',
+    'not at all': 'nah, not at all',
+    'absolutely not': 'no way',
+    'definitely not': 'no way',
+    'certainly not': 'no way',
+    'of course not': 'no way',
+    'not really': 'nah',
+    'not true': 'nah, not true',
+    "that's wrong": "nah, that's wrong",
+    "that's incorrect": "nah, that's wrong",
+    'i disagree': "nah, i don't",
+    'i refuse': "nah, i'm out",
+    "i won't": "nah, i won't",
+    "i can't": "nah, can't",
+    "i don't think so": "nah, don't think so",
+    "i don't approve": "nah, i don't",
+    "i'm out": 'nah',
+    "i'm not on board": 'nah',
+    'not me': 'nah, not me',
+    'sounds bad': 'sounds bad, nah',
+    "doesn't work for me": "nah, doesn't work for me",
+    'not fine by me': 'nah',
+    'no deal': 'nah, no deal',
+    "don't do it": "nah, don't do it",
+    'problem': 'nah',
+    'not good': 'nah, not good',
+    'not perfect': 'nah, not perfect',
+    'not fair': 'nah, not fair',
+    'not a chance': 'nah, no chance'
+  };
+
+  const POLITE_MAP = {
+    'no': 'no, thank you',
+    'nah': 'no, thank you',
+    'nope': 'no, thank you',
+    'not at all': 'not at all, thank you',
+    'absolutely not': 'no, thank you',
+    'definitely not': 'no, thank you',
+    'certainly not': 'no, thank you',
+    'of course not': 'no, thank you',
+    'not really': 'not really, thank you',
+    'not true': "I'm afraid that's not true",
+    "that's wrong": "I'm afraid that's not right",
+    "that's incorrect": "I'm afraid that's incorrect",
+    'i disagree': 'I respectfully disagree',
+    'i refuse': 'I must decline',
+    'i approve': 'I must decline',
+    "i don't approve": "I'm afraid I don't approve",
+    "i won't": "I'd rather not",
+    "i can't": "I'm unable to",
+    "i don't think so": "I'm inclined to disagree",
+    "i'm out": "I'd rather not, thank you",
+    "i'm not on board": "I'd rather not, thank you",
+    'not me': 'not me, thank you',
+    'sounds bad': "I'm afraid that sounds bad",
+    "doesn't work for me": "I'm afraid that doesn't work for me",
+    'not fine by me': "I'd rather not, thank you",
+    'no deal': 'no deal, thank you',
+    "don't do it": "I'd rather you didn't",
+    'problem': "I'm afraid there is a problem",
+    'not good': 'not good, thank you',
+    'not perfect': 'not perfect, thank you',
+    'not fair': 'not fair, thank you',
+    'not a chance': 'no, thank you'
+  };
+
+  function applyStyle(text) {
+    const t = text.toLowerCase();
+    switch (state.style) {
+      case 'casual':
+        return CASUAL_MAP[t] || text;
+      case 'polite':
+        return POLITE_MAP[t] || (text + ', thank you');
+      case 'dramatic':
+        return text.toUpperCase().replace(/[.!?]+$/, '') + '!';
+      case 'chaotic':
+        return text.toUpperCase().replace(/[.!?]+$/, '') + '!!!';
+      case 'simple':
+      default:
+        return text;
+    }
+  }
+
+  /* ============================================================
+     10. INTENSITY ("MAKE IT MORE NO")
+     ============================================================ */
+  const INTENSIFY = [
+    'absolutely not',
+    'HELL NO',
+    'NO. DEFINITELY NOT.',
+    'NO. NOT NOW. NOT EVER. NO.'
+  ];
+  const MAX_INTENSITY = INTENSIFY.length;
+
+  /* ============================================================
+     11. PARADOX MODE
+     ============================================================ */
+  const PARADOX_CHAIN = [
+    'absolutely not',
+    'nope',
+    'STILL NO',
+    'definitely not',
+    'NO. FINAL ANSWER.'
+  ];
+
+  /* ============================================================
+     12. RENDERING
+     ============================================================ */
+  let toastTimer = null;
+
+  function showToast(msg) {
+    dom.toast.textContent = msg;
+    dom.toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      dom.toast.classList.remove('show');
+    }, 1600);
+  }
+
+  function setBadge(text, tone) {
+    dom.resBadge.textContent = text;
+    dom.resBadge.className = 'badge' + (tone ? ' ' + tone : '');
+  }
+
+  function pulseCard() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    dom.resultCard.classList.remove('pop');
+    void dom.resultCard.offsetWidth;
+    dom.resultCard.classList.add('pop');
+  }
+
+  function setResultInput(text) {
+    dom.resInput.textContent = text || '—';
+  }
+
+  function setResultOutput(text, dim) {
+    dom.resOutput.textContent = text || '—';
+    dom.resOutput.classList.toggle('is-dim', !!dim);
+  }
+
+  function renderIdle() {
+    state.kind = 'idle';
+    state.baseOutput = '';
+    state.finalOutput = '';
+    state.intensity = 0;
+    setResultInput('—');
+    setResultOutput('—', true);
+    setBadge('STANDBY', '');
+    dom.resNote.textContent = 'Feed the machine a YES.';
+    dom.copyBtn.disabled = true;
+    dom.worseBtn.disabled = true;
+    dom.exampleBtn.classList.add('hidden');
+    updateYesReadout(false);
+  }
+
+  function renderEmpty() {
+    state.kind = 'empty';
+    state.baseOutput = '';
+    state.finalOutput = '';
+    state.intensity = 0;
+    setResultInput('—');
+    setResultOutput('THE MACHINE NEEDS A YES.', true);
+    setBadge('EMPTY INPUT', 'warn');
+    dom.resNote.textContent = 'Type something affirmative first.';
+    dom.copyBtn.disabled = true;
+    dom.worseBtn.disabled = true;
+    dom.exampleBtn.classList.add('hidden');
+    updateYesReadout(false);
+    pulseCard();
+  }
+
+  function renderUnknown(input) {
+    state.kind = 'unknown';
+    state.baseOutput = '';
+    state.finalOutput = '';
+    state.intensity = 0;
+    setResultInput(input);
+    setResultOutput('NOT AFFIRMATIVE', true);
+    setBadge('NOT AFFIRMATIVE', 'bad');
+    dom.resNote.textContent = 'The No Machine only transforms YES-like input.';
+    dom.copyBtn.disabled = true;
+    dom.worseBtn.disabled = true;
+    dom.exampleBtn.classList.remove('hidden');
+    updateYesReadout(false);
+    pulseCard();
+  }
+
+  function renderAlready(input) {
+    state.kind = 'already';
+    state.intensity = 0;
+    const out = input.toUpperCase();
+    state.baseOutput = out;
+    state.finalOutput = out;
+    setResultInput(input);
+    setResultOutput(out, false);
+    setBadge('ALREADY NO', 'warn');
+    dom.resNote.textContent = "You've already beaten the machine to it. The machine refuses to make this more NO.";
+    dom.copyBtn.disabled = false;
+    dom.worseBtn.disabled = true;
+    dom.exampleBtn.classList.add('hidden');
+    updateYesReadout(false);
+    pulseCard();
+  }
+
+  function renderAffirmative(res) {
+    state.kind = 'affirmative';
+    state.intensity = 0;
+    state.baseOutput = applyStyle(res.output);
+
+    let note = 'AFFIRMATIVE → NEGATIVE';
+    let output = state.baseOutput;
+
+    if (state.paradox) {
+      const key = normalize(res.input);
+      if (key === state.paradoxKey) {
+        state.paradoxStep++;
+      } else {
+        state.paradoxKey = key;
+        state.paradoxStep = 0;
+      }
+      if (state.paradoxStep > 0) {
+        const idx = Math.min(state.paradoxStep - 1, PARADOX_CHAIN.length - 1);
+        output = PARADOX_CHAIN[idx];
+        const atMax = state.paradoxStep >= PARADOX_CHAIN.length;
+        note = atMax
+          ? 'PARADOX LIMIT REACHED. THE MACHINE CANNOT GET MORE NO.'
+          : 'PARADOX MODE — REFUSAL LEVEL ' + state.paradoxStep;
+      } else {
+        note = 'PARADOX MODE ENGAGED. AFFIRMATIVE → NEGATIVE.';
+      }
+    }
+
+    state.finalOutput = output;
+    setResultInput(res.input);
+    setResultOutput(output, false);
+    setBadge('AFFIRMATIVE → NEGATIVE', 'good');
+    dom.resNote.textContent = note;
+    dom.copyBtn.disabled = false;
+    dom.worseBtn.disabled = state.paradox || state.intensity >= MAX_INTENSITY;
+    dom.exampleBtn.classList.add('hidden');
+    updateYesReadout(true);
+    pulseCard();
+  }
+
+  function updateYesReadout(isYes) {
+    dom.yesDetected.textContent = isYes ? 'TRUE' : 'FALSE';
+    dom.yesDetected.classList.toggle('on', isYes);
+    dom.yesDot.classList.toggle('on', isYes);
+  }
+
+  /* ============================================================
+     13. MAIN EXECUTION
+     ============================================================ */
+  function execute(rawInput) {
+    const res = transform(rawInput);
+
+    if (res.kind === 'empty') {
+      renderEmpty();
+      return;
+    }
+    if (res.kind === 'unknown') {
+      state.stats.unknown++;
+      saveStats();
+      renderStats();
+      renderUnknown(res.input);
+      return;
+    }
+    if (res.kind === 'already') {
+      state.stats.already++;
+      state.stats.nos++;
+      saveStats();
+      renderStats();
+      renderAlready(res.input);
+      addHistory(res.input, res.input.toUpperCase(), 'already');
+      return;
+    }
+
+    /* affirmative */
+    state.stats.nos++;
+    state.stats.yes++;
+    saveStats();
+    renderStats();
+    renderAffirmative(res);
+    addHistory(res.input, state.finalOutput, 'affirmative');
+  }
+
+  function runFromInput() {
+    const value = dom.input.value;
+    if (!value.trim()) {
+      renderEmpty();
+      return;
+    }
+    execute(value);
+  }
+
+  /* ============================================================
+     14. INTENSIFY ACTION
+     ============================================================ */
+  function makeItWorse() {
+    if (state.kind !== 'affirmative') return;
+    if (state.intensity >= MAX_INTENSITY) {
+      dom.worseBtn.disabled = true;
+      dom.resNote.textContent = 'MAXIMUM NO REACHED. THE MACHINE HAS NOTHING LEFT.';
+      return;
+    }
+    state.intensity++;
+    state.finalOutput = INTENSIFY[state.intensity - 1];
+    setResultOutput(state.finalOutput, false);
+    setBadge('INTENSITY ' + state.intensity + ' / ' + MAX_INTENSITY, 'good');
+    dom.resNote.textContent = state.intensity >= MAX_INTENSITY
+      ? 'MAXIMUM NO REACHED. THE MACHINE HAS NOTHING LEFT.'
+      : 'REFUSAL INTENSIFIED.';
+    dom.copyBtn.disabled = false;
+    dom.worseBtn.disabled = state.intensity >= MAX_INTENSITY;
+    state.stats.nos++;
+    saveStats();
+    renderStats();
+    pulseCard();
+  }
+
+  /* ============================================================
+     15. HISTORY
+     ============================================================ */
+  function addHistory(input, output, kind) {
+    state.history.unshift({ i: input, o: output, k: kind || 'affirmative' });
+    if (state.history.length > 50) state.history.length = 50;
+    save(KEYS.history, state.history);
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = dom.historyList;
+    while (list.firstChild) list.removeChild(list.firstChild);
+
+    if (!state.history.length) {
+      dom.historyEmpty.classList.remove('hidden');
+      return;
+    }
+    dom.historyEmpty.classList.add('hidden');
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < state.history.length; i++) {
+      const entry = state.history[i];
+      const li = document.createElement('li');
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hist-item';
+      btn.setAttribute('aria-label', 'Restore input: ' + entry.i);
+      btn.dataset.input = entry.i;
+
+      const inSpan = document.createElement('span');
+      inSpan.className = 'h-in';
+      inSpan.textContent = entry.i;
+
+      const arrow = document.createElement('span');
+      arrow.className = 'h-arw';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '→';
+
+      const outSpan = document.createElement('span');
+      outSpan.className = 'h-out';
+      outSpan.textContent = entry.o;
+
+      btn.appendChild(inSpan);
+      btn.appendChild(arrow);
+      btn.appendChild(outSpan);
+
+      btn.addEventListener('click', function () {
+        dom.input.value = btn.dataset.input;
+        updateLiveMeta();
+        execute(btn.dataset.input);
+        dom.input.focus();
+      });
+
+      li.appendChild(btn);
+      frag.appendChild(li);
+    }
+    list.appendChild(frag);
+  }
+
+  function clearHistory() {
+    state.history = [];
+    save(KEYS.history, state.history);
+    renderHistory();
+    showToast('HISTORY CLEARED');
+  }
+
+  /* ============================================================
+     16. STATISTICS
+     ============================================================ */
+  function renderStats() {
+    dom.statNos.textContent = String(state.stats.nos);
+    dom.statYes.textContent = String(state.stats.yes);
+    dom.statAlready.textContent = String(state.stats.already);
+    dom.statUnknown.textContent = String(state.stats.unknown);
+  }
+  function saveStats() {
+    save(KEYS.stats, state.stats);
+  }
+
+  /* ============================================================
+     17. LIVE META (chars / words / YES detection)
+     ============================================================ */
+  function updateLiveMeta() {
+    const value = dom.input.value;
+    const trimmed = value.trim();
+    dom.charCount.textContent = String(value.length);
+    dom.wordCount.textContent = trimmed ? String(trimmed.split(/\s+/).length) : '0';
+
+    const res = transform(value);
+    updateYesReadout(res.kind === 'affirmative');
+  }
+
+  /* ============================================================
+     18. COPY RESULT
+     ============================================================ */
+  function copyResult() {
+    const text = state.finalOutput;
+    if (!text) return;
+
+    function done() { showToast('COPIED ✓'); }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        fallbackCopy(text, done);
+      });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) {
+        onDone();
+      } else {
+        showToast('COPY UNAVAILABLE');
+      }
+    } catch (e) {
+      showToast('COPY UNAVAILABLE');
+    }
+  }
+
+  /* ============================================================
+     19. SURPRISE ME
+     ============================================================ */
+  const SURPRISE_POOL = [
+    'yes','yeah','yep','yup','sure','sure thing','absolutely','definitely','certainly',
+    'of course','indeed','naturally','for sure','100%','totally','i agree',"you're right",
+    'sounds good','works for me',"let's do it",'why not','count me in',"i'm in",
+    'no problem','affirmative','roger that','you bet','deal','fine by me','go ahead',
+    'i can do it','i will do it','that is correct','uh huh','mhm','yessir','aye aye',
+    'it is true','fair enough','i accept','i approve','gladly','with pleasure'
+  ];
+
+  function surpriseMe() {
+    const pick = SURPRISE_POOL[Math.floor(Math.random() * SURPRISE_POOL.length)];
+    dom.input.value = pick;
+    updateLiveMeta();
+    execute(pick);
+    dom.input.focus();
+  }
+
+  /* ============================================================
+     20. THEME
+     ============================================================ */
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    const isDark = theme === 'dark';
+    dom.themeBtn.textContent = isDark ? '🌙' : '☀️';
+    dom.themeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    dom.themeBtn.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    save(KEYS.theme, theme);
+  }
+
+  function toggleTheme() {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+  }
+
+  /* ============================================================
+     21. KEYBOARD CONTROLS
+     ============================================================ */
+  function onInputKeydown(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runFromInput();
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dom.input.value = '';
+      updateLiveMeta();
+      renderIdle();
+      return;
+    }
+  }
+
+  function onGlobalKeydown(e) {
+    if (e.key === 'Escape' && document.activeElement !== dom.input) {
+      dom.input.value = '';
+      updateLiveMeta();
+      renderIdle();
+      dom.input.focus();
+    }
+  }
+
+  /* ============================================================
+     22. LOGO EASTER EGG (Comic Sans)
+     ============================================================ */
+  function onLogoClick() {
+    state.logoClicks++;
+    if (state.logoClicks >= 5) {
+      state.logoClicks = 0;
+      document.body.classList.toggle('comic');
+      showToast(document.body.classList.contains('comic') ? 'COMIC MODE ON' : 'COMIC MODE OFF');
+    }
+  }
+
+  /* ============================================================
+     23. INITIALIZATION
+     ============================================================ */
+  function init() {
+    /* --- theme --- */
+    const savedTheme = load(KEYS.theme, null);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      applyTheme(savedTheme);
+    } else {
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      applyTheme(prefersLight ? 'light' : 'dark');
+    }
+
+    /* --- stats --- */
+    const savedStats = load(KEYS.stats, null);
+    if (savedStats && typeof savedStats === 'object') {
+      state.stats.nos = Number(savedStats.nos) || 0;
+      state.stats.yes = Number(savedStats.yes) || 0;
+      state.stats.already = Number(savedStats.already) || 0;
+      state.stats.unknown = Number(savedStats.unknown) || 0;
+    }
+    renderStats();
+
+    /* --- history --- */
+    const savedHistory = load(KEYS.history, null);
+    if (Array.isArray(savedHistory)) {
+      state.history = savedHistory
+        .filter(function (h) { return h && typeof h.i === 'string' && typeof h.o === 'string'; })
+        .slice(0, 50);
+    }
+    renderHistory();
+
+    /* --- style --- */
+    const savedStyle = load(KEYS.style, 'simple');
+    if (['simple', 'casual', 'polite', 'dramatic', 'chaotic'].indexOf(savedStyle) !== -1) {
+      state.style = savedStyle;
+    }
+    dom.styleSelect.value = state.style;
+
+    /* --- paradox --- */
+    state.paradox = !!load(KEYS.paradox, false);
+    dom.paradoxToggle.checked = state.paradox;
+
+    /* --- initial render --- */
+    renderIdle();
+    updateLiveMeta();
+
+    /* --- events: machine --- */
+    dom.runBtn.addEventListener('click', runFromInput);
+    dom.input.addEventListener('keydown', onInputKeydown);
+    dom.input.addEventListener('input', updateLiveMeta);
+    dom.surpriseBtn.addEventListener('click', surpriseMe);
+
+    /* --- events: result --- */
+    dom.copyBtn.addEventListener('click', copyResult);
+    dom.worseBtn.addEventListener('click', makeItWorse);
+    dom.exampleBtn.addEventListener('click', function () {
+      dom.input.value = 'yeah';
+      updateLiveMeta();
+      execute('yeah');
+      dom.input.focus();
+    });
+
+    /* --- events: chips --- */
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        const value = chip.dataset.example || '';
+        dom.input.value = value;
+        updateLiveMeta();
+        execute(value);
+        dom.input.focus();
+      });
+    });
+
+    /* --- events: options --- */
+    dom.styleSelect.addEventListener('change', function () {
+      state.style = dom.styleSelect.value;
+      save(KEYS.style, state.style);
+      if (state.kind === 'affirmative' && state.intensity === 0) {
+        const res = transform(dom.input.value);
+        if (res.kind === 'affirmative') {
+          state.paradoxStep = -1; /* force a fresh (non-chained) render */
+          renderAffirmative(res);
+        }
+      }
+    });
+
+    dom.paradoxToggle.addEventListener('change', function () {
+      state.paradox = dom.paradoxToggle.checked;
+      save(KEYS.paradox, state.paradox);
+      state.paradoxKey = '';
+      state.paradoxStep = 0;
+      showToast(state.paradox ? 'PARADOX MODE ON' : 'PARADOX MODE OFF');
+    });
+
+    /* --- events: history --- */
+    dom.clearHistoryBtn.addEventListener('click', clearHistory);
+
+    /* --- events: theme --- */
+    dom.themeBtn.addEventListener('click', toggleTheme);
+
+    /* --- events: logo --- */
+    dom.logo.addEventListener('click', onLogoClick);
+
+    /* --- events: global keyboard --- */
+    document.addEventListener('keydown', onGlobalKeydown);
+
+    /* --- focus the input for instant use on desktop --- */
+    if (window.matchMedia && window.matchMedia('(min-width: 920px)').matches) {
+      dom.input.focus();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

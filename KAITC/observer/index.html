@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>KAITC // 045 — THE OBSERVER</title>
+<style>
+/* ============================================================
+   KAITC // 045 — THE OBSERVER
+   Section 01 : RESET / TOKENS
+   ============================================================ */
+:root{
+  --bg:#050805;
+  --bg2:#020402;
+  --card:#0B110B;
+  --dark:#0D160D;
+  --neon:#19FF5B;
+  --green:#32ED66;
+  --line:#17321C;
+  --line-soft:#102014;
+  --txt:#A6D9B6;
+  --txt-dim:#5C8768;
+  --txt-faint:#3C5B45;
+  --radius:14px;
+  --radius-sm:9px;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  padding:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--txt);
+  font-family:"Segoe UI","Arial",sans-serif;
+  font-size:14px;
+  line-height:1.45;
+  overflow-x:hidden;
+  position:relative;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, rgba(25,255,91,.055), transparent 65%),
+    radial-gradient(900px 600px at 100% 100%, rgba(25,255,91,.03), transparent 60%),
+    linear-gradient(rgba(25,255,91,.022) 1px, transparent 1px) 0 0/100% 44px,
+    linear-gradient(90deg, rgba(25,255,91,.022) 1px, transparent 1px) 0 0/44px 100%;
+}
+.scanlines{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:60;
+  opacity:.30;
+  background:repeating-linear-gradient(
+    to bottom,
+    rgba(25,255,91,.05) 0px,
+    rgba(25,255,91,.05) 1px,
+    transparent 1px,
+    transparent 3px);
+  mix-blend-mode:screen;
+}
+#trail{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:55;
+}
+::selection{background:rgba(25,255,91,.28);color:#E9FFEF;}
+
+/* ============================================================
+   Section 02 : TYPOGRAPHY / PRIMITIVES
+   ============================================================ */
+h1,h2,h3{margin:0;font-weight:600;}
+.label{
+  font-size:9.5px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--txt-dim);
+}
+.neon{color:var(--neon);}
+.dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--neon);
+  box-shadow:0 0 8px rgba(25,255,91,.8);
+  flex:0 0 auto;
+  animation:pulseDot 2.4s ease-in-out infinite;
+}
+.dot.off{background:#2A4A33;box-shadow:none;animation:none;}
+.dot.warn{background:#D8E34A;box-shadow:0 0 8px rgba(216,227,74,.6);}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ============================================================
+   Section 03 : LAYOUT
+   ============================================================ */
+.app{
+  position:relative;
+  z-index:2;
+  max-width:1560px;
+  margin:0 auto;
+  padding:10px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+  margin-top:10px;
+}
+@media (min-width:640px) and (max-width:1023px){
+  .grid{grid-template-columns:repeat(2,1fr);}
+  .c-observer{grid-column:span 2;}
+  .c-metrics{grid-column:span 2;}
+  .c-patterns{grid-column:span 2;}
+}
+@media (min-width:1024px){
+  .app{padding:14px;}
+  .grid{grid-template-columns:repeat(12,1fr);gap:12px;}
+  .c-observer{grid-column:span 5;}
+  .c-signal{grid-column:span 4;}
+  .c-system{grid-column:span 3;}
+  .c-metrics{grid-column:span 12;}
+  .c-map{grid-column:span 4;}
+  .c-attention{grid-column:span 4;}
+  .c-patterns{grid-column:span 4;}
+  .c-log{grid-column:span 8;}
+  .c-controls{grid-column:span 4;}
+}
+
+/* ============================================================
+   Section 04 : HEADER
+   ============================================================ */
+.hdr{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 14px;
+  background:linear-gradient(180deg, var(--dark), var(--bg2));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:0 0 0 1px rgba(25,255,91,.04), 0 14px 40px rgba(0,0,0,.55);
+}
+.hdr-left{display:flex;align-items:center;gap:12px;min-width:0;}
+.hdr-mark{
+  width:38px;height:38px;flex:0 0 auto;
+  border:1.5px solid var(--neon);
+  border-radius:9px;
+  display:grid;place-items:center;
+  color:var(--neon);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.04em;
+  box-shadow:0 0 14px rgba(25,255,91,.18) inset, 0 0 10px rgba(25,255,91,.10);
+}
+.hdr-title h1{
+  font-size:16px;
+  letter-spacing:.24em;
+  color:var(--neon);
+  text-shadow:0 0 14px rgba(25,255,91,.35);
+  white-space:nowrap;
+}
+.hdr-title p{
+  margin:2px 0 0;
+  font-size:9.5px;
+  letter-spacing:.20em;
+  text-transform:uppercase;
+  color:var(--txt-dim);
+}
+.hdr-right{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.status-pill{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(13,22,13,.7);
+  font-size:10px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--green);
+}
+.privacy-mini{
+  font-size:9px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--txt-faint);
+  border-left:1px solid var(--line);
+  padding-left:12px;
+}
+@media (max-width:520px){
+  .privacy-mini{border-left:none;padding-left:0;width:100%;}
+  .hdr-title h1{font-size:14px;letter-spacing:.18em;}
+}
+
+/* ============================================================
+   Section 05 : CARDS
+   ============================================================ */
+.card{
+  position:relative;
+  background:linear-gradient(180deg, var(--card), #070C07);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:13px;
+  box-shadow:0 0 0 1px rgba(25,255,91,.025), 0 12px 34px rgba(0,0,0,.5);
+  min-width:0;
+}
+.card-hd{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:11px;
+  padding-bottom:9px;
+  border-bottom:1px solid var(--line-soft);
+}
+.card-hd h2{
+  font-size:10px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--green);
+  font-weight:600;
+}
+.card-hd .hd-note{
+  margin-left:auto;
+  font-size:8.5px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--txt-faint);
+}
+
+/* ============================================================
+   Section 06 : OBSERVER MODULE
+   ============================================================ */
+.c-observer{display:flex;flex-direction:column;}
+.obs-wrap{
+  position:relative;
+  display:grid;
+  place-items:center;
+  padding:4px 0 8px;
+}
+.obs-svg{
+  width:100%;
+  max-width:340px;
+  height:auto;
+  aspect-ratio:1/1;
+  display:block;
+  overflow:visible;
+}
+.ring{fill:none;stroke:var(--neon);stroke-width:1;}
+.ring-a{opacity:.20;}
+.ring-b{opacity:.13;transform-box:view-box;transform-origin:160px 160px;animation:spin 70s linear infinite;}
+.ring-c{opacity:.26;}
+.ring-d{opacity:.15;transform-box:view-box;transform-origin:160px 160px;animation:spin 110s linear infinite reverse;}
+.obs-ticks line{stroke:var(--neon);stroke-width:1;opacity:.28;}
+.obs-sweep{
+  transform-box:view-box;
+  transform-origin:160px 160px;
+  animation:spin 12s linear infinite;
+}
+.obs-sweep line{stroke:var(--neon);stroke-width:1.2;opacity:.34;}
+.obs-sweep circle{fill:var(--neon);opacity:.75;}
+.obs-eye path{
+  fill:rgba(25,255,91,.03);
+  stroke:var(--green);
+  stroke-width:1.3;
+  opacity:.62;
+}
+.iris-core{fill:rgba(25,255,91,.55);}
+.pupil{fill:#020402;stroke:var(--green);stroke-width:1;opacity:.9;}
+.pulse{
+  fill:none;
+  stroke:var(--neon);
+  stroke-width:1.2;
+  transform-box:view-box;
+  transform-origin:160px 160px;
+  animation:pulseOut .92s cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes pulseOut{
+  0%{transform:scale(.55);opacity:.6;}
+  100%{transform:scale(1.55);opacity:0;}
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.obs-readout{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:2px;
+}
+.obs-readout div{
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius-sm);
+  padding:7px 8px;
+  background:rgba(2,4,2,.45);
+  min-width:0;
+}
+.obs-readout span{
+  display:block;
+  font-size:8.5px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--txt-faint);
+  margin-bottom:3px;
+}
+.obs-readout b{
+  display:block;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--green);
+  letter-spacing:.06em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* ============================================================
+   Section 07 : SIGNAL MODULE
+   ============================================================ */
+.c-signal{display:flex;flex-direction:column;}
+.signal-main{
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  background:radial-gradient(120% 140% at 50% 0%, rgba(25,255,91,.06), rgba(2,4,2,.5));
+  padding:12px;
+  text-align:center;
+}
+.signal-label{
+  font-size:22px;
+  letter-spacing:.16em;
+  color:var(--neon);
+  text-shadow:0 0 18px rgba(25,255,91,.35);
+  font-weight:600;
+  word-break:break-word;
+  transition:opacity .18s ease;
+}
+.signal-label.flash{animation:sigFlash .5s ease;}
+@keyframes sigFlash{0%{opacity:.25;}100%{opacity:1;}}
+.signal-desc{
+  margin-top:6px;
+  font-size:9.5px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--txt-dim);
+  min-height:14px;
+}
+.signal-bars{
+  display:flex;
+  align-items:flex-end;
+  gap:3px;
+  height:64px;
+  margin-top:12px;
+  padding:0 2px;
+}
+.signal-bars i{
+  flex:1 1 0;
+  display:block;
+  height:8%;
+  min-height:2px;
+  background:linear-gradient(180deg, var(--neon), rgba(25,255,91,.15));
+  border-radius:2px 2px 0 0;
+  opacity:.35;
+  transition:height .16s linear, opacity .16s linear;
+}
+
+/* ============================================================
+   Section 08 : SYSTEM / CONFIDENCE
+   ============================================================ */
+.sys-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:6px 0;
+  border-bottom:1px dashed var(--line-soft);
+  font-size:9.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--txt-dim);
+}
+.sys-row:last-of-type{border-bottom:none;}
+.sys-row b{
+  color:var(--green);
+  font-weight:600;
+  letter-spacing:.08em;
+  text-align:right;
+}
+.bar{
+  height:6px;
+  border-radius:99px;
+  background:rgba(25,255,91,.08);
+  border:1px solid var(--line-soft);
+  overflow:hidden;
+  margin:7px 0 3px;
+}
+.bar i{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg, rgba(25,255,91,.5), var(--neon));
+  transition:width .45s ease;
+  box-shadow:0 0 10px rgba(25,255,91,.4);
+}
+.target{
+  margin-top:9px;
+  border:1px solid rgba(25,255,91,.22);
+  border-radius:var(--radius-sm);
+  padding:8px 9px;
+  background:rgba(25,255,91,.035);
+  animation:targetIn .5s ease;
+}
+@keyframes targetIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.t-row{
+  display:flex;justify-content:space-between;gap:10px;
+  font-size:9px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--txt-faint);
+  padding:3px 0;
+}
+.t-row b{color:var(--neon);font-weight:600;letter-spacing:.1em;}
+
+/* ============================================================
+   Section 09 : METRICS
+   ============================================================ */
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+  gap:9px;
+}
+.metric{
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius-sm);
+  background:rgba(2,4,2,.42);
+  padding:10px 11px;
+  min-width:0;
+  transition:border-color .25s ease, background .25s ease;
+}
+.metric:hover{border-color:rgba(25,255,91,.28);background:rgba(25,255,91,.028);}
+.m-label{
+  font-size:8.5px;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+  color:var(--txt-faint);
+  margin-bottom:5px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.m-value{
+  font-size:21px;
+  font-weight:600;
+  color:var(--green);
+  letter-spacing:.03em;
+  line-height:1.15;
+  text-shadow:0 0 12px rgba(25,255,91,.18);
+  word-break:break-word;
+}
+.m-value small{
+  font-size:9.5px;
+  font-weight:400;
+  color:var(--txt-dim);
+  letter-spacing:.1em;
+  margin-left:3px;
+}
+.m-sub{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:8.5px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--txt-faint);
+  margin-top:5px;
+}
+.m-sub b{color:var(--txt-dim);font-weight:600;letter-spacing:.08em;}
+
+/* ============================================================
+   Section 10 : CANVAS PANELS
+   ============================================================ */
+.canvas-box{
+  position:relative;
+  width:100%;
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius-sm);
+  background:#030603;
+  overflow:hidden;
+}
+.canvas-box canvas{display:block;width:100%;height:190px;}
+.c-attention .canvas-box canvas{height:190px;}
+.canvas-cap{
+  margin-top:8px;
+  font-size:8.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--txt-faint);
+}
+
+/* ============================================================
+   Section 11 : PATTERNS
+   ============================================================ */
+.patterns{display:flex;flex-direction:column;gap:6px;}
+.pat{
+  display:grid;
+  grid-template-columns:78px 1fr 34px;
+  align-items:center;
+  gap:8px;
+  padding:6px 8px;
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius-sm);
+  background:rgba(2,4,2,.35);
+  transition:border-color .3s ease, background .3s ease;
+}
+.pat[data-active="true"]{
+  border-color:rgba(25,255,91,.35);
+  background:rgba(25,255,91,.05);
+}
+.pat-name{
+  font-size:8.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--txt-faint);
+}
+.pat[data-active="true"] .pat-name{color:var(--green);}
+.pat-bar{
+  height:5px;
+  border-radius:99px;
+  background:rgba(25,255,91,.08);
+  overflow:hidden;
+}
+.pat-bar i{
+  display:block;
+  height:100%;
+  width:0%;
+  background:var(--neon);
+  opacity:.75;
+  transition:width .4s ease;
+}
+.pat-val{
+  font-size:8.5px;
+  text-align:right;
+  color:var(--txt-faint);
+  letter-spacing:.06em;
+}
+
+/* ============================================================
+   Section 12 : LOG
+   ============================================================ */
+.log{
+  height:214px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding-right:4px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(25,255,91,.3) transparent;
+}
+.log::-webkit-scrollbar{width:6px;}
+.log::-webkit-scrollbar-track{background:transparent;}
+.log::-webkit-scrollbar-thumb{background:rgba(25,255,91,.25);border-radius:99px;}
+.log-row{
+  display:flex;
+  gap:9px;
+  padding:3px 7px;
+  border-radius:6px;
+  border-left:2px solid transparent;
+  font-size:11px;
+  animation:logIn .28s ease;
+}
+@keyframes logIn{from{opacity:0;transform:translateX(-5px);}to{opacity:1;transform:none;}}
+.log-row.newest{
+  border-left-color:var(--neon);
+  background:rgba(25,255,91,.055);
+}
+.log-t{
+  flex:0 0 auto;
+  color:var(--txt-faint);
+  letter-spacing:.06em;
+  font-variant-numeric:tabular-nums;
+}
+.log-m{color:var(--txt);letter-spacing:.05em;}
+.log-row.newest .log-m{color:var(--green);}
+.log-empty{color:var(--txt-faint);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:8px 4px;}
+
+/* ============================================================
+   Section 13 : CONTROLS
+   ============================================================ */
+.controls{display:flex;flex-direction:column;gap:8px;}
+.btn{
+  appearance:none;
+  -webkit-appearance:none;
+  width:100%;
+  padding:11px 13px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(25,255,91,.07), rgba(2,4,2,.6));
+  color:var(--green);
+  font-family:inherit;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+  cursor:pointer;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  transition:border-color .18s ease, background .18s ease, transform .09s ease;
+  touch-action:manipulation;
+}
+.btn:hover{border-color:rgba(25,255,91,.45);background:linear-gradient(180deg, rgba(25,255,91,.13), rgba(2,4,2,.6));}
+.btn:active{transform:translateY(1px);}
+.btn:focus-visible{outline:2px solid var(--neon);outline-offset:2px;}
+.btn .btn-state{color:var(--txt-dim);font-weight:400;letter-spacing:.1em;}
+.btn[data-armed="true"]{
+  border-color:#D8E34A;
+  color:#D8E34A;
+  background:linear-gradient(180deg, rgba(216,227,74,.14), rgba(2,4,2,.6));
+}
+.privacy-panel{
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius-sm);
+  background:rgba(2,4,2,.5);
+  padding:10px 11px;
+  font-size:9.5px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--txt-dim);
+  line-height:1.85;
+  animation:targetIn .35s ease;
+}
+.privacy-panel b{color:var(--green);font-weight:600;}
+
+/* ============================================================
+   Section 14 : BOOT SEQUENCE
+   ============================================================ */
+.boot{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:
+    radial-gradient(900px 600px at 50% 45%, rgba(25,255,91,.07), transparent 70%),
+    var(--bg2);
+  display:grid;
+  place-items:center;
+  padding:24px;
+  transition:opacity .55s ease, visibility .55s ease;
+}
+.boot.gone{opacity:0;visibility:hidden;pointer-events:none;}
+.boot-inner{
+  width:100%;
+  max-width:460px;
+  text-align:left;
+}
+.boot-logo{
+  font-size:19px;
+  letter-spacing:.32em;
+  color:var(--neon);
+  text-shadow:0 0 22px rgba(25,255,91,.4);
+  margin-bottom:20px;
+  font-weight:600;
+}
+.boot-lines{
+  min-height:118px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.boot-line{
+  font-size:11px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--txt-dim);
+  animation:logIn .3s ease;
+}
+.boot-line:last-child{color:var(--green);}
+.boot-line .cur{
+  display:inline-block;
+  width:6px;height:11px;
+  background:var(--neon);
+  margin-left:6px;
+  vertical-align:-1px;
+  animation:blink 1s steps(2) infinite;
+}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.boot-skip{
+  margin-top:22px;
+  appearance:none;
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:999px;
+  color:var(--txt-faint);
+  font-family:inherit;
+  font-size:9px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  padding:8px 18px;
+  cursor:pointer;
+  transition:color .2s ease, border-color .2s ease;
+}
+.boot-skip:hover{color:var(--green);border-color:rgba(25,255,91,.4);}
+.boot-skip:focus-visible{outline:2px solid var(--neon);outline-offset:2px;}
+
+/* ============================================================
+   Section 15 : TOAST / FOOTER
+   ============================================================ */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:22px;
+  transform:translate(-50%, 16px);
+  z-index:120;
+  max-width:min(92vw,560px);
+  padding:11px 18px;
+  border:1px solid rgba(25,255,91,.42);
+  border-radius:999px;
+  background:rgba(4,9,4,.94);
+  color:var(--neon);
+  font-size:10px;
+  letter-spacing:.19em;
+  text-transform:uppercase;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .35s ease, transform .35s ease;
+  box-shadow:0 0 26px rgba(25,255,91,.16);
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+.footer{
+  margin:14px 0 26px;
+  padding:14px 4px 0;
+  border-top:1px solid var(--line-soft);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  justify-content:space-between;
+  align-items:center;
+  font-size:8.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--txt-faint);
+}
+.marker{
+  cursor:pointer;
+  color:#22392A;
+  transition:color .25s ease;
+  background:none;
+  border:none;
+  font:inherit;
+  letter-spacing:inherit;
+  text-transform:inherit;
+  padding:2px 4px;
+}
+.marker:hover{color:var(--txt-dim);}
+.marker:focus-visible{outline:2px solid var(--neon);outline-offset:2px;}
+.marker-line{
+  width:100%;
+  color:var(--txt-dim);
+  letter-spacing:.13em;
+  padding-top:4px;
+}
+.marker-line b{color:var(--green);font-weight:600;}
+
+/* ============================================================
+   Section 16 : REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+  .ring-b,.ring-d,.obs-sweep{animation:none !important;}
+  .scanlines{opacity:.16;}
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     BOOT SEQUENCE
+     ============================================================ -->
+<div class="boot" id="boot">
+  <div class="boot-inner">
+    <div class="boot-logo">KAITC&nbsp;//&nbsp;045</div>
+    <div class="boot-lines" id="bootLines"></div>
+    <button class="boot-skip" id="skipBoot" type="button">SKIP SEQUENCE</button>
+  </div>
+</div>
+
+<div class="scanlines" aria-hidden="true"></div>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<div class="app" id="app">
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+  <header class="hdr" data-region="HEADER">
+    <div class="hdr-left">
+      <div class="hdr-mark" aria-hidden="true">045</div>
+      <div class="hdr-title">
+        <h1>KAITC // 045</h1>
+        <p>THE OBSERVER — INTERACTIVE BEHAVIORAL OBSERVATION SYSTEM</p>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="status-pill">
+        <span class="dot" id="hdrDot"></span>
+        <span id="hdrStatus">OBSERVATION ACTIVE</span>
+      </div>
+      <div class="privacy-mini">LOCAL OBSERVATION ONLY</div>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <!-- ============================================================
+         OBSERVER
+         ============================================================ -->
+    <section class="card c-observer" data-region="OBSERVER" aria-labelledby="obsTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="obsTitle">THE OBSERVER</h2>
+        <span class="hd-note" id="obsNote">SENSOR ONLINE</span>
+      </div>
+
+      <div class="obs-wrap">
+        <svg class="obs-svg" id="obsSvg" viewBox="0 0 320 320" role="img"
+             aria-label="Observer sensor. Concentric rings, a scanning sweep and an aperture that follows pointer movement.">
+          <defs>
+            <radialGradient id="gIris" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#19FF5B" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#19FF5B" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#19FF5B" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="gGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#19FF5B" stop-opacity="0.16"/>
+              <stop offset="70%" stop-color="#19FF5B" stop-opacity="0.03"/>
+              <stop offset="100%" stop-color="#19FF5B" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <circle cx="160" cy="160" r="152" fill="url(#gGlow)"/>
+          <circle cx="160" cy="160" r="146" class="ring ring-a"/>
+          <circle cx="160" cy="160" r="128" class="ring ring-b" stroke-dasharray="2 7"/>
+          <circle cx="160" cy="160" r="106" class="ring ring-c"/>
+          <circle cx="160" cy="160" r="88" class="ring ring-d" stroke-dasharray="1 5"/>
+
+          <g class="obs-ticks" id="obsTicks" aria-hidden="true"></g>
+
+          <g class="obs-sweep" id="obsSweep" aria-hidden="true">
+            <line x1="160" y1="160" x2="160" y2="22"/>
+            <circle cx="160" cy="22" r="2.4"/>
+          </g>
+
+          <g class="obs-eye">
+            <path d="M160 108 C 208 108, 241 160, 241 160 C 241 160, 208 212, 160 212 C 112 212, 79 160, 79 160 C 79 160, 112 108, 160 108 Z"/>
+            <g id="obsIris">
+              <circle cx="160" cy="160" r="32" fill="url(#gIris)"/>
+              <circle cx="160" cy="160" r="17" class="iris-core"/>
+              <circle cx="160" cy="160" r="6" class="pupil"/>
+            </g>
+          </g>
+
+          <g id="obsPulses" aria-hidden="true"></g>
+        </svg>
+      </div>
+
+      <div class="obs-readout">
+        <div>
+          <span>TRACKING</span>
+          <b id="obsTrack">IDLE</b>
+        </div>
+        <div>
+          <span>SCAN RATE</span>
+          <b id="obsScan">SLOW</b>
+        </div>
+        <div>
+          <span>RESPONSE</span>
+          <b id="obsResp">0</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BEHAVIORAL SIGNAL
+         ============================================================ -->
+    <section class="card c-signal" data-region="SIGNAL" aria-labelledby="sigTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="sigTitle">BEHAVIORAL SIGNAL</h2>
+        <span class="hd-note">DERIVED FROM LIVE INPUT</span>
+      </div>
+
+      <div class="signal-main">
+        <div class="signal-label" id="signalLabel">AWAITING INPUT</div>
+        <div class="signal-desc" id="signalDesc">NO INTERACTION SAMPLES YET</div>
+      </div>
+
+      <div class="signal-bars" id="signalBars" aria-hidden="true"></div>
+
+      <div class="sys-row" style="margin-top:10px;">
+        <span>RECENT INTERACTION DENSITY</span>
+        <b id="sigDensity">0.00</b>
+      </div>
+      <div class="sys-row">
+        <span>DOMINANT REGION</span>
+        <b id="sigRegion">—</b>
+      </div>
+      <div class="sys-row">
+        <span>IDLE STATE</span>
+        <b id="sigIdle">ACTIVE</b>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SYSTEM / CONFIDENCE
+         ============================================================ -->
+    <section class="card c-system" data-region="SYSTEM" aria-labelledby="sysTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="sysTitle">SYSTEM</h2>
+      </div>
+
+      <div class="sys-row"><span>OBSERVATION CONFIDENCE</span><b id="confLabel">LOW</b></div>
+      <div class="bar"><i id="confBar"></i></div>
+      <div class="sys-row"><span>CONFIDENCE INDEX</span><b id="confVal">0%</b></div>
+      <div class="sys-row"><span>OBSERVER STATE</span><b id="obsState">ANALYZING SUBJECT</b></div>
+      <div class="sys-row" id="secRow" hidden><span>SECONDARY CHANNEL</span><b id="secState">STANDBY</b></div>
+
+      <div class="target" id="targetPanel" hidden>
+        <div class="t-row"><span>SUBJECT</span><b>USER</b></div>
+        <div class="t-row"><span>OBSERVER</span><b>KAITC</b></div>
+        <div class="t-row"><span>TARGET</span><b id="tTarget">SECONDARY / UNKNOWN</b></div>
+      </div>
+
+      <div class="sys-row" style="margin-top:6px;"><span>DATA SCOPE</span><b>LOCAL PAGE ONLY</b></div>
+      <div class="sys-row"><span>EXTERNAL TRANSMISSION</span><b>NONE</b></div>
+    </section>
+
+    <!-- ============================================================
+         METRICS
+         ============================================================ -->
+    <section class="card c-metrics" data-region="METRICS" aria-labelledby="metTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="metTitle">OBSERVATION METRICS</h2>
+        <span class="hd-note">LIVE SAMPLING</span>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="m-label">SESSION TIME</div>
+          <div class="m-value" id="mSession">00:00:00</div>
+          <div class="m-sub"><span>STATE</span><b id="mState">ACTIVE</b></div>
+        </div>
+
+        <div class="metric">
+          <div class="m-label">POINTER</div>
+          <div class="m-value"><span id="mVel">0</span><small>px/s</small></div>
+          <div class="m-sub"><span>AVG VELOCITY</span><b id="mVelAvg">0</b></div>
+          <div class="m-sub"><span>DISTANCE</span><b id="mDist">0</b></div>
+          <div class="m-sub"><span>SAMPLES</span><b id="mSamples">0</b></div>
+        </div>
+
+        <div class="metric">
+          <div class="m-label">CLICKS</div>
+          <div class="m-value" id="mClicks">0</div>
+          <div class="m-sub"><span>PER MINUTE</span><b id="mCpm">0.0</b></div>
+          <div class="m-sub"><span>REPEATED</span><b id="mRepeat">0</b></div>
+          <div class="m-sub"><span>TOP REGION</span><b id="mTopRegion">—</b></div>
+        </div>
+
+        <div class="metric">
+          <div class="m-label">KEYBOARD</div>
+          <div class="m-value" id="mKeys">0</div>
+          <div class="m-sub"><span>AVG INTERVAL</span><b id="mKeyInt">—</b></div>
+          <div class="m-sub"><span>BURST</span><b id="mBurst">0</b></div>
+          <div class="m-sub"><span>CONTENT</span><b>NOT STORED</b></div>
+        </div>
+
+        <div class="metric">
+          <div class="m-label">SCROLL</div>
+          <div class="m-value"><span id="mScrollDist">0</span><small>px</small></div>
+          <div class="m-sub"><span>EVENTS</span><b id="mScrollEv">0</b></div>
+          <div class="m-sub"><span>DIRECTION</span><b id="mScrollDir">—</b></div>
+          <div class="m-sub"><span>INTENSITY</span><b id="mScrollInt">—</b></div>
+        </div>
+
+        <div class="metric">
+          <div class="m-label">IDLE DETECTION</div>
+          <div class="m-value" id="mIdleState">ACTIVE</div>
+          <div class="m-sub"><span>IDLE EVENTS</span><b id="mIdleCount">0</b></div>
+          <div class="m-sub"><span>RETURNS</span><b id="mReturnCount">0</b></div>
+          <div class="m-sub"><span>INACTIVE FOR</span><b id="mIdleFor">0.0s</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         INTERACTION MAP
+         ============================================================ -->
+    <section class="card c-map" data-region="MAP" aria-labelledby="mapTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="mapTitle">INTERACTION MAP</h2>
+        <span class="hd-note" id="mapNote">0 TRACES</span>
+      </div>
+      <div class="canvas-box">
+        <canvas id="mapCanvas" role="img"
+                aria-label="Abstract map of pointer coordinates recorded inside this page. Dots are movement samples, rings are clicks."></canvas>
+      </div>
+      <div class="canvas-cap">ABSTRACT COORDINATE SPACE — VIEWPORT RELATIVE • TRACES DECAY</div>
+    </section>
+
+    <!-- ============================================================
+         ATTENTION FIELD
+         ============================================================ -->
+    <section class="card c-attention" data-region="ATTENTION" aria-labelledby="attTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="attTitle">ATTENTION FIELD</h2>
+        <span class="hd-note" id="attNote">DENSITY 0.00</span>
+      </div>
+      <div class="canvas-box">
+        <canvas id="attCanvas" role="img"
+                aria-label="Grid representing recent interaction density. Cells brighten where interaction concentrates and fade over time."></canvas>
+      </div>
+      <div class="canvas-cap">RECENT INTERACTION DENSITY • DECAYS CONTINUOUSLY</div>
+    </section>
+
+    <!-- ============================================================
+         PATTERN DETECTION
+         ============================================================ -->
+    <section class="card c-patterns" data-region="PATTERNS" aria-labelledby="patTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="patTitle">PATTERN DETECTION</h2>
+        <span class="hd-note" id="patNote">0 ACTIVE</span>
+      </div>
+      <div class="patterns" id="patternList"></div>
+    </section>
+
+    <!-- ============================================================
+         OBSERVATION LOG
+         ============================================================ -->
+    <section class="card c-log" data-region="LOG" aria-labelledby="logTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="logTitle">OBSERVATION LOG</h2>
+        <span class="hd-note" id="logNote">BOUNDED HISTORY</span>
+      </div>
+      <div class="log" id="logList" role="log" aria-label="Observation event log"></div>
+    </section>
+
+    <!-- ============================================================
+         CONTROLS
+         ============================================================ -->
+    <section class="card c-controls" data-region="CONTROLS" aria-labelledby="ctlTitle">
+      <div class="card-hd">
+        <span class="dot"></span>
+        <h2 id="ctlTitle">CONTROLS</h2>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="btnPause" type="button" aria-pressed="false">
+          <span>PAUSE OBSERVATION</span><span class="btn-state" id="btnPauseState">RUNNING</span>
+        </button>
+
+        <button class="btn" id="btnReset" type="button">
+          <span>CLEAR SESSION</span><span class="btn-state" id="btnResetState">READY</span>
+        </button>
+
+        <button class="btn" id="btnVisual" type="button">
+          <span>VISUAL DENSITY</span><span class="btn-state" id="btnVisualState">NORMAL</span>
+        </button>
+
+        <button class="btn" id="btnPrivacy" type="button" aria-expanded="false" aria-controls="privacyPanel">
+          <span>PRIVACY INFO</span><span class="btn-state" id="btnPrivacyState">HIDDEN</span>
+        </button>
+
+        <div class="privacy-panel" id="privacyPanel" hidden>
+          <b>THE OBSERVER ONLY MEASURES INTERACTION WITH THIS PAGE.</b><br>
+          NO PERSONAL DATA IS COLLECTED.<br>
+          NO DATA IS SENT ANYWHERE.<br>
+          TYPED CONTENT IS NEVER STORED.<br>
+          NO CAMERA. NO MICROPHONE. NO LOCATION. NO FILES.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="footer">
+    <span>KAITC // 045 — THE OBSERVER</span>
+    <span>LOCAL EXPERIMENT • NO EXTERNAL DATA TRANSMISSION</span>
+    <button class="marker" id="marker" type="button" aria-label="Archive marker">ARCHIVE // NS-045</button>
+    <div class="marker-line" id="markerLine" hidden>
+      IDENTITY: <b>UNKNOWN</b> • SIGNATURE: <b>NEON</b> • AFFILIATION: <b>KAITC</b> • STATUS: <b>ACTIVE</b>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     01 — DOM REFERENCES
+     ============================================================ */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var boot = $('boot'), bootLines = $('bootLines'), skipBoot = $('skipBoot');
+  var toastEl = $('toast');
+  var logList = $('logList');
+  var mapCanvas = $('mapCanvas'), attCanvas = $('attCanvas'), trailCanvas = $('trail');
+  var obsIris = $('obsIris'), obsSweep = $('obsSweep'), obsPulses = $('obsPulses'), obsTicks = $('obsTicks');
+
+  var mapCtx = null, attCtx = null, trailCtx = null;
+  var canvasOK = true;
+
+  try {
+    mapCtx = mapCanvas.getContext('2d');
+    attCtx = attCanvas.getContext('2d');
+    trailCtx = trailCanvas.getContext('2d');
+    if (!mapCtx || !attCtx || !trailCtx) canvasOK = false;
+  } catch (e) {
+    canvasOK = false;
+  }
+
+  /* ============================================================
+     02 — STATE
+     ============================================================ */
+  var S = {
+    running: false,
+    paused: false,
+    sessionStart: 0,
+    lastActivity: 0,
+
+    /* pointer */
+    pointerSamples: 0,
+    pointerMoves: 0,
+    totalPointerDistance: 0,
+    currentVelocity: 0,
+    velSum: 0,
+    velN: 0,
+    lastPointer: null,
+    lastPointerX: 0,
+    lastPointerY: 0,
+    hasLastPointer: false,
+    lastPointerTime: 0,
+    lastMapSample: 0,
+
+    /* clicks */
+    clickCount: 0,
+    clickTimes: [],
+    repeatedInteractionCount: 0,
+    lastClick: null,
+    observerClicks: 0,
+
+    /* scroll */
+    scrollDistance: 0,
+    scrollEvents: 0,
+    lastScrollY: 0,
+    scrollDirection: 'NONE',
+    lastScrollTime: 0,
+
+    /* keyboard */
+    keypressCount: 0,
+    keyIntervals: [],
+    lastKeyTime: 0,
+    typingBurst: 0,
+
+    /* idle */
+    idleState: 'ACTIVE',
+    idleCount: 0,
+    returnCount: 0,
+
+    /* regions */
+    regionHits: {},
+    regionTotal: 0,
+    currentRegion: null,
+
+    /* activity window */
+    activityTimes: [],
+
+    /* log */
+    log: [],
+    logTotal: 0,
+
+    /* map points */
+    points: [],
+
+    /* derived */
+    behavior: 'AWAITING INPUT',
+    confidence: 0,
+    confidenceLabel: 'LOW',
+
+    /* escalation */
+    stage: 0,
+    secondary: 'STANDBY',
+
+    /* controls */
+    visualMode: 1,
+    resetCount: 0,
+    lastResetClick: 0
+  };
+
+  var REGION_NAMES = ['HEADER', 'OBSERVER', 'SIGNAL', 'SYSTEM', 'METRICS', 'MAP', 'ATTENTION', 'PATTERNS', 'LOG', 'CONTROLS'];
+  var LOG_MAX = 42;
+  var POINT_MAX = 220;
+
+  var SIGNAL_DESC = {
+    'AWAITING INPUT': 'NO INTERACTION SAMPLES YET',
+    'DORMANT': 'NO POINTER OR INPUT ACTIVITY DETECTED',
+    'RAPID': 'HIGH FREQUENCY INTERACTION ACROSS INTERFACE',
+    'REPETITIVE': 'SAME REGION REVISITED REPEATEDLY',
+    'HIGH ACTIVITY': 'SUSTAINED MULTI-CHANNEL INTERACTION',
+    'EXPLORATORY': 'WIDE INTERFACE COVERAGE DETECTED',
+    'CAUTIOUS': 'LOW VELOCITY, DELIBERATE POINTER MOVEMENT',
+    'OBSERVATIONAL': 'INTERMITTENT SAMPLING OF INTERFACE STATE',
+    'LOW ACTIVITY': 'MINIMAL INPUT DETECTED'
+  };
+
+  var PATTERN_DEFS = ['REPETITION', 'EXPLORATION', 'BURST', 'PAUSE', 'RETURN', 'RAPID', 'FOCUS'];
+
+  var visualFactor = [0.45, 1, 1.7];
+  var visualNames = ['LOW', 'NORMAL', 'HIGH'];
+
+  var logCooldowns = {};
+  var eggFlags = {};
+  var seqBuffer = [];
+
+  /* ============================================================
+     03 — UTILITIES
+     ============================================================ */
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function fmtClock(ms) {
+    var t = Math.max(0, Math.floor(ms / 1000));
+    return pad2(Math.floor(t / 3600)) + ':' + pad2(Math.floor((t % 3600) / 60)) + ':' + pad2(t % 60);
+  }
+  function fmtShort(ms) {
+    var t = Math.max(0, Math.floor(ms / 1000));
+    return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60);
+  }
+  function avg(arr) {
+    if (!arr.length) return 0;
+    var s = 0;
+    for (var i = 0; i < arr.length; i++) s += arr[i];
+    return s / arr.length;
+  }
+  function setText(id, v) {
+    var el = $(id);
+    if (el && el.textContent !== v) el.textContent = v;
+  }
+  function maxRegionHits() {
+    var m = 0, k;
+    for (k in S.regionHits) { if (S.regionHits.hasOwnProperty(k) && S.regionHits[k] > m) m = S.regionHits[k]; }
+    return m;
+  }
+  function topRegionName() {
+    var m = 0, name = '';
+    for (var k in S.regionHits) {
+      if (S.regionHits.hasOwnProperty(k) && S.regionHits[k] > m) { m = S.regionHits[k]; name = k; }
+    }
+    return name;
+  }
+  function countRecent(windowMs) {
+    var t = now(), n = 0;
+    for (var i = S.activityTimes.length - 1; i >= 0; i--) {
+      if (t - S.activityTimes[i] <= windowMs) n++; else break;
+    }
+    return n;
+  }
+  function pushActivity(t) {
+    S.activityTimes.push(t);
+    if (S.activityTimes.length > 240) S.activityTimes.shift();
+  }
+  function activityLevel() {
+    return clamp(countRecent(4000) / 16, 0, 1);
+  }
+
+  /* ============================================================
+     04 — EVENT LOG
+     ============================================================ */
+  function addLog(msg) {
+    var t = S.sessionStart ? now() - S.sessionStart : 0;
+    S.log.unshift({ t: t, msg: msg });
+    while (S.log.length > LOG_MAX) S.log.pop();
+    S.logTotal++;
+    renderLog();
+  }
+
+  function addLogCool(key, msg, cooldown) {
+    var t = now();
+    if (logCooldowns[key] && t - logCooldowns[key] < cooldown) return;
+    logCooldowns[key] = t;
+    addLog(msg);
+  }
+
+  function renderLog() {
+    var frag = document.createDocumentFragment();
+    if (!S.log.length) {
+      var empty = document.createElement('div');
+      empty.className = 'log-empty';
+      empty.textContent = 'AWAITING EVENTS';
+      frag.appendChild(empty);
+    }
+    for (var i = 0; i < S.log.length; i++) {
+      var e = S.log[i];
+      var row = document.createElement('div');
+      row.className = 'log-row' + (i === 0 ? ' newest' : '');
+      var ts = document.createElement('span');
+      ts.className = 'log-t';
+      ts.textContent = fmtShort(e.t);
+      var ms = document.createElement('span');
+      ms.className = 'log-m';
+      ms.textContent = e.msg;
+      row.appendChild(ts);
+      row.appendChild(ms);
+      frag.appendChild(row);
+    }
+    logList.innerHTML = '';
+    logList.appendChild(frag);
+  }
+
+  /* ============================================================
+     05 — TOAST
+     ============================================================ */
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3600);
+  }
+  function egg(key, msg) {
+    if (eggFlags[key]) return;
+    eggFlags[key] = true;
+    toast(msg);
+  }
+
+  /* ============================================================
+     06 — ACTIVITY / IDLE
+     ============================================================ */
+  function touchActivity(t) {
+    S.lastActivity = t;
+    pushActivity(t);
+  }
+
+  function updateIdleState() {
+    if (!S.running) return;
+    if (S.paused) {
+      if (S.idleState !== 'PAUSED') S.idleState = 'PAUSED';
+      return;
+    }
+    var t = now();
+    var since = t - S.lastActivity;
+    var st = since > 9000 ? 'IDLE' : (since > 3500 ? 'LOW ACTIVITY' : 'ACTIVE');
+    if (st !== S.idleState) {
+      var prev = S.idleState;
+      S.idleState = st;
+      if (st === 'IDLE') {
+        S.idleCount++;
+        addLog('SUBJECT IDLE');
+        pulseObserver(0.6);
+      } else if (prev === 'IDLE') {
+        S.returnCount++;
+        addLog('SUBJECT RETURNED');
+        pulseObserver(1);
+        if (t - S.lastActivity < 1000 && S.idleCount > 0) {
+          /* long idle -> return egg */
+          if (since < 9000) { /* no-op guard */ }
+        }
+      } else if (st === 'LOW ACTIVITY' && prev === 'ACTIVE') {
+        addLogCool('lowact', 'ACTIVITY DECLINING', 25000);
+      }
+    }
+  }
+
+  /* ============================================================
+     07 — REGION TRACKING
+     ============================================================ */
+  function regionOf(el) {
+    while (el && el !== document.body) {
+      if (el.dataset && el.dataset.region) return el.dataset.region;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function registerRegion(name, kind) {
+    if (!name) return;
+    S.regionHits[name] = (S.regionHits[name] || 0) + 1;
+    S.regionTotal++;
+    if (kind === 'CLICK' && S.regionHits[name] === 9) {
+      addLog('FOCUS REGION IDENTIFIED: ' + name);
+    }
+    if (kind === 'CLICK' && S.regionHits[name] === 20) {
+      addLog('REPEATED REGION VISITED: ' + name);
+      toast('YOU KEEP CHECKING THE SAME PLACE.');
+    }
+  }
+
+  /* ============================================================
+     08 — OBSERVER VISUALS
+     ============================================================ */
+  function buildTicks() {
+    var NS = 'http://www.w3.org/2000/svg';
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 60; i++) {
+      var a = (i / 60) * Math.PI * 2;
+      var long = (i % 5 === 0);
+      var r1 = long ? 134 : 139;
+      var r2 = 146;
+      var line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', (160 + Math.cos(a) * r1).toFixed(2));
+      line.setAttribute('y1', (160 + Math.sin(a) * r1).toFixed(2));
+      line.setAttribute('x2', (160 + Math.cos(a) * r2).toFixed(2));
+      line.setAttribute('y2', (160 + Math.sin(a) * r2).toFixed(2));
+      if (!long) line.setAttribute('opacity', '0.15');
+      frag.appendChild(line);
+    }
+    obsTicks.appendChild(frag);
+  }
+
+  var irisX = 0, irisY = 0, targetIrisX = 0, targetIrisY = 0;
+  var obsRect = null, obsRectTime = 0;
+  var lastSweepDur = -1;
+
+  function refreshObserverRect() {
+    try { obsRect = $('obsSvg').getBoundingClientRect(); } catch (e) { obsRect = null; }
+  }
+
+  function updateObserverVisual(dt) {
+    var t = now();
+
+    if (t - obsRectTime > 700) { obsRectTime = t; refreshObserverRect(); }
+
+    if (obsRect && S.lastPointer && !S.paused) {
+      var cx = obsRect.left + obsRect.width / 2;
+      var cy = obsRect.top + obsRect.height / 2;
+      var dx = (S.lastPointer.x - cx) / Math.max(window.innerWidth / 2, 1);
+      var dy = (S.lastPointer.y - cy) / Math.max(window.innerHeight / 2, 1);
+      targetIrisX = clamp(dx * 15, -15, 15);
+      targetIrisY = clamp(dy * 11, -11, 11);
+    } else if (S.idleState === 'IDLE') {
+      targetIrisX = 0; targetIrisY = 0;
+    }
+
+    var k = Math.min(1, dt / 260);
+    irisX += (targetIrisX - irisX) * k;
+    irisY += (targetIrisY - irisY) * k;
+    obsIris.setAttribute('transform', 'translate(' + irisX.toFixed(2) + ',' + irisY.toFixed(2) + ')');
+
+    var lvl = S.paused ? 0 : activityLevel();
+    var dur = 15 - lvl * 11.5;
+    if (Math.abs(dur - lastSweepDur) > 0.4) {
+      lastSweepDur = dur;
+      obsSweep.style.animationDuration = dur.toFixed(1) + 's';
+    }
+  }
+
+  function pulseObserver(strength) {
+    if (!obsPulses || obsPulses.childElementCount > 6) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', '160');
+    c.setAttribute('cy', '160');
+    c.setAttribute('r', '72');
+    c.setAttribute('class', 'pulse');
+    if (strength) c.setAttribute('stroke-width', (1 + strength).toFixed(2));
+    obsPulses.appendChild(c);
+    setTimeout(function () {
+      if (c.parentNode) c.parentNode.removeChild(c);
+    }, 980);
+  }
+
+  /* ============================================================
+     09 — CANVAS SETUP
+     ============================================================ */
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function fitCanvas(c) {
+    if (!c) return false;
+    var rect = c.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width * dpr));
+    var h = Math.max(1, Math.round(rect.height * dpr));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; }
+    return false;
+  }
+
+  function fitAll() {
+    fitCanvas(mapCanvas);
+    fitCanvas(attCanvas);
+    fitCanvas(trailCanvas);
+    refreshObserverRect();
+  }
+
+  /* ============================================================
+     10 — INTERACTION MAP
+     ============================================================ */
+  function pushMapPoint(x, y, type) {
+    var nx = clamp(x / Math.max(window.innerWidth, 1), 0, 1);
+    var ny = clamp(y / Math.max(window.innerHeight, 1), 0, 1);
+    S.points.push({ x: nx, y: ny, t: now(), type: type });
+    while (S.points.length > POINT_MAX) S.points.shift();
+  }
+
+  function drawMap() {
+    if (!canvasOK || !mapCtx) return;
+    var w = mapCanvas.width, h = mapCanvas.height;
+    var ctx = mapCtx;
+    ctx.clearRect(0, 0, w, h);
+
+    /* static grid */
+    ctx.strokeStyle = 'rgba(25,255,91,0.075)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    var i;
+    for (i = 1; i < 6; i++) { var gx = Math.round(w * i / 6) + 0.5; ctx.moveTo(gx, 0); ctx.lineTo(gx, h); }
+    for (i = 1; i < 4; i++) { var gy = Math.round(h * i / 4) + 0.5; ctx.moveTo(0, gy); ctx.lineTo(w, gy); }
+    ctx.stroke();
+
+    var t = now();
+    var vf = visualFactor[S.visualMode];
+    for (var p = S.points.length - 1; p >= 0; p--) {
+      var pt = S.points[p];
+      var age = (t - pt.t) / 1000;
+      var life = pt.type === 'click' ? 14 : 7;
+      if (age > life) { S.points.splice(p, 1); continue; }
+      var a = 1 - age / life;
+      var px = pt.x * w, py = pt.y * h;
+      if (pt.type === 'click') {
+        ctx.strokeStyle = 'rgba(50,237,102,' + (a * 0.8 * Math.min(vf, 1.3)).toFixed(3) + ')';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(px, py, 3 + (1 - a) * 11, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(25,255,91,' + (a * 0.85).toFixed(3) + ')';
+        ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+      } else {
+        ctx.fillStyle = 'rgba(25,255,91,' + (a * 0.45 * Math.min(vf, 1.4)).toFixed(3) + ')';
+        ctx.fillRect(px - 1, py - 1, 2, 2);
+      }
+    }
+    setText('mapNote', S.points.length + ' TRACES');
+  }
+
+  /* ============================================================
+     11 — ATTENTION FIELD
+     ============================================================ */
+  var AF_COLS = 22, AF_ROWS = 13;
+  var afEnergy = new Float32Array(AF_COLS * AF_ROWS);
+
+  function addEnergy(x, y, amount) {
+    var nx = clamp(x / Math.max(window.innerWidth, 1), 0, 0.999);
+    var ny = clamp(y / Math.max(window.innerHeight, 1), 0, 0.999);
+    var c = Math.floor(nx * AF_COLS);
+    var r = Math.floor(ny * AF_ROWS);
+    var idx = r * AF_COLS + c;
+    afEnergy[idx] = Math.min(1.6, afEnergy[idx] + amount);
+    if (c > 0) afEnergy[idx - 1] = Math.min(1.6, afEnergy[idx - 1] + amount * 0.38);
+    if (c < AF_COLS - 1) afEnergy[idx + 1] = Math.min(1.6, afEnergy[idx + 1] + amount * 0.38);
+    if (r > 0) afEnergy[idx - AF_COLS] = Math.min(1.6, afEnergy[idx - AF_COLS] + amount * 0.38);
+    if (r < AF_ROWS - 1) afEnergy[idx + AF_COLS] = Math.min(1.6, afEnergy[idx + AF_COLS] + amount * 0.38);
+  }
+
+  function addEnergyBand(amount) {
+    /* scroll events spread energy across the full width */
+    for (var r = 0; r < AF_ROWS; r++) {
+      for (var c = 0; c < AF_COLS; c++) {
+        var i = r * AF_COLS + c;
+        afEnergy[i] = Math.min(1.6, afEnergy[i] + amount * 0.16);
+      }
+    }
+  }
+
+  function drawAttention(dtSec) {
+    if (!canvasOK || !attCtx) return;
+    var w = attCanvas.width, h = attCanvas.height;
+    var ctx = attCtx;
+
+    var decay = Math.exp(-dtSec / 2.1);
+    var maxE = 0, i;
+    for (i = 0; i < afEnergy.length; i++) {
+      afEnergy[i] *= decay;
+      if (afEnergy[i] > maxE) maxE = afEnergy[i];
+    }
+
+    ctx.clearRect(0, 0, w, h);
+
+    /* baseline grid */
+    ctx.strokeStyle = 'rgba(25,255,91,0.05)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    var cw = w / AF_COLS, ch = h / AF_ROWS;
+    for (i = 1; i < AF_COLS; i++) { var gx = Math.round(cw * i) + 0.5; ctx.moveTo(gx, 0); ctx.lineTo(gx, h); }
+    for (i = 1; i < AF_ROWS; i++) { var gy = Math.round(ch * i) + 0.5; ctx.moveTo(0, gy); ctx.lineTo(w, gy); }
+    ctx.stroke();
+
+    var gain = visualFactor[S.visualMode];
+    for (var r = 0; r < AF_ROWS; r++) {
+      for (var c = 0; c < AF_COLS; c++) {
+        var e = afEnergy[r * AF_COLS + c];
+        if (e < 0.012) continue;
+        var a = Math.min(1, e) * 0.5 * gain;
+        ctx.fillStyle = 'rgba(25,255,91,' + a.toFixed(3) + ')';
+        ctx.fillRect(c * cw + 1, r * ch + 1, Math.max(1, cw - 2), Math.max(1, ch - 2));
+      }
+    }
+    setText('attNote', 'DENSITY ' + maxE.toFixed(2));
+  }
+
+  /* ============================================================
+     12 — POINTER TRAIL
+     ============================================================ */
+  var trailHasPrev = false, trailPrevX = 0, trailPrevY = 0;
+
+  function drawTrail() {
+    if (!canvasOK || !trailCtx) return;
+    var ctx = trailCtx;
+
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.11)';
+    ctx.fillRect(0, 0, trailCanvas.width, trailCanvas.height);
+    ctx.globalCompositeOperation = 'source-over';
+
+    if (!trailHasPrev) return;
+    var px = trailPrevX * dpr, py = trailPrevY * dpr;
+    var vf = visualFactor[S.visualMode];
+    ctx.strokeStyle = 'rgba(25,255,91,' + (0.16 * vf).toFixed(3) + ')';
+    ctx.lineWidth = 1.4 * dpr;
+    ctx.beginPath();
+    ctx.arc(px, py, 1.6 * dpr, 0, Math.PI * 2);
+    ctx.stroke();
+    trailHasPrev = false;
+  }
+
+  function clearTrail() {
+    if (!canvasOK || !trailCtx) return;
+    trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+    trailHasPrev = false;
+  }
+
+  /* ============================================================
+     13 — INPUT HANDLERS
+     ============================================================ */
+  function handlePointerMove(x, y) {
+    var t = now();
+    S.lastPointer = { x: x, y: y };
+
+    if (!S.running || S.paused) return;
+
+    touchActivity(t);
+
+    if (S.hasLastPointer) {
+      var dt = t - S.lastPointerTime;
+      var dx = x - S.lastPointerX;
+      var dy = y - S.lastPointerY;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dt > 0 && dist > 0.6) {
+        S.totalPointerDistance += dist;
+        var inst = dist / (dt / 1000);
+        if (inst > 9000) inst = 9000;
+        S.currentVelocity = S.currentVelocity * 0.72 + inst * 0.28;
+        S.velSum += inst;
+        S.velN++;
+        S.pointerMoves++;
+      }
+    }
+    S.lastPointerX = x;
+    S.lastPointerY = y;
+    S.lastPointerTime = t;
+    S.hasLastPointer = true;
+
+    S.pointerSamples++;
+
+    /* map sampling (throttled) */
+    if (t - S.lastMapSample > 55) {
+      S.lastMapSample = t;
+      pushMapPoint(x, y, 'move');
+    }
+
+    /* attention field */
+    addEnergy(x, y, 0.055 * visualFactor[S.visualMode]);
+
+    /* trail */
+    trailPrevX = x; trailPrevY = y; trailHasPrev = true;
+
+    /* rapid movement log */
+    if (S.currentVelocity > 1800) {
+      addLogCool('rapid', 'RAPID MOVEMENT DETECTED', 9000);
+    }
+
+    /* first movement */
+    if (S.pointerSamples === 12) {
+      addLog('MOVEMENT PATTERN ACQUIRED');
+    }
+  }
+
+  function handlePointerDown(x, y, target) {
+    var t = now();
+    if (!S.running || S.paused) return;
+
+    S.clickCount++;
+    S.clickTimes.push(t);
+    if (S.clickTimes.length > 80) S.clickTimes.shift();
+
+    touchActivity(t);
+    pulseObserver(1);
+    pushMapPoint(x, y, 'click');
+    addEnergy(x, y, 0.95 * visualFactor[S.visualMode]);
+
+    var region = regionOf(target);
+    registerRegion(region, 'CLICK');
+
+    /* repeated interaction detection */
+    if (S.lastClick) {
+      var d = Math.sqrt((x - S.lastClick.x) * (x - S.lastClick.x) + (y - S.lastClick.y) * (y - S.lastClick.y));
+      if (d < 80 && t - S.lastClick.t < 2500) {
+        S.repeatedInteractionCount++;
+        if (S.repeatedInteractionCount === 6) addLog('REPEATED INTERACTION DETECTED');
+      }
+    }
+    S.lastClick = { x: x, y: y, t: t };
+
+    if (S.clickCount === 1) addLog('INTERACTION REGISTERED');
+    else addLogCool('click', 'INTERACTION REGISTERED', 3200);
+
+    /* observer click easter egg */
+    if (region === 'OBSERVER') {
+      S.observerClicks++;
+      if (S.observerClicks === 7) egg('obs7', 'YOU KEEP CHECKING THE SAME PLACE.');
+      if (S.observerClicks === 20) toast('PATTERN CONFIRMED.');
+      if (S.observerClicks === 40) egg('obs40', 'OBSERVATION CONTINUES.');
+    }
+
+    /* rapid click burst */
+    var recent = 0;
+    for (var i = S.clickTimes.length - 1; i >= 0; i--) {
+      if (t - S.clickTimes[i] < 2000) recent++; else break;
+    }
+    if (recent >= 8) {
+      addLogCool('burst', 'BURST ACTIVITY DETECTED', 8000);
+      egg('rapidclick', 'PATTERN CONFIRMED.');
+    }
+  }
+
+  function handleKey(e) {
+    if (!S.running || S.paused) return;
+    var t = now();
+
+    if (S.lastKeyTime) {
+      var iv = t - S.lastKeyTime;
+      if (iv > 0 && iv < 3000) {
+        S.keyIntervals.push(iv);
+        if (S.keyIntervals.length > 80) S.keyIntervals.shift();
+      }
+    }
+    S.lastKeyTime = t;
+    S.keypressCount++;
+    touchActivity(t);
+
+    /* typing burst: keystrokes in the last 2 seconds */
+    S.typingBurst = 0;
+    for (var i = S.keyIntervals.length - 1; i >= 0; i--) {
+      var sum = 0;
+      for (var j = S.keyIntervals.length - 1; j > i; j--) sum += S.keyIntervals[j];
+      if (sum > 2000) break;
+      S.typingBurst++;
+    }
+
+    if (S.keypressCount === 1) addLog('KEYBOARD ACTIVITY DETECTED');
+    else if (S.typingBurst >= 12) addLogCool('kb', 'TYPING BURST SAMPLED', 12000);
+
+    /* transient key sequence check — buffer never leaves memory, never stored */
+    if (e.key && e.key.length === 1) {
+      seqBuffer.push(e.key.toLowerCase());
+      if (seqBuffer.length > 5) seqBuffer.shift();
+      if (seqBuffer.length === 5 && seqBuffer.join('') === 'kaitc') {
+        egg('kaitc', 'ARCHIVE.KAITC › SUBJECT › NS-045 // IDENTITY: UNKNOWN');
+      }
+    }
+  }
+
+  function handleScroll() {
+    if (!S.running || S.paused) return;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var d = y - S.lastScrollY;
+    S.lastScrollY = y;
+    if (d === 0) return;
+
+    S.scrollEvents++;
+    S.scrollDistance += Math.abs(d);
+    S.scrollDirection = d > 0 ? 'DOWN' : 'UP';
+    S.lastScrollTime = now();
+    touchActivity(S.lastScrollTime);
+
+    addEnergyBand(0.28 * visualFactor[S.visualMode]);
+    addLogCool('scroll', 'SCROLL ACTIVITY DETECTED', 7000);
+  }
+
+  /* ============================================================
+     14 — BEHAVIORAL ANALYSIS
+     ============================================================ */
+  function computeBehavior() {
+    if (!S.running) return 'AWAITING INPUT';
+
+    var t = now();
+    var hasData = S.pointerSamples > 0 || S.clickCount > 0 || S.keypressCount > 0 || S.scrollEvents > 0;
+    if (!hasData) return 'AWAITING INPUT';
+
+    if (S.idleState === 'IDLE') return 'DORMANT';
+
+    var recent = countRecent(7000);
+    var avgV = S.velN ? S.velSum / S.velN : 0;
+    var totalHits = S.regionTotal;
+    var topHits = maxRegionHits();
+    var repeatRatio = totalHits > 0 ? topHits / totalHits : 0;
+    var distinct = 0;
+    for (var k in S.regionHits) { if (S.regionHits.hasOwnProperty(k)) distinct++; }
+
+    if (recent >= 22) return 'RAPID';
+    if (repeatRatio >= 0.45 && totalHits >= 12) return 'REPETITIVE';
+    if (recent >= 12) return 'HIGH ACTIVITY';
+    if (distinct >= 6 && totalHits >= 14) return 'EXPLORATORY';
+    if (avgV < 130 && S.pointerSamples > 40) return 'CAUTIOUS';
+    if (recent >= 3 || S.clickCount > 0 || S.keypressCount > 0) return 'OBSERVATIONAL';
+    return 'LOW ACTIVITY';
+  }
+
+  function computeConfidence() {
+    var elapsed = S.sessionStart ? now() - S.sessionStart : 0;
+    var distinct = 0;
+    for (var k in S.regionHits) { if (S.regionHits.hasOwnProperty(k)) distinct++; }
+
+    var parts =
+      Math.min(elapsed / 120000, 1) * 18 +
+      Math.min(S.pointerSamples / 700, 1) * 22 +
+      Math.min(S.clickCount / 25, 1) * 14 +
+      Math.min(S.scrollEvents / 30, 1) * 10 +
+      Math.min(S.keypressCount / 150, 1) * 10 +
+      Math.min(S.logTotal / 45, 1) * 12 +
+      Math.min(distinct / 7, 1) * 14;
+
+    return Math.min(100, parts);
+  }
+
+  function confidenceLabelFor(v) {
+    if (v < 8) return 'LOW';
+    if (v < 38) return 'BUILDING';
+    if (v < 72) return 'ESTABLISHED';
+    return 'DEEP';
+  }
+
+  function computePatterns() {
+    var t = now();
+    var recent3 = countRecent(3000);
+    var totalHits = S.regionTotal;
+    var topHits = maxRegionHits();
+    var repeatRatio = totalHits > 0 ? topHits / totalHits : 0;
+    var distinct = 0;
+    for (var k in S.regionHits) { if (S.regionHits.hasOwnProperty(k)) distinct++; }
+    var avgV = S.velN ? S.velSum / S.velN : 0;
+    var inactive = t - S.lastActivity;
+
+    return [
+      { name: 'REPETITION', v: clamp(repeatRatio * (totalHits >= 8 ? 1 : 0.35), 0, 1), on: repeatRatio >= 0.4 && totalHits >= 8 },
+      { name: 'EXPLORATION', v: clamp(distinct / 8, 0, 1), on: distinct >= 5 },
+      { name: 'BURST', v: clamp(recent3 / 14, 0, 1), on: recent3 >= 10 },
+      { name: 'PAUSE', v: S.idleCount > 0 ? clamp(inactive / 9000, 0, 1) : 0, on: S.idleState === 'IDLE' },
+      { name: 'RETURN', v: clamp(S.returnCount / 3, 0, 1), on: S.returnCount > 0 },
+      { name: 'RAPID', v: clamp(avgV / 1400, 0, 1), on: avgV > 900 },
+      { name: 'FOCUS', v: clamp(topHits / 14, 0, 1), on: topHits >= 10 }
+    ];
+  }
+
+  var patternRows = [];
+  function buildPatternRows() {
+    var frag = document.createDocumentFragment();
+    patternRows = [];
+    for (var i = 0; i < PATTERN_DEFS.length; i++) {
+      var row = document.createElement('div');
+      row.className = 'pat';
+      row.setAttribute('data-active', 'false');
+
+      var name = document.createElement('span');
+      name.className = 'pat-name';
+      name.textContent = PATTERN_DEFS[i];
+
+      var bar = document.createElement('span');
+      bar.className = 'pat-bar';
+      var fill = document.createElement('i');
+      bar.appendChild(fill);
+
+      var val = document.createElement('span');
+      val.className = 'pat-val';
+      val.textContent = '0.00';
+
+      row.appendChild(name);
+      row.appendChild(bar);
+      row.appendChild(val);
+      frag.appendChild(row);
+
+      patternRows.push({ row: row, fill: fill, val: val });
+    }
+    $('patternList').appendChild(frag);
+  }
+
+  function renderPatterns(list) {
+    var active = 0;
+    for (var i = 0; i < list.length; i++) {
+      var r = patternRows[i];
+      if (!r) continue;
+      var p = list[i];
+      r.row.setAttribute('data-active', p.on ? 'true' : 'false');
+      r.fill.style.width = (p.v * 100).toFixed(0) + '%';
+      r.val.textContent = p.v.toFixed(2);
+      if (p.on) active++;
+    }
+    setText('patNote', active + ' ACTIVE');
+  }
+
+  /* ============================================================
+     15 — SIGNAL BARS
+     ============================================================ */
+  var signalBarEls = [];
+  function buildSignalBars() {
+    var host = $('signalBars');
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 16; i++) {
+      var b = document.createElement('i');
+      frag.appendChild(b);
+      signalBarEls.push(b);
+    }
+    host.appendChild(frag);
+  }
+
+  function updateSignalBars() {
+    var N = 16, span = 8000;
+    var t = now();
+    var buckets = new Array(N);
+    for (var i = 0; i < N; i++) buckets[i] = 0;
+
+    for (var a = S.activityTimes.length - 1; a >= 0; a--) {
+      var age = t - S.activityTimes[a];
+      if (age > span) break;
+      var idx = N - 1 - Math.floor(age / (span / N));
+      if (idx >= 0 && idx < N) buckets[idx]++;
+    }
+
+    var max = 1;
+    for (var j = 0; j < N; j++) if (buckets[j] > max) max = buckets[j];
+
+    for (var k = 0; k < N; k++) {
+      var el = signalBarEls[k];
+      if (!el) continue;
+      var ratio = buckets[k] / max;
+      el.style.height = (8 + ratio * 92).toFixed(1) + '%';
+      el.style.opacity = (0.30 + ratio * 0.70).toFixed(2);
+    }
+  }
+
+  /* ============================================================
+     16 — ESCALATION
+     ============================================================ */
+  var stateCycle = ['ANALYZING SUBJECT', 'ANALYZING SESSION', 'ANALYZING OBSERVER'];
+  var stateIdx = 0, lastStateSwitch = 0;
+
+  function updateEscalation() {
+    var c = S.confidence;
+    var elapsed = S.sessionStart ? now() - S.sessionStart : 0;
+    var t = now();
+
+    if (S.stage < 1 && c >= 22) {
+      S.stage = 1;
+      $('secRow').hidden = false;
+      addLog('SECONDARY OBSERVATION CHANNEL: STANDBY');
+    }
+    if (S.stage < 2 && c >= 45) {
+      S.stage = 2;
+      S.secondary = 'SIGNAL DETECTED';
+      setText('secState', S.secondary);
+      addLog('SECONDARY OBSERVATION CHANNEL: SIGNAL DETECTED');
+    }
+    if (S.stage < 3 && c >= 62 && elapsed > 60000) {
+      S.stage = 3;
+      S.secondary = 'UNRESOLVED';
+      setText('secState', S.secondary);
+      $('targetPanel').hidden = false;
+      addLog('SECONDARY OBSERVATION CHANNEL: UNRESOLVED');
+      addLog('OBSERVER MODIFIED');
+      toast('OBSERVATION TARGET UPDATED');
+      lastStateSwitch = t;
+    }
+    if (S.stage < 4 && elapsed > 180000 && c >= 70) {
+      S.stage = 4;
+      setText('tTarget', 'OBSERVER');
+      addLog('OBSERVATION TARGET UPDATED: OBSERVER');
+      pulseObserver(1.4);
+    }
+
+    if (S.stage >= 3) {
+      if (t - lastStateSwitch > 6500) {
+        lastStateSwitch = t;
+        stateIdx = (stateIdx + 1) % stateCycle.length;
+      }
+      setText('obsState', stateCycle[stateIdx]);
+    }
+  }
+
+  /* ============================================================
+     17 — READOUTS
+     ============================================================ */
+  function scrollIntensityLabel() {
+    if (S.scrollEvents === 0) return '—';
+    var elapsed = Math.max(now() - S.sessionStart, 1000);
+    var perMin = S.scrollEvents / (elapsed / 60000);
+    if (perMin < 3) return 'LOW';
+    if (perMin < 12) return 'MEDIUM';
+    return 'HIGH';
+  }
+
+  function updateReadouts() {
+    var t = now();
+    var elapsed = S.sessionStart ? t - S.sessionStart : 0;
+
+    /* session */
+    setText('mSession', fmtClock(elapsed));
+    setText('mState', S.paused ? 'PAUSED' : S.idleState);
+
+    /* pointer */
+    var avgV = S.velN ? S.velSum / S.velN : 0;
+    setText('mVel', String(Math.round(S.currentVelocity)));
+    setText('mVelAvg', String(Math.round(avgV)));
+    setText('mDist', Math.round(S.totalPointerDistance).toLocaleString('en-US'));
+    setText('mSamples', S.pointerSamples.toLocaleString('en-US'));
+
+    /* clicks */
+    var mins = Math.max(elapsed / 60000, 1 / 60);
+    setText('mClicks', String(S.clickCount));
+    setText('mCpm', (S.clickCount / mins).toFixed(1));
+    setText('mRepeat', String(S.repeatedInteractionCount));
+    var top = topRegionName();
+    setText('mTopRegion', top || '—');
+
+    /* keyboard */
+    setText('mKeys', String(S.keypressCount));
+    setText('mKeyInt', S.keyIntervals.length ? Math.round(avg(S.keyIntervals)) + 'ms' : '—');
+    setText('mBurst', String(S.typingBurst));
+
+    /* scroll */
+    setText('mScrollDist', Math.round(S.scrollDistance).toLocaleString('en-US'));
+    setText('mScrollEv', String(S.scrollEvents));
+    setText('mScrollDir', S.scrollEvents ? S.scrollDirection : '—');
+    setText('mScrollInt', scrollIntensityLabel());
+
+    /* idle */
+    setText('mIdleState', S.paused ? 'PAUSED' : S.idleState);
+    setText('mIdleCount', String(S.idleCount));
+    setText('mReturnCount', String(S.returnCount));
+    setText('mIdleFor', ((t - S.lastActivity) / 1000).toFixed(1) + 's');
+
+    /* signal */
+    var beh = computeBehavior();
+    if (beh !== S.behavior) {
+      S.behavior = beh;
+      var lbl = $('signalLabel');
+      lbl.classList.remove('flash');
+      void lbl.offsetWidth;
+      lbl.classList.add('flash');
+    }
+    setText('signalLabel', S.behavior);
+    setText('signalDesc', SIGNAL_DESC[S.behavior] || '');
+    setText('sigDensity', (countRecent(8000) / 16).toFixed(2));
+    setText('sigRegion', top || '—');
+    setText('sigIdle', S.paused ? 'PAUSED' : S.idleState);
+    updateSignalBars();
+
+    /* confidence */
+    S.confidence = computeConfidence();
+    var cl = confidenceLabelFor(S.confidence);
+    if (cl !== S.confidenceLabel) {
+      S.confidenceLabel = cl;
+      if (cl === 'BUILDING') addLog('OBSERVATION CONFIDENCE: BUILDING');
+      if (cl === 'ESTABLISHED') addLog('OBSERVATION CONFIDENCE: ESTABLISHED');
+      if (cl === 'DEEP') addLog('OBSERVATION CONFIDENCE: DEEP');
+    }
+    setText('confLabel', S.confidenceLabel);
+    setText('confVal', Math.round(S.confidence) + '%');
+    $('confBar').style.width = S.confidence.toFixed(1) + '%';
+
+    /* patterns */
+    renderPatterns(computePatterns());
+
+    /* observer readouts */
+    setText('obsTrack', S.paused ? 'PAUSED' : (S.idleState === 'IDLE' ? 'NO SUBJECT' : 'SUBJECT LOCKED'));
+    var lvl = activityLevel();
+    setText('obsScan', S.paused ? 'HELD' : (lvl > 0.55 ? 'FAST' : (lvl > 0.18 ? 'NOMINAL' : 'SLOW')));
+    setText('obsResp', String(countRecent(3000)));
+
+    setText('obsNote', S.paused ? 'SENSOR HELD' : 'SENSOR ONLINE');
+    updateEscalation();
+  }
+
+  /* ============================================================
+     18 — CONTROLS
+     ============================================================ */
+  function setPaused(p) {
+    S.paused = p;
+    var btn = $('btnPause');
+    btn.setAttribute('aria-pressed', p ? 'true' : 'false');
+    btn.firstElementChild.textContent = p ? 'RESUME OBSERVATION' : 'PAUSE OBSERVATION';
+    $('btnPauseState').textContent = p ? 'PAUSED' : 'RUNNING';
+    $('hdrDot').className = p ? 'dot warn' : 'dot';
+    $('hdrStatus').textContent = p ? 'OBSERVATION PAUSED' : 'OBSERVATION ACTIVE';
+    if (!p) S.lastActivity = now();
+    addLog(p ? 'OBSERVATION PAUSED' : 'OBSERVATION RESUMED');
+  }
+
+  function clearCanvasState() {
+    S.points.length = 0;
+    if (canvasOK && mapCtx) mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
+    for (var i = 0; i < afEnergy.length; i++) afEnergy[i] = 0;
+    if (canvasOK && attCtx) attCtx.clearRect(0, 0, attCanvas.width, attCanvas.height);
+    clearTrail();
+  }
+
+  function resetSession() {
+    var keepResetCount = S.resetCount + 1;
+
+    S.sessionStart = now();
+    S.lastActivity = now();
+    S.paused = false;
+
+    S.pointerSamples = 0;
+    S.pointerMoves = 0;
+    S.totalPointerDistance = 0;
+    S.currentVelocity = 0;
+    S.velSum = 0;
+    S.velN = 0;
+    S.lastPointer = null;
+    S.hasLastPointer = false;
+    S.lastMapSample = 0;
+
+    S.clickCount = 0;
+    S.clickTimes.length = 0;
+    S.repeatedInteractionCount = 0;
+    S.lastClick = null;
+    S.observerClicks = 0;
+
+    S.scrollDistance = 0;
+    S.scrollEvents = 0;
+    S.lastScrollY = window.pageYOffset || 0;
+    S.scrollDirection = 'NONE';
+
+    S.keypressCount = 0;
+    S.keyIntervals.length = 0;
+    S.lastKeyTime = 0;
+    S.typingBurst = 0;
+
+    S.idleState = 'ACTIVE';
+    S.idleCount = 0;
+    S.returnCount = 0;
+
+    S.regionHits = {};
+    S.regionTotal = 0;
+    S.currentRegion = null;
+
+    S.activityTimes.length = 0;
+    S.log.length = 0;
+    S.logTotal = 0;
+
+    S.behavior = 'AWAITING INPUT';
+    S.confidence = 0;
+    S.confidenceLabel = 'LOW';
+
+    S.stage = 0;
+    S.secondary = 'STANDBY';
+
+    S.resetCount = keepResetCount;
+
+    logCooldowns = {};
+    seqBuffer.length = 0;
+    irisX = 0; irisY = 0; targetIrisX = 0; targetIrisY = 0;
+
+    $('secRow').hidden = true;
+    $('targetPanel').hidden = true;
+    setText('secState', 'STANDBY');
+    setText('tTarget', 'SECONDARY / UNKNOWN');
+    setText('obsState', 'ANALYZING SUBJECT');
+    stateIdx = 0;
+    lastStateSwitch = now();
+
+    var btn = $('btnPause');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.firstElementChild.textContent = 'PAUSE OBSERVATION';
+    $('btnPauseState').textContent = 'RUNNING';
+    $('hdrDot').className = 'dot';
+    $('hdrStatus').textContent = 'OBSERVATION ACTIVE';
+
+    clearCanvasState();
+
+    addLog('SESSION CLEARED');
+    addLog('SUBJECT ENTERED');
+    renderLog();
+    updateReadouts();
+
+    if (S.resetCount >= 3) {
+      egg('reset3', 'THE RESET DID NOT ERASE THE EXPERIENCE.');
+    }
+  }
+
+  function cycleVisualMode() {
+    S.visualMode = (S.visualMode + 1) % 3;
+    $('btnVisualState').textContent = visualNames[S.visualMode];
+    addLog('VISUAL DENSITY: ' + visualNames[S.visualMode]);
+  }
+
+  /* ============================================================
+     19 — INITIALIZATION
+     ============================================================ */
+  var BOOT_SEQUENCE = [
+    'INITIALIZING OBSERVATION SYSTEM',
+    'CALIBRATING SENSOR FIELD',
+    'LOCAL EVENT CHANNEL ESTABLISHED',
+    'OBSERVATION ACTIVE'
+  ];
+  var bootIdx = 0, bootTimer = null, booted = false;
+
+  function bootStep() {
+    if (bootIdx >= BOOT_SEQUENCE.length) { finishBoot(); return; }
+    var d = document.createElement('div');
+    d.className = 'boot-line';
+    d.textContent = '> ' + BOOT_SEQUENCE[bootIdx];
+    if (bootIdx === BOOT_SEQUENCE.length - 1) {
+      var cur = document.createElement('span');
+      cur.className = 'cur';
+      d.appendChild(cur);
+    }
+    bootLines.appendChild(d);
+    bootIdx++;
+    bootTimer = setTimeout(bootStep, 360);
+  }
+
+  function finishBoot() {
+    if (booted) return;
+    booted = true;
+    if (bootTimer) clearTimeout(bootTimer);
+    boot.classList.add('gone');
+    setTimeout(function () { boot.style.display = 'none'; }, 650);
+    startSession();
+  }
+
+  function startSession() {
+    S.sessionStart = now();
+    S.lastActivity = now();
+    S.lastScrollY = window.pageYOffset || 0;
+    S.running = true;
+    refreshObserverRect();
+
+    addLog('SUBJECT ENTERED');
+    addLog('OBSERVATION CHANNEL: LOCAL');
+    renderLog();
+    updateReadouts();
+  }
+
+  function bindEvents() {
+    /* pointer / touch (pointer events cover mouse, touch and pen) */
+    window.addEventListener('pointermove', function (e) {
+      handlePointerMove(e.clientX, e.clientY);
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', function (e) {
+      handlePointerDown(e.clientX, e.clientY, e.target);
+    }, { passive: true });
+
+    /* region hover tracking */
+    document.addEventListener('pointerover', function (e) {
+      if (!S.running || S.paused) return;
+      var r = regionOf(e.target);
+      if (r && r !== S.currentRegion) {
+        S.currentRegion = r;
+        registerRegion(r, 'HOVER');
+      }
+    }, { passive: true });
+
+    /* keyboard */
+    window.addEventListener('keydown', handleKey, { passive: true });
+
+    /* scroll */
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    /* resize */
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { fitAll(); }, 120);
+    }, { passive: true });
+
+    window.addEventListener('orientationchange', function () {
+      setTimeout(fitAll, 220);
+    }, { passive: true });
+
+    /* visibility */
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && S.running) {
+        updateIdleState();
+      }
+    });
+
+    /* controls */
+    $('btnPause').addEventListener('click', function () { setPaused(!S.paused); });
+
+    var btnReset = $('btnReset');
+    btnReset.addEventListener('click', function () {
+      var t = now();
+      if (btnReset.getAttribute('data-armed') === 'true' && t - S.lastResetClick < 4000) {
+        btnReset.setAttribute('data-armed', 'false');
+        $('btnResetState').textContent = 'READY';
+        resetSession();
+      } else {
+        S.lastResetClick = t;
+        btnReset.setAttribute('data-armed', 'true');
+        $('btnResetState').textContent = 'CLICK AGAIN';
+        setTimeout(function () {
+          if (btnReset.getAttribute('data-armed') === 'true' && now() - S.lastResetClick >= 4000) {
+            btnReset.setAttribute('data-armed', 'false');
+            $('btnResetState').textContent = 'READY';
+          }
+        }, 4100);
+      }
+    });
+
+    $('btnVisual').addEventListener('click', cycleVisualMode);
+
+    $('btnPrivacy').addEventListener('click', function () {
+      var panel = $('privacyPanel');
+      var open = panel.hidden;
+      panel.hidden = !open;
+      $('btnPrivacy').setAttribute('aria-expanded', open ? 'true' : 'false');
+      $('btnPrivacyState').textContent = open ? 'VISIBLE' : 'HIDDEN';
+    });
+
+    skipBoot.addEventListener('click', finishBoot);
+
+    /* archive marker */
+    var marker = $('marker');
+    marker.addEventListener('click', function () {
+      var line = $('markerLine');
+      line.hidden = !line.hidden;
+    });
+
+    /* keyboard activation for the SVG observer is not required, but Escape clears focus */
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      }
+    });
+  }
+
+  /* ============================================================
+     20 — MAIN LOOP
+     ============================================================ */
+  var lastFrame = 0, lastRender = 0, lastCanvasDraw = 0;
+
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    var dt = lastFrame ? Math.min(ts - lastFrame, 120) : 16;
+    lastFrame = ts;
+
+    if (!S.running) return;
+
+    updateIdleState();
+    updateObserverVisual(dt);
+
+    if (ts - lastRender > 110) {
+      lastRender = ts;
+      updateReadouts();
+    }
+
+    if (ts - lastCanvasDraw > 33) {
+      var dtSec = (ts - lastCanvasDraw) / 1000;
+      lastCanvasDraw = ts;
+      if (dtSec > 0.4) dtSec = 0.4;
+      drawMap();
+      drawAttention(dtSec);
+      drawTrail();
+    }
+  }
+
+  /* ============================================================
+     21 — BOOTSTRAP
+     ============================================================ */
+  function init() {
+    buildTicks();
+    buildSignalBars();
+    buildPatternRows();
+    fitAll();
+    bindEvents();
+
+    if (!canvasOK) {
+      addLog('SENSOR UNAVAILABLE: CANVAS');
+    }
+
+    /* seed the pattern rows visually before data arrives */
+    renderPatterns(computePatterns());
+    updateReadouts();
+
+    bootStep();
+    requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>

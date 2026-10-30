@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 013 — NOTEPAD</title>
+<style>
+/* ============================================================
+   KAITC // 013 — NOTEPAD
+   Design tokens
+   ============================================================ */
+:root {
+  --bg:            #050805;
+  --bg-soft:       #020402;
+  --panel:         #0B110B;
+  --panel-2:       #0D160D;
+  --input-bg:      #060B07;
+
+  --border:        rgba(25, 255, 91, 0.15);
+  --border-strong: rgba(25, 255, 91, 0.42);
+
+  --accent:        #19FF5B;
+  --accent-2:      #32ED66;
+  --accent-ink:    #04120A;
+  --glow:          rgba(25, 255, 91, 0.16);
+  --glow-soft:     rgba(25, 255, 91, 0.07);
+
+  --text:          #DCF3E3;
+  --text-dim:      #7C9784;
+  --text-faint:    #55705D;
+
+  --danger:        #FF536B;
+  --danger-soft:   rgba(255, 83, 107, 0.14);
+
+  --grid:          rgba(25, 255, 91, 0.028);
+
+  --radius:        10px;
+  --radius-sm:     7px;
+
+  --font: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:            #EDF3EE;
+  --bg-soft:       #E3EBE5;
+  --panel:         #F8FBF9;
+  --panel-2:       #EDF4EF;
+  --input-bg:      #E6EFE8;
+
+  --border:        rgba(9, 110, 42, 0.18);
+  --border-strong: rgba(9, 110, 42, 0.45);
+
+  --accent:        #0A8A2A;
+  --accent-2:      #12A338;
+  --accent-ink:    #FFFFFF;
+  --glow:          rgba(10, 138, 42, 0.14);
+  --glow-soft:     rgba(10, 138, 42, 0.06);
+
+  --text:          #0B2412;
+  --text-dim:      #4B6B55;
+  --text-faint:    #789183;
+
+  --danger:        #C42A42;
+  --danger-soft:   rgba(196, 42, 66, 0.10);
+
+  --grid:          rgba(10, 138, 42, 0.045);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(900px 480px at 50% -8%, var(--glow-soft), transparent 68%);
+}
+
+button, input, textarea { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 18px;
+  height: 60px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-id {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease,
+              box-shadow .16s ease, transform .1s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+
+[data-theme="dark"]  .ic-moon { display: none; }
+[data-theme="light"] .ic-sun  { display: none; }
+
+/* ============================================================
+   Page layout
+   ============================================================ */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lead {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  margin: 0;
+  padding: 0 2px;
+}
+
+.lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.panel-head .head-note {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* Status indicator */
+.status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.66rem;
+}
+
+.status-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.status-live.paused::before {
+  background: var(--text-faint);
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* ============================================================
+   Editor layout — main + side
+   ============================================================ */
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .editor-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.editor-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.editor-panel .panel-head {
+  margin: 0;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-wrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+}
+
+textarea#notepad {
+  display: block;
+  width: 100%;
+  min-height: clamp(360px, 62vh, 680px);
+  padding: 20px 22px;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  resize: vertical;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+  caret-color: var(--accent);
+  transition: color .25s ease;
+  tab-size: 4;
+}
+
+textarea#notepad::placeholder {
+  color: var(--text-faint);
+  opacity: 0.9;
+}
+
+/* Line-count gutter overlay */
+.editor-gutter {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  bottom: 0;
+  padding-top: 20px;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: 0.05em;
+  line-height: 1.7;
+  overflow: hidden;
+  opacity: 0.75;
+}
+
+/* ============================================================
+   Toolbar (bottom of editor)
+   ============================================================ */
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-2);
+}
+
+/* ============================================================
+   Side panel — real metrics
+   ============================================================ */
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  transition: border-color .15s ease;
+}
+
+.stat:hover { border-color: var(--border-strong); }
+
+.stat-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stat-unit {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  flex: 0 0 auto;
+}
+
+.stat-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease,
+              border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+
+.btn.ghost:hover {
+  background: var(--panel);
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+  background: transparent;
+}
+
+.btn.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.btn.copied {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+.btn.wide { width: 100%; }
+
+.editor-toolbar .btn { flex: 1 1 auto; }
+
+/* ============================================================
+   Status bar & footer
+   ============================================================ */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.statusbar b {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.statusbar .live { color: var(--accent); }
+
+.footnote {
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.footnote strong {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   Save indicator toast
+   ============================================================ */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  z-index: 100;
+  padding: 10px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   Markdown preview
+   ============================================================ */
+.md-preview {
+  display: none;
+  min-height: clamp(360px, 62vh, 680px);
+  padding: 22px 24px;
+  overflow: auto;
+  color: var(--text);
+  line-height: 1.7;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.editor-wrap.previewing textarea#notepad,
+.editor-wrap.previewing .editor-gutter { display: none; }
+.editor-wrap.previewing .md-preview { display: block; }
+
+.md-preview h1,
+.md-preview h2,
+.md-preview h3,
+.md-preview h4,
+.md-preview h5,
+.md-preview h6 {
+  margin: 1.15em 0 .55em;
+  color: var(--text);
+  line-height: 1.25;
+}
+.md-preview h1 { font-size: 1.8rem; }
+.md-preview h2 { font-size: 1.5rem; }
+.md-preview h3 { font-size: 1.28rem; }
+.md-preview h4 { font-size: 1.12rem; }
+.md-preview h5 { font-size: 1rem; }
+.md-preview h6 { font-size: .88rem; color: var(--text-dim); }
+.md-preview > :first-child { margin-top: 0; }
+.md-preview p { margin: .8em 0; }
+.md-preview a { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-underline-offset: 2px; }
+.md-preview a:hover { text-decoration-thickness: 2px; }
+.md-preview strong { font-weight: 800; }
+.md-preview em { font-style: italic; }
+.md-preview u { text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+.md-preview del { opacity: .78; }
+.md-preview mark { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text); padding: 0 .18em; border-radius: 3px; }
+.md-preview hr { border: 0; border-top: 1px solid var(--border-strong); margin: 1.25em 0; }
+.md-preview blockquote {
+  margin: .9em 0;
+  padding: .45em 1em;
+  border-left: 3px solid var(--accent);
+  background: var(--glow-soft);
+  color: var(--text-dim);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.md-preview ul,
+.md-preview ol { margin: .65em 0; padding-left: 1.7em; }
+.md-preview li { margin: .22em 0; }
+.md-preview li > p { margin: .15em 0; }
+.md-preview input[type="checkbox"] { accent-color: var(--accent); margin-right: .4em; }
+.md-preview code {
+  padding: .12em .38em;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .9em;
+}
+.md-preview pre {
+  margin: .9em 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+}
+.md-preview pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: .86em;
+  white-space: pre;
+}
+.md-preview .md-spoiler {
+  display: inline;
+  padding: 0 .22em;
+  border-radius: 3px;
+  color: transparent;
+  background: color-mix(in srgb, var(--text-dim) 46%, var(--panel));
+  cursor: pointer;
+  user-select: none;
+  transition: color .12s ease, background .12s ease;
+}
+.md-preview .md-spoiler:hover,
+.md-preview .md-spoiler.revealed {
+  color: inherit;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+}
+.md-preview .md-mention {
+  display: inline-block;
+  padding: 0 .28em;
+  border-radius: 4px;
+  background: var(--glow);
+  color: var(--accent);
+  font-weight: 700;
+}
+.md-preview .md-subtext {
+  color: var(--text-faint);
+  font-size: .85em;
+}
+.md-preview .md-timestamp,
+.md-preview .md-custom-emoji {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+}
+.md-preview .md-custom-emoji {
+  width: 1.4em;
+  height: 1.4em;
+  object-fit: contain;
+  vertical-align: -0.28em;
+}
+.md-preview table {
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.md-preview th,
+.md-preview td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.md-preview th { background: var(--panel-2); color: var(--text); }
+.md-preview tr:nth-child(even) td { background: color-mix(in srgb, var(--panel-2) 55%, transparent); }
+.md-preview img { max-width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.md-preview .md-empty { color: var(--text-faint); font-style: italic; }
+
+.md-status {
+  color: var(--accent) !important;
+}
+
+@media (max-width: 420px) {
+  .md-preview { min-height: 360px; padding: 18px; }
+  .md-preview h1 { font-size: 1.5rem; }
+  .md-preview h2 { font-size: 1.3rem; }
+  .md-preview h3 { font-size: 1.15rem; }
+  .md-preview table { display: block; overflow-x: auto; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+  .status-live::before { animation: none; opacity: 1; }
+}
+
+/* ============================================================
+   Small phones
+   ============================================================ */
+@media (max-width: 420px) {
+  .page { padding: 14px 12px 32px; gap: 13px; }
+  .panel { padding: 13px; }
+  .editor-panel { padding: 0; }
+  .brand-name { font-size: 0.86rem; letter-spacing: 0.1em; }
+  .brand-id { display: none; }
+  .topbar { padding: 0 12px; height: 56px; }
+  textarea#notepad { font-size: 0.94rem; padding: 16px 16px 16px 18px; }
+  .editor-gutter { display: none; }
+  .stat-value { font-size: 1.15rem; }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-id">KAITC&nbsp;//&nbsp;013</span>
+    <span class="brand-name">NOTEPAD</span>
+  </div>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.1"/>
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8Z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="page">
+
+  <p class="lead">
+    <strong>Local plain-text editor.</strong>
+    Everything you type is saved to this browser's local storage — nothing is sent anywhere.
+  </p>
+
+  <div class="editor-layout">
+
+    <!-- ============================ EDITOR ============================ -->
+    <section class="panel editor-panel" aria-labelledby="editor-title">
+      <div class="panel-head">
+        <span id="editor-title">Untitled.txt</span>
+        <span class="status-live paused" id="save-indicator">Ready</span>
+      </div>
+
+      <div class="editor-wrap">
+        <textarea id="notepad" spellcheck="false" autocomplete="off"
+                  autocapitalize="off" autocorrect="off"
+                  placeholder="Start typing…"
+                  aria-label="Note content"></textarea>
+        <div class="editor-gutter" id="line-gutter" aria-hidden="true"></div>
+        <article class="md-preview" id="markdown-preview" aria-label="Rendered Markdown preview"></article>
+      </div>
+
+      <div class="editor-toolbar">
+        <button class="btn" type="button" id="btn-copy">Copy</button>
+        <button class="btn ghost" type="button" id="btn-preview">Preview Markdown</button>
+        <button class="btn ghost" type="button" id="btn-download">Download .txt</button>
+        <button class="btn ghost" type="button" id="btn-download-md">Download .md</button>
+        <button class="btn danger" type="button" id="btn-clear">Clear</button>
+      </div>
+    </section>
+
+    <!-- ============================ STATS ============================ -->
+    <aside class="panel" aria-labelledby="stats-title">
+      <div class="panel-head">
+        <span id="stats-title">Text Metrics</span>
+        <span class="head-note">Live</span>
+      </div>
+
+      <div class="stats-list">
+
+        <div class="stat-split">
+          <div class="stat">
+            <div class="stat-label">Characters</div>
+            <div class="stat-value">
+              <span id="stat-chars">0</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Words</div>
+            <div class="stat-value">
+              <span id="stat-words">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-split">
+          <div class="stat">
+            <div class="stat-label">Lines</div>
+            <div class="stat-value">
+              <span id="stat-lines">0</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Paragraphs</div>
+            <div class="stat-value">
+              <span id="stat-para">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">Reading time</div>
+          <div class="stat-value">
+            <span id="stat-time">0</span>
+            <span class="stat-unit" id="stat-time-unit">sec</span>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-label">Last saved</div>
+          <div class="stat-value" style="font-size:0.92rem;">
+            <span id="stat-saved">Never</span>
+          </div>
+        </div>
+
+        <button class="btn wide" type="button" id="btn-save">
+          Save now (Ctrl + S)
+        </button>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============================ STATUS BAR ============================ -->
+  <div class="statusbar" role="status" aria-live="polite">
+    <span><b>KAITC//013</b></span>
+    <span>Storage: <b class="live">local only</b></span>
+    <span>Sync: <b>disabled</b></span>
+    <span>Mode: <b id="status-mode">Markdown + plain text</b></span>
+    <span>Autosave: <b>every change</b></span>
+  </div>
+
+  <p class="footnote">
+    <strong>KAITC // 013 — NOTEPAD</strong>
+    Your notes are stored in this browser only · No sync · No account · No telemetry
+  </p>
+
+</main>
+
+<!-- ============================ TOAST ============================ -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Constants
+     ============================================================ */
+  const STORAGE_KEY    = "kaitc013-notepad-content";
+  const THEME_KEY      = "kaitc013-theme";
+  const WORDS_PER_MIN  = 220;         // average reading speed
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ============================================================
+     Markdown + Discord Markdown renderer
+     ============================================================ */
+  let markdownTokenId = 0;
+
+  function escapeHtml(value) {
+    return value.replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(raw) {
+    const url = String(raw || "").trim();
+    if (/^(?:https?:|mailto:|tel:)/i.test(url)) return url;
+    if (/^\/\//.test(url)) return "https:" + url;
+    return "";
+  }
+
+  function makeToken(store, html) {
+    const key = `\u0000MDTOKEN${++markdownTokenId}\u0000`;
+    store.set(key, html);
+    return key;
+  }
+
+  function restoreTokens(text, store) {
+    for (const [key, html] of store) {
+      text = text.split(key).join(html);
+    }
+    return text;
+  }
+
+  function discordTimestamp(unix, style) {
+    const seconds = Number(unix);
+    if (!Number.isFinite(seconds)) return null;
+    const date = new Date(seconds * 1000);
+    if (Number.isNaN(date.getTime())) return null;
+    const d = date;
+    const dateOnly = d.toLocaleDateString([], { year: "numeric", month: "2-digit", day: "2-digit" });
+    const timeOnly = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const full = d.toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const fullLong = d.toLocaleString([], { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    let label = "";
+    switch (style) {
+      case "t": label = timeOnly; break;
+      case "T": label = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); break;
+      case "d": label = dateOnly; break;
+      case "D": label = d.toLocaleDateString([], { year: "numeric", month: "long", day: "numeric" }); break;
+      case "F": label = fullLong; break;
+      case "R": {
+        const diff = Math.round((seconds * 1000 - Date.now()) / 1000);
+        const abs = Math.abs(diff);
+        if (abs < 60) label = diff >= 0 ? `in ${abs || 1} seconds` : `${abs || 1} seconds ago`;
+        else if (abs < 3600) {
+          const n = Math.round(abs / 60);
+          label = diff >= 0 ? `in ${n} minute${n === 1 ? "" : "s"}` : `${n} minute${n === 1 ? "" : "s"} ago`;
+        } else if (abs < 86400) {
+          const n = Math.round(abs / 3600);
+          label = diff >= 0 ? `in ${n} hour${n === 1 ? "" : "s"}` : `${n} hour${n === 1 ? "" : "s"} ago`;
+        } else {
+          const n = Math.round(abs / 86400);
+          label = diff >= 0 ? `in ${n} day${n === 1 ? "" : "s"}` : `${n} day${n === 1 ? "" : "s"} ago`;
+        }
+        break;
+      }
+      case "f":
+      default: label = full;
+    }
+    return `<time class="md-timestamp" title="${escapeHtml(d.toLocaleString())}">${escapeHtml(label)}</time>`;
+  }
+
+  function renderInline(source, store) {
+    let text = String(source || "");
+
+    // Protect backslash escapes first.
+    text = text.replace(/\\([\\`*_[\]{}()#+.!|>~<>])/g, (_, ch) => makeToken(store, escapeHtml(ch)));
+
+    // Protect code spans. Supports 1–3 backticks like Discord/Markdown.
+    text = text.replace(/(`{1,3})([\s\S]*?)\1/g, (_, ticks, code) =>
+      makeToken(store, `<code>${escapeHtml(code.trim() ? code.replace(/\n/g, " ") : code)}</code>`));
+
+    // Discord spoilers. Their contents still receive Markdown formatting.
+    text = text.replace(/\|\|([\s\S]+?)\|\|/g, (_, inner) =>
+      makeToken(store, `<span class="md-spoiler" role="button" tabindex="0" title="Click to reveal">${renderInline(inner, store)}</span>`));
+
+    // Images before links.
+    text = text.replace(/!\[([^\]]*)\]\(([^\s)]+)(?:\s+(['"])(.*?)\3)?\)/g, (_, alt, rawUrl, q, title) => {
+      const url = safeUrl(rawUrl);
+      if (!url) return escapeHtml(`![${alt}](${rawUrl})`);
+      const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
+      return makeToken(store, `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}"${titleAttr} loading="lazy" referrerpolicy="no-referrer">`);
+    });
+
+    // Markdown links + Discord-style masked links.
+    text = text.replace(/\[([^\]]+)\]\(([^\s)]+)(?:\s+(['"])(.*?)\3)?\)/g, (_, label, rawUrl, q, title) => {
+      const url = safeUrl(rawUrl);
+      if (!url) return escapeHtml(`[${label}](${rawUrl})`);
+      const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
+      return makeToken(store, `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"${titleAttr}>${renderInline(label, store)}</a>`);
+    });
+
+    // Discord custom emoji: <:name:id> and animated <a:name:id>.
+    text = text.replace(/<(a?):([A-Za-z0-9_~]+):(\d+)>/g, (_, animated, name, id) => {
+      const ext = animated ? "gif" : "webp";
+      return makeToken(store, `<img class="md-custom-emoji" src="https://cdn.discordapp.com/emojis/${id}.${ext}?size=32&quality=lossless" alt=":${escapeHtml(name)}:" title=":${escapeHtml(name)}: (${id})" loading="lazy" referrerpolicy="no-referrer">`);
+    });
+
+    // Discord mentions / special mentions.
+    text = text.replace(/<@&(\d+)>/g, (_, id) => makeToken(store, `<span class="md-mention">@role-${id}</span>`));
+    text = text.replace(/<@(\d+)>/g, (_, id) => makeToken(store, `<span class="md-mention">@user-${id}</span>`));
+    text = text.replace(/<#(\d+)>/g, (_, id) => makeToken(store, `<span class="md-mention">#channel-${id}</span>`));
+    text = text.replace(/@(everyone|here)\b/g, (_, who) => makeToken(store, `<span class="md-mention">@${who}</span>`));
+
+    // Discord timestamps: <t:unix> and <t:unix:style>.
+    text = text.replace(/<t:(-?\d{1,13})(?::([tTdDfFR]))?>/g, (_, unix, style) => {
+      const html = discordTimestamp(unix, style || "f");
+      return html ? makeToken(store, html) : escapeHtml(`<t:${unix}:${style || "f"}>`);
+    });
+
+    // Discord/Markdown autolinks.
+    text = text.replace(/<((?:https?:\/\/|mailto:)[^>\s]+)>/gi, (_, rawUrl) => {
+      const url = safeUrl(rawUrl);
+      return url ? makeToken(store, `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(rawUrl.replace(/^mailto:/i, ""))}</a>`) : escapeHtml(rawUrl);
+    });
+
+    // Escape all remaining literal HTML.
+    text = escapeHtml(text);
+
+    // Bare URLs after HTML escaping.
+    text = text.replace(/(^|[\s(])(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi, (m, prefix, raw) => {
+      const clean = raw.replace(/[),.!?;:]+$/g, "");
+      const url = clean.startsWith("www.") ? `https://${clean}` : clean;
+      return `${prefix}${makeToken(store, `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(clean)}</a>`)}${raw.slice(clean.length)}`;
+    });
+
+    // Discord subtext.
+    if (/^-#\s/.test(text)) {
+      text = `<span class="md-subtext">${text.slice(3)}</span>`;
+    }
+
+    // Strong + italic combinations before their simpler forms.
+    text = text.replace(/(\*\*\*|___)(?=\S)([\s\S]*?\S)\1/g, "<strong><em>$2</em></strong>");
+    text = text.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, "<strong>$1</strong>");
+    text = text.replace(/(?<!\*)\*(?=\S)([\s\S]*?\S)\*(?!\*)/g, "<em>$1</em>");
+
+    // Discord exclusive underline. __**bold underline**__ also works because bold is nested.
+    text = text.replace(/__(?=\S)([\s\S]*?\S)__/g, "<u>$1</u>");
+
+    // Strikethrough.
+    text = text.replace(/~~(?=\S)([\s\S]*?\S)~~/g, "<del>$1</del>");
+
+    // Markdown emphasis using underscores.
+    text = text.replace(/(?<![\w_])_(?=\S)([\s\S]*?\S)_(?![\w_])/g, "<em>$1</em>");
+
+    // Preserve hard line breaks (two spaces + newline).
+    text = text.replace(/  \n/g, "<br>\n");
+
+    return restoreTokens(text, store);
+  }
+
+  function renderTable(lines, start, tokens) {
+    if (start + 1 >= lines.length) return null;
+    const header = lines[start];
+    const divider = lines[start + 1];
+    if (!/^\s*\|?\s*:?-{1,}:?\s*(?:\|\s*:?-{1,}:?\s*)+\|?\s*$/.test(divider)) return null;
+    const splitRow = (row) => {
+      let r = row.trim();
+      if (r.startsWith("|")) r = r.slice(1);
+      if (r.endsWith("|")) r = r.slice(0, -1);
+      return r.split(/\s*\|\s*/);
+    };
+    const heads = splitRow(header);
+    const align = splitRow(divider).map(c => {
+      const x = c.trim();
+      if (x.startsWith(":") && x.endsWith(":")) return "center";
+      if (x.startsWith(":")) return "left";
+      if (x.endsWith(":")) return "right";
+      return "left";
+    });
+    const rows = [];
+    let i = start + 2;
+    while (i < lines.length && /\|/.test(lines[i]) && lines[i].trim() !== "") {
+      rows.push(splitRow(lines[i]));
+      i++;
+    }
+    let html = "<table><thead><tr>";
+    heads.forEach((cell, idx) => { html += `<th style="text-align:${align[idx] || "left"}">${renderInline(cell, tokens)}</th>`; });
+    html += "</tr></thead><tbody>";
+    rows.forEach(row => {
+      html += "<tr>";
+      heads.forEach((_, idx) => { html += `<td style="text-align:${align[idx] || "left"}">${renderInline(row[idx] || "", tokens)}</td>`; });
+      html += "</tr>";
+    });
+    html += "</tbody></table>";
+    return { html, next: i };
+  }
+
+  function renderMarkdown(source) {
+    markdownTokenId = 0;
+    const tokens = new Map();
+    const lines = String(source || "").replace(/\r\n?/g, "\n").split("\n");
+    let html = "";
+    let paragraph = [];
+    let list = null;
+    let quote = [];
+
+    const flushParagraph = () => {
+      if (!paragraph.length) return;
+      html += `<p>${paragraph.map(line => renderInline(line, tokens)).join("\n")}</p>`;
+      paragraph = [];
+    };
+    const closeList = () => {
+      if (!list) return;
+      html += `</${list.type}>`;
+      list = null;
+    };
+    const flushQuote = () => {
+      if (!quote.length) return;
+      const inner = renderMarkdown(quote.join("\n"));
+      html += `<blockquote>${inner}</blockquote>`;
+      quote = [];
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      // Fenced code blocks. Markdown and Discord both use triple backticks.
+      const fence = line.match(/^ {0,3}(`{3,}|~{3,})([^\n]*)$/);
+      if (fence) {
+        flushParagraph(); closeList(); flushQuote();
+        const marker = fence[1];
+        const info = fence[2].trim();
+        const body = [];
+        i++;
+        while (i < lines.length && !new RegExp(`^ {0,3}${marker[0]}{${marker.length},}[ \\t]*$`).test(lines[i])) {
+          body.push(lines[i]); i++;
+        }
+        const language = info.split(/[\s,]+/)[0] || "";
+        const cls = language ? ` class="language-${escapeHtml(language)}"` : "";
+        html += `<pre><code${cls}>${escapeHtml(body.join("\n"))}</code></pre>`;
+        continue;
+      }
+
+      // Multi-level Discord blockquotes.
+      const qMatch = line.match(/^\s*((?:>\s*)+)(.*)$/);
+      if (qMatch) {
+        flushParagraph(); closeList();
+        quote.push(qMatch[2]);
+        continue;
+      } else if (quote.length) {
+        flushQuote();
+      }
+
+      if (trimmed === "") {
+        flushParagraph(); closeList();
+        continue;
+      }
+
+      // GitHub-style tables.
+      const table = renderTable(lines, i, tokens);
+      if (table) {
+        flushParagraph(); closeList();
+        html += table.html;
+        i = table.next - 1;
+        continue;
+      }
+
+      // Headings, including Discord's # through ###### syntax.
+      const heading = line.match(/^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+      if (heading) {
+        flushParagraph(); closeList();
+        const level = heading[1].length;
+        html += `<h${level}>${renderInline(heading[2], tokens)}</h${level}>`;
+        continue;
+      }
+
+      // Setext Markdown headings.
+      if (i + 1 < lines.length && /^\s*(=+|-+)\s*$/.test(lines[i + 1]) && trimmed) {
+        flushParagraph(); closeList();
+        const level = lines[i + 1].includes("=") ? 1 : 2;
+        html += `<h${level}>${renderInline(trimmed, tokens)}</h${level}>`;
+        i++;
+        continue;
+      }
+
+      // Horizontal rules.
+      if (/^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(line)) {
+        flushParagraph(); closeList();
+        html += "<hr>";
+        continue;
+      }
+
+      // Discord subtext: -# some text
+      if (/^\s*-#\s+/.test(line)) {
+        flushParagraph(); closeList();
+        html += `<p class="md-subtext">${renderInline(line.replace(/^\s*-#\s+/, ""), tokens)}</p>`;
+        continue;
+      }
+
+      // Task / bullet / ordered lists. Basic nested indentation is retained as nesting.
+      const task = line.match(/^(\s*)([-+*]|\d+[.)])\s+\[([ xX])\]\s+(.*)$/);
+      const item = line.match(/^(\s*)([-+*]|\d+[.)])\s+(.*)$/);
+      if (task || item) {
+        flushParagraph();
+        const match = task || item;
+        const indent = match[1].length;
+        const marker = match[2];
+        const type = /^\d/.test(marker) ? "ol" : "ul";
+        if (!list || list.type !== type || indent !== list.indent) {
+          closeList();
+          list = { type, indent };
+          html += `<${type}>`;
+        }
+        if (task) {
+          const checked = task[3].toLowerCase() === "x" ? " checked" : "";
+          html += `<li><label><input type="checkbox" disabled${checked}>${renderInline(task[4], tokens)}</label></li>`;
+        } else {
+          html += `<li>${renderInline(match[3], tokens)}</li>`;
+        }
+        continue;
+      }
+
+      closeList();
+
+      // Indented code block (4 spaces / 1 tab).
+      if (/^(?: {4}|\t)/.test(line)) {
+        flushParagraph();
+        const codeLines = [line.replace(/^(?: {4}|\t)/, "")];
+        while (i + 1 < lines.length && /^(?: {4}|\t)/.test(lines[i + 1])) {
+          i++;
+          codeLines.push(lines[i].replace(/^(?: {4}|\t)/, ""));
+        }
+        html += `<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`;
+        continue;
+      }
+
+      paragraph.push(line);
+    }
+
+    flushParagraph(); closeList(); flushQuote();
+    return html || '<p class="md-empty">Nothing to preview yet.</p>';
+  }
+
+  function renderPreview() {
+    markdownPreview.innerHTML = renderMarkdown(textarea.value);
+  }
+
+  function setPreviewMode(on) {
+    editorWrap.classList.toggle("previewing", on);
+    btnPreview.textContent = on ? "Edit Markdown" : "Preview Markdown";
+    btnPreview.classList.toggle("md-status", on);
+    statusMode.textContent = on ? "Markdown preview" : "Markdown + plain text";
+    if (on) renderPreview();
+    else textarea.focus();
+  }
+
+  /* ============================================================
+     DOM
+     ============================================================ */
+  const themeBtn    = $("theme-toggle");
+  const textarea    = $("notepad");
+  const gutter      = $("line-gutter");
+
+  const statChars   = $("stat-chars");
+  const statWords   = $("stat-words");
+  const statLines   = $("stat-lines");
+  const statPara    = $("stat-para");
+  const statTime    = $("stat-time");
+  const statTimeU   = $("stat-time-unit");
+  const statSaved   = $("stat-saved");
+
+  const saveInd     = $("save-indicator");
+  const toastEl     = $("toast");
+
+  const btnCopy       = $("btn-copy");
+  const btnPreview    = $("btn-preview");
+  const btnDownload   = $("btn-download");
+  const btnDownloadMd = $("btn-download-md");
+  const btnClear      = $("btn-clear");
+  const btnSave       = $("btn-save");
+  const editorWrap    = document.querySelector(".editor-wrap");
+  const markdownPreview = $("markdown-preview");
+  const statusMode    = $("status-mode");
+
+  /* ============================================================
+     Theme
+     ============================================================ */
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  function initTheme() {
+    let stored = null;
+    try { stored = localStorage.getItem(THEME_KEY); } catch (e) {}
+    applyTheme(stored === "light" || stored === "dark" ? stored : "dark");
+  }
+
+  themeBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  /* ============================================================
+     Storage — real localStorage persistence
+     ============================================================ */
+  function loadContent() {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (typeof stored === "string") return stored;
+    } catch (e) {
+      // private mode or disabled storage — degrade gracefully
+    }
+    return "";
+  }
+
+  function saveContent(silent) {
+    let ok = false;
+    try {
+      localStorage.setItem(STORAGE_KEY, textarea.value);
+      ok = true;
+    } catch (e) {
+      ok = false;
+    }
+
+    if (ok) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      statSaved.textContent = timeStr;
+      saveInd.classList.remove("paused");
+      saveInd.textContent = "Saved";
+    } else {
+      statSaved.textContent = "Unavailable";
+      saveInd.classList.add("paused");
+      saveInd.textContent = "Storage off";
+    }
+
+    if (!silent) {
+      showToast(ok ? "Saved to local storage" : "Storage unavailable");
+    }
+  }
+
+  /* ============================================================
+     Metrics — all computed from the real textarea value
+     ============================================================ */
+  function computeMetrics(text) {
+    const chars = text.length;
+    const lines = text.length === 0 ? 0 : text.split(/\n/).length;
+
+    // Words: sequences of non-whitespace
+    const words = text.trim() === ""
+      ? 0
+      : text.trim().split(/\s+/).filter(Boolean).length;
+
+    // Paragraphs: non-empty blocks separated by blank lines
+    const paragraphs = text.trim() === ""
+      ? 0
+      : text.trim().split(/\n\s*\n+/).filter((p) => p.trim().length > 0).length;
+
+    return { chars, words, lines, paragraphs };
+  }
+
+  function renderMetrics() {
+    const text = textarea.value;
+    const m = computeMetrics(text);
+
+    statChars.textContent = m.chars.toLocaleString();
+    statWords.textContent = m.words.toLocaleString();
+    statLines.textContent = m.lines.toLocaleString();
+    statPara.textContent  = m.paragraphs.toLocaleString();
+
+    // Reading time (only meaningful with at least a few words)
+    const seconds = m.words > 0
+      ? Math.max(1, Math.round((m.words / WORDS_PER_MIN) * 60))
+      : 0;
+
+    if (seconds < 60) {
+      statTime.textContent = seconds;
+      statTimeU.textContent = seconds === 1 ? "sec" : "sec";
+    } else {
+      const minutes = Math.round(seconds / 60);
+      statTime.textContent = minutes;
+      statTimeU.textContent = minutes === 1 ? "min" : "min";
+    }
+
+    renderGutter(m.lines);
+  }
+
+  /* ============================================================
+     Line gutter — subtle line numbers alongside the textarea
+     ============================================================ */
+  function renderGutter(lineCount) {
+    if (window.matchMedia("(max-width: 420px)").matches) {
+      gutter.textContent = "";
+      return;
+    }
+    // Only render up to 60 numbers; beyond that it becomes visual noise
+    const cap = Math.min(lineCount, 60);
+    const nums = [];
+    for (let i = 1; i <= cap; i++) nums.push(i);
+    gutter.textContent = nums.join("\n");
+  }
+
+  /* ============================================================
+     Toolbar actions
+     ============================================================ */
+  function copyToClipboard() {
+    const text = textarea.value;
+    if (!text) {
+      setButtonState(btnCopy, "Nothing to copy", 1200);
+      return;
+    }
+
+    const onSuccess = () => {
+      setButtonState(btnCopy, "Copied ✓", 1200, true);
+      showToast("Copied to clipboard");
+    };
+
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+      else setButtonState(btnCopy, "Copy failed", 1400);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onSuccess, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function downloadTxt() {
+    const text = textarea.value;
+    if (!text) {
+      setButtonState(btnDownload, "Nothing to save", 1200);
+      return;
+    }
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kaitc-013-note.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Downloaded .txt");
+  }
+
+  function downloadMarkdown() {
+    const text = textarea.value;
+    if (!text) {
+      setButtonState(btnDownloadMd, "Nothing to save", 1200);
+      return;
+    }
+    const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kaitc-013-note.md";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Downloaded .md");
+  }
+
+  function clearAll() {
+    if (!textarea.value) {
+      setButtonState(btnClear, "Already empty", 1200);
+      return;
+    }
+    // Simple confirmation — losing text is destructive
+    const hasSubstantialContent = textarea.value.trim().length > 40;
+    if (hasSubstantialContent && !window.confirm("Clear the entire note? This cannot be undone.")) {
+      return;
+    }
+    textarea.value = "";
+    textarea.focus();
+    updateAll();
+    saveContent(true);
+    showToast("Note cleared");
+  }
+
+  /* ============================================================
+     Small helpers
+     ============================================================ */
+  function setButtonState(btn, text, duration, markCopied) {
+    const original = btn.dataset.originalText || btn.textContent;
+    btn.dataset.originalText = original;
+    btn.textContent = text;
+    if (markCopied) btn.classList.add("copied");
+    window.setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove("copied");
+    }, duration);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove("show");
+      toastTimer = null;
+    }, 1600);
+  }
+
+  /* ============================================================
+     Update cycle
+     ============================================================ */
+  let saveDebounce = null;
+
+  function scheduleSave() {
+    if (saveDebounce) clearTimeout(saveDebounce);
+    // Debounce storage writes so long typing sessions stay smooth
+    saveDebounce = window.setTimeout(() => {
+      saveDebounce = null;
+      saveContent(true);
+    }, 500);
+  }
+
+  function updateAll() {
+    renderMetrics();
+    if (editorWrap.classList.contains("previewing")) renderPreview();
+    scheduleSave();
+  }
+
+  /* ============================================================
+     Event wiring
+     ============================================================ */
+  function init() {
+    initTheme();
+
+    // Load persisted content
+    const saved = loadContent();
+    if (saved) textarea.value = saved;
+
+    // Initial render
+    renderMetrics();
+
+    // Sync readouts on typing
+    textarea.addEventListener("input", updateAll);
+
+    // Keyboard: Ctrl/Cmd + S saves, Ctrl/Cmd + Shift + S downloads
+    document.addEventListener("keydown", (e) => {
+      const meta = e.ctrlKey || e.metaKey;
+      if (!meta) return;
+
+      if (e.key.toLowerCase() === "m" && e.shiftKey) {
+        e.preventDefault();
+        setPreviewMode(!editorWrap.classList.contains("previewing"));
+      } else if (e.key.toLowerCase() === "s" && !e.shiftKey) {
+        e.preventDefault();
+        saveContent(false);
+      } else if (e.key.toLowerCase() === "s" && e.shiftKey) {
+        e.preventDefault();
+        downloadTxt();
+      }
+    });
+
+    // Before unload: flush any pending save immediately
+    window.addEventListener("beforeunload", () => {
+      if (saveDebounce) {
+        clearTimeout(saveDebounce);
+        saveDebounce = null;
+        saveContent(true);
+      }
+    });
+
+    // Buttons
+    btnCopy.addEventListener("click", copyToClipboard);
+    btnPreview.addEventListener("click", () => setPreviewMode(!editorWrap.classList.contains("previewing")));
+    btnDownload.addEventListener("click", downloadTxt);
+    btnDownloadMd.addEventListener("click", downloadMarkdown);
+    btnClear.addEventListener("click", clearAll);
+    btnSave.addEventListener("click", () => saveContent(false));
+
+    // Discord spoiler reveal interaction.
+    markdownPreview.addEventListener("click", (e) => {
+      const spoiler = e.target.closest(".md-spoiler");
+      if (spoiler) spoiler.classList.toggle("revealed");
+    });
+    markdownPreview.addEventListener("keydown", (e) => {
+      const spoiler = e.target.closest(".md-spoiler");
+      if (spoiler && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        spoiler.classList.toggle("revealed");
+      }
+    });
+
+    // Resize: refresh gutter visibility rules
+    window.addEventListener("resize", () => renderGutter(computeMetrics(textarea.value).lines));
+
+    // Autofocus only on wide screens so mobile keyboards don't pop up uninvited
+    if (window.innerWidth > 700) {
+      textarea.focus();
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

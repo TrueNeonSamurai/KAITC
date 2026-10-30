@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0d0a">
+<title>KAITC // THE EXCUSE IS CRAZY</title>
+<style>
+:root{
+  --bg:#050705;--panel:#0b100b;--panel2:#101710;--text:#f2fff2;--muted:#8c9b8c;
+  --green:#79ff39;--green2:#b0ff8c;--line:#1d2b1d;--danger:#ff5c67;
+  --shadow:0 0 0 1px rgba(121,255,57,.09),0 20px 70px rgba(0,0,0,.38);
+}
+body.light{
+  --bg:#f2f6f0;--panel:#ffffff;--panel2:#edf4ea;--text:#0b120b;--muted:#536153;
+  --green:#38a812;--green2:#287c0d;--line:#cfd9cb;--danger:#d92735;
+  --shadow:0 0 0 1px rgba(56,168,18,.13),0 18px 50px rgba(22,40,20,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:radial-gradient(circle at 50% -10%,rgba(121,255,57,.08),transparent 38%),var(--bg);
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100vh;transition:background .25s,color .25s;
+}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.app{width:min(1120px,calc(100% - 28px));margin:auto}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font-weight:900;letter-spacing:.08em;font-size:.92rem}
+.logo span{color:var(--green)}
+.theme{
+  border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;
+  border-radius:12px;font-weight:800;font-size:.78rem;letter-spacing:.05em;
+}
+.hero{padding:62px 0 36px;text-align:center}
+.kicker{font-weight:900;letter-spacing:.18em;color:var(--green);font-size:.78rem}
+h1{font-size:clamp(3rem,8vw,7.1rem);line-height:.88;margin:16px 0 20px;letter-spacing:-.065em}
+.neon{color:var(--green);text-shadow:0 0 30px rgba(121,255,57,.24)}
+.subtitle{color:var(--muted);font-size:clamp(.95rem,2vw,1.1rem);margin:auto;max-width:680px}
+.lab{display:grid;grid-template-columns:1fr 310px;gap:18px;align-items:start}
+.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.generator{padding:28px}
+.side{padding:22px}
+.label{font-size:.73rem;letter-spacing:.13em;font-weight:900;color:var(--muted);display:block;margin-bottom:9px}
+select{
+  width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:13px;
+  padding:14px;outline:none;
+}
+select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(121,255,57,.1)}
+.range-row{display:flex;justify-content:space-between;align-items:center;margin-top:28px}
+.level-name{font-weight:900;color:var(--green)}
+input[type=range]{width:100%;accent-color:var(--green);margin:17px 0 7px}
+.level-desc{font-size:.84rem;color:var(--muted);min-height:38px}
+.main-btn,.secondary-btn{
+  border:0;border-radius:14px;padding:15px 18px;font-weight:950;letter-spacing:.04em;transition:.18s transform,.18s filter;
+}
+.main-btn{width:100%;background:var(--green);color:#071006;box-shadow:0 0 25px rgba(121,255,57,.14);margin-top:16px}
+.main-btn:hover,.secondary-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.main-btn:active,.secondary-btn:active{transform:translateY(0)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.secondary-btn{background:transparent;color:var(--text);border:1px solid var(--line)}
+.chaos-row{display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.switch{position:relative;width:46px;height:25px}
+.switch input{display:none}
+.slider{position:absolute;inset:0;border-radius:99px;background:#263026;transition:.2s}
+.slider:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;background:#9da99d;transition:.2s}
+.switch input:checked+.slider{background:var(--green)}
+.switch input:checked+.slider:before{transform:translateX(21px);background:#071006}
+.warning{
+  display:none;margin:14px 0 0;padding:11px 13px;border:1px solid rgba(255,92,103,.3);border-radius:12px;
+  color:var(--danger);background:rgba(255,92,103,.06);font-size:.78rem;font-weight:900;letter-spacing:.04em;
+}
+.warning.show{display:block;animation:pop .3s ease}
+.result-wrap{margin-top:18px}
+.result{padding:28px;min-height:245px;display:flex;flex-direction:column;justify-content:space-between}
+.status{font-size:.7rem;color:var(--green);font-weight:900;letter-spacing:.14em}
+.excuse{font-size:clamp(1.35rem,3vw,2.25rem);line-height:1.22;font-weight:850;letter-spacing:-.025em;margin:25px 0}
+.loading .excuse{opacity:.4;filter:blur(2px)}
+.meter-top{display:flex;justify-content:space-between;font-size:.75rem;font-weight:900;color:var(--muted)}
+.meter{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:9px;border:1px solid var(--line)}
+.meter-fill{height:100%;width:0;background:var(--green);box-shadow:0 0 15px rgba(121,255,57,.4);transition:width .5s ease}
+.reaction{margin-top:16px;padding:16px;border-radius:15px;background:var(--bg);border:1px solid var(--line)}
+.reaction b{display:block;color:var(--green);font-size:.67rem;letter-spacing:.13em;margin-bottom:6px}
+.reaction span{font-weight:750}
+.stats{display:none;gap:8px;flex-wrap:wrap;margin-top:13px}
+.stat{padding:7px 9px;border:1px solid var(--line);border-radius:9px;font-size:.67rem;font-weight:900;color:var(--muted)}
+.history{margin-top:18px;padding:22px}
+.history-head{display:flex;justify-content:space-between;align-items:center}
+.history h2{font-size:.8rem;letter-spacing:.12em;margin:0}
+.clear{background:none;border:0;color:var(--muted);font-size:.7rem;font-weight:800}
+.history-list{display:grid;gap:8px;margin-top:14px}
+.history-item{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--bg);cursor:pointer}
+.history-item:hover{border-color:var(--green)}
+.history-text{font-size:.86rem;font-weight:700}
+.history-meta{font-size:.65rem;color:var(--muted);margin-top:7px;font-weight:800}
+.empty{color:var(--muted);font-size:.8rem}
+footer{text-align:center;color:var(--muted);font-size:.74rem;padding:42px 0 30px;line-height:1.7}
+footer strong{color:var(--text)}
+.pulse{animation:pulse .45s ease}
+@keyframes pulse{50%{transform:scale(.985);opacity:.65}}
+@keyframes pop{from{transform:translateY(-5px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:780px){
+  .app{width:min(100% - 18px,620px)}
+  header{height:64px}.hero{padding:42px 0 27px}
+  .lab{grid-template-columns:1fr}
+  .generator{padding:21px}.side{padding:19px}
+  h1{font-size:clamp(3.1rem,17vw,5.8rem)}
+  .result{padding:22px}
+}
+@media(max-width:420px){
+  .controls{grid-template-columns:1fr}
+  .subtitle{font-size:.9rem}
+  .theme{padding:9px 10px}
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">KAITC <span>//</span> EXCUSE LAB</div>
+  <button class="theme" id="themeBtn">☀️ LIGHT</button>
+</header>
+
+<main>
+<section class="hero">
+  <div class="kicker">KAITC // 003</div>
+  <h1>THE <span class="neon">EXCUSE IS CRAZY</span></h1>
+  <p class="subtitle">«Need an excuse? We have several. Some are even legally questionable.»</p>
+</section>
+
+<section class="lab">
+  <div class="card generator">
+    <label class="label" for="escape">WHAT ARE YOU ESCAPING FROM?</label>
+    <select id="escape">
+      <option>Homework</option><option>School</option><option>Work</option><option>Meeting</option>
+      <option>Chores</option><option>Assignment</option><option>Exam</option><option>Going outside</option>
+      <option>Calling someone back</option><option>Basically anything</option>
+    </select>
+
+    <div class="range-row">
+      <span class="label" style="margin:0">CRAZINESS LEVEL</span>
+      <span class="level-name" id="levelName">1 — BELIEVABLE</span>
+    </div>
+    <input id="level" type="range" min="1" max="5" value="1">
+    <div class="level-desc" id="levelDesc">A normal excuse that might actually work.</div>
+
+    <button class="main-btn" id="generate">GENERATE EXCUSE</button>
+    <div class="controls">
+      <button class="secondary-btn" id="worse">MAKE IT WORSE</button>
+      <button class="secondary-btn" id="copy">COPY EXCUSE</button>
+      <button class="secondary-btn" id="new">NEW EXCUSE</button>
+      <button class="secondary-btn" id="reset">RESET LAB</button>
+    </div>
+
+    <div class="chaos-row">
+      <div>
+        <strong>CHAOS MODE</strong>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:3px">Let the laboratory make questionable decisions.</div>
+      </div>
+      <label class="switch"><input id="chaos" type="checkbox"><span class="slider"></span></label>
+    </div>
+    <div class="warning" id="warning"></div>
+  </div>
+
+  <aside class="card side">
+    <div class="label">LAB STATUS</div>
+    <div style="font-size:1.5rem;font-weight:950">FULLY OPERATIONAL</div>
+    <p style="color:var(--muted);font-size:.8rem;line-height:1.6">No APIs. No servers. No accountability. Everything is generated locally in your browser.</p>
+    <div class="stats" id="stats"></div>
+  </aside>
+</section>
+
+<section class="result-wrap card result" id="result">
+  <div>
+    <div class="status" id="status">SYSTEM READY // AWAITING EXCUSE</div>
+    <div class="excuse" id="excuse">Your excuse is waiting to become a terrible decision.</div>
+  </div>
+  <div>
+    <div class="meter-top"><span>BELIEVABILITY</span><span id="percent">—</span></div>
+    <div class="meter"><div class="meter-fill" id="fill"></div></div>
+    <div class="reaction"><b>PROBABLY THEIR REACTION</b><span id="reaction">“Please just submit the assignment.”</span></div>
+  </div>
+</section>
+
+<section class="history card">
+  <div class="history-head"><h2>EXCUSE HISTORY</h2><button class="clear" id="clear">CLEAR HISTORY</button></div>
+  <div class="history-list" id="history"><div class="empty">No questionable decisions recorded yet.</div></div>
+</section>
+</main>
+
+<footer>
+  <strong>KAITC // Use responsibly. Or don't. We're not your supervisor.</strong><br>
+  This excuse generator is fictional and runs entirely in your browser.
+</footer>
+</div>
+
+<script>
+const levels={
+1:{name:"1 — BELIEVABLE",desc:"A normal excuse that might actually work.",pct:87},
+2:{name:"2 — SUSPICIOUS",desc:"Technically possible, but questionable.",pct:61},
+3:{name:"3 — ABSURD",desc:"Things are getting weird.",pct:32},
+4:{name:"4 — UNHINGED",desc:"Nobody should believe this.",pct:8},
+5:{name:"5 — MY WIFI ATE MY DOG AND I DIED",desc:"Complete chaos.",pct:.0001}
+};
+const data={
+1:[
+"Sorry, I wasn't feeling well and couldn't finish it.",
+"I had some unexpected family responsibilities.",
+"I completely misunderstood the deadline.",
+"I ran out of time after an unusually busy day."
+],
+2:[
+"My internet stopped working right when I was about to submit it.",
+"I completely misunderstood the deadline and only realized afterward.",
+"My computer decided to restart at the worst possible moment.",
+"I had everything ready, but a technical problem appeared right before submission."
+],
+3:[
+"My laptop updated itself for three hours and apparently decided that my assignment was optional.",
+"I was ready to submit it, but my printer entered what I can only describe as a personal rebellion.",
+"My browser crashed so dramatically that even the tabs looked disappointed in me.",
+"I saved the assignment, but somehow saved it in a folder whose location has become a historical mystery."
+],
+4:[
+"A pigeon flew into my window, triggered my Wi-Fi router, and somehow deleted the entire folder.",
+"My neighbor's dog activated my emergency backup power system and everything went downhill from there.",
+"My router started blinking in Morse code and I spent twenty minutes trying to determine whether it was asking for help.",
+"A perfectly ordinary Tuesday escalated into a sequence of technical events that would be irresponsible to explain."
+],
+5:[
+"My Wi-Fi ate my dog and I died.",
+"The government temporarily confiscated my homework for national security reasons.",
+"A time traveler came from the future specifically to prevent me from submitting this assignment.",
+"My refrigerator gained consciousness and demanded the laptop.",
+"I was abducted by three extremely organized pigeons.",
+"The assignment was intercepted by a secret underground committee of raccoons."
+]};
+const reactions={
+1:["“Okay... sure.”","“Please just submit the assignment.”","“Thanks for letting me know.”"],
+2:["“I'm going to need more details.”","“Interesting.”","“That sounds... unfortunate.”"],
+3:["“That's the worst excuse I've heard this year.”","“You expect me to believe that?”","“I'm not even going to ask.”"],
+4:["“Absolutely not.”","“I need a moment to process this.”","“How did you even get here?”"],
+5:["“I have contacted the pigeon authorities.”","“The reality server has been notified.”","“I'm calling someone. I don't know who yet.”","“This is no longer an academic issue.”"]};
+const warnings=["⚠ EXCUSE TOO UNHINGED","⚠ TEACHER SUSPICION LEVEL CRITICAL","⚠ PIGEON INVOLVEMENT DETECTED","⚠ THIS STORY HAS LEFT THE REALITY SERVER","⚠ RESPONSIBILITY AVOIDANCE OVERLOAD"];
+const loading=["Consulting the excuse database...","Contacting your imaginary lawyer...","Blaming the Wi-Fi...","Fabricating plausible circumstances...","Making the story unnecessarily complicated...","Removing all traces of accountability..."];
+let current="", currentLevel=1, historyData=JSON.parse(localStorage.getItem("kaitcHistory")||"[]");
+
+const $=id=>document.getElementById(id);
+function updateLevel(){
+  currentLevel=+$("level").value;
+  const l=levels[currentLevel];
+  $("levelName").textContent=l.name;
+  $("levelDesc").textContent=l.desc;
+}
+$("level").addEventListener("input",updateLevel);
+
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function reactionFor(level){return pick(reactions[level])}
+function saveHistory(){
+  localStorage.setItem("kaitcHistory",JSON.stringify(historyData.slice(0,8)));
+  renderHistory();
+}
+function renderHistory(){
+  const h=$("history");
+  if(!historyData.length){h.innerHTML='<div class="empty">No questionable decisions recorded yet.</div>';return}
+  h.innerHTML=historyData.map((x,i)=>`<div class="history-item" data-i="${i}">
+    <div class="history-text">${escapeHTML(x.text)}</div>
+    <div class="history-meta">LEVEL ${x.level} · ${x.pct}% BELIEVABLE</div>
+  </div>`).join("");
+  h.querySelectorAll(".history-item").forEach(el=>el.onclick=()=>{
+    const x=historyData[+el.dataset.i]; current=x.text; currentLevel=x.level;
+    $("level").value=x.level;updateLevel();showResult(x.text,x.level,x.pct,x.reaction,false);
+  });
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function showResult(text,level,pct,reac,loading=false){
+  current=text;
+  $("result").classList.toggle("loading",loading);
+  $("excuse").textContent=text;
+  $("percent").textContent=pct<1?pct+"%":Math.round(pct)+"%";
+  $("fill").style.width=Math.min(100,pct)+"%";
+  $("reaction").textContent=reac;
+}
+async function generate(){
+  if($("chaos").checked) currentLevel=Math.random()<.25?5:1+Math.floor(Math.random()*5);
+  $("level").value=currentLevel;updateLevel();
+  const result=$("result"); result.classList.add("pulse");
+  $("status").textContent="PROCESSING // " + pick(loading);
+  $("warning").classList.remove("show");
+  $("stats").style.display="none";
+  let fake=pick(loading);
+  $("excuse").textContent="«"+fake+"»";
+  for(let i=0;i<loading.length;i++){
+    $("status").textContent="PROCESSING // "+loading[i];
+    await new Promise(r=>setTimeout(r,180));
+  }
+  const l=levels[currentLevel], text="“"+pick(data[currentLevel])+"”", reac=reactionFor(currentLevel);
+  showResult(text,currentLevel,l.pct,reac);
+  $("status").textContent="GENERATION COMPLETE // ACCOUNTABILITY NOT FOUND";
+  historyData.unshift({text,level:currentLevel,pct:l.pct,reaction:reac});saveHistory();
+  if($("chaos").checked){
+    if(Math.random()<.72){$("warning").textContent=pick(warnings);$("warning").classList.add("show")}
+    if(Math.random()<.55){
+      $("stats").innerHTML=[
+        "PIGEONS INVOLVED: "+Math.floor(Math.random()*9),
+        "LEGAL LIABILITY: "+Math.floor(30+Math.random()*70)+"%",
+        "TIME TRAVEL DETECTED: "+(Math.random()>.5?"YES":"NO"),
+        "EXCUSE STRUCTURAL INTEGRITY: "+Math.floor(5+Math.random()*95)+"%"
+      ].map(s=>`<span class="stat">${s}</span>`).join("");
+      $("stats").style.display="flex";
+    }
+  }
+  setTimeout(()=>result.classList.remove("pulse"),500);
+}
+$("generate").onclick=generate;
+$("new").onclick=generate;
+$("copy").onclick=async()=>{
+  if(!current)return;
+  try{await navigator.clipboard.writeText(current.replace(/^“|”$/g,""))}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=current;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+  }
+  const b=$("copy");b.textContent="COPIED!";setTimeout(()=>b.textContent="COPY EXCUSE",1200);
+};
+$("worse").onclick=()=>{
+  if(!current){generate();return}
+  const escalations=[
+    "because the router overheated.",
+    "because a pigeon landed on it.",
+    "because the pigeon was sent by a rival internet provider.",
+    "because the pigeon was actually an undercover government agent.",
+    "because the government agent's supervisor was a time-traveling raccoon.",
+    "because the raccoon had a legally binding grudge against my homework."
+  ];
+  const base=current.replace(/^“|”$/g,"").replace(/[.!?]+$/,"");
+  const step=Math.min(escalations.length-1,Math.floor(Math.random()*3)+1);
+  current="“"+base+" "+escalations[step]+"”";
+  showResult(current,5,levels[5].pct,reactionFor(5));
+  $("level").value=5;updateLevel();
+  $("status").textContent="WARNING // STORY ESCALATION DETECTED";
+  $("warning").textContent=pick(warnings);$("warning").classList.add("show");
+};
+$("clear").onclick=()=>{historyData=[];saveHistory()};
+$("reset").onclick=()=>{
+  current="";currentLevel=1;$("level").value=1;updateLevel();
+  $("excuse").textContent="Your excuse is waiting to become a terrible decision.";
+  $("status").textContent="SYSTEM READY // AWAITING EXCUSE";$("percent").textContent="—";
+  $("fill").style.width="0";$("reaction").textContent="“Please just submit the assignment.”";
+  $("warning").classList.remove("show");$("stats").style.display="none";
+};
+function setTheme(light){
+  document.body.classList.toggle("light",light);
+  $("themeBtn").textContent=light?"🌙 DARK":"☀️ LIGHT";
+  localStorage.setItem("kaitcTheme",light?"light":"dark");
+}
+$("themeBtn").onclick=()=>setTheme(!document.body.classList.contains("light"));
+setTheme(localStorage.getItem("kaitcTheme")==="light");
+updateLevel();renderHistory();
+</script>
+</body>
+</html>

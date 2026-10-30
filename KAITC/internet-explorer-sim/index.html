@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAITC // 016 — Internet Explorer Simulator</title>
+<style>
+*{box-sizing:border-box}:root{--bg:#050805;--p:#0b110b;--p2:#020602;--g:#19ff5b;--t:#e0ffe0;--m:#79a879;--b:#175e2c;--s:#073b18}
+body.light{--bg:#eaffed;--p:#f5fff6;--p2:#fff;--g:#0b9f38;--t:#06210d;--m:#397047;--b:#16863b;--s:#9bd9aa}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 5%;border-bottom:2px solid var(--g);background:var(--p2);font-weight:950}.brand span{color:var(--g)}button{font:inherit;font-weight:850;cursor:pointer}.theme,.nav,.actions button{border:2px solid var(--b);background:var(--p);color:var(--t);border-radius:10px;padding:8px 12px}.theme:hover,.nav:hover,.actions button:hover{border-color:var(--g)}main{width:min(1100px,94vw);margin:24px auto}.hero{text-align:center;margin-bottom:18px}.badge{color:var(--g);font-size:11px;letter-spacing:2px;font-weight:900}h1{font-size:clamp(42px,8vw,72px);line-height:.88;letter-spacing:-4px;margin:8px 0;text-shadow:0 0 24px var(--g)}.hero p{color:var(--m)}.browser{border:2px solid var(--g);border-radius:22px;overflow:hidden;background:var(--p);box-shadow:8px 8px var(--s)}.toolbar{display:flex;align-items:center;gap:7px;padding:10px;border-bottom:2px solid var(--b);background:var(--p2)}.nav{width:34px;height:34px;padding:0}.address{flex:1;border:2px solid var(--b);background:var(--bg);color:var(--m);border-radius:10px;padding:8px 11px;font:14px monospace;min-width:0}.go{border:2px solid var(--g);background:var(--g);color:#001b07;border-radius:10px;padding:9px 14px;font-weight:900}.page{min-height:470px;padding:24px}.fakepage{max-width:760px;margin:auto;background:var(--p2);border:1px solid var(--b);border-radius:16px;padding:24px}.fakepage h2{margin-top:0}.loading{height:12px;background:var(--bg);border:1px solid var(--b);border-radius:99px;overflow:hidden;margin:18px 0}.bar{height:100%;width:0;background:var(--g);box-shadow:0 0 12px var(--g)}.message{min-height:110px;border:1px dashed var(--b);border-radius:12px;padding:15px;color:var(--m);font-family:monospace;white-space:pre-wrap}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.actions button{flex:1 1 180px}.status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;color:var(--m);font:11px monospace}footer{text-align:center;color:var(--m);font-size:10px;margin:18px}@media(max-width:650px){header{font-size:12px;flex-wrap:wrap}.toolbar{flex-wrap:wrap}.address{order:3;flex-basis:100%}.go{order:4}.page{min-height:520px;padding:12px}.fakepage{padding:17px}}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style></head><body>
+<header><div class="brand">KAITC <span>//</span> 016</div><div>INTERNET EXPLORER SIMULATOR</div><button class="theme" id="theme">☀ Theme</button></header>
+<main><section class="hero"><div class="badge">⚠ THE INTERNET, BUT WORSE</div><h1>INTERNET EXPLORER<br>SIMULATOR</h1><p>A completely unnecessary recreation of waiting for a website.</p></section>
+<section class="browser"><div class="toolbar"><button class="nav" id="back">←</button><button class="nav" id="forward">→</button><button class="nav" id="reload">↻</button><input class="address" id="address" value="https://definitely-not-slow.example.com"><button class="go" id="go">GO</button></div>
+<div class="page"><div class="fakepage"><div class="badge">K A I T C &nbsp; W E B &nbsp; E X P L O R E R</div><h2 id="title">Welcome to the Internet.</h2><p id="desc">Please wait while we carefully take our time loading absolutely nothing.</p><div class="loading"><div class="bar" id="bar"></div></div><div class="message" id="message">STATUS: Waiting for you to do something unnecessarily slow...</div>
+<div class="actions"><button id="slow">🐌 Load Very Slowly</button><button id="fast">⚡ Pretend It's Fast</button><button id="error">💥 Visit Broken Site</button><button id="reset">🧹 Clear Everything</button></div><div class="status"><span id="status">READY</span><span id="time">Latency: 0 ms</span></div></div></div></section>
+<footer>KAITC does not guarantee page loading, patience, or a functional internet connection.</footer></main>
+<script>
+const $=id=>document.getElementById(id);let timer=null,start=0;
+const slow=["Connecting to server...","Waiting for server...","Still waiting...","Server appears to be thinking.","Downloading 1 of 847 bytes...","Downloading 1 of 847 bytes...","Almost there. Probably.","Internet Explorer has decided to take a break."];
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function run(mode="slow"){clearInterval(timer);start=performance.now();$("bar").style.width="0%";let p=0,i=0;$("status").textContent=mode==="fast"?"OPTIMISTICALLY LOADING":"LOADING...";$("message").textContent=mode==="fast"?"Connecting at an absolutely suspicious speed...":slow[0];timer=setInterval(()=>{p+=mode==="fast"?rand(4,10):rand(.4,2.2);if(p>100)p=100;$("bar").style.width=p+"%";$("time").textContent="Latency: "+Math.floor(performance.now()-start)+" ms";if(mode==="slow"&&Math.random()<.18&&i<slow.length-1){i++;$("message").textContent=slow[i]}if(p>=100){clearInterval(timer);$("status").textContent=mode==="fast"?"SUSPICIOUSLY FAST":"DONE";$("message").textContent=mode==="fast"?"SUCCESS: That was definitely not Internet Explorer.":"SUCCESS: The page finally loaded. You may now forget why you came here."}},mode==="fast"?80:220)}
+$("slow").onclick=()=>run("slow");$("fast").onclick=()=>run("fast");$("reload").onclick=()=>run("slow");
+$("go").onclick=()=>{let u=$("address").value.trim();if(!u){$("message").textContent="ERROR: You forgot to enter the internet.";return}if(Math.random()<.25){$("message").textContent="DNS ERROR: We have no idea where that is.";return}$("title").textContent="Loading "+u;$("desc").textContent="This could have been instantaneous. It isn't.";run("slow")};
+$("error").onclick=()=>{clearInterval(timer);$("bar").style.width="13%";$("status").textContent="ERROR 404";$("message").textContent="ERROR 404\nThe requested page has gone on vacation.\n\nPossible causes:\n• The internet\n• Your browser\n• Mercury\n• We have no idea";$("title").textContent="Page Not Found"};
+$("reset").onclick=()=>{clearInterval(timer);$("bar").style.width="0%";$("title").textContent="Welcome to the Internet.";$("desc").textContent="Please wait while we carefully take our time loading absolutely nothing.";$("message").textContent="STATUS: Waiting for you to do something unnecessarily slow...";$("status").textContent="READY";$("time").textContent="Latency: 0 ms"};
+$("back").onclick=()=>{$("message").textContent="BACK BUTTON: Going back to a page you probably didn't want anyway.";run("slow")};$("forward").onclick=()=>{$("message").textContent="FORWARD BUTTON: There is nowhere to go. But we tried.";run("slow")};$("theme").onclick=()=>document.body.classList.toggle("light");$("address").onkeydown=e=>{if(e.key==="Enter")$("go").click();if(e.key==="Escape")$("reset").click()};
+</script></body></html>

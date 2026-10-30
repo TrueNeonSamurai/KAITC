@@ -1,0 +1,3500 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="MATHEW — KAITC // 052. A complete mathematics workspace: scientific calculator, school maths solvers, date and age tools, converters, and interactive explanations.">
+<title>MATHEW — KAITC // 052</title>
+<style>
+/* --------------------------------------------
+   FREDOKA
+   -------------------------------------------- */
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* =========================================================
+   DESIGN TOKENS
+   ========================================================= */
+:root{
+  --font: "Fredoka", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --bg:#020502;
+  --bg-2:#040a05;
+  --surface:#080e09;
+  --surface-2:#0b140c;
+  --surface-3:#101a11;
+  --line:#16241a;
+  --line-2:#24382a;
+
+  --text:#f0f5f0;
+  --muted:#87a08e;
+  --dim:#5f7667;
+
+  --accent:#19ff5b;
+  --accent-2:#00a83b;
+  --accent-pale:#a5ffb8;
+  --accent-ink:#04120a;
+  --grad: linear-gradient(135deg, #a5ffb8 0%, #19ff5b 50%, #00a83b 100%);
+
+  --danger:#ff6b6b;
+  --warn:#ffcc55;
+
+  --radius:14px;
+  --radius-sm:10px;
+  --shadow: 0 14px 40px rgba(0,0,0,.5);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  --header-h: 58px;
+}
+
+html[data-theme="light"]{
+  --bg:#f1f6f2;
+  --bg-2:#e8f1ea;
+  --surface:#ffffff;
+  --surface-2:#f5faf6;
+  --surface-3:#e6f1e8;
+  --line:#dae7dd;
+  --line-2:#c2d6c6;
+
+  --text:#08120a;
+  --muted:#4c6a56;
+  --dim:#68826f;
+
+  --accent:#0b7d31;
+  --accent-2:#0f9440;
+  --accent-pale:#0a5c26;
+  --accent-ink:#ffffff;
+  --grad: linear-gradient(135deg, #19ff5b 0%, #0fbf4a 55%, #00a83b 100%);
+  --btn-ink:#04120a;
+
+  --danger:#c02a2a;
+  --warn:#8a5a00;
+
+  --shadow: 0 14px 40px rgba(12,40,20,.12);
+  --focus: 0 0 0 2px #ffffff, 0 0 0 4px #0b7d31;
+}
+
+/* =========================================================
+   BASE
+   ========================================================= */
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0;
+  min-height:100vh;
+  background-color:var(--bg);
+  background-image: radial-gradient(1000px 520px at 12% -12%, rgba(25,255,91,.07), transparent 62%);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{ margin:0; font-weight:600; letter-spacing:-.01em; line-height:1.2; }
+p{ margin:0 0 10px; }
+p:last-child{ margin-bottom:0; }
+code{ font-family:var(--mono); font-size:.92em; background:var(--surface-3); padding:1px 5px; border-radius:5px; color:var(--accent); }
+hr{ border:none; border-top:1px solid var(--line); margin:16px 0; }
+::selection{ background:rgba(25,255,91,.28); }
+
+.skip-link{
+  position:absolute; left:-9999px; top:0; z-index:999;
+  background:var(--accent); color:var(--accent-ink); padding:10px 16px; border-radius:0 0 10px 0; font-weight:600;
+}
+.skip-link:focus{ left:0; }
+
+:focus-visible{ outline:none; box-shadow:var(--focus); border-radius:8px; }
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.app-header{
+  position:sticky; top:0; z-index:60;
+  height:var(--header-h);
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:0 16px;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.brand{ display:flex; align-items:center; gap:11px; min-width:0; }
+.brand-mark{
+  width:36px; height:36px; flex:0 0 auto; border-radius:11px;
+  display:grid; place-items:center;
+  background:var(--grad); color:#04120a;
+  box-shadow: 0 0 0 1px rgba(25,255,91,.25), 0 6px 18px rgba(0,168,59,.28);
+}
+html[data-theme="light"] .brand-mark{ color:#04120a; }
+.brand-text{ display:flex; flex-direction:column; line-height:1.05; min-width:0; }
+.brand-name{ font-size:17px; font-weight:600; letter-spacing:.06em; }
+.brand-id{ font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; color:var(--dim); text-transform:uppercase; margin-top:3px; }
+.header-actions{ display:flex; align-items:center; gap:8px; }
+
+.icon-btn{
+  width:38px; height:38px; display:grid; place-items:center;
+  border-radius:10px; border:1px solid var(--line-2);
+  background:var(--surface-2); color:var(--muted);
+  cursor:pointer; transition:background .15s, color .15s, border-color .15s;
+}
+.icon-btn:hover{ background:var(--surface-3); color:var(--accent); border-color:var(--accent-2); }
+
+/* =========================================================
+   SHELL / NAV
+   ========================================================= */
+.shell{ display:grid; grid-template-columns:minmax(0,1fr); }
+
+.app-nav{
+  position:sticky; top:var(--header-h); z-index:50;
+  display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;
+  padding:9px 12px; background:var(--bg-2); border-bottom:1px solid var(--line);
+}
+.app-nav::-webkit-scrollbar{ display:none; }
+.nav-item{
+  display:flex; align-items:center; gap:8px; flex:0 0 auto;
+  padding:8px 13px; border-radius:10px;
+  border:1px solid transparent; background:transparent;
+  color:var(--muted); font:inherit; font-size:13.5px; font-weight:500;
+  cursor:pointer; white-space:nowrap;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.nav-item svg{ width:16px; height:16px; flex:0 0 auto; opacity:.85; }
+.nav-item:hover{ background:var(--surface-2); color:var(--text); }
+.nav-item.active{
+  background:var(--surface-3); color:var(--accent);
+  border-color:var(--line-2);
+  box-shadow: inset 0 0 0 1px rgba(25,255,91,.08);
+}
+
+main{
+  min-width:0;
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  padding:20px 16px 64px;
+}
+
+/* =========================================================
+   VIEWS / PANELS
+   ========================================================= */
+.view{ display:none; animation:fade .18s ease-out; }
+.view.active{ display:block; }
+@keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+.view-head{ margin-bottom:16px; }
+.view-head h2{ font-size:21px; }
+.view-head p{ margin:5px 0 0; color:var(--muted); font-size:13.5px; max-width:70ch; }
+
+.panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.panel-title{ font-size:13px; text-transform:uppercase; letter-spacing:.1em; color:var(--dim); margin-bottom:10px; font-weight:600; }
+
+.grid-2{ display:grid; grid-template-columns:1fr; gap:12px; }
+@media (min-width:640px){ .grid-2{ grid-template-columns:1fr 1fr; } }
+.grid-3{ display:grid; grid-template-columns:1fr; gap:12px; }
+@media (min-width:560px){ .grid-3{ grid-template-columns:1fr 1fr; } }
+@media (min-width:860px){ .grid-3{ grid-template-columns:1fr 1fr 1fr; } }
+
+/* =========================================================
+   FORM CONTROLS
+   ========================================================= */
+.field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.field > label, .label{
+  font-size:12px; font-weight:600; letter-spacing:.03em;
+  color:var(--muted); text-transform:uppercase;
+}
+input[type="text"], input[type="number"], input[type="date"], select{
+  font:inherit; font-size:14.5px; color:var(--text);
+  background:var(--surface-2);
+  border:1px solid var(--line-2);
+  border-radius:var(--radius-sm);
+  padding:9px 12px; width:100%; min-height:42px;
+  transition:border-color .15s, background .15s;
+}
+input::placeholder{ color:var(--dim); }
+input:hover, select:hover{ border-color:var(--accent-2); }
+input:focus, select:focus{ outline:none; border-color:var(--accent); box-shadow:var(--focus); }
+select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 19px, calc(100% - 13px) 19px;
+  background-size:5px 5px, 5px 5px;
+  background-repeat:no-repeat;
+  padding-right:34px;
+}
+input[type="range"]{ width:100%; accent-color:var(--accent); height:32px; }
+
+.hint{ font-size:12px; color:var(--dim); line-height:1.45; }
+.note{ font-size:12.5px; color:var(--muted); background:var(--surface-2); border-left:2px solid var(--accent-2); padding:8px 12px; border-radius:0 8px 8px 0; margin-top:12px; }
+
+.btn-row{ display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+
+.btn{
+  font:inherit; font-size:14px; font-weight:600;
+  padding:10px 17px; min-height:42px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--line-2);
+  background:var(--surface-2); color:var(--text);
+  cursor:pointer; transition:background .15s, border-color .15s, color .15s, transform .06s;
+}
+.btn:hover{ background:var(--surface-3); border-color:var(--accent-2); }
+.btn:active{ transform:translateY(1px); }
+.btn.primary{ background:var(--grad); color:var(--accent-ink); border-color:transparent; }
+html[data-theme="light"] .btn.primary{ color:#04120a; }
+.btn.primary:hover{ filter:brightness(1.06); }
+.btn.danger{ color:var(--danger); border-color:rgba(255,107,107,.35); background:transparent; }
+.btn.danger:hover{ background:rgba(255,107,107,.1); }
+.btn.ghost{ background:transparent; }
+.btn.small{ padding:6px 12px; min-height:34px; font-size:12.5px; }
+
+/* =========================================================
+   CALCULATOR
+   ========================================================= */
+.calc-layout{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
+@media (min-width:1060px){ .calc-layout{ grid-template-columns:minmax(0,1fr) 290px; } }
+
+.calc-display{
+  background:var(--surface-2);
+  border:1px solid var(--line-2);
+  border-radius:12px;
+  padding:10px 12px 8px;
+}
+.calc-toolbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:4px; }
+
+.seg{ display:inline-flex; background:var(--surface-3); border:1px solid var(--line-2); border-radius:999px; padding:2px; }
+.seg button{
+  font:inherit; font-size:11px; font-weight:700; letter-spacing:.08em;
+  padding:5px 12px; border-radius:999px; border:none; background:transparent;
+  color:var(--dim); cursor:pointer; transition:background .15s,color .15s;
+}
+.seg button.active{ background:var(--accent); color:var(--accent-ink); }
+html[data-theme="light"] .seg button.active{ color:#04120a; }
+
+.calc-input{
+  width:100%; border:none!important; background:transparent!important;
+  color:var(--text); text-align:right;
+  font-size:clamp(21px, 4.6vw, 28px); font-weight:500;
+  font-variant-numeric:tabular-nums;
+  padding:6px 0 2px; min-height:46px; letter-spacing:.01em;
+  box-shadow:none!important;
+}
+.calc-input:focus{ outline:none; }
+
+.calc-out{
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  min-height:30px;
+  font-size:15px;
+  color:var(--dim);
+  overflow-wrap:anywhere;
+  transition:color .12s;
+}
+.calc-out.preview{ color:var(--muted); font-size:17px; }
+.calc-out.final{
+  color:var(--accent); font-size:clamp(22px,4.4vw,30px); font-weight:600;
+  padding-bottom:2px;
+}
+.calc-msg{ min-height:18px; font-size:12.5px; color:var(--danger); text-align:right; }
+
+.sci-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(52px, 1fr));
+  gap:6px;
+  margin-top:12px;
+}
+.key{
+  font:inherit; font-size:16px; font-weight:500;
+  height:48px; border-radius:10px;
+  border:1px solid var(--line-2);
+  background:var(--surface-2); color:var(--text);
+  cursor:pointer; user-select:none;
+  display:grid; place-items:center;
+  transition:background .12s, border-color .12s, color .12s, transform .05s;
+}
+.key:hover{ background:var(--surface-3); border-color:var(--accent-2); }
+.key:active{ transform:translateY(1px); }
+.key.sci{ height:38px; font-size:12.5px; color:var(--muted); background:var(--surface); }
+.key.sci:hover{ color:var(--accent); }
+.key.op{ color:var(--accent-pale); font-size:17px; }
+html[data-theme="light"] .key.op{ color:var(--accent); }
+.key.act{ color:var(--warn); font-size:13px; font-weight:600; }
+.key.eq{ grid-column:span 2; background:var(--grad); color:var(--accent-ink); border-color:transparent; font-weight:700; font-size:19px; }
+html[data-theme="light"] .key.eq{ color:#04120a; }
+
+.keypad{
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0,1fr));
+  gap:8px;
+  margin-top:8px;
+}
+
+.calc-aside{ display:flex; flex-direction:column; gap:10px; }
+.recent-list{ display:flex; flex-direction:column; gap:6px; }
+.recent-item{
+  display:flex; flex-direction:column; align-items:flex-start; gap:1px;
+  width:100%; text-align:left;
+  padding:8px 10px; border-radius:9px;
+  border:1px solid var(--line); background:var(--surface-2);
+  color:var(--muted); font:inherit; cursor:pointer;
+  transition:border-color .15s, background .15s;
+}
+.recent-item:hover{ border-color:var(--accent-2); background:var(--surface-3); }
+.recent-expr{ font-family:var(--mono); font-size:11.5px; color:var(--dim); overflow-wrap:anywhere; }
+.recent-res{ font-size:14px; color:var(--accent); font-weight:600; }
+
+/* =========================================================
+   TABS
+   ========================================================= */
+.tabs{
+  display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;
+  padding-bottom:2px; margin-bottom:14px;
+}
+.tabs::-webkit-scrollbar{ display:none; }
+.tab{
+  flex:0 0 auto;
+  font:inherit; font-size:13.5px; font-weight:600;
+  padding:8px 15px; border-radius:999px;
+  border:1px solid var(--line-2); background:var(--surface);
+  color:var(--muted); cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.tab:hover{ color:var(--text); border-color:var(--accent-2); }
+.tab.active{ background:var(--surface-3); color:var(--accent); border-color:var(--accent); }
+
+.pane{ display:none; }
+.pane.active{ display:block; }
+
+/* =========================================================
+   RESULTS
+   ========================================================= */
+.result-box{
+  margin-top:16px;
+  background:var(--surface-2);
+  border:1px solid var(--line-2);
+  border-radius:12px;
+  padding:14px 16px;
+}
+.result-box[hidden]{ display:none; }
+.result-box.error{ border-color:rgba(255,107,107,.4); background:rgba(255,107,107,.06); }
+.res-label{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); font-weight:700; }
+.res-value{
+  font-size:clamp(21px,3.6vw,27px); font-weight:600; color:var(--accent);
+  overflow-wrap:anywhere; font-variant-numeric:tabular-nums; line-height:1.25;
+  margin-top:2px;
+}
+.res-sub{ color:var(--muted); font-size:14px; margin-top:2px; }
+.res-error{ color:var(--danger); font-weight:500; font-size:14px; }
+
+.steps{ list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; counter-reset:step; }
+.steps li{
+  position:relative; padding-left:30px;
+  font-size:13.5px; color:var(--muted);
+  font-family:var(--mono); overflow-wrap:anywhere; line-height:1.5;
+}
+.steps li::before{
+  counter-increment:step; content:counter(step);
+  position:absolute; left:0; top:1px;
+  width:20px; height:20px; border-radius:6px;
+  background:var(--surface-3); border:1px solid var(--line-2);
+  color:var(--accent); font-size:10.5px; font-weight:700;
+  display:grid; place-items:center; font-family:var(--font);
+}
+.steps li strong{ color:var(--text); font-weight:600; }
+
+.fracview{
+  display:inline-flex; flex-direction:column; align-items:center;
+  vertical-align:middle; line-height:1.12; font-weight:600;
+  margin:0 2px;
+}
+.fracview .fnum{ padding:0 7px; }
+.fracview .fden{ padding:0 7px; border-top:2px solid currentColor; }
+
+/* =========================================================
+   HISTORY
+   ========================================================= */
+.hist-toolbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+.hist-count{ font-size:12.5px; color:var(--dim); font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+.hist-list{ display:flex; flex-direction:column; gap:10px; }
+.hist-item{
+  border:1px solid var(--line); border-radius:11px;
+  background:var(--surface-2); padding:11px 13px;
+}
+.hist-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
+.tag{
+  font-size:10px; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--accent); background:rgba(25,255,91,.09);
+  border:1px solid rgba(25,255,91,.24);
+  padding:2px 8px; border-radius:999px;
+}
+html[data-theme="light"] .tag{ background:rgba(11,125,49,.08); border-color:rgba(11,125,49,.25); }
+.hist-time{ font-size:11.5px; color:var(--dim); font-family:var(--mono); }
+.hist-expr{ font-family:var(--mono); font-size:13px; color:var(--muted); overflow-wrap:anywhere; }
+.hist-res{ font-size:17px; color:var(--accent); font-weight:600; overflow-wrap:anywhere; margin-top:1px; }
+.hist-actions{ display:flex; gap:7px; margin-top:9px; flex-wrap:wrap; }
+.hist-actions button{
+  font:inherit; font-size:11.5px; font-weight:600;
+  padding:5px 11px; min-height:30px; border-radius:7px;
+  border:1px solid var(--line-2); background:transparent; color:var(--muted);
+  cursor:pointer; transition:color .15s,border-color .15s,background .15s;
+}
+.hist-actions button:hover{ color:var(--accent); border-color:var(--accent-2); background:var(--surface-3); }
+.hist-actions button[data-act="del"]:hover{ color:var(--danger); border-color:rgba(255,107,107,.4); background:rgba(255,107,107,.08); }
+
+.empty{
+  text-align:center; padding:34px 16px; color:var(--dim); font-size:13.5px;
+}
+
+/* =========================================================
+   EXPLAIN
+   ========================================================= */
+.topic{ border:1px solid var(--line); border-radius:12px; background:var(--surface); overflow:hidden; }
+.topic + .topic{ margin-top:10px; }
+.topic summary{
+  cursor:pointer; padding:13px 16px; font-weight:600; font-size:14.5px;
+  display:flex; align-items:center; gap:10px; list-style:none;
+}
+.topic summary::-webkit-details-marker{ display:none; }
+.topic summary::before{
+  content:"+"; color:var(--accent); font-weight:700; width:14px; text-align:center; flex:0 0 auto;
+}
+.topic[open] summary::before{ content:"−"; }
+.topic summary:hover{ background:var(--surface-2); }
+.topic-body{ padding:0 16px 16px; color:var(--muted); font-size:13.8px; }
+.topic-body p{ margin:0 0 10px; }
+.topic-body strong{ color:var(--text); font-weight:600; }
+.topic-body ul{ margin:0 0 10px; padding-left:20px; }
+.topic-body li{ margin-bottom:4px; }
+
+.demo{
+  background:var(--surface-2); border:1px solid var(--line-2);
+  border-radius:11px; padding:13px; margin-top:12px;
+}
+.demo-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.demo-out{ font-size:16px; font-weight:600; margin-top:10px; color:var(--text); font-variant-numeric:tabular-nums; }
+.demo-out .good{ color:var(--accent); }
+.demo-out .bad{ color:var(--danger); }
+.mono{ font-family:var(--mono); }
+
+.mini-table{ width:100%; border-collapse:collapse; margin-top:10px; font-family:var(--mono); font-size:12.5px; }
+.mini-table th, .mini-table td{ text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
+.mini-table th{ color:var(--dim); font-weight:600; font-family:var(--font); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+.mini-table td:last-child{ color:var(--accent); }
+
+.graph{ width:100%; height:auto; display:block; margin-top:12px; border-radius:9px; background:var(--surface); border:1px solid var(--line); }
+
+/* =========================================================
+   MODAL / TOAST
+   ========================================================= */
+.modal-backdrop{
+  position:fixed; inset:0; z-index:120;
+  display:flex; align-items:center; justify-content:center;
+  padding:16px; background:rgba(0,0,0,.65);
+  backdrop-filter:blur(3px);
+}
+.modal-backdrop[hidden]{ display:none; }
+.modal{
+  width:100%; max-width:440px; max-height:88vh; overflow:auto;
+  background:var(--surface); border:1px solid var(--line-2);
+  border-radius:16px; padding:18px; box-shadow:var(--shadow);
+}
+.modal-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; }
+.modal-head h3{ font-size:17px; }
+.modal-body{ display:flex; flex-direction:column; gap:14px; }
+.modal-close{
+  width:34px; height:34px; border-radius:9px; border:1px solid var(--line-2);
+  background:var(--surface-2); color:var(--muted); font-size:20px; line-height:1;
+  cursor:pointer; display:grid; place-items:center;
+}
+.modal-close:hover{ color:var(--accent); border-color:var(--accent-2); }
+
+.toast{
+  position:fixed; left:50%; bottom:26px; transform:translate(-50%, 18px);
+  background:var(--surface-3); border:1px solid var(--line-2); color:var(--text);
+  padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:500;
+  box-shadow:var(--shadow); opacity:0; pointer-events:none; z-index:200;
+  transition:opacity .2s ease, transform .2s ease;
+  max-width:calc(100vw - 32px); text-align:center;
+}
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (min-width:900px){
+  .shell{ grid-template-columns:228px minmax(0,1fr); }
+  .app-nav{
+    position:sticky; top:var(--header-h);
+    height:calc(100vh - var(--header-h));
+    flex-direction:column; overflow-y:auto; overflow-x:hidden;
+    border-bottom:none; border-right:1px solid var(--line);
+    padding:16px 10px; align-content:flex-start;
+  }
+  .nav-item{ width:100%; }
+  main{ padding:26px 28px 72px; }
+}
+
+@media (max-width:600px){
+  main{ padding:15px 12px 90px; }
+  .panel{ padding:13px; }
+  .key{ height:50px; font-size:17px; }
+  .key.sci{ height:40px; }
+  .sci-grid{ grid-template-columns:repeat(auto-fill, minmax(48px,1fr)); }
+  .view-head h2{ font-size:19px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{ animation-duration:.001ms!important; transition-duration:.001ms!important; }
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============================ HEADER ============================ -->
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3.5 19V7.5l4.8 6.4 4.8-6.4V19"/>
+        <path d="M17.2 12.2h4.4M19.4 10v4.4"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">MATHEW</span>
+      <span class="brand-id">KAITC // 052</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="Open settings" title="Settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-1 1.47V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.77.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.6 1.6 0 0 0 4.72 15a1.6 1.6 0 0 0-1.47-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.32-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.6 1.6 0 0 0 9 4.72h.1a1.6 1.6 0 0 0 1-1.47V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.6 1.6 0 0 0 19.28 9v.1a1.6 1.6 0 0 0 1.47 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ============================ NAV ============================ -->
+  <nav class="app-nav" id="appNav" aria-label="Main sections">
+    <button class="nav-item active" data-view="calculate" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 12h2M14 12h2M8 16.5h2M14 16.5h2"/></svg>
+      <span>Calculate</span>
+    </button>
+    <button class="nav-item" data-view="solver" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M17 14v6M14 17h6"/></svg>
+      <span>Math Solver</span>
+    </button>
+    <button class="nav-item" data-view="date" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      <span>Date &amp; Age</span>
+    </button>
+    <button class="nav-item" data-view="convert" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+      <span>Converters</span>
+    </button>
+    <button class="nav-item" data-view="explain" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z"/><path d="M9.5 20h5"/></svg>
+      <span>Explain Math</span>
+    </button>
+    <button class="nav-item" data-view="history" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+      <span>History</span>
+    </button>
+  </nav>
+
+  <!-- ============================ MAIN ============================ -->
+  <main id="main">
+
+    <!-- ================= CALCULATE ================= -->
+    <section class="view active" id="view-calculate">
+      <div class="view-head">
+        <h2>Calculate</h2>
+        <p>Type an expression or use the keypad. Standard precedence applies: <code>^</code> before <code>× ÷</code> before <code>+ −</code>. Percent is a postfix operator (<code>50%</code> = 0.5); use <code>mod</code> for remainders.</p>
+      </div>
+
+      <div class="calc-layout">
+        <div class="panel">
+          <div class="calc-display">
+            <div class="calc-toolbar">
+              <div class="seg" id="angleSeg" role="group" aria-label="Angle unit">
+                <button type="button" data-angle="deg" class="active" aria-pressed="true">DEG</button>
+                <button type="button" data-angle="rad" aria-pressed="false">RAD</button>
+              </div>
+              <button class="btn small ghost" id="calcCopyBtn" type="button">Copy result</button>
+            </div>
+            <input id="calcInput" class="calc-input" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="0" aria-label="Mathematical expression" aria-describedby="calcMsg">
+            <div class="calc-out" id="calcResult" aria-live="polite"></div>
+            <div class="calc-msg" id="calcMsg" role="alert"></div>
+          </div>
+
+          <div class="sci-grid" id="sciGrid">
+            <button class="key sci" type="button" data-ins="sin(">sin</button>
+            <button class="key sci" type="button" data-ins="cos(">cos</button>
+            <button class="key sci" type="button" data-ins="tan(">tan</button>
+            <button class="key sci" type="button" data-ins="asin(">sin⁻¹</button>
+            <button class="key sci" type="button" data-ins="acos(">cos⁻¹</button>
+            <button class="key sci" type="button" data-ins="atan(">tan⁻¹</button>
+            <button class="key sci" type="button" data-ins="ln(">ln</button>
+            <button class="key sci" type="button" data-ins="log(">log</button>
+            <button class="key sci" type="button" data-ins="log2(">log₂</button>
+            <button class="key sci" type="button" data-ins="√(">√</button>
+            <button class="key sci" type="button" data-ins="∛(">∛</button>
+            <button class="key sci" type="button" data-ins="abs(">|x|</button>
+            <button class="key sci" type="button" data-ins="^2">x²</button>
+            <button class="key sci" type="button" data-ins="^3">x³</button>
+            <button class="key sci" type="button" data-ins="^">xʸ</button>
+            <button class="key sci" type="button" data-ins="π">π</button>
+            <button class="key sci" type="button" data-ins="e">e</button>
+            <button class="key sci" type="button" data-ins="1/(">1/x</button>
+            <button class="key sci" type="button" data-ins="10^">10ˣ</button>
+            <button class="key sci" type="button" data-ins="e^">eˣ</button>
+            <button class="key sci" type="button" data-ins="!">n!</button>
+            <button class="key sci" type="button" data-ins=" mod ">mod</button>
+          </div>
+
+          <div class="keypad" id="keypad">
+            <button class="key act" type="button" data-act="clear">AC</button>
+            <button class="key act" type="button" data-act="ce">CE</button>
+            <button class="key act" type="button" data-act="back" aria-label="Backspace">⌫</button>
+            <button class="key op" type="button" data-ins="(">(</button>
+            <button class="key op" type="button" data-ins=")">)</button>
+
+            <button class="key" type="button" data-ins="7">7</button>
+            <button class="key" type="button" data-ins="8">8</button>
+            <button class="key" type="button" data-ins="9">9</button>
+            <button class="key op" type="button" data-ins="/">÷</button>
+            <button class="key op" type="button" data-ins="%">%</button>
+
+            <button class="key" type="button" data-ins="4">4</button>
+            <button class="key" type="button" data-ins="5">5</button>
+            <button class="key" type="button" data-ins="6">6</button>
+            <button class="key op" type="button" data-ins="*">×</button>
+            <button class="key op" type="button" data-ins="!">!</button>
+
+            <button class="key" type="button" data-ins="1">1</button>
+            <button class="key" type="button" data-ins="2">2</button>
+            <button class="key" type="button" data-ins="3">3</button>
+            <button class="key op" type="button" data-ins="-">−</button>
+            <button class="key op" type="button" data-ins=" mod ">mod</button>
+
+            <button class="key" type="button" data-act="neg">±</button>
+            <button class="key" type="button" data-ins="0">0</button>
+            <button class="key" type="button" data-ins=".">.</button>
+            <button class="key eq" type="button" data-act="equals">=</button>
+          </div>
+        </div>
+
+        <aside class="panel calc-aside">
+          <h3 class="panel-title">Recent</h3>
+          <div class="recent-list" id="calcRecent"></div>
+          <p class="hint" style="margin-top:12px">
+            <strong>Keyboard:</strong> type directly, <code>Enter</code> evaluates, <code>Esc</code> clears, <code>Backspace</code> edits.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= MATH SOLVER ================= -->
+    <section class="view" id="view-solver">
+      <div class="view-head">
+        <h2>Math Solver</h2>
+        <p>School mathematics with genuine, step-by-step working. Every step shown is produced by the same algorithm that produces the answer.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Solver categories">
+        <button class="tab active" type="button" role="tab" data-tab="lcm" aria-selected="true">LCM</button>
+        <button class="tab" type="button" role="tab" data-tab="hcf" aria-selected="false">HCF / GCD</button>
+        <button class="tab" type="button" role="tab" data-tab="fractions" aria-selected="false">Fractions</button>
+        <button class="tab" type="button" role="tab" data-tab="percent" aria-selected="false">Percentages</button>
+        <button class="tab" type="button" role="tab" data-tab="ratio" aria-selected="false">Ratios</button>
+      </div>
+
+      <!-- LCM -->
+      <div class="pane active" id="pane-lcm" role="tabpanel" aria-label="Least common multiple">
+        <div class="panel">
+          <div class="grid-2">
+            <div class="field">
+              <label for="lcmInput">Numbers</label>
+              <input id="lcmInput" type="text" value="12, 18, 30" spellcheck="false" autocomplete="off" placeholder="12, 18, 30">
+              <span class="hint">Two or more positive whole numbers, separated by commas.</span>
+            </div>
+            <div class="field">
+              <label for="lcmMethod">Method</label>
+              <select id="lcmMethod">
+                <option value="prime">Prime factorization</option>
+                <option value="gcd">GCD-based (Euclid)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="lcmSolve">Find LCM</button>
+            <button class="btn" type="button" id="lcmReset">Reset</button>
+          </div>
+          <div class="result-box" id="lcmResult" hidden></div>
+        </div>
+      </div>
+
+      <!-- HCF -->
+      <div class="pane" id="pane-hcf" role="tabpanel" aria-label="Highest common factor">
+        <div class="panel">
+          <div class="grid-2">
+            <div class="field">
+              <label for="hcfInput">Numbers</label>
+              <input id="hcfInput" type="text" value="12, 18, 30" spellcheck="false" autocomplete="off" placeholder="12, 18, 30">
+              <span class="hint">Also called GCD — Greatest Common Divisor.</span>
+            </div>
+            <div class="field">
+              <label for="hcfMethod">Method</label>
+              <select id="hcfMethod">
+                <option value="prime">Prime factorization</option>
+                <option value="euclid">Euclidean algorithm</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="hcfSolve">Find HCF</button>
+            <button class="btn" type="button" id="hcfReset">Reset</button>
+          </div>
+          <div class="result-box" id="hcfResult" hidden></div>
+        </div>
+      </div>
+
+      <!-- Fractions -->
+      <div class="pane" id="pane-fractions" role="tabpanel" aria-label="Fractions">
+        <div class="panel">
+          <div class="grid-2">
+            <div class="field">
+              <label for="faN">Fraction A — numerator and denominator</label>
+              <div class="demo-row">
+                <input id="faN" type="text" inputmode="numeric" placeholder="24" aria-label="Fraction A numerator" style="flex:1 1 90px">
+                <span aria-hidden="true" style="color:var(--dim)">/</span>
+                <input id="faD" type="text" inputmode="numeric" placeholder="36" aria-label="Fraction A denominator" style="flex:1 1 90px">
+              </div>
+            </div>
+            <div class="field">
+              <label for="fbN">Fraction B — numerator and denominator</label>
+              <div class="demo-row">
+                <input id="fbN" type="text" inputmode="numeric" placeholder="1" aria-label="Fraction B numerator" style="flex:1 1 90px">
+                <span aria-hidden="true" style="color:var(--dim)">/</span>
+                <input id="fbD" type="text" inputmode="numeric" placeholder="2" aria-label="Fraction B denominator" style="flex:1 1 90px">
+              </div>
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="fracOp">Operation</label>
+            <select id="fracOp">
+              <option value="simplify">Simplify fraction A</option>
+              <option value="add">A + B</option>
+              <option value="sub">A − B</option>
+              <option value="mul">A × B</option>
+              <option value="div">A ÷ B</option>
+              <option value="cmp">Compare A and B</option>
+              <option value="conv">Convert A (fraction ↔ decimal ↔ percent)</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="fracSolve">Solve</button>
+            <button class="btn" type="button" id="fracReset">Reset</button>
+          </div>
+          <div class="result-box" id="fracResult" hidden></div>
+        </div>
+      </div>
+
+      <!-- Percentages -->
+      <div class="pane" id="pane-percent" role="tabpanel" aria-label="Percentages">
+        <div class="panel">
+          <div class="field">
+            <label for="pctMode">What do you want to find?</label>
+            <select id="pctMode">
+              <option value="of">X% of Y</option>
+              <option value="isWhat">X is what percentage of Y?</option>
+              <option value="change">Percentage change from X to Y</option>
+              <option value="increase">Increase X by Y%</option>
+              <option value="decrease">Decrease X by Y%</option>
+              <option value="discount">Discounted price: original X, discount Y%</option>
+              <option value="original">Original price: final X, discount Y%</option>
+            </select>
+          </div>
+          <div class="grid-2" style="margin-top:12px">
+            <div class="field">
+              <label for="pctA" id="pctALabel">X</label>
+              <input id="pctA" type="text" inputmode="decimal" value="15" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="pctB" id="pctBLabel">Y</label>
+              <input id="pctB" type="text" inputmode="decimal" value="200" placeholder="0">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="pctSolve">Calculate</button>
+            <button class="btn" type="button" id="pctReset">Reset</button>
+          </div>
+          <div class="result-box" id="pctResult" hidden></div>
+        </div>
+      </div>
+
+      <!-- Ratios -->
+      <div class="pane" id="pane-ratio" role="tabpanel" aria-label="Ratios and proportions">
+        <div class="panel">
+          <div class="field">
+            <label for="ratioMode">Mode</label>
+            <select id="ratioMode">
+              <option value="simplify">Simplify a ratio a : b</option>
+              <option value="compare">Compare two ratios a : b and c : d</option>
+              <option value="proportion">Solve a proportion a : b = c : x</option>
+            </select>
+          </div>
+          <div class="grid-3" style="margin-top:12px">
+            <div class="field">
+              <label for="rA" id="rALabel">a</label>
+              <input id="rA" type="text" inputmode="decimal" value="18" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="rB" id="rBLabel">b</label>
+              <input id="rB" type="text" inputmode="decimal" value="24" placeholder="0">
+            </div>
+            <div class="field" id="rCWrap">
+              <label for="rC" id="rCLabel">c</label>
+              <input id="rC" type="text" inputmode="decimal" value="3" placeholder="0">
+            </div>
+            <div class="field" id="rDWrap">
+              <label for="rD" id="rDLabel">d</label>
+              <input id="rD" type="text" inputmode="decimal" value="4" placeholder="0">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="ratioSolve">Solve</button>
+            <button class="btn" type="button" id="ratioReset">Reset</button>
+          </div>
+          <div class="result-box" id="ratioResult" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DATE & AGE ================= -->
+    <section class="view" id="view-date">
+      <div class="view-head">
+        <h2>Date &amp; Age</h2>
+        <p>Calendar arithmetic based on real month lengths and leap years. For 29 February birthdays, non-leap-year anniversaries are treated as 28 February.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Date tools">
+        <button class="tab active" type="button" role="tab" data-datetab="age" aria-selected="true">Age calculator</button>
+        <button class="tab" type="button" role="tab" data-datetab="diff" aria-selected="false">Date difference</button>
+      </div>
+
+      <div class="pane active" id="pane-age" role="tabpanel" aria-label="Age calculator">
+        <div class="panel">
+          <div class="grid-2">
+            <div class="field">
+              <label for="dob">Date of birth</label>
+              <input id="dob" type="date" aria-label="Date of birth">
+            </div>
+            <div class="field">
+              <label for="ageOn">Calculate age on</label>
+              <input id="ageOn" type="date" aria-label="Calculate age on">
+              <span class="hint">Defaults to today.</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="ageSolve">Calculate age</button>
+            <button class="btn" type="button" id="ageReset">Reset</button>
+          </div>
+          <div class="result-box" id="ageResult" hidden></div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-diff" role="tabpanel" aria-label="Date difference">
+        <div class="panel">
+          <div class="grid-2">
+            <div class="field">
+              <label for="d1">Start date</label>
+              <input id="d1" type="date" aria-label="Start date">
+            </div>
+            <div class="field">
+              <label for="d2">End date</label>
+              <input id="d2" type="date" aria-label="End date">
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label style="display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--muted)">
+              <input type="checkbox" id="diffInclusive" style="width:18px;height:18px;min-height:0;accent-color:var(--accent)">
+              Inclusive counting (include both start and end dates)
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="diffSolve">Calculate difference</button>
+            <button class="btn" type="button" id="diffReset">Reset</button>
+          </div>
+          <div class="result-box" id="diffResult" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONVERTERS ================= -->
+    <section class="view" id="view-convert">
+      <div class="view-head">
+        <h2>Converters</h2>
+        <p>Length, mass, temperature, area, volume and time. Temperature uses explicit formulas, not simple multipliers.</p>
+      </div>
+
+      <div class="panel">
+        <div class="field">
+          <label for="convCategory">Category</label>
+          <select id="convCategory">
+            <option value="length">Length</option>
+            <option value="mass">Mass</option>
+            <option value="temperature">Temperature</option>
+            <option value="area">Area</option>
+            <option value="volume">Volume</option>
+            <option value="time">Time</option>
+          </select>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px">
+          <div class="field">
+            <label for="convValue">Value</label>
+            <input id="convValue" type="text" inputmode="decimal" value="1" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="convFrom">From</label>
+            <select id="convFrom"></select>
+          </div>
+          <div class="field">
+            <label for="convTo">To</label>
+            <select id="convTo"></select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" type="button" id="convSwap">Swap units ⇄</button>
+          <button class="btn" type="button" id="convClear">Clear</button>
+        </div>
+
+        <div class="result-box" id="convResult" hidden></div>
+      </div>
+    </section>
+
+    <!-- ================= EXPLAIN MATH ================= -->
+    <section class="view" id="view-explain">
+      <div class="view-head">
+        <h2>Explain Math</h2>
+        <p>Deterministic explanations — no guessing, no generated text. Every example is computed by the same engine that powers the calculator.</p>
+      </div>
+
+      <div id="explainList">
+
+        <!-- 1 -->
+        <details class="topic" open>
+          <summary>Why division by zero is undefined</summary>
+          <div class="topic-body">
+            <p>Division asks a question: <strong>12 ÷ 3 = ?</strong> means “what number, multiplied by 3, gives 12?” The answer is 4, because 4 × 3 = 12.</p>
+            <p>Now ask <strong>12 ÷ 0 = ?</strong> — “what number, multiplied by 0, gives 12?” Every number multiplied by 0 gives 0, never 12. So no such number exists, and the expression has <strong>no value</strong>. That is what “undefined” means: not zero, not infinity — no answer at all.</p>
+            <p>The same reasoning breaks 0 ÷ 0 for the opposite reason: <em>every</em> number multiplied by 0 gives 0, so there is no single answer.</p>
+            <div class="demo">
+              <label for="divisorRange" class="label">Explore 12 ÷ x</label>
+              <input type="range" id="divisorRange" min="-200" max="200" step="1" value="100" aria-label="Divisor, in hundredths">
+              <div class="demo-row"><output id="divisorLabel" class="mono" style="color:var(--muted);font-size:13px"></output></div>
+              <div class="demo-out" id="divResult"></div>
+              <p class="hint" style="margin-top:8px">Slide to the centre to reach x = 0 and see the expression become undefined.</p>
+            </div>
+          </div>
+        </details>
+
+        <!-- 2 -->
+        <details class="topic">
+          <summary>Why dividing by smaller and smaller numbers gives larger and larger results</summary>
+          <div class="topic-body">
+            <p>Look at 12 divided by positive numbers that shrink towards zero. The divisor gets smaller, so the number of times it “fits” into 12 gets bigger.</p>
+            <table class="mini-table">
+              <thead><tr><th>x</th><th>12 ÷ x</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>12</td></tr>
+                <tr><td>0.1</td><td>120</td></tr>
+                <tr><td>0.01</td><td>1 200</td></tr>
+                <tr><td>0.001</td><td>12 000</td></tr>
+                <tr><td>0.000001</td><td>12 000 000</td></tr>
+                <tr><td>0</td><td>undefined</td></tr>
+              </tbody>
+            </table>
+            <p style="margin-top:10px">There is no largest value: pick any number you like and a small enough positive x will beat it. We say the result <strong>grows without bound</strong>. But notice the last row — the trend tells you about values <em>near</em> zero, and says nothing about x = 0 itself.</p>
+          </div>
+        </details>
+
+        <!-- 3 -->
+        <details class="topic">
+          <summary>Undefined vs. a limit that approaches infinity</summary>
+          <div class="topic-body">
+            <p>These are two different claims:</p>
+            <ul>
+              <li><strong>12 ÷ 0 is undefined.</strong> The expression has no value in ordinary arithmetic. Nothing equals it.</li>
+              <li><strong>12 ÷ x grows without bound as x → 0⁺.</strong> This describes a <em>pattern of values</em>, not the value at zero.</li>
+            </ul>
+            <p>From the positive side, x = 0.1, 0.01, 0.001 gives 120, 1 200, 12 000 — heading up. From the negative side, x = −0.1, −0.01, −0.001 gives −120, −1 200, −12 000 — heading down. Because the two sides disagree, there is not even an infinite limit; there is simply no value.</p>
+            <p>Saying “12 ÷ 0 = ∞” is a common shorthand, but it is not a number and not an answer. The honest statement is: <strong>the expression is undefined</strong>.</p>
+          </div>
+        </details>
+
+        <!-- 4 -->
+        <details class="topic">
+          <summary>How order of operations works</summary>
+          <div class="topic-body">
+            <p>An expression such as <code>2 + 3 × 4</code> is a recipe, and the order matters. The convention is:</p>
+            <ul>
+              <li>1. Brackets, innermost first.</li>
+              <li>2. Powers and roots.</li>
+              <li>3. Multiplication and division, left to right.</li>
+              <li>4. Addition and subtraction, left to right.</li>
+            </ul>
+            <p>So <code>2 + 3 × 4 = 2 + 12 = 14</code>, while <code>(2 + 3) × 4 = 5 × 4 = 20</code>.</p>
+            <p><strong>Powers and unary minus:</strong> the power binds more tightly than a leading minus, so <code>−2^2 = −(2^2) = −4</code>. Write <code>(−2)^2</code> if you mean +4.</p>
+            <p><strong>Powers group right-to-left:</strong> <code>2^3^2 = 2^(3^2) = 2^9 = 512</code>, not <code>(2^3)^2 = 64</code>.</p>
+            <p>MATHEW follows exactly these rules. Try both examples in the calculator to confirm.</p>
+          </div>
+        </details>
+
+        <!-- 5 -->
+        <details class="topic">
+          <summary>How fractions are simplified</summary>
+          <div class="topic-body">
+            <p>A fraction is simplified by dividing the numerator and denominator by their <strong>greatest common divisor</strong> (GCD) — the largest whole number that divides both exactly.</p>
+            <p>For 24/36: the divisors of 24 are 1, 2, 3, 4, 6, 8, 12, 24; those of 36 include 1, 2, 3, 4, 6, 9, 12, 18, 36. The largest shared one is 12. So 24 ÷ 12 = 2 and 36 ÷ 12 = 3, giving <strong>2/3</strong>.</p>
+            <p>Dividing by the GCD in one step gets you to lowest terms directly. Dividing repeatedly by smaller common factors gives the same result, just in more steps.</p>
+            <div class="demo">
+              <div class="demo-row">
+                <input id="simpN" type="text" inputmode="numeric" value="24" aria-label="Numerator to simplify" style="flex:1 1 90px;max-width:130px">
+                <span style="color:var(--dim)">/</span>
+                <input id="simpD" type="text" inputmode="numeric" value="36" aria-label="Denominator to simplify" style="flex:1 1 90px;max-width:130px">
+              </div>
+              <div class="demo-out" id="simpOut"></div>
+            </div>
+          </div>
+        </details>
+
+        <!-- 6 -->
+        <details class="topic">
+          <summary>How LCM and HCF are calculated</summary>
+          <div class="topic-body">
+            <p><strong>HCF</strong> (Highest Common Factor, also called GCD) is the largest number that divides all the given numbers exactly. <strong>LCM</strong> (Least Common Multiple) is the smallest number that all of them divide exactly.</p>
+            <p>Using prime factorization of 12 = 2² × 3 and 18 = 2 × 3²:</p>
+            <ul>
+              <li><strong>HCF</strong> takes the <em>lowest</em> power of each shared prime: 2¹ × 3¹ = <strong>6</strong>.</li>
+              <li><strong>LCM</strong> takes the <em>highest</em> power of every prime that appears: 2² × 3² = <strong>36</strong>.</li>
+            </ul>
+            <p>They are linked by <code>LCM(a, b) × HCF(a, b) = a × b</code>, which is why the GCD-based method works: <code>LCM = a × b ÷ HCF</code>.</p>
+            <p>The Euclidean algorithm finds the HCF without factorizing: repeatedly replace the pair (a, b) with (b, a mod b) until the remainder is 0. The last nonzero remainder is the HCF. Try it in the Math Solver.</p>
+          </div>
+        </details>
+
+        <!-- 7 -->
+        <details class="topic">
+          <summary>How percentages work</summary>
+          <div class="topic-body">
+            <p>“Percent” means “per hundred”, so <strong>x% = x ÷ 100</strong>. That single fact generates every percentage formula.</p>
+            <ul>
+              <li><strong>x% of y</strong> = (x ÷ 100) × y. So 15% of 200 = 0.15 × 200 = 30.</li>
+              <li><strong>x as a percentage of y</strong> = (x ÷ y) × 100. So 30 out of 200 is 15%.</li>
+              <li><strong>Percentage change</strong> = (new − old) ÷ |old| × 100. From 80 to 100: (100 − 80) ÷ 80 × 100 = 25%.</li>
+            </ul>
+            <p>A percentage change from a baseline of 0 has no meaning: dividing by zero is undefined, and there is no proportion to measure against.</p>
+            <p>Percentage <em>points</em> are different from percent. Going from 20% to 25% is an increase of 5 percentage points, but a relative increase of 25%.</p>
+          </div>
+        </details>
+
+        <!-- 8 -->
+        <details class="topic">
+          <summary>Why two negative numbers multiply to a positive</summary>
+          <div class="topic-body">
+            <p>Start with what we know: multiplying by a positive number is repeated addition, so 3 × (−2) = (−2) + (−2) + (−2) = −6.</p>
+            <p>Now use the distributive property on <code>(−3) × ((−2) + 2)</code>:</p>
+            <ul>
+              <li>The bracket is zero, so the whole product must be 0.</li>
+              <li>Distributing gives <code>(−3) × (−2) + (−3) × 2</code>.</li>
+              <li>We know <code>(−3) × 2 = −6</code>.</li>
+              <li>So <code>(−3) × (−2) + (−6) = 0</code>, which forces <code>(−3) × (−2) = +6</code>.</li>
+            </ul>
+            <p>Negatives multiply to a positive not by convention but because the alternative contradicts arithmetic we already rely on.</p>
+          </div>
+        </details>
+
+        <!-- 9 -->
+        <details class="topic">
+          <summary>How powers and roots relate</summary>
+          <div class="topic-body">
+            <p>A power is repeated multiplication: <code>aⁿ</code> means a multiplied by itself n times. A root undoes a power: <code>√a</code> is the number whose square is a.</p>
+            <p>Roots are powers with fractional exponents: <code>a^(1/n) = ⁿ√a</code>. So <code>√9 = 9^(1/2) = 3</code> and <code>∛8 = 8^(1/3) = 2</code>.</p>
+            <p>Rules that follow from counting multiplications:</p>
+            <ul>
+              <li><code>aᵐ × aⁿ = aᵐ⁺ⁿ</code></li>
+              <li><code>aᵐ ÷ aⁿ = aᵐ⁻ⁿ</code></li>
+              <li><code>(aᵐ)ⁿ = aᵐⁿ</code></li>
+              <li><code>a⁻ⁿ = 1 ÷ aⁿ</code> and <code>a⁰ = 1</code> (for a ≠ 0)</li>
+            </ul>
+            <p>Note that <code>√(a²) = |a|</code>, not always a: squaring destroys the sign, and the square root always returns the non-negative value.</p>
+          </div>
+        </details>
+
+        <!-- 10 -->
+        <details class="topic">
+          <summary>How logarithms relate to exponents</summary>
+          <div class="topic-body">
+            <p>A logarithm answers “what power do I need?”. The definition is:</p>
+            <p style="font-family:var(--mono);color:var(--text)">log_b(x) = y &nbsp;⟺&nbsp; bʸ = x</p>
+            <p>So <code>log₁₀(1000) = 3</code> because 10³ = 1000, and <code>log₂(8) = 3</code> because 2³ = 8.</p>
+            <p>Constraints follow from the definition: the base b must be positive and not 1, and x must be positive. There is no power of 10 that gives 0 or a negative number, so those logarithms are undefined.</p>
+            <p>Logarithms turn multiplication into addition because exponents add: <code>log_b(m × n) = log_b(m) + log_b(n)</code>.</p>
+            <div class="demo">
+              <div class="demo-row">
+                <label for="logBase" class="label" style="text-transform:none;letter-spacing:0">Base</label>
+                <input id="logBase" type="text" inputmode="decimal" value="10" style="flex:0 1 90px" aria-label="Logarithm base">
+                <label for="logValue" class="label" style="text-transform:none;letter-spacing:0">Value</label>
+                <input id="logValue" type="text" inputmode="decimal" value="1000" style="flex:0 1 110px" aria-label="Logarithm value">
+              </div>
+              <div class="demo-out" id="logOut"></div>
+            </div>
+          </div>
+        </details>
+
+      </div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section class="view" id="view-history">
+      <div class="view-head">
+        <h2>History</h2>
+        <p>Everything is stored locally in this browser only. Nothing is uploaded, and clearing your browser data removes it.</p>
+      </div>
+      <div class="panel">
+        <div class="hist-toolbar">
+          <div class="hist-count" id="histCount">0 entries</div>
+          <button class="btn small danger" type="button" id="histClear">Clear all history</button>
+        </div>
+        <div class="hist-list" id="histList"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============================ SETTINGS MODAL ============================ -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h3 id="settingsTitle">Settings</h3>
+      <button class="modal-close" type="button" id="settingsClose" aria-label="Close settings">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="themeSelect">Theme</label>
+        <select id="themeSelect">
+          <option value="dark">Dark (KAITC)</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="angleSelect">Angle unit for trigonometry</label>
+        <select id="angleSelect">
+          <option value="deg">Degrees</option>
+          <option value="rad">Radians</option>
+        </select>
+      </div>
+      <hr>
+      <div class="field">
+        <label>Stored data</label>
+        <button class="btn danger" type="button" id="settingsClearHistory">Clear all history</button>
+        <span class="hint">History is saved only in this browser. If storage is unavailable, the app still works but will not remember calculations.</span>
+      </div>
+      <hr>
+      <p class="hint"><strong>MATHEW</strong> · KAITC // 052 · All calculations run locally in your browser. No account, no server, no tracking.</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   0. SMALL UTILITIES
+   ========================================================= */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+const LS = {
+  theme:   'mathew.theme.v1',
+  angle:   'mathew.angle.v1',
+  history: 'mathew.history.v1'
+};
+
+const store = {
+  get: function(key, fallback){
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw === null) return fallback;
+      return JSON.parse(raw);
+    } catch(e){ return fallback; }
+  },
+  set: function(key, value){
+    try { window.localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch(e){ return false; }
+  },
+  del: function(key){
+    try { window.localStorage.removeItem(key); } catch(e){}
+  }
+};
+
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+
+function copyText(text){
+  return new Promise(function(resolve){
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ resolve(true); }, function(){ resolve(fallbackCopy(text)); });
+    } else {
+      resolve(fallbackCopy(text));
+    }
+  });
+}
+function fallbackCopy(text){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e){ return false; }
+}
+
+/* Number formatting: trims floating-point noise without lying about the value. */
+function formatNumber(n, sig){
+  sig = sig || 12;
+  if (typeof n !== 'number' || Number.isNaN(n)) return 'NaN';
+  if (!isFinite(n)) return n > 0 ? '∞' : '−∞';
+  if (n === 0) return '0';
+  const abs = Math.abs(n);
+  if (Number.isInteger(n) && abs < 1e15) return String(n);
+  if (abs >= 1e15 || abs < 1e-9){
+    return n.toExponential(9).replace(/\.?0+e/, 'e').replace('e+','e');
+  }
+  return String(parseFloat(n.toPrecision(sig)));
+}
+
+/* =========================================================
+   1. APPLICATION STATE
+   ========================================================= */
+const state = {
+  view: 'calculate',
+  theme: 'dark',
+  angle: 'deg',
+  history: [],
+  lastResult: '',
+  solverTab: 'lcm',
+  dateTab: 'age'
+};
+
+/* =========================================================
+   2. SAFE EXPRESSION PARSER (tokenizer + Pratt parser)
+   No eval, no Function constructor: the token stream is
+   interpreted directly by the parser below.
+   ========================================================= */
+class MathError extends Error {}
+function fail(msg){ throw new MathError(msg); }
+
+function isDigitCh(c){ return c >= '0' && c <= '9'; }
+function isAlphaCh(c){ return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
+
+function tokenize(src){
+  const tokens = [];
+  let i = 0;
+  const n = src.length;
+
+  while (i < n){
+    const c = src[i];
+
+    if (c === ' ' || c === '\t' || c === '\n' || c === '\r' || c === '\u00a0'){ i++; continue; }
+
+    /* numbers, including decimals and scientific notation */
+    if (isDigitCh(c) || (c === '.' && isDigitCh(src[i+1]))){
+      let j = i;
+      let seenDot = false;
+      while (j < n && (isDigitCh(src[j]) || (src[j] === '.' && !seenDot))){
+        if (src[j] === '.') seenDot = true;
+        j++;
+      }
+      if (j < n && (src[j] === 'e' || src[j] === 'E')){
+        let k = j + 1;
+        if (k < n && (src[k] === '+' || src[k] === '-')) k++;
+        if (k < n && isDigitCh(src[k])){
+          while (k < n && isDigitCh(src[k])) k++;
+          j = k;
+        }
+      }
+      const text = src.slice(i, j);
+      const value = parseFloat(text);
+      if (!isFinite(value)) fail('The number "' + text + '" is not valid.');
+      tokens.push({ t: 'num', v: value });
+      i = j;
+      continue;
+    }
+
+    /* identifiers: function names and constants */
+    if (isAlphaCh(c)){
+      let j = i;
+      while (j < n && (isAlphaCh(src[j]) || isDigitCh(src[j]) || src[j] === '_')) j++;
+      tokens.push({ t: 'id', v: src.slice(i, j) });
+      i = j;
+      continue;
+    }
+
+    if (c === 'π'){ tokens.push({ t: 'id', v: 'pi' }); i++; continue; }
+    if (c === '√'){ tokens.push({ t: 'id', v: 'sqrt' }); i++; continue; }
+    if (c === '∛'){ tokens.push({ t: 'id', v: 'cbrt' }); i++; continue; }
+    if (c === '°'){ tokens.push({ t: 'op', v: '°' }); i++; continue; }
+    if (c === '×' || c === '·'){ tokens.push({ t: 'op', v: '*' }); i++; continue; }
+    if (c === '÷'){ tokens.push({ t: 'op', v: '/' }); i++; continue; }
+    if (c === '−' || c === '–' || c === '—'){ tokens.push({ t: 'op', v: '-' }); i++; continue; }
+
+    if ('+-*/^%!(),'.indexOf(c) !== -1){
+      tokens.push({ t: 'op', v: c });
+      i++;
+      continue;
+    }
+
+    fail('Unexpected character “' + c + '”.');
+  }
+
+  return tokens;
+}
+
+/* --- angle helpers: the calculator works in the current unit --- */
+function toRad(x){ return state.angle === 'deg' ? x * Math.PI / 180 : x; }
+function fromRad(x){ return state.angle === 'deg' ? x * 180 / Math.PI : x; }
+
+function cleanTrig(v){
+  if (Math.abs(v) < 1e-12) return 0;
+  if (Math.abs(v - 1) < 1e-12) return 1;
+  if (Math.abs(v + 1) < 1e-12) return -1;
+  return v;
+}
+
+function factorial(n){
+  if (!Number.isInteger(n)) fail('Factorial requires a whole number.');
+  if (n < 0) fail('Factorial is not defined for negative numbers.');
+  if (n > 170) fail('Factorial is too large to represent (n must be 170 or less).');
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+const FUNCS = {
+  sin:   { a:[1,1], f: function(x){ return cleanTrig(Math.sin(toRad(x[0]))); } },
+  cos:   { a:[1,1], f: function(x){ return cleanTrig(Math.cos(toRad(x[0]))); } },
+  tan:   { a:[1,1], f: function(x){
+            if (state.angle === 'deg'){
+              const m = ((x[0] % 180) + 180) % 180;
+              if (Math.abs(m - 90) < 1e-9) fail('tan is undefined at 90° + 180°·k.');
+            } else {
+              const m = ((x[0] / Math.PI) % 1 + 1) % 1;
+              if (Math.abs(m - 0.5) < 1e-12) fail('tan is undefined at π/2 + π·k.');
+            }
+            return cleanTrig(Math.tan(toRad(x[0])));
+          } },
+  asin:  { a:[1,1], f: function(x){ if (x[0] < -1 || x[0] > 1) fail('asin needs a value between −1 and 1.'); return fromRad(Math.asin(x[0])); } },
+  acos:  { a:[1,1], f: function(x){ if (x[0] < -1 || x[0] > 1) fail('acos needs a value between −1 and 1.'); return fromRad(Math.acos(x[0])); } },
+  atan:  { a:[1,1], f: function(x){ return fromRad(Math.atan(x[0])); } },
+  ln:    { a:[1,1], f: function(x){ if (x[0] <= 0) fail('ln is only defined for values greater than 0.'); return Math.log(x[0]); } },
+  log:   { a:[1,1], f: function(x){ if (x[0] <= 0) fail('log is only defined for values greater than 0.'); return Math.log10(x[0]); } },
+  log10: { a:[1,1], f: function(x){ if (x[0] <= 0) fail('log10 is only defined for values greater than 0.'); return Math.log10(x[0]); } },
+  log2:  { a:[1,1], f: function(x){ if (x[0] <= 0) fail('log2 is only defined for values greater than 0.'); return Math.log2(x[0]); } },
+  logb:  { a:[2,2], f: function(x){
+            const b = x[0], v = x[1];
+            if (b <= 0 || b === 1) fail('The base of a logarithm must be positive and not equal to 1.');
+            if (v <= 0) fail('logb is only defined for values greater than 0.');
+            return Math.log(v) / Math.log(b);
+          } },
+  sqrt:  { a:[1,1], f: function(x){ if (x[0] < 0) fail('The square root of a negative number is not a real number.'); return Math.sqrt(x[0]); } },
+  cbrt:  { a:[1,1], f: function(x){ return Math.cbrt(x[0]); } },
+  abs:   { a:[1,1], f: function(x){ return Math.abs(x[0]); } },
+  exp:   { a:[1,1], f: function(x){ return Math.exp(x[0]); } },
+  round: { a:[1,1], f: function(x){ return Math.round(x[0]); } },
+  floor: { a:[1,1], f: function(x){ return Math.floor(x[0]); } },
+  ceil:  { a:[1,1], f: function(x){ return Math.ceil(x[0]); } },
+  fact:  { a:[1,1], f: function(x){ return factorial(x[0]); } },
+  root:  { a:[2,2], f: function(x){
+            const n = x[0], v = x[1];
+            if (n === 0) fail('A 0th root is undefined.');
+            if (v < 0 && Math.abs(n % 2) === 1) return -Math.pow(-v, 1/n);
+            if (v < 0) fail('An even root of a negative number is not a real number.');
+            return Math.pow(v, 1/n);
+          } }
+};
+
+function parseTokens(tokens){
+  let pos = 0;
+  let depth = 0;
+
+  function peek(){ return tokens[pos]; }
+  function isOp(tk, v){ return !!tk && tk.t === 'op' && tk.v === v; }
+
+  function parsePrefix(){
+    const tk = tokens[pos++];
+    if (!tk) fail('The expression ends unexpectedly.');
+
+    if (tk.t === 'num') return tk.v;
+
+    if (tk.t === 'id'){
+      const name = tk.v.toLowerCase();
+      if (name === 'mod') fail('"mod" needs a value on its left, e.g. 10 mod 3.');
+      if (name === 'pi') return Math.PI;
+      if (name === 'e') return Math.E;
+
+      const fn = FUNCS[name];
+      if (fn){
+        if (!isOp(peek(), '(')) fail('"' + name + '" must be followed by brackets, like ' + name + '(2).');
+        pos++; /* consume ( */
+        const args = [];
+        if (!isOp(peek(), ')')){
+          args.push(parseExpr(0));
+          while (isOp(peek(), ',')){ pos++; args.push(parseExpr(0)); }
+        }
+        if (!isOp(peek(), ')')) fail('Missing a closing bracket.');
+        pos++;
+        if (args.length < fn.a[0] || args.length > fn.a[1]){
+          const lo = fn.a[0], hi = fn.a[1];
+          fail(name + '() takes ' + (lo === hi ? lo : lo + '–' + hi) + ' argument(s).');
+        }
+        return fn.f(args);
+      }
+      fail('Unknown name "' + tk.v + '".');
+    }
+
+    if (tk.t === 'op'){
+      if (tk.v === '-') return -parseExpr(3); /* unary minus binds looser than ^ */
+      if (tk.v === '+') return parseExpr(3);
+      if (tk.v === '('){
+        const v = parseExpr(0);
+        if (!isOp(peek(), ')')) fail('Missing a closing bracket.');
+        pos++;
+        return v;
+      }
+    }
+
+    fail('Unexpected “' + tk.v + '”.');
+  }
+
+  function parseExpr(minbp){
+    depth++;
+    if (depth > 120) fail('This expression is nested too deeply.');
+
+    let left = parsePrefix();
+
+    for (;;){
+      const tk = peek();
+      if (!tk) break;
+
+      /* postfix operators */
+      if (tk.t === 'op' && (tk.v === '!' || tk.v === '°' || tk.v === '%')){
+        if (6 <= minbp) break;
+        pos++;
+        if (tk.v === '!') left = factorial(left);
+        else if (tk.v === '°') left = (state.angle === 'deg') ? left : left * Math.PI / 180;
+        else left = left / 100;
+        continue;
+      }
+
+      if (tk.t === 'op' && (tk.v === ')' || tk.v === ',')) break;
+
+      let lbp, rbp, kind;
+
+      if (tk.t === 'op' && (tk.v === '+' || tk.v === '-')){
+        lbp = 1; rbp = 1; kind = tk.v;
+      } else if (tk.t === 'op' && (tk.v === '*' || tk.v === '/')){
+        lbp = 2; rbp = 2; kind = tk.v;
+      } else if (tk.t === 'op' && tk.v === '^'){
+        lbp = 4; rbp = 3; kind = '^';       /* right-associative */
+      } else if (tk.t === 'id' && tk.v.toLowerCase() === 'mod'){
+        lbp = 2; rbp = 2; kind = 'mod';
+      } else if (tk.t === 'num' || tk.t === 'id' || (tk.t === 'op' && tk.v === '(')){
+        lbp = 2; rbp = 2; kind = '*';        /* implicit multiplication: 2π, 3(4+1) */
+      } else {
+        break;
+      }
+
+      if (lbp <= minbp) break;
+      if (kind !== '*' || !(tk.t === 'num' || tk.t === 'id' || (tk.t === 'op' && tk.v === '('))) pos++;
+      else pos++; /* implicit multiplication consumes nothing, but advance is harmless for '(' */
+
+      const rhs = parseExpr(rbp);
+
+      switch (kind){
+        case '+': left = left + rhs; break;
+        case '-': left = left - rhs; break;
+        case '*': left = left * rhs; break;
+        case '/':
+          if (rhs === 0) fail('Division by zero is undefined.');
+          left = left / rhs;
+          break;
+        case '^':
+          left = Math.pow(left, rhs);
+          break;
+        case 'mod':
+          if (rhs === 0) fail('Modulo by zero is undefined.');
+          left = left % rhs;
+          break;
+      }
+    }
+
+    depth--;
+    return left;
+  }
+
+  return parseExpr(0);
+}
+
+function evaluate(src){
+  if (typeof src !== 'string' || !src.trim()) fail('Enter an expression first.');
+  if (src.length > 600) fail('That expression is too long.');
+  const tokens = tokenize(src);
+  if (!tokens.length) fail('Enter an expression first.');
+  const value = parseTokens(tokens);
+  if (typeof value !== 'number' || Number.isNaN(value)) fail('The result is not a valid number.');
+  if (!isFinite(value)) fail('The result is too large to represent.');
+  return value;
+}
+
+/* =========================================================
+   3. EXACT INTEGER HELPERS (BigInt based)
+   ========================================================= */
+function gcdBig(a, b){
+  if (a < 0n) a = -a;
+  if (b < 0n) b = -b;
+  while (b){ const t = a % b; a = b; b = t; }
+  return a;
+}
+function gcdNum(a, b){
+  a = Math.abs(a); b = Math.abs(b);
+  while (b){ const t = a % b; a = b; b = t; }
+  return a;
+}
+function lcmBig(a, b){
+  if (a === 0n || b === 0n) return 0n;
+  return (a / gcdBig(a, b)) * b;
+}
+
+const SUP_DIGITS = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function superscript(n){
+  return String(n).split('').map(function(c){ return SUP_DIGITS[c] || c; }).join('');
+}
+
+/* Trial division. Input is a Number <= 1e12 so it is exactly representable. */
+function factorize(n){
+  const out = [];
+  let x = n;
+  for (let p = 2; p * p <= x; p += (p === 2 ? 1 : 2)){
+    if (x % p === 0){
+      let e = 0;
+      while (x % p === 0){ x /= p; e++; }
+      out.push([p, e]);
+    }
+  }
+  if (x > 1) out.push([x, 1]);
+  return out;
+}
+function formatFactors(factors){
+  return factors.map(function(pair){
+    return pair[1] === 1 ? String(pair[0]) : pair[0] + superscript(pair[1]);
+  }).join(' × ');
+}
+
+/* =========================================================
+   4. HISTORY
+   ========================================================= */
+const MODULE_LABEL = {
+  calc: 'Calculator',
+  lcm: 'LCM',
+  hcf: 'HCF',
+  fractions: 'Fractions',
+  percent: 'Percentages',
+  ratio: 'Ratios',
+  age: 'Age',
+  date: 'Date difference',
+  convert: 'Converter'
+};
+
+function loadHistory(){
+  const raw = store.get(LS.history, []);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(function(e){
+    return e && typeof e === 'object' &&
+      typeof e.module === 'string' &&
+      typeof e.expr === 'string' &&
+      typeof e.result === 'string' &&
+      typeof e.ts === 'number' && isFinite(e.ts);
+  }).slice(0, 200);
+}
+
+function saveHistory(){
+  if (!store.set(LS.history, state.history)){
+    /* storage unavailable: keep the session working, just warn once */
+    if (!saveHistory.warned){
+      saveHistory.warned = true;
+      toast('History could not be saved in this browser.');
+    }
+  }
+}
+
+function addHistory(entry){
+  entry.id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  entry.ts = Date.now();
+  state.history.unshift(entry);
+  if (state.history.length > 200) state.history.length = 200;
+  saveHistory();
+  renderCalcRecent();
+  if (state.view === 'history') renderHistory();
+}
+
+function removeHistory(id){
+  state.history = state.history.filter(function(e){ return e.id !== id; });
+  saveHistory();
+  renderHistory();
+  renderCalcRecent();
+}
+
+function clearHistory(){
+  state.history = [];
+  store.del(LS.history);
+  renderHistory();
+  renderCalcRecent();
+}
+
+function timeAgo(ts){
+  const diff = Date.now() - ts;
+  if (diff < 45000) return 'just now';
+  const mins = Math.round(diff / 60000);
+  if (mins < 60) return mins + ' min ago';
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return hours + ' h ago';
+  const days = Math.round(hours / 24);
+  if (days < 7) return days + ' d ago';
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+}
+
+/* =========================================================
+   5. NAVIGATION / THEME / SETTINGS
+   ========================================================= */
+function setView(name){
+  const target = document.getElementById('view-' + name);
+  if (!target) return;
+  state.view = name;
+
+  $$('.view').forEach(function(v){ v.classList.toggle('active', v.id === 'view-' + name); });
+  $$('.nav-item').forEach(function(b){
+    const on = b.dataset.view === name;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+
+  if (name === 'history') renderHistory();
+  if (name === 'calculate') renderCalcRecent();
+
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  if (name === 'calculate'){
+    const inp = $('#calcInput');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+}
+
+function setTheme(theme, persist){
+  state.theme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const sel = $('#themeSelect');
+  if (sel) sel.value = state.theme;
+
+  const icon = $('#themeIcon');
+  if (icon){
+    icon.innerHTML = state.theme === 'dark'
+      ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/>'
+      : '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/>';
+  }
+  if (persist !== false) store.set(LS.theme, state.theme);
+}
+
+function setAngle(angle, persist){
+  state.angle = angle === 'rad' ? 'rad' : 'deg';
+  $$('#angleSeg button').forEach(function(b){
+    const on = b.dataset.angle === state.angle;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const sel = $('#angleSelect');
+  if (sel) sel.value = state.angle;
+  if (persist !== false) store.set(LS.angle, state.angle);
+  onCalcChange();
+}
+
+function openSettings(){
+  const modal = $('#settingsModal');
+  modal.hidden = false;
+  $('#settingsClose').focus();
+}
+function closeSettings(){
+  $('#settingsModal').hidden = true;
+  $('#settingsBtn').focus();
+}
+
+/* =========================================================
+   6. CALCULATOR MODULE
+   ========================================================= */
+function setCalcOut(text, cls){
+  const el = $('#calcResult');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'calc-out' + (cls ? ' ' + cls : '');
+}
+
+function onCalcChange(){
+  const input = $('#calcInput');
+  const msg = $('#calcMsg');
+  if (msg) msg.textContent = '';
+  const src = input.value;
+  if (!src.trim()){ setCalcOut('', ''); return; }
+  try {
+    const v = evaluate(src);
+    setCalcOut('= ' + formatNumber(v), 'preview');
+  } catch(e){
+    setCalcOut('', '');
+  }
+}
+
+function doEquals(){
+  const input = $('#calcInput');
+  const msg = $('#calcMsg');
+  const src = input.value.trim();
+  if (msg) msg.textContent = '';
+  if (!src) return;
+  try {
+    const v = evaluate(src);
+    const out = formatNumber(v);
+    state.lastResult = out;
+    setCalcOut(out, 'final');
+    addHistory({ module:'calc', expr: src, result: out, fields: { calcInput: src } });
+  } catch(e){
+    setCalcOut('', '');
+    if (msg) msg.textContent = e.message || 'That expression could not be calculated.';
+  }
+}
+
+function insertAtCaret(text){
+  const el = $('#calcInput');
+  const focused = document.activeElement === el;
+  const start = focused && el.selectionStart != null ? el.selectionStart : el.value.length;
+  const end   = focused && el.selectionEnd   != null ? el.selectionEnd   : el.value.length;
+  el.value = el.value.slice(0, start) + text + el.value.slice(end);
+  const caret = start + text.length;
+  el.focus({ preventScroll: true });
+  try { el.setSelectionRange(caret, caret); } catch(e){}
+  onCalcChange();
+}
+
+function handleCalcAction(action){
+  const el = $('#calcInput');
+  const focused = document.activeElement === el;
+  let start = focused && el.selectionStart != null ? el.selectionStart : el.value.length;
+  let end   = focused && el.selectionEnd   != null ? el.selectionEnd   : el.value.length;
+
+  if (action === 'clear'){
+    el.value = '';
+    setCalcOut('', '');
+    $('#calcMsg').textContent = '';
+    el.focus({ preventScroll: true });
+    return;
+  }
+
+  if (action === 'ce'){
+    /* clear the entry currently under the caret (trailing number) */
+    let s = start;
+    while (s > 0 && (isDigitCh(el.value[s-1]) || el.value[s-1] === '.')) s--;
+    el.value = el.value.slice(0, s) + el.value.slice(end);
+    el.focus({ preventScroll: true });
+    try { el.setSelectionRange(s, s); } catch(e){}
+    onCalcChange();
+    return;
+  }
+
+  if (action === 'back'){
+    if (start !== end){
+      el.value = el.value.slice(0, start) + el.value.slice(end);
+    } else if (start > 0){
+      el.value = el.value.slice(0, start - 1) + el.value.slice(start);
+      start--;
+    }
+    el.focus({ preventScroll: true });
+    try { el.setSelectionRange(start, start); } catch(e){}
+    onCalcChange();
+    return;
+  }
+
+  if (action === 'neg'){
+    const v = el.value;
+    if (v.startsWith('-(') && v.endsWith(')')) el.value = v.slice(2, -1);
+    else if (v.startsWith('-')) el.value = v.slice(1);
+    else el.value = '-' + v;
+    el.focus({ preventScroll: true });
+    try { el.setSelectionRange(el.value.length, el.value.length); } catch(e){}
+    onCalcChange();
+    return;
+  }
+
+  if (action === 'equals'){
+    doEquals();
+    return;
+  }
+}
+
+function renderCalcRecent(){
+  const box = $('#calcRecent');
+  if (!box) return;
+  const items = state.history.filter(function(h){ return h.module === 'calc'; }).slice(0, 5);
+  if (!items.length){
+    box.innerHTML = '<p class="hint">No calculations yet. Your results will appear here.</p>';
+    return;
+  }
+  box.innerHTML = items.map(function(h){
+    return '<button class="recent-item" type="button" data-id="' + esc(h.id) + '">' +
+             '<span class="recent-expr">' + esc(h.expr) + '</span>' +
+             '<span class="recent-res">' + esc(h.result) + '</span>' +
+           '</button>';
+  }).join('');
+}
+
+/* =========================================================
+   7. SHARED RESULT RENDERING
+   ========================================================= */
+function showError(box, message){
+  box.hidden = false;
+  box.className = 'result-box error';
+  box.innerHTML = '<div class="res-label">Input problem</div><div class="res-error">' + esc(message) + '</div>';
+}
+function showResult(box, opts){
+  box.hidden = false;
+  box.className = 'result-box';
+  let html = '';
+  if (opts.label) html += '<div class="res-label">' + esc(opts.label) + '</div>';
+  html += '<div class="res-value">' + opts.value + '</div>';
+  if (opts.sub) html += '<div class="res-sub">' + opts.sub + '</div>';
+  if (opts.steps && opts.steps.length){
+    html += '<ol class="steps">' + opts.steps.map(function(s){ return '<li>' + s + '</li>'; }).join('') + '</ol>';
+  }
+  if (opts.note) html += '<p class="note">' + opts.note + '</p>';
+  box.innerHTML = html;
+}
+
+/* =========================================================
+   8. LCM / HCF SOLVERS
+   ========================================================= */
+function parseIntList(raw){
+  const parts = String(raw).split(/[\s,;]+/).filter(function(s){ return s.length; });
+  if (!parts.length) fail('Enter at least two positive whole numbers, separated by commas.');
+  if (parts.length === 1) fail('Enter at least two numbers, separated by commas.');
+
+  const out = [];
+  for (let i = 0; i < parts.length; i++){
+    const p = parts[i];
+    if (!/^\+?\d+$/.test(p)){
+      fail('"' + p + '" is not a positive whole number. Use digits only, separated by commas.');
+    }
+    if (p.replace(/^\+/, '').length > 13){
+      fail('"' + p + '" is too large. Please use numbers up to 1,000,000,000,000.');
+    }
+    const v = BigInt(p);
+    if (v <= 0n) fail('All numbers must be greater than zero.');
+    if (v > 1000000000000n) fail('Numbers must be 1,000,000,000,000 or smaller.');
+    out.push(v);
+  }
+  if (out.length > 10) fail('Please use at most 10 numbers at a time.');
+  return out;
+}
+
+function runLcm(){
+  const box = $('#lcmResult');
+  const method = $('#lcmMethod').value;
+  const raw = $('#lcmInput').value;
+
+  try {
+    const nums = parseIntList(raw);
+    const steps = [];
+
+    let result;
+
+    if (method === 'prime'){
+      const maps = nums.map(function(n){ return factorize(Number(n)); });
+      steps.push('Prime factorization of each number:<br>' + nums.map(function(n, i){
+        return '<strong>' + n.toString() + '</strong> = ' + formatFactors(maps[i]);
+      }).join('<br>'));
+
+      const primeSet = new Set();
+      maps.forEach(function(f){ f.forEach(function(pair){ primeSet.add(pair[0]); }); });
+
+      const chosen = [];
+      Array.from(primeSet).sort(function(a, b){ return a - b; }).forEach(function(p){
+        let maxE = 0;
+        maps.forEach(function(f){
+          const hit = f.filter(function(pair){ return pair[0] === p; })[0];
+          if (hit && hit[1] > maxE) maxE = hit[1];
+        });
+        chosen.push([p, maxE]);
+      });
+
+      steps.push('Take the <strong>highest power</strong> of every prime that appears: ' +
+                 chosen.map(function(pair){
+                   return pair[0] + (pair[1] === 1 ? '' : superscript(pair[1]));
+                 }).join(' × '));
+
+      result = 1n;
+      chosen.forEach(function(pair){ result *= BigInt(pair[0]) ** BigInt(pair[1]); });
+
+      steps.push('Multiply: LCM = <strong>' + formatFactors(chosen.map(function(p){ return p; })) + ' = ' + result.toString() + '</strong>');
+    } else {
+      let acc = nums[0];
+      steps.push('LCM is built up pairwise: LCM(a, b) = (a × b) ÷ HCF(a, b).');
+      for (let i = 1; i < nums.length; i++){
+        const g = gcdBig(acc, nums[i]);
+        const next = lcmBig(acc, nums[i]);
+        steps.push('LCM(' + acc.toString() + ', ' + nums[i].toString() + ') = (' +
+                   acc.toString() + ' × ' + nums[i].toString() + ') ÷ ' + g.toString() +
+                   ' = ' + next.toString());
+        acc = next;
+      }
+      result = acc;
+    }
+
+    if (nums.length === 2){
+      steps.push('Check: ' + nums[0].toString() + ' × ' + nums[1].toString() + ' = ' +
+                 (nums[0] * nums[1]).toString() + ', and HCF = ' +
+                 gcdBig(nums[0], nums[1]).toString() + '.');
+    }
+
+    showResult(box, {
+      label: 'Least common multiple of ' + nums.map(String).join(', '),
+      value: result.toString(),
+      steps: steps
+    });
+
+    addHistory({
+      module: 'lcm',
+      expr: nums.map(String).join(', '),
+      result: result.toString(),
+      fields: { lcmInput: raw, lcmMethod: method }
+    });
+  } catch(e){
+    showError(box, e.message);
+  }
+}
+
+function euclidSteps(a, b){
+  const steps = [];
+  let x = a, y = b;
+  if (x < y){ const t = x; x = y; y = t; }
+  while (y !== 0n){
+    const q = x / y;
+    const r = x % y;
+    steps.push(x.toString() + ' = ' + y.toString() + ' × ' + q.toString() + ' + ' + r.toString());
+    x = y;
+    y = r;
+  }
+  return { gcd: x, steps: steps };
+}
+
+function runHcf(){
+  const box = $('#hcfResult');
+  const method = $('#hcfMethod').value;
+  const raw = $('#hcfInput').value;
+
+  try {
+    const nums = parseIntList(raw);
+    const steps = [];
+    let result;
+
+    if (method === 'prime'){
+      const maps = nums.map(function(n){ return factorize(Number(n)); });
+      steps.push('Prime factorization of each number:<br>' + nums.map(function(n, i){
+        return '<strong>' + n.toString() + '</strong> = ' + formatFactors(maps[i]);
+      }).join('<br>'));
+
+      const first = maps[0].map(function(p){ return p[0]; });
+      const common = first.filter(function(p){
+        return maps.every(function(f){
+          return f.some(function(pair){ return pair[0] === p; });
+        });
+      }).sort(function(a, b){ return a - b; });
+
+      if (!common.length){
+        steps.push('The numbers share no prime factor, so their only common factor is 1.');
+        result = 1n;
+      } else {
+        const chosen = common.map(function(p){
+          let minE = Infinity;
+          maps.forEach(function(f){
+            const hit = f.filter(function(pair){ return pair[0] === p; })[0];
+            if (hit[1] < minE) minE = hit[1];
+          });
+          return [p, minE];
+        });
+        steps.push('Take the <strong>lowest power</strong> of each shared prime: ' +
+                   chosen.map(function(pair){
+                     return pair[0] + (pair[1] === 1 ? '' : superscript(pair[1]));
+                   }).join(' × '));
+        result = 1n;
+        chosen.forEach(function(pair){ result *= BigInt(pair[0]) ** BigInt(pair[1]); });
+        steps.push('Multiply: HCF = <strong>' + result.toString() + '</strong>');
+      }
+    } else {
+      result = nums[0];
+      for (let i = 1; i < nums.length; i++){
+        const e = euclidSteps(result, nums[i]);
+        steps.push('HCF(' + result.toString() + ', ' + nums[i].toString() + ') using the Euclidean algorithm:');
+        e.steps.forEach(function(s){ steps.push('&nbsp;&nbsp;&nbsp;' + s); });
+        steps.push('Last nonzero remainder → <strong>' + e.gcd.toString() + '</strong>');
+        result = e.gcd;
+      }
+    }
+
+    showResult(box, {
+      label: 'Highest common factor of ' + nums.map(String).join(', '),
+      value: result.toString(),
+      steps: steps
+    });
+
+    addHistory({
+      module: 'hcf',
+      expr: nums.map(String).join(', '),
+      result: result.toString(),
+      fields: { hcfInput: raw, hcfMethod: method }
+    });
+  } catch(e){
+    showError(box, e.message);
+  }
+}
+
+/* =========================================================
+   9. FRACTIONS
+   ========================================================= */
+function parseBigIntField(selector, label){
+  const raw = $(selector).value.trim();
+  if (!raw) fail(label + ' is required.');
+  if (!/^[+-]?\d+$/.test(raw)) fail(label + ' must be a whole number — decimals are not accepted here.');
+  const digits = raw.replace(/^[+-]/, '');
+  if (digits.length > 15) fail(label + ' is too large.');
+  return BigInt(raw);
+}
+
+function readFraction(nSel, dSel, label){
+  const n = parseBigIntField(nSel, label + ' numerator');
+  const d = parseBigIntField(dSel, label + ' denominator');
+  if (d === 0n) fail(label + ' has a denominator of zero, which is undefined.');
+  let nn = n, dd = d;
+  if (dd < 0n){ nn = -nn; dd = -dd; }
+  return { n: nn, d: dd };
+}
+
+function reduceFraction(f){
+  const g = gcdBig(f.n, f.d);
+  if (g === 0n || g === 1n) return { n: f.n, d: f.d };
+  return { n: f.n / g, d: f.d / g };
+}
+
+function fracHTML(n, d){
+  if (d === 1n) return '<span class="mono">' + n.toString() + '</span>';
+  return '<span class="fracview"><span class="fnum">' + n.toString() + '</span>' +
+         '<span class="fden">' + d.toString() + '</span></span>';
+}
+
+function fractionDecimalString(n, d){
+  const approx = Number(n) / Number(d);
+  return formatNumber(approx, 12);
+}
+
+function runFraction(){
+  const box = $('#fracResult');
+  const op = $('#fracOp').value;
+
+  try {
+    const A = readFraction('#faN', '#faD', 'Fraction A');
+    const needsB = (op !== 'simplify' && op !== 'conv');
+    const B = needsB ? readFraction('#fbN', '#fbD', 'Fraction B') : null;
+    const steps = [];
+
+    if (op === 'simplify'){
+      const g = gcdBig(A.n, A.d);
+      const r = { n: A.n / g, d: A.d / g };
+      steps.push('GCD of ' + A.n.toString() + ' and ' + A.d.toString() + ' = <strong>' + g.toString() + '</strong>');
+      if (g === 1n){
+        steps.push('The GCD is 1, so the fraction is already in its simplest form.');
+      } else {
+        steps.push(A.n.toString() + ' ÷ ' + g.toString() + ' = ' + r.n.toString());
+        steps.push(A.d.toString() + ' ÷ ' + g.toString() + ' = ' + r.d.toString());
+      }
+      steps.push('Result: ' + fracHTML(A.n, A.d) + ' = ' + fracHTML(r.n, r.d));
+      showResult(box, {
+        label: 'Simplified fraction',
+        value: fracHTML(r.n, r.d),
+        sub: 'Decimal: ' + fractionDecimalString(r.n, r.d) +
+             ' &nbsp;·&nbsp; Percentage: ' + formatNumber(Number(r.n) / Number(r.d) * 100, 8) + '%',
+        steps: steps
+      });
+      recordFraction(A, null, op, r);
+      return;
+    }
+
+    if (op === 'conv'){
+      const r = reduceFraction(A);
+      const dec = Number(A.n) / Number(A.d);
+      const pct = dec * 100;
+      let mixed = '';
+      if (A.d !== 1n && (A.n >= A.d || -A.n >= A.d)){
+        const whole = A.n / A.d;
+        const rem = A.n % A.d;
+        const remAbs = rem < 0n ? -rem : rem;
+        mixed = 'Mixed number: ' + whole.toString() + ' ' +
+                fracHTML(remAbs, A.d) + (A.n < 0n ? ' (negative)' : '');
+      }
+      steps.push('Fraction: ' + fracHTML(A.n, A.d));
+      steps.push('Decimal: ' + A.n.toString() + ' ÷ ' + A.d.toString() + ' = <strong>' + fractionDecimalString(A.n, A.d) + '</strong>');
+      steps.push('Percentage: ' + fractionDecimalString(A.n, A.d) + ' × 100 = <strong>' + formatNumber(pct, 10) + '%</strong>');
+      showResult(box, {
+        label: 'Conversion',
+        value: fracHTML(r.n, r.d),
+        sub: '= ' + fractionDecimalString(A.n, A.d) + ' = ' + formatNumber(pct, 10) + '%',
+        steps: steps,
+        note: mixed ? esc(mixed.replace(/<[^>]+>/g, function(m){ return m; })) : undefined
+      });
+      /* rebuild note with markup so the mixed fraction renders */
+      if (mixed) box.querySelector('.note').innerHTML = mixed;
+      recordFraction(A, null, op, r);
+      return;
+    }
+
+    if (op === 'cmp'){
+      const left = A.n * B.d;
+      const right = B.n * A.d;
+      let relation;
+      if (left > right) relation = 'greater than';
+      else if (left < right) relation = 'less than';
+      else relation = 'equal to';
+
+      steps.push('Cross-multiply to compare: ' + A.n.toString() + ' × ' + B.d.toString() + ' = ' + left.toString() +
+                 ' and ' + B.n.toString() + ' × ' + A.d.toString() + ' = ' + right.toString() + '.');
+      steps.push('Because ' + left.toString() + ' is ' + relation + ' ' + right.toString() + ', ' +
+                 fracHTML(A.n, A.d) + ' is <strong>' + relation + '</strong> ' + fracHTML(B.n, B.d) + '.');
+
+      showResult(box, {
+        label: 'Comparison',
+        value: fracHTML(A.n, A.d) + ' <span style="color:var(--muted);font-size:.7em">' +
+               (left > right ? '&gt;' : left < right ? '&lt;' : '=') + '</span> ' + fracHTML(B.n, B.d),
+        sub: 'Decimal values: ' + fractionDecimalString(A.n, A.d) + ' and ' + fractionDecimalString(B.n, B.d),
+        steps: steps
+      });
+      recordFraction(A, B, op, { n: left - right, d: 1n });
+      return;
+    }
+
+    let raw, desc, opSymbol;
+    if (op === 'add'){
+      raw = { n: A.n * B.d + B.n * A.d, d: A.d * B.d };
+      desc = 'Add by putting both fractions over a common denominator ' + (A.d * B.d).toString() + '.';
+      opSymbol = '+';
+    } else if (op === 'sub'){
+      raw = { n: A.n * B.d - B.n * A.d, d: A.d * B.d };
+      desc = 'Subtract by putting both fractions over a common denominator ' + (A.d * B.d).toString() + '.';
+      opSymbol = '−';
+    } else if (op === 'mul'){
+      raw = { n: A.n * B.n, d: A.d * B.d };
+      desc = 'Multiply numerators together and denominators together.';
+      opSymbol = '×';
+    } else {
+      if (B.n === 0n) fail('Cannot divide by a fraction whose numerator is zero.');
+      raw = { n: A.n * B.d, d: A.d * B.n };
+      desc = 'Divide by multiplying by the reciprocal of the second fraction.';
+      opSymbol = '÷';
+    }
+
+    const R = reduceFraction(raw);
+    steps.push(desc);
+    steps.push(fracHTML(A.n, A.d) + ' ' + opSymbol + ' ' + fracHTML(B.n, B.d) +
+               ' = ' + fracHTML(raw.n, raw.d));
+    steps.push('Simplify using GCD(' + (raw.n < 0n ? -raw.n : raw.n).toString() + ', ' + raw.d.toString() + ') = ' +
+               gcdBig(raw.n, raw.d).toString());
+    steps.push('Result: <strong>' + fracHTML(R.n, R.d).replace(/<[^>]+>/g, '') + '</strong>');
+
+    showResult(box, {
+      label: 'Result',
+      value: fracHTML(R.n, R.d),
+      sub: 'Decimal: ' + fractionDecimalString(R.n, R.d) +
+           ' &nbsp;·&nbsp; Percentage: ' + formatNumber(Number(R.n) / Number(R.d) * 100, 8) + '%',
+      steps: steps
+    });
+    recordFraction(A, B, op, R);
+
+  } catch(e){
+    showError(box, e.message);
+  }
+}
+
+function recordFraction(A, B, op, R){
+  const expr = op === 'simplify' || op === 'conv'
+    ? A.n.toString() + '/' + A.d.toString()
+    : A.n.toString() + '/' + A.d.toString() + ' ' + op + ' ' + B.n.toString() + '/' + B.d.toString();
+  const result = R.d === 1n ? R.n.toString() : R.n.toString() + '/' + R.d.toString();
+  addHistory({
+    module: 'fractions',
+    expr: expr,
+    result: result,
+    fields: {
+      faN: A.n.toString(), faD: A.d.toString(),
+      fbN: B ? B.n.toString() : '', fbD: B ? B.d.toString() : '',
+      fracOp: op
+    }
+  });
+}
+
+/* =========================================================
+   10. PERCENTAGES
+   ========================================================= */
+const PCT_LABELS = {
+  of:        ['Percentage X (%)', 'Value Y'],
+  isWhat:    ['Value X', 'Total Y'],
+  change:    ['Original value X', 'New value Y'],
+  increase:  ['Value X', 'Increase Y (%)'],
+  decrease:  ['Value X', 'Decrease Y (%)'],
+  discount:  ['Original price X', 'Discount Y (%)'],
+  original:  ['Final price X', 'Discount Y (%)']
+};
+
+function runPercent(){
+  const box = $('#pctResult');
+  const mode = $('#pctMode').value;
+  const A = parseFloat($('#pctA').value);
+  const B = parseFloat($('#pctB').value);
+
+  try {
+    if (!isFinite(A) || !isFinite(B)) fail('Enter a valid number in both fields.');
+
+    let value, label, formula, substitution, extra;
+
+    switch (mode){
+      case 'of':
+        value = (A / 100) * B;
+        label = A + '% of ' + B;
+        formula = 'x% of y = (x ÷ 100) × y';
+        substitution = '(' + A + ' ÷ 100) × ' + B + ' = ' + formatNumber(A / 100, 12) + ' × ' + B;
+        break;
+
+      case 'isWhat':
+        if (B === 0) fail('The total cannot be zero — division by zero is undefined.');
+        value = (A / B) * 100;
+        label = A + ' as a percentage of ' + B;
+        formula = 'percentage = (x ÷ y) × 100';
+        substitution = '(' + A + ' ÷ ' + B + ') × 100 = ' + formatNumber(A / B, 12) + ' × 100';
+        break;
+
+      case 'change':
+        if (A === 0) fail('Percentage change from a baseline of zero is undefined (it would require dividing by zero).');
+        value = ((B - A) / Math.abs(A)) * 100;
+        label = 'Percentage change from ' + A + ' to ' + B;
+        formula = 'change % = ((new − old) ÷ |old|) × 100';
+        substitution = '((' + B + ' − ' + A + ') ÷ ' + Math.abs(A) + ') × 100 = ' +
+                       formatNumber(B - A, 12) + ' ÷ ' + Math.abs(A) + ' × 100';
+        extra = value > 0 ? 'This is an increase.' : value < 0 ? 'This is a decrease.' : 'There is no change.';
+        break;
+
+      case 'increase':
+        value = A * (1 + B / 100);
+        label = A + ' increased by ' + B + '%';
+        formula = 'new = x × (1 + y ÷ 100)';
+        substitution = A + ' × (1 + ' + B + ' ÷ 100) = ' + A + ' × ' + formatNumber(1 + B / 100, 12);
+        break;
+
+      case 'decrease':
+        value = A * (1 - B / 100);
+        label = A + ' decreased by ' + B + '%';
+        formula = 'new = x × (1 − y ÷ 100)';
+        substitution = A + ' × (1 − ' + B + ' ÷ 100) = ' + A + ' × ' + formatNumber(1 - B / 100, 12);
+        break;
+
+      case 'discount':
+        value = A * (1 - B / 100);
+        label = 'Price ' + A + ' with a ' + B + '% discount';
+        formula = 'final = original × (1 − discount ÷ 100)';
+        substitution = A + ' × (1 − ' + B + ' ÷ 100) = ' + A + ' × ' + formatNumber(1 - B / 100, 12);
+        extra = 'You save ' + formatNumber(A * (B / 100), 12) + '.';
+        break;
+
+      case 'original':
+        if (B >= 100) fail('A discount of 100% or more would make the original price undefined.');
+        value = A / (1 - B / 100);
+        label = 'Original price when ' + A + ' is the price after a ' + B + '% discount';
+        formula = 'original = final ÷ (1 − discount ÷ 100)';
+        substitution = A + ' ÷ (1 − ' + B + ' ÷ 100) = ' + A + ' ÷ ' + formatNumber(1 - B / 100, 12);
+        extra = 'The discount amount was ' + formatNumber(A / (1 - B / 100) - A, 12) + '.';
+        break;
+
+      default:
+        fail('Unknown percentage mode.');
+    }
+
+    const steps = [
+      'Formula: <strong>' + formula + '</strong>',
+      'Substitute: ' + substitution,
+      'Result: <strong>' + formatNumber(value, 12) + '</strong>'
+    ];
+
+    const unit = (mode === 'of' || mode === 'change' || mode === 'isWhat') && mode !== 'of' ? '%'
+               : (mode === 'isWhat' || mode === 'change') ? '%' : '';
+
+    showResult(box, {
+      label: label,
+      value: formatNumber(value, 12) + (unit === '%' ? '%' : ''),
+      steps: steps,
+      note: extra ? esc(extra) : undefined
+    });
+
+    addHistory({
+      module: 'percent',
+      expr: label,
+      result: formatNumber(value, 12) + (unit === '%' ? '%' : ''),
+      fields: { pctMode: mode, pctA: String(A), pctB: String(B) }
+    });
+
+  } catch(e){
+    showError(box, e.message);
+  }
+}
+
+function updatePercentLabels(){
+  const mode = $('#pctMode').value;
+  const labels = PCT_LABELS[mode] || ['X', 'Y'];
+  $('#pctALabel').textContent = labels[0];
+  $('#pctBLabel').textContent = labels[1];
+}
+
+/* =========================================================
+   11. RATIOS
+   ========================================================= */
+function decPlaces(n){
+  const s = String(Math.abs(n));
+  const eIdx = s.indexOf('e');
+  if (eIdx >= 0){
+    const m = /e-(\d+)/.exec(s);
+    return m ? Number(m[1]) + 1 : 0;
+  }
+  const dot = s.indexOf('.');
+  return dot < 0 ? 0 : s.length - dot - 1;
+}
+
+function ratioToIntegers(a, b){
+  if (!isFinite(a) || !isFinite(b)) fail('Enter valid numbers for both parts of the ratio.');
+  if (a === 0 && b === 0) fail('A ratio of 0 : 0 is not meaningful.');
+  const dp = Math.max(decPlaces(a), decPlaces(b));
+  if (dp > 6) fail('Please use at most 6 decimal places in a ratio.');
+  const scale = Math.pow(10, dp);
+  const ia = Math.round(a * scale);
+  const ib = Math.round(b * scale);
+  if (Math.abs(ia) > 1e15 || Math.abs(ib) > 1e15) fail('Those numbers are too large for this tool.');
+  return { ia: ia, ib: ib, scale: scale };
+}
+
+function runRatio(){
+  const box = $('#ratioResult');
+  const mode = $('#ratioMode').value;
+  const a = parseFloat($('#rA').value);
+  const b = parseFloat($('#rB').value);
+  const c = parseFloat($('#rC').value);
+  const d = parseFloat($('#rD').value);
+
+  try {
+    if (mode === 'simplify'){
+      if (!isFinite(a) || !isFinite(b)) fail('Enter valid numbers for a and b.');
+      const ints = ratioToIntegers(a, b);
+      const g = gcdNum(ints.ia, ints.ib) || 1;
+      const ra = ints.ia / g;
+      const rb = ints.ib / g;
+
+      const steps = [];
+      if (ints.scale !== 1){
+        steps.push('Scale both parts by ' + ints.scale + ' to remove decimals: ' + ints.ia + ' : ' + ints.ib);
+      }
+      steps.push('GCD of ' + Math.abs(ints.ia) + ' and ' + Math.abs(ints.ib) + ' = <strong>' + g + '</strong>');
+      steps.push('Divide both parts by ' + g + ': ' + ra + ' : ' + rb);
+
+      showResult(box, {
+        label: 'Simplified ratio',
+        value: ra + ' : ' + rb,
+        steps: steps
+      });
+      addHistory({ module:'ratio', expr: a + ' : ' + b, result: ra + ' : ' + rb,
+        fields: { ratioMode:'simplify', rA:String(a), rB:String(b), rC:'', rD:'' } });
+      return;
+    }
+
+    if (mode === 'compare'){
+      if (!isFinite(a) || !isFinite(b) || !isFinite(c) || !isFinite(d)) fail('Enter valid numbers for all four parts.');
+      if (b === 0 || d === 0) fail('A ratio with a zero second term cannot be compared (it would divide by zero).');
+      const left = a / b;
+      const right = c / d;
+      const eps = 1e-12;
+      let verdict;
+      if (Math.abs(left - right) < eps) verdict = 'equal';
+      else if (left > right) verdict = 'greater than';
+      else verdict = 'less than';
+
+      const steps = [
+        'Convert each ratio to a decimal: ' + a + ' : ' + b + ' = ' + formatNumber(left, 10) +
+        ', and ' + c + ' : ' + d + ' = ' + formatNumber(right, 10) + '.',
+        'Compare: ' + formatNumber(left, 10) + ' is <strong>' + verdict + '</strong> ' + formatNumber(right, 10) + '.'
+      ];
+
+      showResult(box, {
+        label: 'Comparison',
+        value: a + ' : ' + b + (verdict === 'equal' ? ' = ' : verdict === 'greater than' ? ' > ' : ' < ') + c + ' : ' + d,
+        steps: steps
+      });
+      addHistory({ module:'ratio', expr: a + ':' + b + ' vs ' + c + ':' + d,
+        result: verdict, fields: { ratioMode:'compare', rA:String(a), rB:String(b), rC:String(c), rD:String(d) } });
+      return;
+    }
+
+    /* proportion: a : b = c : x  →  x = b × c ÷ a */
+    if (!isFinite(a) || !isFinite(b) || !isFinite(c)) fail('Enter valid numbers for a, b and c.');
+    if (a === 0) fail('The first term "a" cannot be zero when solving a proportion — it would divide by zero.');
+
+    const x = (b * c) / a;
+    const steps = [
+      'The proportion is ' + a + ' : ' + b + ' = ' + c + ' : x, which means ' +
+      a + '/' + b + ' = ' + c + '/x.',
+      'Cross-multiply: ' + a + ' × x = ' + b + ' × ' + c + ' = ' + formatNumber(b * c, 12) + '.',
+      'Divide both sides by ' + a + ': x = ' + formatNumber(b * c, 12) + ' ÷ ' + a + ' = <strong>' + formatNumber(x, 12) + '</strong>.'
+    ];
+
+    showResult(box, {
+      label: 'Missing value',
+      value: 'x = ' + formatNumber(x, 12),
+      steps: steps
+    });
+    addHistory({ module:'ratio', expr: a + ':' + b + ' = ' + c + ':x',
+      result: 'x = ' + formatNumber(x, 12),
+      fields: { ratioMode:'proportion', rA:String(a), rB:String(b), rC:String(c), rD:String(d) } });
+
+  } catch(e){
+    showError(box, e.message);
+  }
+}
+
+function updateRatioLabels(){
+  const mode = $('#ratioMode').value;
+  const showCD = mode !== 'simplify';
+  $('#rCWrap').style.display = showCD ? '' : 'none';
+  $('#rDWrap').style.display = (mode === 'compare') ? '' : 'none';
+
+  if (mode === 'simplify'){
+    $('#rALabel').textContent = 'a';
+    $('#rBLabel').textContent = 'b';
+  } else if (mode === 'compare'){
+    $('#rALabel').textContent = 'a (first ratio)';
+    $('#rBLabel').textContent = 'b (first ratio)';
+    $('#rCLabel').textContent = 'c (second ratio)';
+    $('#rDLabel').textContent = 'd (second ratio)';
+  } else {
+    $('#rALabel').textContent = 'a';
+    $('#rBLabel').textContent = 'b';
+    $('#rCLabel').textContent = 'c';
+  }
+}
+
+/* =========================================================
+   12. DATE & AGE
+   ========================================================= */
+function daysInMonth(y, m){
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+function todayISO(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function readDateField(id, label){
+  const el = document.getElementById(id);
+  const v = el.value;
+  if (!v) fail(label + ' is required.');
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!m) fail(label + ' is not a valid date.');
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12) fail(label + ' has an invalid month.');
+  if (d < 1 || d > daysInMonth(y, mo)) fail(label + ' is not a real calendar date.');
+  return { y: y, m: mo, d: d, ms: Date.UTC(y, mo - 1, d) };
+}
+
+/* Add months in UTC, clamping the day to the length of the target month.
+   This is what makes 31 Jan + 1 month = 28/29 Feb instead of an invalid date. */
+function addMonthsUTC(ms, months){
+  const dt = new Date(ms);
+  const y = dt.getUTCFullYear();
+  const mo = dt.getUTCMonth();
+  const day = dt.getUTCDate();
+  const target = new Date(Date.UTC(y, mo + months, 1));
+  const ty = target.getUTCFullYear();
+  const tm = target.getUTCMonth();
+  const dim = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+  return Date.UTC(ty, tm, Math.min(day, dim));
+}
+
+function ymdBetween(aMs, bMs){
+  let years = new Date(bMs).getUTCFullYear() - new Date(aMs).getUTCFullYear();
+  let cursor = addMonthsUTC(aMs, years * 12);
+  if (cursor > bMs){
+    years--;
+    cursor = addMonthsUTC(aMs, years * 12);
+  }
+  let months = 0;
+  while (addMonthsUTC(cursor, months + 1) <= bMs) months++;
+  cursor = addMonthsUTC(cursor, months);
+  const days = Math.round((bMs - cursor) / 86400000);
+  return { y: years, m: months, d: days };
+}
+
+function runAge(){
+  const box = $('#ageResult');
+  try {
+    const dob = readDateField('dob', 'Date of birth');
+    const on = readDateField('ageOn', 'The date to calculate age on');
+
+    if (dob.ms > on.ms){
+      fail('The date of birth is after the calculation date. A birth date cannot be in the future.');
+    }
+
+    const diff = ymdBetween(dob.ms, on.ms);
+    const totalDays = Math.round((on.ms - dob.ms) / 86400000);
+    const weeks = Math.floor(totalDays / 7);
+    const remDays = totalDays % 7;
+
+    const steps = [
+      'From ' + dob.d + '/' + dob.m + '/' + dob.y + ' to ' + on.d + '/' + on.m + '/' + on.y + '.',
+      'Calendar difference: <strong>' + diff.y + ' years, ' + diff.m + ' months, ' + diff.d + ' days</strong>.',
+      'Total elapsed days: ' + totalDays + ' (' + weeks + ' weeks and ' + remDays + ' days).'
+    ];
+
+    if (dob.m === 2 && dob.d === 29){
+      steps.push('This birth date is 29 February. In non-leap years the anniversary is counted on 28 February.');
+    }
+    if (totalDays === 0){
+      steps.push('Both dates are the same day, so the age is exactly zero.');
+    }
+
+    showResult(box, {
+      label: 'Age on ' + on.d + '/' + on.m + '/' + on.y,
+      value: diff.y + ' years, ' + diff.m + ' months, ' + diff.d + ' days',
+      sub: 'Total days: ' + totalDays + ' &nbsp;·&nbsp; ' + weeks + ' weeks and ' + remDays + ' days',
+      steps: steps
+    });
+
+    addHistory({
+      module: 'age',
+      expr: dob.y + '-' + String(dob.m).padStart(2,'0') + '-' + String(dob.d).padStart(2,'0') +
+            ' → ' + on.y + '-' + String(on.m).padStart(2,'0') + '-' + String(on.d).padStart(2,'0'),
+      result: diff.y + 'y ' + diff.m + 'm ' + diff.d + 'd',
+      fields: { dob: $('#dob').value, ageOn: $('#ageOn').value }
+    });
+
+  } catch(e){
+    showError(box, e.message);
+  }
+}
+
+function runDateDiff(){
+  const box = $('#diffResult');
+  try {
+    let a = readDateField('d1', 'Start date');
+    let b = readDateField('d2', 'End date');
+    const inclusive = $('#diffInclusive').checked;
+
+    let reversed = false;
+    if (a.ms > b.ms){
+      const t = a; a = b; b = t;
+      reversed = true;
+    }
+
+    const rawDays = Math.round((b.ms - a.ms) / 86400000);
+    const totalDays = inclusive ? rawDays + 1 : rawDays;
+    const diff = ymdBetween(a.ms, b.ms);
+    const weeks = Math.floor(totalDays / 7);
+    const remDays = totalDays % 7;
+
+    const steps = [
+      inclusive
+        ? 'Counting inclusively: both the start and end dates are included, so 1 day is added.'
+        : 'Counting elapsed days: the difference between the two dates, not including the start date.',
+      'Calendar difference: <strong>' + diff.y + ' years, ' + diff.m + ' months, ' + diff.d + ' days</strong>.',
+      'Total days: ' + rawDays + (inclusive ? ' + 1 = ' + totalDays : '') + '.'
+    ];
+    if (reversed) steps.push('The dates were entered in reverse order, so they were swapped before calculating.');
+
+    showResult(box, {
+      label: 'Difference between the two dates',
+      value: totalDays + (totalDays === 1 ? ' day' : ' days'),
+      sub: weeks + ' weeks and ' + remDays + ' days &nbsp;·&nbsp; ' +
+           diff.y + 'y ' + diff.m + 'm ' + diff.d + 'd',
+      steps: steps
+    });
+
+    addHistory({
+      module: 'date',
+      expr: $('#d1').value + ' → ' + $('#d2').value + (inclusive ? ' (inclusive)' : ''),
+      result: totalDays + ' days',
+      fields: { d1: $('#d1').value, d2: $('#d2').value }
+    });
+
+  } catch(e){
+    showError(box, e.message);
+  }
+}
+
+/* =========================================================
+   13. UNIT CONVERTER
+   ========================================================= */
+const CATEGORIES = {
+  length: {
+    name: 'Length',
+    units: {
+      mm: { n: 'Millimeters (mm)', f: 0.001 },
+      cm: { n: 'Centimeters (cm)', f: 0.01 },
+      m:  { n: 'Meters (m)', f: 1 },
+      km: { n: 'Kilometers (km)', f: 1000 },
+      in: { n: 'Inches (in)', f: 0.0254 },
+      ft: { n: 'Feet (ft)', f: 0.3048 },
+      yd: { n: 'Yards (yd)', f: 0.9144 },
+      mi: { n: 'Miles (mi)', f: 1609.344 }
+    }
+  },
+  mass: {
+    name: 'Mass',
+    units: {
+      mg: { n: 'Milligrams (mg)', f: 0.000001 },
+      g:  { n: 'Grams (g)', f: 0.001 },
+      kg: { n: 'Kilograms (kg)', f: 1 },
+      t:  { n: 'Metric tonnes (t)', f: 1000 },
+      oz: { n: 'Ounces (oz)', f: 0.028349523125 },
+      lb: { n: 'Pounds (lb)', f: 0.45359237 }
+    }
+  },
+  temperature: {
+    name: 'Temperature',
+    special: 'temp',
+    units: {
+      C: { n: 'Celsius (°C)' },
+      F: { n: 'Fahrenheit (°F)' },
+      K: { n: 'Kelvin (K)' }
+    }
+  },
+  area: {
+    name: 'Area',
+    units: {
+      mm2: { n: 'Square millimeters (mm²)', f: 0.000001 },
+      cm2: { n: 'Square centimeters (cm²)', f: 0.0001 },
+      m2:  { n: 'Square meters (m²)', f: 1 },
+      km2: { n: 'Square kilometers (km²)', f: 1000000 },
+      ha:  { n: 'Hectares (ha)', f: 10000 },
+      in2: { n: 'Square inches (in²)', f: 0.00064516 },
+      ft2: { n: 'Square feet (ft²)', f: 0.09290304 },
+      ac:  { n: 'Acres (ac)', f: 4046.8564224 }
+    }
+  },
+  volume: {
+    name: 'Volume',
+    units: {
+      ml:   { n: 'Milliliters (ml)', f: 0.001 },
+      l:    { n: 'Liters (l)', f: 1 },
+      cm3:  { n: 'Cubic centimeters (cm³)', f: 0.001 },
+      m3:   { n: 'Cubic meters (m³)', f: 1000 },
+      tsp:  { n: 'Teaspoons (US)', f: 0.00492892159375 },
+      tbsp: { n: 'Tablespoons (US)', f: 0.01478676478125 },
+      floz: { n: 'Fluid ounces (US)', f: 0.0295735295625 },
+      cup:  { n: 'Cups (US)', f: 0.2365882365 },
+      pt:   { n: 'Pints (US)', f: 0.473176473 },
+      gal:  { n: 'Gallons (US)', f: 3.785411784 }
+    }
+  },
+  time: {
+    name: 'Time',
+    units: {
+      ms:  { n: 'Milliseconds (ms)', f: 0.001 },
+      s:   { n: 'Seconds (s)', f: 1 },
+      min: { n: 'Minutes (min)', f: 60 },
+      h:   { n: 'Hours (h)', f: 3600 },
+      day: { n: 'Days', f: 86400 },
+      wk:  { n: 'Weeks', f: 604800 }
+    }
+  }
+};
+
+const TEMP_UNITS = {
+  C: { toK: function(v){ return v + 273.15; }, fromK: function(k){ return k - 273.15; } },
+  F: { toK: function(v){ return (v - 32) * 5 / 9 + 273.15; }, fromK: function(k){ return (k - 273.15) * 9 / 5 + 32; } },
+  K: { toK: function(v){ return v; }, fromK: function(k){ return k; } }
+};
+
+function populateUnitSelects(){
+  const cat = $('#convCategory').value;
+  const cfg = CATEGORIES[cat];
+  const fromSel = $('#convFrom');
+  const toSel = $('#convTo');
+  const keys = Object.keys(cfg.units);
+
+  const prevFrom = fromSel.value;
+  const prevTo = toSel.value;
+
+  fromSel.innerHTML = keys.map(function(k){
+    return '<option value="' + k + '">' + esc(cfg.units[k].n) + '</option>';
+  }).join('');
+  toSel.innerHTML = fromSel.innerHTML;
+
+  fromSel.value = keys.indexOf(prevFrom) >= 0 ? prevFrom : keys[0];
+  toSel.value = keys.indexOf(prevTo) >= 0 ? prevTo : (keys[1] || keys[0]);
+}
+
+function convertValue(cat, from, to, v){
+  const cfg = CATEGORIES[cat];
+  if (cfg.special === 'temp'){
+    const kelvin = TEMP_UNITS[from].toK(v);
+    return TEMP_UNITS[to].fromK(kelvin);
+  }
+  return v * cfg.units[from].f / cfg.units[to].f;
+}
+
+function runConvert(){
+  const box = $('#convResult');
+  const cat = $('#convCategory').value;
+  const from = $('#convFrom').value;
+  const to = $('#convTo').value;
+  const raw = $('#convValue').value.trim();
+
+  if (!raw){ box.hidden = true; return; }
+
+  try {
+    const v = parseFloat(raw);
+    if (!isFinite(v)) fail('Enter a valid number to convert.');
+
+    const result = convertValue(cat, from, to, v);
+    if (!isFinite(result)) fail('That conversion produced a value that is too large to represent.');
+
+    const cfg = CATEGORIES[cat];
+    const one = convertValue(cat, from, to, 1);
+
+    const notes = [];
+    if (cat === 'temperature'){
+      if (from === 'K' && v < 0) notes.push('Kelvin cannot be negative — 0 K is absolute zero.');
+      const kelvin = TEMP_UNITS[from].toK(v);
+      if (kelvin < 0 && !(from === 'K')) notes.push('This value is below absolute zero (−273.15 °C).');
+      notes.push('Temperature conversions use explicit formulas, not simple multipliers.');
+    }
+    if (cat === 'time'){
+      notes.push('Months and years are not offered because their lengths vary.');
+    }
+
+    const steps = cat === 'temperature'
+      ? buildTempSteps(from, to, v, result)
+      : ['Multiply by the source factor and divide by the destination factor: ' +
+         formatNumber(v, 12) + ' × ' + cfg.units[from].f + ' ÷ ' + cfg.units[to].f + '.'];
+
+    showResult(box, {
+      label: 'Conversion result',
+      value: formatNumber(result, 12) + ' ' + to,
+      sub: '1 ' + from + ' = ' + formatNumber(one, 12) + ' ' + to,
+      steps: steps,
+      note: notes.length ? esc(notes.join(' ')) : undefined
+    });
+
+    addHistory({
+      module: 'convert',
+      expr: formatNumber(v, 12) + ' ' + from + ' → ' + to + ' (' + cfg.name + ')',
+      result: formatNumber(result, 12) + ' ' + to,
+      fields: {
+        convCategory: cat,
+        convValue: raw,
+        convFrom: from,
+        convTo: to
+      }
+    });
+
+  } catch(e){
+    showError(box, e.message);
+  }
+}
+
+function buildTempSteps(from, to, v, result){
+  const steps = [];
+  if (from === to){
+    steps.push('Source and destination units are the same, so the value is unchanged.');
+    return steps;
+  }
+  const kelvin = TEMP_UNITS[from].toK(v);
+  if (from === 'C') steps.push('Celsius → Kelvin: ' + v + ' + 273.15 = ' + formatNumber(kelvin, 12) + ' K');
+  else if (from === 'F') steps.push('Fahrenheit → Kelvin: (' + v + ' − 32) × 5/9 + 273.15 = ' + formatNumber(kelvin, 12) + ' K');
+  else steps.push('Kelvin: ' + formatNumber(kelvin, 12) + ' K');
+
+  if (to === 'C') steps.push('Kelvin → Celsius: ' + formatNumber(kelvin, 12) + ' − 273.15 = ' + formatNumber(result, 12) + ' °C');
+  else if (to === 'F') steps.push('Kelvin → Fahrenheit: (' + formatNumber(kelvin, 12) + ' − 273.15) × 9/5 + 32 = ' + formatNumber(result, 12) + ' °F');
+  else steps.push('Result: ' + formatNumber(result, 12) + ' K');
+
+  return steps;
+}
+
+/* =========================================================
+   14. EXPLAIN MATH — INTERACTIVE DEMOS
+   ========================================================= */
+function initDivisionDemo(){
+  const range = $('#divisorRange');
+  const out = $('#divResult');
+  const label = $('#divisorLabel');
+  if (!range || !out) return;
+
+  function update(){
+    const v = Number(range.value);
+    const x = v / 100;
+    label.textContent = 'x = ' + (x === 0 ? '0' : String(x));
+
+    if (x === 0){
+      out.innerHTML = '<span class="bad">12 ÷ 0 is undefined.</span> No number multiplied by 0 gives 12.';
+      return;
+    }
+    const r = 12 / x;
+    const side = x > 0 ? 'positive side' : 'negative side';
+    out.innerHTML = '12 ÷ <span class="mono">' + x + '</span> = <span class="good">' +
+                    formatNumber(r, 6) + '</span> <span style="font-size:12px;color:var(--dim)">(' + side + ')</span>';
+  }
+
+  range.addEventListener('input', update);
+  update();
+}
+
+function initAsymptoteGraph(){
+  const svg = $('#asymGraph');
+  if (!svg) return;
+
+  const W = 340, H = 200;
+  const padL = 22, padR = 12, padT = 14, padB = 22;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const xMin = -6, xMax = 6, yMin = -12, yMax = 12;
+
+  function px(x){ return padL + ((x - xMin) / (xMax - xMin)) * plotW; }
+  function py(y){ return padT + ((yMax - y) / (yMax - yMin)) * plotH; }
+
+  let svgContent = '';
+
+  /* grid lines */
+  svgContent += '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH +
+                '" fill="none" stroke="currentColor" stroke-opacity="0.12"/>';
+
+  /* axes */
+  svgContent += '<line x1="' + padL + '" y1="' + py(0) + '" x2="' + (padL + plotW) + '" y2="' + py(0) +
+                '" stroke="currentColor" stroke-opacity="0.45" stroke-width="1"/>';
+  svgContent += '<line x1="' + px(0) + '" y1="' + padT + '" x2="' + px(0) + '" y2="' + (padT + plotH) +
+                '" stroke="currentColor" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 3"/>';
+
+  /* the two branches of y = 12/x, clipped to the visible range */
+  function branch(from, to){
+    let path = '';
+    let open = false;
+    for (let x = from; x <= to; x += 0.01){
+      if (Math.abs(x) < 1e-6) continue;
+      const y = 12 / x;
+      if (Math.abs(y) > yMax){ open = false; continue; }
+      const cmd = open ? 'L' : 'M';
+      path += cmd + px(x).toFixed(2) + ' ' + py(y).toFixed(2) + ' ';
+      open = true;
+    }
+    return path;
+  }
+
+  svgContent += '<path d="' + branch(-6, -0.02) + '" fill="none" stroke="#19ff5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  svgContent += '<path d="' + branch(0.02, 6) + '" fill="none" stroke="#19ff5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+
+  /* labels */
+  svgContent += '<text x="' + (padL + plotW - 4) + '" y="' + (py(0) - 6) + '" fill="currentColor" fill-opacity="0.6" font-size="10" text-anchor="end">x</text>';
+  svgContent += '<text x="' + (px(0) + 6) + '" y="' + (padT + 10) + '" fill="currentColor" fill-opacity="0.6" font-size="10">y</text>';
+  svgContent += '<text x="' + (px(0) + 5) + '" y="' + (padT + plotH - 4) + '" fill="currentColor" fill-opacity="0.5" font-size="9">asymptote x = 0</text>';
+  svgContent += '<text x="' + (padL + 4) + '" y="' + (py(0) + 13) + '" fill="currentColor" fill-opacity="0.5" font-size="9">y = 0</text>';
+
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.innerHTML = svgContent;
+}
+
+function initLogDemo(){
+  const baseEl = $('#logBase');
+  const valueEl = $('#logValue');
+  const out = $('#logOut');
+  if (!baseEl || !out) return;
+
+  function update(){
+    const b = parseFloat(baseEl.value);
+    const x = parseFloat(valueEl.value);
+    if (!isFinite(b) || !isFinite(x)){
+      out.innerHTML = '<span class="bad">Enter valid numbers.</span>';
+      return;
+    }
+    if (b <= 0 || b === 1){
+      out.innerHTML = '<span class="bad">The base must be positive and not equal to 1.</span>';
+      return;
+    }
+    if (x <= 0){
+      out.innerHTML = '<span class="bad">Logarithms are only defined for positive values.</span>';
+      return;
+    }
+    const y = Math.log(x) / Math.log(b);
+    out.innerHTML = 'log<sub>' + b + '</sub>(' + x + ') = <span class="good">' + formatNumber(y, 10) +
+                    '</span> &nbsp;⟺&nbsp; ' + b + '<sup>' + formatNumber(y, 6) + '</sup> = ' + x;
+  }
+
+  baseEl.addEventListener('input', update);
+  valueEl.addEventListener('input', update);
+  update();
+}
+
+function initSimplifyDemo(){
+  const nEl = $('#simpN');
+  const dEl = $('#simpD');
+  const out = $('#simpOut');
+  if (!nEl || !out) return;
+
+  function update(){
+    const nRaw = nEl.value.trim();
+    const dRaw = dEl.value.trim();
+    if (!/^-?\d+$/.test(nRaw) || !/^-?\d+$/.test(dRaw)){
+      out.innerHTML = '<span class="bad">Enter whole numbers only.</span>';
+      return;
+    }
+    const n = BigInt(nRaw);
+    const d = BigInt(dRaw);
+    if (d === 0n){
+      out.innerHTML = '<span class="bad">A denominator of zero is undefined.</span>';
+      return;
+    }
+    const g = gcdBig(n, d) || 1n;
+    const rn = n / g;
+    const rd = d / g;
+    out.innerHTML = 'GCD(' + Math.abs(Number(n)) + ', ' + Math.abs(Number(d)) + ') = <span class="good">' + g.toString() +
+                    '</span> &nbsp;→&nbsp; ' + n.toString() + '/' + d.toString() + ' = <span class="good">' +
+                    rn.toString() + '/' + rd.toString() + '</span>';
+  }
+
+  nEl.addEventListener('input', update);
+  dEl.addEventListener('input', update);
+  update();
+}
+
+/* =========================================================
+   15. HISTORY RENDERING
+   ========================================================= */
+function renderHistory(){
+  const list = $('#histList');
+  const count = $('#histCount');
+  if (!list) return;
+
+  if (count) count.textContent = state.history.length + (state.history.length === 1 ? ' entry' : ' entries');
+
+  if (!state.history.length){
+    list.innerHTML = '<div class="empty">No history yet. Calculations you complete will appear here.</div>';
+    return;
+  }
+
+  list.innerHTML = state.history.map(function(h){
+    const label = MODULE_LABEL[h.module] || h.module;
+    return '<div class="hist-item">' +
+      '<div class="hist-top">' +
+        '<span class="tag">' + esc(label) + '</span>' +
+        '<span class="hist-time">' + esc(timeAgo(h.ts)) + '</span>' +
+      '</div>' +
+      '<div class="hist-expr">' + esc(h.expr) + '</div>' +
+      '<div class="hist-res">' + esc(h.result) + '</div>' +
+      '<div class="hist-actions">' +
+        '<button type="button" data-act="reuse" data-id="' + esc(h.id) + '">Reuse</button>' +
+        '<button type="button" data-act="copy" data-id="' + esc(h.id) + '">Copy result</button>' +
+        '<button type="button" data-act="del" data-id="' + esc(h.id) + '">Delete</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function restoreEntry(entry){
+  const fields = entry.fields || {};
+
+  /* converters need the unit lists rebuilt before their values are restored */
+  if (entry.module === 'convert'){
+    setView('convert');
+    if (fields.convCategory && CATEGORIES[fields.convCategory]){
+      $('#convCategory').value = fields.convCategory;
+    }
+    populateUnitSelects();
+    if (fields.convFrom) $('#convFrom').value = fields.convFrom;
+    if (fields.convTo) $('#convTo').value = fields.convTo;
+    if (fields.convValue != null) $('#convValue').value = fields.convValue;
+    runConvert();
+    toast('Restored from history');
+    return;
+  }
+
+  Object.keys(fields).forEach(function(id){
+    const el = document.getElementById(id);
+    if (el) el.value = fields[id];
+  });
+
+  switch (entry.module){
+    case 'calc':
+      setView('calculate');
+      onCalcChange();
+      break;
+    case 'lcm':
+      setView('solver');
+      setSolverTab('lcm');
+      runLcm();
+      break;
+    case 'hcf':
+      setView('solver');
+      setSolverTab('hcf');
+      runHcf();
+      break;
+    case 'fractions':
+      setView('solver');
+      setSolverTab('fractions');
+      runFraction();
+      break;
+    case 'percent':
+      setView('solver');
+      setSolverTab('percent');
+      updatePercentLabels();
+      runPercent();
+      break;
+    case 'ratio':
+      setView('solver');
+      setSolverTab('ratio');
+      updateRatioLabels();
+      runRatio();
+      break;
+    case 'age':
+      setView('date');
+      setDateTab('age');
+      runAge();
+      break;
+    case 'date':
+      setView('date');
+      setDateTab('diff');
+      runDateDiff();
+      break;
+    default:
+      break;
+  }
+  toast('Restored from history');
+}
+
+/* =========================================================
+   16. TAB CONTROLLERS
+   ========================================================= */
+function setSolverTab(name){
+  state.solverTab = name;
+  $$('.tab[data-tab]').forEach(function(b){
+    const on = b.dataset.tab === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $$('#view-solver .pane').forEach(function(p){
+    p.classList.toggle('active', p.id === 'pane-' + name);
+  });
+}
+
+function setDateTab(name){
+  state.dateTab = name;
+  $$('.tab[data-datetab]').forEach(function(b){
+    const on = b.dataset.datetab === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $$('#view-date .pane').forEach(function(p){
+    p.classList.toggle('active', p.id === 'pane-' + name);
+  });
+}
+
+/* =========================================================
+   17. EVENT WIRING
+   ========================================================= */
+function initEvents(){
+
+  /* ---- navigation ---- */
+  $('#appNav').addEventListener('click', function(e){
+    const btn = e.target.closest('.nav-item');
+    if (!btn) return;
+    setView(btn.dataset.view);
+  });
+
+  /* ---- theme + settings ---- */
+  $('#themeBtn').addEventListener('click', function(){
+    setTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+  });
+  $('#settingsBtn').addEventListener('click', openSettings);
+  $('#settingsClose').addEventListener('click', closeSettings);
+  $('#settingsModal').addEventListener('click', function(e){
+    if (e.target === $('#settingsModal')) closeSettings();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !$('#settingsModal').hidden) closeSettings();
+  });
+  $('#themeSelect').addEventListener('change', function(){
+    setTheme(this.value, true);
+  });
+  $('#angleSelect').addEventListener('change', function(){
+    setAngle(this.value, true);
+  });
+  $('#settingsClearHistory').addEventListener('click', function(){
+    if (!state.history.length){ toast('History is already empty.'); return; }
+    clearHistory();
+    toast('History cleared');
+  });
+
+  /* ---- calculator: angle segmented control ---- */
+  $('#angleSeg').addEventListener('click', function(e){
+    const btn = e.target.closest('button[data-angle]');
+    if (!btn) return;
+    setAngle(btn.dataset.angle, true);
+  });
+
+  /* ---- calculator: input ---- */
+  const calcInput = $('#calcInput');
+  calcInput.addEventListener('input', onCalcChange);
+  calcInput.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      doEquals();
+    } else if (e.key === 'Escape'){
+      e.preventDefault();
+      calcInput.value = '';
+      setCalcOut('', '');
+      $('#calcMsg').textContent = '';
+    }
+  });
+
+  /* ---- calculator: keypad + scientific keys ---- */
+  function keyHandler(e){
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.ins !== undefined){
+      insertAtCaret(btn.dataset.ins);
+    } else if (btn.dataset.act){
+      handleCalcAction(btn.dataset.act);
+    }
+  }
+  $('#keypad').addEventListener('click', keyHandler);
+  $('#sciGrid').addEventListener('click', keyHandler);
+
+  /* ---- calculator: copy result ---- */
+  $('#calcCopyBtn').addEventListener('click', function(){
+    const text = state.lastResult || calcInput.value.trim();
+    if (!text){ toast('Nothing to copy yet'); return; }
+    copyText(text).then(function(ok){
+      toast(ok ? 'Result copied' : 'Copying was blocked by the browser');
+    });
+  });
+
+  /* ---- calculator: recent list reuse ---- */
+  $('#calcRecent').addEventListener('click', function(e){
+    const btn = e.target.closest('.recent-item');
+    if (!btn) return;
+    const entry = state.history.filter(function(h){ return h.id === btn.dataset.id; })[0];
+    if (!entry) return;
+    calcInput.value = entry.expr;
+    calcInput.focus();
+    onCalcChange();
+    toast('Expression loaded');
+  });
+
+  /* ---- keyboard: route printable keys to the calculator when nothing else is focused ---- */
+  document.addEventListener('keydown', function(e){
+    if (state.view !== 'calculate') return;
+    const t = e.target;
+    if (!t) return;
+    const tag = t.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || t.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.length !== 1) return;
+    if ('0123456789.+-*/^()%!'.indexOf(e.key) === -1) return;
+    e.preventDefault();
+    insertAtCaret(e.key);
+  });
+
+  /* ---- solver tabs ---- */
+  $('#view-solver').addEventListener('click', function(e){
+    const tab = e.target.closest('.tab[data-tab]');
+    if (!tab) return;
+    setSolverTab(tab.dataset.tab);
+  });
+
+  /* ---- solver: LCM ---- */
+  $('#lcmSolve').addEventListener('click', runLcm);
+  $('#lcmReset').addEventListener('click', function(){
+    $('#lcmInput').value = '12, 18, 30';
+    $('#lcmMethod').value = 'prime';
+    $('#lcmResult').hidden = true;
+    $('#lcmInput').focus();
+  });
+  $('#lcmInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') runLcm(); });
+
+  /* ---- solver: HCF ---- */
+  $('#hcfSolve').addEventListener('click', runHcf);
+  $('#hcfReset').addEventListener('click', function(){
+    $('#hcfInput').value = '12, 18, 30';
+    $('#hcfMethod').value = 'prime';
+    $('#hcfResult').hidden = true;
+    $('#hcfInput').focus();
+  });
+  $('#hcfInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') runHcf(); });
+
+  /* ---- solver: fractions ---- */
+  $('#fracSolve').addEventListener('click', runFraction);
+  $('#fracReset').addEventListener('click', function(){
+    $('#faN').value = '24'; $('#faD').value = '36';
+    $('#fbN').value = '1'; $('#fbD').value = '2';
+    $('#fracOp').value = 'simplify';
+    $('#fracResult').hidden = true;
+  });
+  ['#faN','#faD','#fbN','#fbD'].forEach(function(sel){
+    $(sel).addEventListener('keydown', function(e){ if (e.key === 'Enter') runFraction(); });
+  });
+
+  /* ---- solver: percentages ---- */
+  $('#pctMode').addEventListener('change', function(){
+    updatePercentLabels();
+    $('#pctResult').hidden = true;
+    const mode = this.value;
+    const presets = {
+      of: ['15','200'],
+      isWhat: ['30','200'],
+      change: ['80','100'],
+      increase: ['200','15'],
+      decrease: ['200','15'],
+      discount: ['250','20'],
+      original: ['200','20']
+    };
+    if (presets[mode]){
+      $('#pctA').value = presets[mode][0];
+      $('#pctB').value = presets[mode][1];
+    }
+  });
+  $('#pctSolve').addEventListener('click', runPercent);
+  $('#pctReset').addEventListener('click', function(){
+    $('#pctMode').value = 'of';
+    updatePercentLabels();
+    $('#pctA').value = '15';
+    $('#pctB').value = '200';
+    $('#pctResult').hidden = true;
+  });
+  ['#pctA','#pctB'].forEach(function(sel){
+    $(sel).addEventListener('keydown', function(e){ if (e.key === 'Enter') runPercent(); });
+  });
+
+  /* ---- solver: ratios ---- */
+  $('#ratioMode').addEventListener('change', function(){
+    updateRatioLabels();
+    $('#ratioResult').hidden = true;
+  });
+  $('#ratioSolve').addEventListener('click', runRatio);
+  $('#ratioReset').addEventListener('click', function(){
+    $('#ratioMode').value = 'simplify';
+    updateRatioLabels();
+    $('#rA').value = '18';
+    $('#rB').value = '24';
+    $('#rC').value = '3';
+    $('#rD').value = '4';
+    $('#ratioResult').hidden = true;
+  });
+  ['#rA','#rB','#rC','#rD'].forEach(function(sel){
+    $(sel).addEventListener('keydown', function(e){ if (e.key === 'Enter') runRatio(); });
+  });
+
+  /* ---- date tabs ---- */
+  $('#view-date').addEventListener('click', function(e){
+    const tab = e.target.closest('.tab[data-datetab]');
+    if (!tab) return;
+    setDateTab(tab.dataset.datetab);
+  });
+
+  /* ---- age ---- */
+  $('#ageSolve').addEventListener('click', runAge);
+  $('#ageReset').addEventListener('click', function(){
+    $('#dob').value = '';
+    $('#ageOn').value = todayISO();
+    $('#ageResult').hidden = true;
+  });
+
+  /* ---- date difference ---- */
+  $('#diffSolve').addEventListener('click', runDateDiff);
+  $('#diffReset').addEventListener('click', function(){
+    $('#d1').value = todayISO();
+    $('#d2').value = todayISO();
+    $('#diffInclusive').checked = false;
+    $('#diffResult').hidden = true;
+  });
+
+  /* ---- converter ---- */
+  $('#convCategory').addEventListener('change', function(){
+    populateUnitSelects();
+    $('#convResult').hidden = true;
+    runConvert();
+  });
+  $('#convFrom').addEventListener('change', runConvert);
+  $('#convTo').addEventListener('change', runConvert);
+  $('#convValue').addEventListener('input', runConvert);
+  $('#convSwap').addEventListener('click', function(){
+    const from = $('#convFrom').value;
+    const to = $('#convTo').value;
+    $('#convFrom').value = to;
+    $('#convTo').value = from;
+    runConvert();
+  });
+  $('#convClear').addEventListener('click', function(){
+    $('#convValue').value = '';
+    $('#convResult').hidden = true;
+    $('#convValue').focus();
+  });
+
+  /* ---- history ---- */
+  $('#histList').addEventListener('click', function(e){
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const entry = state.history.filter(function(h){ return h.id === id; })[0];
+    if (!entry) return;
+
+    if (btn.dataset.act === 'reuse'){
+      restoreEntry(entry);
+    } else if (btn.dataset.act === 'copy'){
+      copyText(entry.result).then(function(ok){
+        toast(ok ? 'Result copied' : 'Copying was blocked by the browser');
+      });
+    } else if (btn.dataset.act === 'del'){
+      removeHistory(id);
+      toast('Entry deleted');
+    }
+  });
+
+  /* ---- clear-all with a two-step confirmation ---- */
+  let clearArmed = false;
+  let clearTimer = null;
+  const clearBtn = $('#histClear');
+  clearBtn.addEventListener('click', function(){
+    if (!state.history.length){
+      toast('History is already empty');
+      return;
+    }
+    if (!clearArmed){
+      clearArmed = true;
+      clearBtn.textContent = 'Click again to confirm';
+      clearTimer = setTimeout(function(){
+        clearArmed = false;
+        clearBtn.textContent = 'Clear all history';
+      }, 4000);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed = false;
+    clearBtn.textContent = 'Clear all history';
+    clearHistory();
+    toast('History cleared');
+  });
+}
+
+/* =========================================================
+   18. INITIALISATION
+   ========================================================= */
+function init(){
+  /* theme + angle + history from storage */
+  const savedTheme = store.get(LS.theme, 'dark');
+  setTheme(savedTheme === 'light' ? 'light' : 'dark', false);
+
+  const savedAngle = store.get(LS.angle, 'deg');
+  setAngle(savedAngle === 'rad' ? 'rad' : 'deg', false);
+
+  state.history = loadHistory();
+
+  /* defaults */
+  $('#ageOn').value = todayISO();
+  $('#d1').value = todayISO();
+  $('#d2').value = todayISO();
+
+  populateUnitSelects();
+  updatePercentLabels();
+  updateRatioLabels();
+  renderCalcRecent();
+  renderHistory();
+
+  initEvents();
+  initDivisionDemo();
+  initAsymptoteGraph();
+  initLogDemo();
+  initSimplifyDemo();
+
+  setView('calculate');
+}
+
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+})();
+</script>
+</body>
+</html>

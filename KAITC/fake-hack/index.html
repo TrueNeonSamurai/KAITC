@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 019 — THE FAKE HACK</title>
+<style>
+/* ============================================================
+   KAITC // 019 — THE FAKE HACK
+   Design tokens
+   ============================================================ */
+:root{
+  --bg:#050805;
+  --bg-deep:#020402;
+  --surface:#0B110B;
+  --surface-2:#080d08;
+  --surface-3:#0e160e;
+  --surface-4:#111b12;
+  --line:#16241a;
+  --line-strong:#1e3626;
+  --accent:#19FF5B;
+  --accent-2:#32ED66;
+  --on-accent:#04170a;
+  --text:#E0FFE6;
+  --muted:#6d9679;
+  --danger:#ff4d5a;
+  --warn:#ffb020;
+  --grid:rgba(25,255,91,.035);
+  --glow:rgba(25,255,91,.18);
+  --glow-strong:rgba(25,255,91,.32);
+  --shadow:0 20px 50px rgba(0,0,0,.55);
+  --radius:14px;
+  --font-sans:"Segoe UI","Segoe UI Variable Text",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-playful:"Comic Sans MS","Comic Sans",cursive;
+}
+
+body.light{
+  --bg:#eef3ee;
+  --bg-deep:#e2eae3;
+  --surface:#ffffff;
+  --surface-2:#f5f8f5;
+  --surface-3:#eef4ef;
+  --surface-4:#e6efe7;
+  --line:#d3e0d5;
+  --line-strong:#b3cbb9;
+  --accent:#0a8a2c;
+  --accent-2:#0cba3a;
+  --on-accent:#ffffff;
+  --text:#0B110B;
+  --muted:#54705b;
+  --danger:#c62828;
+  --warn:#a86a00;
+  --grid:rgba(10,138,44,.07);
+  --glow:rgba(10,138,44,.20);
+  --glow-strong:rgba(10,138,44,.32);
+  --shadow:0 16px 40px rgba(20,45,28,.13);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;}
+html{
+  background:var(--bg-deep);
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:transparent;
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:16px;
+  line-height:1.55;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  transition:color .3s ease;
+}
+h1,h2,h3,h4,p,ul,li{margin:0;}
+ul{padding:0;list-style:none;}
+button{font-family:inherit;}
+
+/* ============================================================
+   Ambient backdrop
+   ============================================================ */
+.backdrop{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(1100px 720px at 8% -14%, var(--glow), transparent 62%),
+    radial-gradient(900px 640px at 108% 110%, var(--glow), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+}
+.backdrop::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 25%, #000 0%, transparent 76%);
+  mask-image:radial-gradient(ellipse at 50% 25%, #000 0%, transparent 76%);
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar{
+  position:relative;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.85rem 1.25rem;
+  flex-wrap:wrap;
+  padding:.85rem clamp(1rem,3vw,2rem);
+  border-bottom:1px solid var(--line);
+  background:var(--surface-2);
+}
+.topbar-left{
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  min-width:0;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:.55rem;
+  background:none;
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:.3rem .55rem;
+  font-family:inherit;
+  font-size:.82rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  cursor:pointer;
+  transition:border-color .2s ease,background .2s ease;
+  white-space:nowrap;
+}
+.brand:hover,.brand:focus-visible{
+  border-color:var(--line-strong);
+  background:var(--surface);
+  outline:none;
+}
+.brand em{
+  font-style:normal;
+  color:var(--muted);
+}
+.topbar-sep{
+  width:1px;
+  height:18px;
+  background:var(--line-strong);
+  flex:0 0 auto;
+}
+.project-name{
+  font-size:clamp(.95rem,2.4vw,1.15rem);
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+  flex:0 0 auto;
+}
+
+.sys-status{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.3rem .7rem;
+  border:1px solid var(--line-strong);
+  border-radius:999px;
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  white-space:nowrap;
+  transition:color .25s ease,border-color .25s ease;
+}
+.sys-status .pip{
+  width:7px;height:7px;border-radius:50%;
+  background:currentColor;
+  flex:0 0 auto;
+}
+.sys-status[data-state="active"]{color:var(--warn);border-color:var(--warn);}
+.sys-status[data-state="done"]{color:var(--accent);border-color:var(--accent);}
+.sys-status[data-state="failed"]{color:var(--danger);border-color:var(--danger);}
+.sys-status[data-state="active"] .pip{animation:pulse 1.2s ease-in-out infinite;}
+
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:.35;transform:scale(.82);}
+}
+
+.theme-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;height:44px;
+  border-radius:10px;
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  color:var(--text);
+  cursor:pointer;
+  transition:border-color .2s ease,color .2s ease,transform .12s ease;
+}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent);}
+.theme-btn:active{transform:scale(.94);}
+.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.theme-btn svg{width:18px;height:18px;display:block;}
+
+/* ============================================================
+   Stage layout
+   ============================================================ */
+.stage{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:1080px;
+  margin:0 auto;
+  padding:clamp(1rem,3vw,2rem);
+  display:flex;
+  flex-direction:column;
+  gap:clamp(.9rem,2vw,1.4rem);
+  flex:1;
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel{
+  position:relative;
+  background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  transition:background .3s ease,border-color .3s ease;
+}
+.panel-pad{padding:clamp(1.25rem,3.2vw,2rem);}
+.panel-accent::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  border-radius:var(--radius) var(--radius) 0 0;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.75;
+}
+
+.panel-eyebrow{
+  display:inline-block;
+  font-size:.66rem;
+  font-weight:700;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:.5rem;
+}
+.panel-title{
+  font-size:clamp(1.35rem,3.4vw,1.85rem);
+  font-weight:700;
+  letter-spacing:-.01em;
+  line-height:1.2;
+  margin-bottom:.4rem;
+}
+.panel-sub{
+  font-size:.9rem;
+  color:var(--muted);
+  max-width:56ch;
+  margin-bottom:1.5rem;
+}
+
+/* ============================================================
+   Intro stats
+   ============================================================ */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:.7rem;
+  margin-bottom:1.6rem;
+}
+.stat{
+  background:var(--surface-3);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:.85rem 1rem;
+}
+.stat-key{
+  font-size:.62rem;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:.3rem;
+}
+.stat-val{
+  font-size:.95rem;
+  font-weight:700;
+  letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;
+}
+.stat-val.accent{color:var(--accent);}
+.stat-val.warn{color:var(--warn);}
+.stat-val.danger{color:var(--danger);}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  min-height:48px;
+  padding:.8rem 1.6rem;
+  border-radius:10px;
+  border:1px solid transparent;
+  font-size:.88rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,
+             box-shadow .2s ease,transform .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+.btn-primary{
+  background:var(--accent);
+  color:var(--on-accent);
+  border-color:var(--accent);
+}
+.btn-primary:hover{
+  background:var(--accent-2);
+  border-color:var(--accent-2);
+  box-shadow:0 0 26px var(--glow);
+}
+
+.btn-ghost{
+  background:transparent;
+  color:var(--text);
+  border-color:var(--line-strong);
+}
+.btn-ghost:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.btn-danger{
+  background:transparent;
+  color:var(--danger);
+  border-color:color-mix(in srgb,var(--danger) 55%,transparent);
+}
+.btn-danger:hover{
+  background:color-mix(in srgb,var(--danger) 12%,transparent);
+  border-color:var(--danger);
+}
+@supports not (background:color-mix(in srgb,red,blue)){
+  .btn-danger{border-color:var(--danger);}
+  .btn-danger:hover{background:rgba(255,77,90,.12);}
+}
+
+.btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.7rem;
+  margin-top:1.4rem;
+}
+.btn-row .btn{flex:1 1 auto;}
+
+/* ============================================================
+   Sequence panel
+   ============================================================ */
+.seq-panel{display:none;flex-direction:column;overflow:hidden;}
+.seq-panel.is-active{display:flex;}
+
+.seq-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem;
+  flex-wrap:wrap;
+  padding:.85rem 1.1rem;
+  border-bottom:1px solid var(--line);
+  background:var(--surface-3);
+}
+.seq-title{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.seq-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--muted);
+  flex:0 0 auto;
+  transition:background .25s ease,box-shadow .25s ease;
+}
+.seq-panel[data-state="running"] .seq-dot{
+  background:var(--warn);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--warn) 18%,transparent);
+  animation:pulse 1.2s ease-in-out infinite;
+}
+.seq-panel[data-state="paused"] .seq-dot{
+  background:var(--warn);
+  box-shadow:0 0 9px color-mix(in srgb,var(--warn) 45%,transparent);
+}
+.seq-panel[data-state="complete"] .seq-dot{
+  background:var(--accent);
+  box-shadow:0 0 10px var(--glow-strong);
+}
+.seq-panel[data-state="aborted"] .seq-dot{
+  background:var(--danger);
+  box-shadow:0 0 10px color-mix(in srgb,var(--danger) 50%,transparent);
+}
+@supports not (background:color-mix(in srgb,red,blue)){
+  .seq-panel[data-state="running"] .seq-dot{box-shadow:0 0 0 4px rgba(255,176,32,.18);}
+  .seq-panel[data-state="paused"] .seq-dot{box-shadow:0 0 9px rgba(255,176,32,.45);}
+  .seq-panel[data-state="aborted"] .seq-dot{box-shadow:0 0 10px rgba(255,77,90,.5);}
+}
+
+.seq-controls{
+  display:flex;
+  gap:.45rem;
+  flex-wrap:wrap;
+}
+.ctrl{
+  min-height:36px;
+  padding:.35rem .8rem;
+  border-radius:8px;
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  color:var(--text);
+  font-family:inherit;
+  font-size:.66rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:color .2s ease,border-color .2s ease,background .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.ctrl:hover:not(:disabled){color:var(--accent);border-color:var(--accent);}
+.ctrl:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ctrl:disabled{opacity:.35;cursor:not-allowed;}
+.ctrl.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,transparent);}
+.ctrl.danger:hover:not(:disabled){background:color-mix(in srgb,var(--danger) 12%,transparent);border-color:var(--danger);}
+@supports not (background:color-mix(in srgb,red,blue)){
+  .ctrl.danger{border-color:var(--danger);}
+  .ctrl.danger:hover:not(:disabled){background:rgba(255,77,90,.12);}
+}
+
+/* Phase track */
+.phase-track{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem;
+  padding:.7rem 1.1rem;
+  border-bottom:1px solid var(--line);
+  background:var(--surface-2);
+}
+.phase-chip{
+  font-size:.6rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  padding:.25rem .6rem;
+  border-radius:999px;
+  border:1px solid var(--line);
+  color:var(--muted);
+  transition:color .25s ease,border-color .25s ease,background .25s ease;
+  white-space:nowrap;
+}
+.phase-chip[data-state="done"]{
+  color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent);
+  background:color-mix(in srgb,var(--accent) 8%,transparent);
+}
+.phase-chip[data-state="active"]{
+  color:var(--on-accent);
+  background:var(--accent);
+  border-color:var(--accent);
+  box-shadow:0 0 12px var(--glow);
+}
+@supports not (background:color-mix(in srgb,red,blue)){
+  .phase-chip[data-state="done"]{border-color:var(--accent);background:rgba(25,255,91,.08);}
+}
+
+/* Log feed */
+.log{
+  padding:1rem 1.1rem 1.3rem;
+  max-height:56vh;
+  min-height:340px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:.35rem;
+  scroll-behavior:smooth;
+  background:var(--surface-2);
+  transition:background .3s ease;
+}
+@media (min-width:800px){
+  .log{max-height:520px;}
+}
+
+.log-line{
+  display:flex;
+  gap:.65rem;
+  padding:.25rem 0;
+  font-size:.88rem;
+  line-height:1.55;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+}
+.log-dot{
+  flex:0 0 auto;
+  width:8px;height:8px;
+  border-radius:50%;
+  margin-top:.5rem;
+  background:var(--muted);
+  transition:background .25s ease,box-shadow .25s ease;
+}
+.log-text{
+  flex:1 1 auto;
+  min-width:0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.log-line.t-info .log-dot{background:var(--muted);}
+.log-line.t-success .log-dot{background:var(--accent);box-shadow:0 0 7px var(--glow-strong);}
+.log-line.t-warn .log-dot{background:var(--warn);}
+.log-line.t-danger .log-dot{background:var(--danger);box-shadow:0 0 7px color-mix(in srgb,var(--danger) 45%,transparent);}
+.log-line.t-accent .log-dot{background:var(--accent-2);box-shadow:0 0 9px var(--glow-strong);}
+.log-line.t-head .log-dot{
+  background:transparent;
+  border:1.5px solid var(--accent);
+  width:10px;height:10px;
+}
+
+.log-line.t-info .log-text{color:var(--muted);}
+.log-line.t-success .log-text{color:var(--accent);font-weight:600;}
+.log-line.t-warn .log-text{color:var(--warn);}
+.log-line.t-danger .log-text{color:var(--danger);font-weight:600;}
+.log-line.t-accent .log-text{color:var(--accent);font-weight:700;letter-spacing:.02em;}
+.log-line.t-head .log-text{
+  color:var(--text);
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  font-size:.72rem;
+}
+.log-line.t-plain .log-dot{display:none;}
+.log-line.t-plain .log-text{color:var(--text);}
+
+@supports not (background:color-mix(in srgb,red,blue)){
+  .log-line.t-danger .log-dot{box-shadow:0 0 7px rgba(255,77,90,.45);}
+}
+
+.cursor{
+  display:inline-block;
+  width:7px;height:14px;
+  background:var(--accent);
+  vertical-align:-2px;
+  margin-left:2px;
+  animation:blink .8s steps(2,start) infinite;
+}
+@keyframes blink{
+  0%,100%{opacity:1;}
+  50%{opacity:0;}
+}
+
+/* Progress block */
+.progress-block{
+  margin:.5rem 0 .7rem 1.3rem;
+}
+.progress-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:.75rem;
+  font-size:.65rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:.35rem;
+}
+.progress-pct{
+  color:var(--accent);
+  font-variant-numeric:tabular-nums;
+}
+.progress-track{
+  height:6px;
+  border-radius:99px;
+  background:var(--line);
+  overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  width:0%;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--accent-2),var(--accent));
+  box-shadow:0 0 10px var(--glow);
+  transition:width .12s linear;
+}
+
+/* Glitch / alert effects */
+.glitch-active{
+  animation:glitch .18s steps(2,end) 3;
+}
+@keyframes glitch{
+  0%{transform:translate(0);}
+  25%{transform:translate(-2px,1px);}
+  50%{transform:translate(2px,-1px);}
+  75%{transform:translate(-1px,-2px);}
+  100%{transform:translate(0);}
+}
+.red-alert-active{
+  border-color:var(--danger) !important;
+  box-shadow:0 0 26px color-mix(in srgb,var(--danger) 35%,transparent) !important;
+}
+@supports not (background:color-mix(in srgb,red,blue)){
+  .red-alert-active{box-shadow:0 0 26px rgba(255,77,90,.35) !important;}
+}
+
+/* ============================================================
+   Reveal card
+   ============================================================ */
+.reveal{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:1.4rem;
+  padding:clamp(1.5rem,4vw,2.5rem) clamp(1.1rem,3vw,2rem);
+  border:2px solid var(--accent);
+  background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+  box-shadow:0 0 40px var(--glow);
+  animation:rise .5s cubic-bezier(.2,.7,.3,1);
+}
+.reveal.is-active{display:flex;}
+@keyframes rise{
+  from{opacity:0;transform:translateY(12px) scale(.985);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+
+.reveal-eyebrow{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.reveal-title{
+  font-size:clamp(1.1rem,3.6vw,1.55rem);
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--accent);
+  padding:.6rem 0;
+  border-top:1px dashed var(--line-strong);
+  border-bottom:1px dashed var(--line-strong);
+  width:100%;
+  max-width:640px;
+  word-wrap:break-word;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+
+.reveal-stats{
+  width:100%;
+  max-width:460px;
+  background:var(--surface-3);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:1rem 1.15rem;
+  text-align:left;
+  font-size:.85rem;
+  display:flex;
+  flex-direction:column;
+  gap:.55rem;
+}
+.reveal-row{
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  align-items:baseline;
+}
+.reveal-key{
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.reveal-val{
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.reveal-row.total{
+  margin-top:.4rem;
+  padding-top:.7rem;
+  border-top:1px dashed var(--line-strong);
+}
+.reveal-row.total .reveal-key{color:var(--accent);}
+.reveal-row.total .reveal-val{color:var(--accent);}
+
+.big-message{
+  font-family:var(--font-playful);
+  font-size:clamp(1.2rem,4.6vw,1.7rem);
+  font-weight:700;
+  letter-spacing:.02em;
+  color:var(--text);
+  word-wrap:break-word;
+  overflow-wrap:anywhere;
+  max-width:640px;
+  line-height:1.35;
+}
+.sub-message{
+  font-size:clamp(.85rem,3.4vw,1rem);
+  color:var(--muted);
+  font-style:italic;
+  max-width:520px;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.page-footer{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:1080px;
+  margin:0 auto;
+  padding:0 clamp(1rem,3vw,2rem) clamp(2rem,4vw,3rem);
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1.2rem;
+  padding-top:1.4rem;
+  border-top:1px solid var(--line);
+}
+.footer-block h4{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:.5rem;
+}
+.footer-block p{
+  font-size:.82rem;
+  color:var(--muted);
+  line-height:1.6;
+}
+.legal{
+  margin-top:1.4rem;
+  padding-top:1rem;
+  border-top:1px dashed var(--line);
+  font-size:.74rem;
+  color:var(--muted);
+  letter-spacing:.02em;
+}
+.legal strong{color:var(--danger);}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+.toast{
+  position:fixed;
+  bottom:1.5rem;
+  left:50%;
+  transform:translate(-50%,140%);
+  padding:.7rem 1.2rem;
+  border-radius:10px;
+  border:1px solid var(--accent);
+  background:var(--surface);
+  color:var(--accent);
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 20px var(--glow);
+  z-index:100;
+  opacity:0;
+  transition:transform .35s cubic-bezier(.2,.7,.3,1),opacity .35s ease;
+  pointer-events:none;
+  max-width:calc(100vw - 2rem);
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.toast.is-visible{
+  transform:translate(-50%,0);
+  opacity:1;
+}
+
+/* ============================================================
+   Small screens
+   ============================================================ */
+@media (max-width:600px){
+  .topbar{padding:.75rem 1rem;gap:.6rem;}
+  .topbar-sep{display:none;}
+  .topbar-left{width:100%;justify-content:space-between;}
+  .topbar-right{width:100%;justify-content:space-between;}
+  .seq-header{padding:.7rem .85rem;}
+  .log{padding:.8rem .85rem 1rem;min-height:300px;}
+  .btn-row .btn{flex:1 1 100%;}
+  .phase-track{padding:.55rem .85rem;}
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true"></div>
+
+<!-- ============================================================
+     TOP BAR
+     ============================================================ -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="brand" id="brandBtn" type="button" aria-label="KAITC // 019 — tap repeatedly for a hidden message">
+      KAITC <em>// 019</em>
+    </button>
+    <span class="topbar-sep" aria-hidden="true"></span>
+    <h1 class="project-name">The Fake Hack</h1>
+  </div>
+  <div class="topbar-right">
+    <span class="sys-status" id="sysStatus" data-state="idle" role="status" aria-live="polite">
+      <span class="pip" aria-hidden="true"></span>
+      <span id="sysStatusText">Standby</span>
+    </span>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================
+     MAIN STAGE
+     ============================================================ -->
+<main class="stage">
+
+  <!-- INTRO PANEL -->
+  <section class="panel panel-pad panel-accent" id="introPanel" aria-labelledby="introTitle">
+    <span class="panel-eyebrow">Experiment 019</span>
+    <h2 class="panel-title" id="introTitle">System Intrusion Simulator</h2>
+    <p class="panel-sub">
+      A fully dramatised, entirely fictional breach sequence. Nothing is scanned,
+      nothing is copied, nothing leaves this tab.
+    </p>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="stat-key">Status</div>
+        <div class="stat-val warn">Questionable</div>
+      </div>
+      <div class="stat">
+        <div class="stat-key">Threat level</div>
+        <div class="stat-val">Unnecessary</div>
+      </div>
+      <div class="stat">
+        <div class="stat-key">Encryption</div>
+        <div class="stat-val">Made up</div>
+      </div>
+      <div class="stat">
+        <div class="stat-key">Run counter</div>
+        <div class="stat-val accent" id="runCounter">0</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="startBtn" type="button">Initiate Breach</button>
+    <p class="panel-sub" style="margin:1rem 0 0;font-size:.78rem;max-width:52ch;">
+      This is a parody. The whole sequence is generated locally in your browser —
+      there is no target, no network activity, and no damage.
+    </p>
+  </section>
+
+  <!-- SEQUENCE PANEL -->
+  <section class="panel seq-panel" id="seqPanel" data-state="idle" aria-labelledby="seqTitle" aria-live="polite">
+    <div class="seq-header">
+      <div class="seq-title">
+        <span class="seq-dot" aria-hidden="true"></span>
+        <span id="seqTitle">Breach Console</span>
+      </div>
+      <div class="seq-controls">
+        <button class="ctrl" id="pauseBtn" type="button">Pause</button>
+        <button class="ctrl" id="skipBtn" type="button">Skip</button>
+        <button class="ctrl danger" id="abortBtn" type="button">Abort</button>
+      </div>
+    </div>
+
+    <div class="phase-track" id="phaseTrack" aria-hidden="true">
+      <span class="phase-chip" data-phase="auth">Auth</span>
+      <span class="phase-chip" data-phase="recon">Recon</span>
+      <span class="phase-chip" data-phase="bypass">Bypass</span>
+      <span class="phase-chip" data-phase="access">Access</span>
+      <span class="phase-chip" data-phase="scan">Scan</span>
+      <span class="phase-chip" data-phase="extract">Extract</span>
+    </div>
+
+    <div class="log" id="logFeed" role="log" aria-label="Breach sequence log"></div>
+  </section>
+
+  <!-- REVEAL CARD -->
+  <section class="panel reveal" id="revealCard" aria-labelledby="revealTitle">
+    <span class="reveal-eyebrow">Sequence complete</span>
+    <h2 class="reveal-title" id="revealTitle">System Breach “Complete”</h2>
+
+    <div class="reveal-stats">
+      <div class="reveal-row">
+        <span class="reveal-key">Files stolen</span>
+        <span class="reveal-val">0</span>
+      </div>
+      <div class="reveal-row">
+        <span class="reveal-key">Passwords stolen</span>
+        <span class="reveal-val">0</span>
+      </div>
+      <div class="reveal-row">
+        <span class="reveal-key">Data exfiltrated</span>
+        <span class="reveal-val">0 bytes</span>
+      </div>
+      <div class="reveal-row">
+        <span class="reveal-key">Devices hacked</span>
+        <span class="reveal-val">0</span>
+      </div>
+      <div class="reveal-row total">
+        <span class="reveal-key">Total damage</span>
+        <span class="reveal-val">Absolutely none</span>
+      </div>
+    </div>
+
+    <p class="big-message" id="revealMessage">You have been fake-hacked.</p>
+    <p class="sub-message">Your device is fine. Your dignity is up for debate.</p>
+
+    <button class="btn btn-primary" id="againBtn" type="button" style="margin-top:.4rem;">Run it again</button>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="page-footer">
+  <div class="footer-grid">
+    <div class="footer-block">
+      <h4>What this is</h4>
+      <p>A scripted local performance. Every line you see is generated in JavaScript inside your browser — no servers, no sockets, no scanning.</p>
+    </div>
+    <div class="footer-block">
+      <h4>What it isn’t</h4>
+      <p>It isn’t a security tool, a penetration test, or a real intrusion. It cannot read, modify, or transmit anything on your device.</p>
+    </div>
+    <div class="footer-block">
+      <h4>Controls that work</h4>
+      <p>Pause freezes the sequence. Skip types everything instantly. Abort ends it early and still lands on the honest reveal screen.</p>
+    </div>
+  </div>
+  <p class="legal"><strong>LEGAL NOTICE:</strong> KAITC // 019 is a parody interface. No actual hacking occurs. Please do not sue a fake terminal.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==========================================================
+     Constants & storage
+     ========================================================== */
+  var RUNS_KEY = "kaitc_019_runs";
+  var SECRET_KEY = "kaitc_019_secret";
+  var THEME_KEY = "kaitc_019_theme";
+
+  /* ==========================================================
+     DOM
+     ========================================================== */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var sysStatus = $("sysStatus");
+  var sysStatusText = $("sysStatusText");
+  var themeBtn = $("themeBtn");
+  var brandBtn = $("brandBtn");
+
+  var introPanel = $("introPanel");
+  var seqPanel = $("seqPanel");
+  var revealCard = $("revealCard");
+
+  var logFeed = $("logFeed");
+  var phaseTrack = $("phaseTrack");
+  var pauseBtn = $("pauseBtn");
+  var skipBtn = $("skipBtn");
+  var abortBtn = $("abortBtn");
+
+  var startBtn = $("startBtn");
+  var againBtn = $("againBtn");
+  var runCounter = $("runCounter");
+  var toast = $("toast");
+
+  /* ==========================================================
+     State
+     ========================================================== */
+  var runCount = 0;
+  var secretUnlocked = false;
+  var brandClicks = 0;
+
+  var running = false;
+  var paused = false;
+  var skipping = false;
+  var aborted = false;
+
+  /* ==========================================================
+     Boot
+     ========================================================== */
+  function boot() {
+    try { runCount = parseInt(localStorage.getItem(RUNS_KEY) || "0", 10) || 0; } catch (e) { runCount = 0; }
+    try { secretUnlocked = localStorage.getItem(SECRET_KEY) === "true"; } catch (e) { secretUnlocked = false; }
+
+    runCounter.textContent = String(runCount);
+    initTheme();
+    logConsole();
+  }
+
+  /* ==========================================================
+     Theme
+     ========================================================== */
+  function applyTheme(theme) {
+    var light = theme === "light";
+    document.body.classList.toggle("light", light);
+    themeBtn.setAttribute(
+      "aria-label",
+      light ? "Switch to dark theme" : "Switch to light theme"
+    );
+  }
+
+  function initTheme() {
+    var stored = null;
+    try { stored = localStorage.getItem(THEME_KEY); } catch (e) { stored = null; }
+    if (stored !== "light" && stored !== "dark") {
+      stored = window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: light)").matches
+        ? "light" : "dark";
+    }
+    applyTheme(stored);
+  }
+
+  themeBtn.addEventListener("click", function () {
+    var next = document.body.classList.contains("light") ? "dark" : "light";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+  });
+
+  /* ==========================================================
+     Toast
+     ========================================================== */
+  var toastTimer = null;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toast.classList.remove("is-visible");
+    }, 2600);
+  }
+
+  /* ==========================================================
+     Brand easter egg
+     ========================================================== */
+  brandBtn.addEventListener("click", function () {
+    brandClicks += 1;
+    if (brandClicks < 6) return;
+    brandClicks = 0;
+
+    if (secretUnlocked) {
+      showToast("Secret already unlocked");
+      return;
+    }
+    secretUnlocked = true;
+    try { localStorage.setItem(SECRET_KEY, "true"); } catch (e) { /* ignore */ }
+    showToast("Secret unlocked");
+    logConsole();
+  });
+
+  /* ==========================================================
+     Console diagnostics
+     ========================================================== */
+  function logConsole() {
+    var title = "%cKAITC // 019 — THE FAKE HACK";
+    var style = "color:#19FF5B;font-weight:700;font-size:13px;font-family:Segoe UI,sans-serif;";
+
+    if (secretUnlocked) {
+      console.log(title, style);
+      console.log("Secret access: granted. The fake hack was never the interesting part.");
+    } else {
+      console.log(title, style);
+      console.log("Unauthorized curiosity detected. Nice try. (Tap the KAITC brand six times.)");
+    }
+  }
+
+  /* ==========================================================
+     Utilities
+     ========================================================== */
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function randHex(len) {
+    var chars = "0123456789ABCDEF";
+    var out = "";
+    for (var i = 0; i < len; i++) {
+      out += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return out;
+  }
+
+  function sleep(ms) {
+    return new Promise(function (resolve) {
+      var interval = window.setInterval(function () {
+        if (aborted) {
+          window.clearInterval(interval);
+          resolve();
+          return;
+        }
+        if (!paused) {
+          window.clearInterval(interval);
+          window.setTimeout(resolve, skipping ? 8 : ms);
+        }
+      }, 40);
+    });
+  }
+
+  /* ==========================================================
+     Log rendering
+     ========================================================== */
+  function makeLine(type, text) {
+    var line = document.createElement("div");
+    line.className = "log-line t-" + type;
+
+    var dot = document.createElement("span");
+    dot.className = "log-dot";
+    dot.setAttribute("aria-hidden", "true");
+
+    var body = document.createElement("span");
+    body.className = "log-text";
+    body.textContent = text || "";
+
+    line.appendChild(dot);
+    line.appendChild(body);
+    logFeed.appendChild(line);
+    logFeed.scrollTop = logFeed.scrollHeight;
+    return body;
+  }
+
+  function pushLine(type, text) {
+    makeLine(type, text);
+  }
+
+  function typeLine(type, text, speed) {
+    speed = typeof speed === "number" ? speed : 22;
+    return new Promise(function (resolve) {
+      var target = makeLine(type, "");
+      var cursor = document.createElement("span");
+      cursor.className = "cursor";
+      cursor.setAttribute("aria-hidden", "true");
+      target.parentNode.appendChild(cursor);
+
+      var i = 0;
+      function step() {
+        if (aborted) {
+          cursor.remove();
+          resolve();
+          return;
+        }
+        if (paused) {
+          window.setTimeout(step, 60);
+          return;
+        }
+        if (i >= text.length) {
+          cursor.remove();
+          resolve();
+          return;
+        }
+        target.textContent += text.charAt(i);
+        logFeed.scrollTop = logFeed.scrollHeight;
+        i += 1;
+        if (skipping || speed === 0) {
+          step();
+        } else {
+          window.setTimeout(step, speed);
+        }
+      }
+      step();
+    });
+  }
+
+  function renderProgress(label, duration) {
+    return new Promise(function (resolve) {
+      var block = document.createElement("div");
+      block.className = "progress-block";
+      block.innerHTML =
+        '<div class="progress-head">' +
+          '<span class="progress-label"></span>' +
+          '<span class="progress-pct">0%</span>' +
+        '</div>' +
+        '<div class="progress-track"><div class="progress-fill"></div></div>';
+
+      block.querySelector(".progress-label").textContent = label;
+      logFeed.appendChild(block);
+      logFeed.scrollTop = logFeed.scrollHeight;
+
+      var fill = block.querySelector(".progress-fill");
+      var pct = block.querySelector(".progress-pct");
+      var steps = 28;
+      var stepDelay = duration / steps;
+      var i = 0;
+
+      function tick() {
+        if (aborted) { resolve(); return; }
+        if (paused) { window.setTimeout(tick, 60); return; }
+        if (i > steps) { resolve(); return; }
+        var percent = Math.round((i / steps) * 100);
+        fill.style.width = percent + "%";
+        pct.textContent = percent + "%";
+        logFeed.scrollTop = logFeed.scrollHeight;
+        i += 1;
+        window.setTimeout(tick, skipping ? 4 : stepDelay);
+      }
+      tick();
+    });
+  }
+
+  /* ==========================================================
+     Phase track
+     ========================================================== */
+  var PHASES = ["auth", "recon", "bypass", "access", "scan", "extract"];
+  var currentPhaseIndex = -1;
+
+  function resetPhases() {
+    currentPhaseIndex = -1;
+    PHASES.forEach(function (name) {
+      var chip = phaseTrack.querySelector('[data-phase="' + name + '"]');
+      if (chip) chip.removeAttribute("data-state");
+    });
+  }
+
+  function setPhase(name) {
+    var index = PHASES.indexOf(name);
+    if (index < 0 || index === currentPhaseIndex) return;
+    currentPhaseIndex = index;
+    PHASES.forEach(function (phaseName, i) {
+      var chip = phaseTrack.querySelector('[data-phase="' + phaseName + '"]');
+      if (!chip) return;
+      if (i < index) chip.setAttribute("data-state", "done");
+      else if (i === index) chip.setAttribute("data-state", "active");
+      else chip.removeAttribute("data-state");
+    });
+  }
+
+  /* ==========================================================
+     Visual effects
+     ========================================================== */
+  function glitch() {
+    seqPanel.classList.add("glitch-active");
+    window.setTimeout(function () {
+      seqPanel.classList.remove("glitch-active");
+    }, 500);
+  }
+
+  function redAlert(duration) {
+    duration = duration || 1100;
+    seqPanel.classList.add("red-alert-active");
+    window.setTimeout(function () {
+      seqPanel.classList.remove("red-alert-active");
+    }, duration);
+  }
+
+  /* ==========================================================
+     System status
+     ========================================================== */
+  function setStatus(label, stateName) {
+    sysStatusText.textContent = label;
+    sysStatus.dataset.state = stateName;
+  }
+
+  function setSeqState(name) {
+    seqPanel.dataset.state = name;
+  }
+
+  /* ==========================================================
+     Controls
+     ========================================================== */
+  pauseBtn.addEventListener("click", function () {
+    if (!running) return;
+    paused = !paused;
+    pauseBtn.textContent = paused ? "Resume" : "Pause";
+    setSeqState(paused ? "paused" : "running");
+    setStatus(paused ? "Paused" : "Running", paused ? "idle" : "active");
+  });
+
+  skipBtn.addEventListener("click", function () {
+    if (!running) return;
+    skipping = true;
+    skipBtn.disabled = true;
+  });
+
+  abortBtn.addEventListener("click", function () {
+    if (!running || aborted) return;
+    aborted = true;
+    paused = false;
+    pauseBtn.textContent = "Pause";
+    setSeqState("aborted");
+    setStatus("Aborted", "failed");
+  });
+
+  startBtn.addEventListener("click", function () {
+    if (running) return;
+    runSequence();
+  });
+
+  againBtn.addEventListener("click", function () {
+    if (running) return;
+    runSequence();
+  });
+
+  /* ==========================================================
+     Reset
+     ========================================================== */
+  function resetUI() {
+    logFeed.innerHTML = "";
+    resetPhases();
+    setSeqState("idle");
+    setStatus("Standby", "idle");
+
+    running = false;
+    paused = false;
+    skipping = false;
+    aborted = false;
+
+    pauseBtn.textContent = "Pause";
+    pauseBtn.disabled = false;
+    skipBtn.disabled = false;
+    abortBtn.disabled = false;
+
+    introPanel.style.display = "";
+    seqPanel.classList.remove("is-active");
+    revealCard.classList.remove("is-active");
+  }
+
+  /* ==========================================================
+     Main sequence
+     ========================================================== */
+  function runSequence() {
+    running = true;
+    paused = false;
+    skipping = false;
+    aborted = false;
+
+    runCount += 1;
+    runCounter.textContent = String(runCount);
+    try { localStorage.setItem(RUNS_KEY, String(runCount)); } catch (e) { /* ignore */ }
+
+    logFeed.innerHTML = "";
+    resetPhases();
+
+    introPanel.style.display = "none";
+    revealCard.classList.remove("is-active");
+    seqPanel.classList.add("is-active");
+
+    setSeqState("running");
+    setStatus("Running", "active");
+
+    pauseBtn.textContent = "Pause";
+    pauseBtn.disabled = false;
+    skipBtn.disabled = false;
+    abortBtn.disabled = false;
+
+    executeSequence().then(function () {
+      if (aborted) {
+        // aborted path already routed through abortSequence
+        return;
+      }
+      finishSequence();
+    });
+  }
+
+  /* ==========================================================
+     Scripted sequence
+     ========================================================== */
+  async function executeSequence() {
+    setPhase("auth");
+    pushLine("head", "Breach console — session " + randHex(4) + "-" + randHex(4));
+    await sleep(350);
+
+    await typeLine("accent", "> initialising intrusion protocol…");
+    await sleep(300);
+
+    if (runCount === 2) {
+      await typeLine("warn", "> Oh. You're back.");
+      await sleep(500);
+    } else if (runCount === 3) {
+      await typeLine("warn", "> We already fake-hacked you.");
+      await sleep(500);
+    } else if (runCount === 4) {
+      await typeLine("danger", "> Stop.");
+      await sleep(500);
+    } else if (runCount > 4) {
+      await typeLine("warn", "> Security notice: this user keeps clicking the fake hack.");
+      await typeLine("info", "> Recommendation: let them. This is entertaining.");
+      await sleep(700);
+    }
+
+    await typeLine("info", "> checking authorization level…");
+    await sleep(400);
+
+    if (secretUnlocked) {
+      await typeLine("accent", "> secret access: granted");
+      await typeLine("warn", "> Wait.");
+      await typeLine("danger", "> You weren't supposed to know that.");
+      glitch();
+      await sleep(500);
+    } else {
+      await typeLine("info", "> secret access: denied");
+      await typeLine("info", "> unauthorized curiosity detected. Nice try.");
+      await sleep(300);
+    }
+
+    if (aborted) return;
+
+    await typeLine("info", "> PID " + randInt(1000, 9999) +
+      " · node KAITC-X" + randInt(10, 99));
+    await sleep(350);
+
+    /* --- RECON --------------------------------------------- */
+    setPhase("recon");
+    if (aborted) return;
+
+    await typeLine("accent", "> locating target…");
+    await sleep(300);
+    var fakeIp = "192.0.2." + randInt(10, 250);
+    await typeLine("info", "> simulated target: " + fakeIp + " (RFC 5737 documentation range)");
+    await sleep(350);
+    await typeLine("success", "> target located.");
+    await sleep(300);
+
+    await typeLine("info", "> analysing system architecture…");
+    await sleep(300);
+    await typeLine("warn", "> architecture: suspicious");
+    await sleep(400);
+
+    /* --- BYPASS -------------------------------------------- */
+    setPhase("bypass");
+    if (aborted) return;
+
+    await typeLine("accent", "> bypassing imaginary firewall…");
+    await renderProgress("Firewall bypass", 1100);
+    await typeLine("success", "> firewall bypass complete.");
+    await sleep(250);
+
+    await typeLine("info", "> probing security layers…");
+    await sleep(250);
+    await typeLine("success", "> layer 01: bypassed");
+    await sleep(250);
+    await typeLine("success", "> layer 02: bypassed");
+    await sleep(250);
+    await typeLine("warn", "> layer 03: why are there so many?");
+    await sleep(400);
+    await typeLine("success", "> layer 03: also bypassed");
+    await sleep(300);
+
+    /* --- ACCESS -------------------------------------------- */
+    setPhase("access");
+    if (aborted) return;
+
+    await typeLine("accent", "> accessing system kernel…");
+    await sleep(300);
+    await typeLine("warn", "> kernel access: probably");
+    await sleep(350);
+    await typeLine("accent", "> escalating privileges…");
+    await sleep(300);
+    await typeLine("success", "> privileges escalated.");
+    await sleep(350);
+
+    /* --- SCAN ---------------------------------------------- */
+    setPhase("scan");
+    if (aborted) return;
+
+    await typeLine("accent", "> scanning for confidential files…");
+    await sleep(350);
+
+    var fakeFiles = [
+      "/Documents/homework_final_FINAL2.docx",
+      "/Pictures/IMG_47291.jpg",
+      "/Downloads/DefinitelyNotAVirus.exe",
+      "/Desktop/important_stuff.txt",
+      "/Music/banger.mp3",
+      "/Documents/tax_evasion_plan.txt"
+    ];
+
+    for (var i = 0; i < fakeFiles.length; i++) {
+      if (aborted) return;
+      await typeLine("info", "  [found] " + fakeFiles[i], 14);
+      await sleep(140);
+    }
+
+    await sleep(300);
+    await typeLine("warn", "  [found] passwords.txt");
+    await sleep(400);
+    await typeLine("info", "> opening passwords.txt…");
+    await sleep(450);
+    await typeLine("accent", '> contents: "password123"');
+    await sleep(350);
+    await typeLine("danger", "> devastating.");
+    glitch();
+    await sleep(450);
+
+    if (aborted) return;
+
+    /* --- EXTRACT ------------------------------------------- */
+    setPhase("extract");
+    await typeLine("accent", "> extracting confidential information…");
+    await sleep(350);
+
+    await renderProgress("Exfiltrating data", 1300);
+    if (aborted) return;
+    await renderProgress("Transferring files", 1000);
+    if (aborted) return;
+    await renderProgress("Stealing secrets", 800);
+    if (aborted) return;
+
+    await sleep(300);
+    redAlert(900);
+    await typeLine("danger", "> ERROR: target contains no useful information.");
+    await sleep(400);
+    await typeLine("warn", "> continuing anyway.");
+    await sleep(500);
+
+    await typeLine("success", "> transfer complete");
+    await sleep(350);
+    await typeLine("accent", "> 0 bytes stolen.");
+    await sleep(350);
+    await typeLine("accent", "> impressive.");
+    await sleep(700);
+  }
+
+  /* ==========================================================
+     Finish / abort routing
+     ========================================================== */
+  async function finishSequence() {
+    setPhase("extract");
+    if (aborted) return;
+    running = false;
+    setSeqState("complete");
+    setStatus("Complete", "done");
+    pauseBtn.disabled = true;
+    skipBtn.disabled = true;
+    abortBtn.disabled = true;
+    await sleep(350);
+    revealCard.classList.add("is-active");
+    revealCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* Abort-aware routing: watch for abort while sequence runs */
+  function watchAbort() {
+    if (!running) return;
+    if (aborted) {
+      handleAbort();
+      return;
+    }
+    window.setTimeout(watchAbort, 120);
+  }
+
+  async function handleAbort() {
+    running = false;
+    setSeqState("aborted");
+    setStatus("Aborted", "failed");
+    pauseBtn.disabled = true;
+    skipBtn.disabled = true;
+    abortBtn.disabled = true;
+
+    await typeLine("danger", "> abort request received.");
+    await sleep(250);
+    await typeLine("warn", "> terminating intrusion…");
+    await sleep(250);
+    await typeLine("info", "> cleaning imaginary traces…");
+    await sleep(250);
+    await typeLine("info", "> deleting imaginary evidence…");
+    await sleep(300);
+    await typeLine("success", "> done.");
+    await sleep(350);
+    await typeLine("accent", "> No actual changes were made to your device.");
+    await sleep(600);
+
+    revealCard.classList.add("is-active");
+    revealCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ==========================================================
+     Hook: run abort watcher alongside every sequence
+     ========================================================== */
+  var originalRun = runSequence;
+  runSequence = function () {
+    originalRun.apply(this, arguments);
+    watchAbort();
+  };
+  startBtn.removeEventListener("click", runSequence);
+  againBtn.removeEventListener("click", runSequence);
+  startBtn.addEventListener("click", function () {
+    if (running) return;
+    originalRun();
+    watchAbort();
+  });
+  againBtn.addEventListener("click", function () {
+    if (running) return;
+    originalRun();
+    watchAbort();
+  });
+
+  /* ==========================================================
+     Boot
+     ========================================================== */
+  boot();
+})();
+</script>
+</body>
+</html>

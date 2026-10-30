@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="KAITC // 043 — THE ORACLE. A local question interpretation engine. Nothing leaves the browser.">
+<title>KAITC // 043 — THE ORACLE</title>
+<style>
+/* ============================================================
+   KAITC // 043 — THE ORACLE
+   THEME TOKENS
+   ============================================================ */
+:root{
+  --bg:#050805;
+  --bg2:#020402;
+  --card:#0B110B;
+  --dark:#0D160D;
+  --neon:#19FF5B;
+  --bright:#32ED66;
+  --neon-soft:rgba(25,255,91,.35);
+  --neon-faint:rgba(25,255,91,.10);
+  --text:#CFE9D5;
+  --text-dim:#8FAF98;
+  --muted:#5E7A66;
+  --line:rgba(25,255,91,.15);
+  --line-2:rgba(25,255,91,.30);
+  --line-3:rgba(25,255,91,.58);
+  --core:#EAFFF0;
+  --grid:rgba(25,255,91,.045);
+  --radius:14px;
+  --gap:16px;
+  --shadow:0 18px 40px -28px rgba(0,0,0,.9);
+}
+[data-theme="light"]{
+  --bg:#E9F0E8;
+  --bg2:#DCE7DB;
+  --card:#F6FBF5;
+  --dark:#E4EEE2;
+  --neon:#0C8A3A;
+  --bright:#0A6E30;
+  --neon-soft:rgba(12,138,58,.28);
+  --neon-faint:rgba(12,138,58,.08);
+  --text:#12261A;
+  --text-dim:#3C5A46;
+  --muted:#6A8472;
+  --line:rgba(12,138,58,.18);
+  --line-2:rgba(12,138,58,.34);
+  --line-3:rgba(12,138,58,.62);
+  --core:#0A6E30;
+  --grid:rgba(12,138,58,.06);
+  --shadow:0 18px 36px -30px rgba(20,50,30,.55);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Segoe UI",Arial,sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 20% 16%, var(--neon-faint), transparent 46%),
+    radial-gradient(circle at 84% 78%, var(--neon-faint), transparent 54%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.75;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(circle at 50% 38%, #000 0%, transparent 76%);
+  mask-image:radial-gradient(circle at 50% 38%, #000 0%, transparent 76%);
+}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--neon);outline-offset:2px;border-radius:6px}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app{
+  position:relative;z-index:1;
+  max-width:1420px;margin:0 auto;
+  padding:16px clamp(12px,3vw,30px) 34px;
+  display:flex;flex-direction:column;gap:var(--gap);
+}
+.card{
+  background:linear-gradient(180deg,var(--card),var(--dark));
+  border:1px solid var(--line-2);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  position:relative;
+}
+
+/* ============================================================
+   TOPBAR
+   ============================================================ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 14px;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{
+  display:flex;flex:0 0 auto;color:var(--neon);
+  filter:drop-shadow(0 0 6px var(--neon-soft));
+}
+.brand-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+.kaitc{
+  font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--text-dim);white-space:nowrap;
+}
+.brand-line h1{
+  margin:0;font-size:clamp(14px,2.3vw,19px);font-weight:600;
+  letter-spacing:.17em;text-transform:uppercase;color:var(--text);
+}
+.brand-sub{
+  margin:3px 0 0;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);
+}
+.icon-btn{
+  flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;
+  background:var(--bg2);border:1px solid var(--line-2);border-radius:10px;
+  cursor:pointer;color:var(--neon);
+  transition:border-color .2s ease,background .2s ease,transform .2s ease;
+}
+.icon-btn:hover{border-color:var(--line-3);background:var(--card)}
+.icon-btn:active{transform:scale(.95)}
+[data-theme="dark"] .ico-sun{display:block}
+[data-theme="dark"] .ico-moon{display:none}
+[data-theme="light"] .ico-sun{display:none}
+[data-theme="light"] .ico-moon{display:block}
+
+/* ============================================================
+   MAIN GRID
+   ============================================================ */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+@media (min-width:1000px){
+  .layout{
+    grid-template-columns:minmax(340px,.82fr) minmax(0,1.18fr);
+    align-items:start;
+  }
+  .chamber{position:sticky;top:16px}
+}
+
+/* ============================================================
+   ORACLE CHAMBER
+   ============================================================ */
+.chamber{
+  --s-a:90s;--s-b:130s;--s-c:60s;--s-d:180s;--s-e:120s;--s-scan:26s;
+  --s-p:40s;--s-core:5s;--pulse-op:.10;
+  padding:14px;display:flex;flex-direction:column;gap:10px;
+  overflow:hidden;
+}
+.chamber[data-state="input"]{--s-a:70s;--s-b:100s;--s-c:48s;--s-d:140s;--s-e:95s;--s-scan:20s;--s-p:32s;--s-core:4s;--pulse-op:.14}
+.chamber[data-state="analyzing"]{--s-a:7s;--s-b:10s;--s-c:4.5s;--s-d:15s;--s-e:8.5s;--s-scan:2.4s;--s-p:3s;--s-core:1.7s;--pulse-op:.42}
+.chamber[data-state="resolving"]{--s-a:18s;--s-b:26s;--s-c:12s;--s-d:38s;--s-e:22s;--s-scan:9s;--s-p:9s;--s-core:3s;--pulse-op:.26}
+.chamber[data-state="result"]{--s-a:62s;--s-b:84s;--s-c:42s;--s-d:112s;--s-e:72s;--s-scan:18s;--s-p:28s;--s-core:4.4s;--pulse-op:.18}
+.chamber[data-state="error"]{--s-a:50s;--s-b:70s;--s-c:35s;--s-d:90s;--s-e:60s;--s-scan:14s;--s-p:24s;--s-core:3.6s;--pulse-op:.12}
+
+.chamber-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:8px;border-bottom:1px solid var(--line);
+}
+.tag{
+  font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);
+}
+.status{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--text-dim);white-space:nowrap;overflow:hidden;
+  max-width:65%;
+}
+.status-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--neon);
+  box-shadow:0 0 8px var(--neon-soft);flex:0 0 auto;
+  animation:dotBreath 3.4s ease-in-out infinite;
+}
+.chamber[data-state="analyzing"] .status-dot{animation-duration:.7s}
+.chamber[data-state="error"] .status-dot{background:var(--bright);opacity:.6;animation:none}
+@keyframes dotBreath{0%,100%{opacity:.35}50%{opacity:1}}
+
+.core-wrap{
+  width:100%;max-width:min(380px,74vw);margin:6px auto;aspect-ratio:1/1;
+}
+.oracle-svg{width:100%;height:100%;display:block;overflow:visible}
+
+.oc-static{fill:none;stroke:var(--line);stroke-width:1}
+.oc-thin{opacity:.62}
+.oc-ring{fill:none;stroke:var(--line-2);stroke-width:1.4}
+.oc-tick{stroke:var(--line);stroke-width:1}
+.oc-tick.major{stroke:var(--line-2)}
+.oc-marker{fill:var(--neon);opacity:.85}
+.oc-particle{fill:var(--neon);opacity:.45}
+.oc-geo{fill:none;stroke:var(--line-2);stroke-width:1}
+.oc-arc{fill:none;stroke:var(--neon);stroke-width:2;stroke-linecap:round;opacity:.66}
+.oc-pulse{
+  fill:none;stroke:var(--neon);stroke-width:1;opacity:0;
+  animation:ocPulse var(--s-p) ease-out infinite;
+}
+.oc-pulse-2{animation-delay:calc(var(--s-p) / -2)}
+.oc-core-halo{fill:var(--neon);opacity:.10}
+.oc-core{
+  fill:var(--neon);opacity:.92;
+  filter:drop-shadow(0 0 9px var(--neon-soft));
+  animation:ocCorePulse var(--s-core) ease-in-out infinite;
+}
+.oc-core-inner{fill:var(--core);opacity:.95}
+.oc-spin,.oc-particle-group{
+  transform-origin:200px 200px;
+  transform-box:view-box;
+}
+.oc-spin-a{animation:ocSpin var(--s-a) linear infinite}
+.oc-spin-b{animation:ocSpinRev var(--s-b) linear infinite}
+.oc-spin-c{animation:ocSpin var(--s-c) linear infinite}
+.oc-spin-d{animation:ocSpin var(--s-d) linear infinite}
+.oc-spin-e{animation:ocSpinRev var(--s-e) linear infinite}
+.oc-scan{animation:ocSpin var(--s-scan) linear infinite}
+.oc-particle-group{
+  animation-name:ocSpin;animation-timing-function:linear;animation-iteration-count:infinite;
+}
+.oc-core,.oc-pulse{transform-origin:200px 200px;transform-box:view-box}
+@keyframes ocSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes ocSpinRev{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes ocPulse{
+  0%{transform:scale(.5);opacity:var(--pulse-op)}
+  70%{opacity:calc(var(--pulse-op) * .18)}
+  100%{transform:scale(1.28);opacity:0}
+}
+@keyframes ocCorePulse{
+  0%,100%{transform:scale(1);opacity:.86}
+  50%{transform:scale(1.13);opacity:1}
+}
+
+.chamber-readout{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  border-top:1px solid var(--line);padding-top:10px;
+}
+.chamber-readout div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chamber-readout span{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.chamber-readout b{
+  font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-dim);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chamber[data-state="analyzing"] .chamber-readout b{color:var(--neon)}
+
+/* intake sweep */
+@keyframes intakeSweep{
+  0%{opacity:0;transform:scale(.94)}
+  30%{opacity:1}
+  100%{opacity:0;transform:scale(1.05)}
+}
+.chamber.intake::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;
+  border:1px solid var(--line-3);pointer-events:none;
+  animation:intakeSweep .62s ease-out;
+}
+
+/* ============================================================
+   CONSOLE COLUMN
+   ============================================================ */
+.console{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+
+.module{padding:14px}
+.module-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:12px;flex-wrap:wrap;
+}
+.module-head h2{
+  margin:0;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--text-dim);font-weight:600;
+}
+.hint{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+
+/* QUESTION */
+textarea#questionInput{
+  width:100%;min-height:88px;resize:vertical;
+  background:var(--bg2);color:var(--text);
+  border:1px solid var(--line-2);border-radius:11px;
+  padding:13px 14px;font-family:inherit;font-size:15.5px;line-height:1.5;
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+textarea#questionInput::placeholder{color:var(--muted)}
+textarea#questionInput:hover{border-color:var(--line-3)}
+textarea#questionInput:focus{
+  outline:none;border-color:var(--neon);
+  box-shadow:0 0 0 1px var(--neon-soft),0 0 26px -6px var(--neon-soft);
+  background:var(--card);
+}
+.question-module.transmitting textarea#questionInput{
+  border-color:var(--line-3);
+  box-shadow:0 0 0 1px var(--line-3),0 0 30px -4px var(--neon-soft);
+}
+.examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chip{
+  background:var(--bg2);border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:12px;color:var(--text-dim);cursor:pointer;
+  transition:border-color .18s ease,color .18s ease,background .18s ease;
+}
+.chip:hover{border-color:var(--line-3);color:var(--text);background:var(--card)}
+.chip:active{transform:translateY(1px)}
+.submit-row{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;
+}
+.primary-btn{
+  display:inline-flex;align-items:center;gap:9px;
+  background:linear-gradient(180deg,rgba(25,255,91,.16),rgba(25,255,91,.05));
+  border:1px solid var(--line-3);border-radius:11px;
+  padding:12px 20px;min-height:46px;cursor:pointer;
+  font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;
+  color:var(--neon);
+  transition:box-shadow .2s ease,border-color .2s ease,transform .12s ease,opacity .2s ease;
+}
+.primary-btn:hover{box-shadow:0 0 26px -6px var(--neon-soft);border-color:var(--neon)}
+.primary-btn:active{transform:translateY(1px)}
+.primary-btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.primary-btn.busy .btn-icon{animation:spinFast 1.1s linear infinite}
+@keyframes spinFast{to{transform:rotate(360deg)}}
+.btn-icon{font-size:13px;line-height:1;color:var(--neon)}
+.kbd-hint{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.error-line{
+  margin:11px 0 0;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--bright);border-left:2px solid var(--line-3);padding-left:10px;
+}
+
+/* RESULT */
+.result-module[data-reveal]{}
+.result-state{
+  font-size:clamp(20px,4.2vw,30px);font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--neon);margin:2px 0 10px;
+  text-shadow:0 0 24px var(--neon-faint);
+  word-break:break-word;
+}
+.result-lead{
+  margin:0 0 10px;font-size:clamp(15px,2.6vw,19px);font-weight:600;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--text);line-height:1.35;
+}
+.result-interp{margin:0 0 14px;color:var(--text-dim);font-size:14px;max-width:62ch}
+.egg-block{
+  margin:0 0 14px;padding:11px 13px;border:1px dashed var(--line-3);border-radius:10px;
+  display:flex;flex-direction:column;gap:3px;background:var(--bg2);
+}
+.egg-block span{
+  font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);
+}
+.egg-block span:first-child{color:var(--neon)}
+
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:14px}
+@media (max-width:400px){.meters{grid-template-columns:1fr}}
+.meter{display:flex;flex-direction:column;gap:6px;min-width:0}
+.meter-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.meter-top span{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.meter-top b{font-size:12.5px;letter-spacing:.08em;color:var(--text-dim);font-weight:600}
+.meter-track{
+  height:4px;border-radius:99px;background:var(--bg2);
+  border:1px solid var(--line);overflow:hidden;
+}
+.meter-track i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--bright),var(--neon));
+  transition:width .85s cubic-bezier(.22,.9,.28,1);
+}
+
+.result-meta{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:11px 0;margin-bottom:12px;
+}
+.result-meta div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.result-meta span{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.result-meta b{
+  font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);
+  font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.oracle-note{
+  margin:0 0 14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);border-left:2px solid var(--line-2);padding-left:11px;
+}
+.result-actions{display:flex;flex-wrap:wrap;gap:9px}
+.ghost-btn{
+  background:transparent;border:1px solid var(--line-2);border-radius:9px;
+  padding:9px 14px;min-height:40px;cursor:pointer;
+  font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--text-dim);
+  transition:border-color .18s ease,color .18s ease,background .18s ease;
+}
+.ghost-btn:hover{border-color:var(--line-3);color:var(--text);background:var(--bg2)}
+.ghost-btn.small{padding:6px 11px;min-height:32px;font-size:9.5px}
+.ghost-btn.danger{color:var(--bright);border-color:var(--line-3)}
+
+/* reveal choreography */
+.result-module.has-result [data-reveal]{
+  opacity:0;transform:translateY(9px);
+  transition:opacity .5s ease,transform .5s ease;
+}
+.result-module.has-result.revealed [data-reveal]{opacity:1;transform:none}
+
+/* DEEP ANALYSIS */
+.deep-module{padding:0;overflow:hidden}
+.disclosure{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:transparent;border:0;cursor:pointer;
+  padding:15px 14px;min-height:52px;
+  font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--text-dim);
+  transition:color .18s ease,background .18s ease;
+}
+.disclosure:hover{color:var(--text);background:var(--bg2)}
+.chev{
+  width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
+  transform:rotate(45deg);transition:transform .25s ease;flex:0 0 auto;
+}
+.disclosure[aria-expanded="true"] .chev{transform:rotate(-135deg)}
+.deep-panel{border-top:1px solid var(--line);padding:12px 14px 15px}
+.deep-grid{
+  margin:0;display:grid;grid-template-columns:1fr;gap:0;
+}
+.deep-item{
+  display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  padding:7px 0;border-bottom:1px dashed var(--line);
+}
+.deep-item:last-child{border-bottom:0}
+.deep-item .k{
+  font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  flex:0 0 auto;
+}
+.deep-item .v{
+  font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);
+  text-align:right;font-weight:600;min-width:0;overflow-wrap:anywhere;
+}
+@media (min-width:620px){.deep-grid{grid-template-columns:1fr 1fr;column-gap:26px}}
+
+/* LOG */
+.log-actions{display:flex;align-items:center;gap:9px}
+.confirm-row{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:9px 11px;margin-bottom:11px;border:1px solid var(--line-2);border-radius:9px;
+  background:var(--bg2);
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);
+}
+.log-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:340px;overflow-y:auto}
+.log-list:empty{display:none}
+.log-item{
+  width:100%;text-align:left;cursor:pointer;
+  display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;
+  background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;
+  transition:border-color .18s ease,background .18s ease;
+}
+.log-item:hover{border-color:var(--line-3);background:var(--card)}
+.log-time{font-size:9.5px;letter-spacing:.16em;color:var(--muted);white-space:nowrap}
+.log-q{
+  font-size:12.5px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.log-state{
+  grid-column:1 / -1;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--neon);margin-top:2px;
+}
+.log-resp{
+  grid-column:1 / -1;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.empty-note{margin:0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* FOOTER */
+.footer{
+  display:flex;flex-direction:column;gap:7px;
+  padding:16px 4px 0;border-top:1px solid var(--line);margin-top:6px;
+}
+.honesty{
+  margin:0;font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:var(--text-dim);
+}
+.foot-meta{margin:0;font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  .oc-spin-a,.oc-spin-b,.oc-spin-c,.oc-spin-d,.oc-spin-e,.oc-scan,
+  .oc-particle-group,.oc-core,.oc-pulse,.status-dot,.primary-btn.busy .btn-icon{
+    animation:none !important;
+  }
+  .oc-pulse{opacity:.1}
+  .chamber.intake::after{animation:none;opacity:0}
+  .result-module.has-result [data-reveal]{transition:opacity .18s ease}
+  .result-module.has-result [data-reveal]{transform:none}
+  .meter-track i{transition:width .3s ease}
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ========================= TOPBAR ========================= -->
+  <header class="topbar card">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="27" height="27" focusable="false">
+          <polygon points="16,3 28,9.5 28,22.5 16,29 4,22.5 4,9.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/>
+          <circle cx="16" cy="16" r="8.4" fill="none" stroke="currentColor" stroke-width="1" opacity=".38" stroke-dasharray="2 3"/>
+          <circle cx="16" cy="16" r="3.1" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-line">
+          <span class="kaitc">KAITC // 043</span>
+          <h1>The Oracle</h1>
+        </div>
+        <p class="brand-sub">Question Interpretation Engine · Local Experiment</p>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to light theme">
+      <svg class="ico-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M12 2.6v2.5M12 18.9v2.5M2.6 12h2.5M18.9 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/>
+        </g>
+      </svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M20 14.6A8.3 8.3 0 0 1 9.4 4 8.5 8.5 0 1 0 20 14.6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="layout">
+
+    <!-- ===================== ORACLE CHAMBER ===================== -->
+    <section class="chamber card" id="chamber" data-state="idle" aria-label="Oracle chamber">
+      <div class="chamber-head">
+        <span class="tag">Oracle Core</span>
+        <span class="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">IDLE</span>
+        </span>
+      </div>
+
+      <div class="core-wrap">
+        <svg id="oracleSvg" class="oracle-svg" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+          <!-- outer frame -->
+          <circle class="oc-static" cx="200" cy="200" r="196"/>
+          <circle class="oc-static oc-thin" cx="200" cy="200" r="188"/>
+          <g id="ocTicks"></g>
+
+          <!-- orbital ring A -->
+          <g class="oc-spin oc-spin-a">
+            <circle class="oc-ring" cx="200" cy="200" r="168" stroke-dasharray="42 16 9 16"/>
+          </g>
+          <!-- orbital ring B -->
+          <g class="oc-spin oc-spin-b">
+            <circle class="oc-ring oc-thin" cx="200" cy="200" r="150" stroke-dasharray="2 11"/>
+          </g>
+
+          <!-- signal markers -->
+          <g class="oc-spin oc-spin-c">
+            <circle class="oc-marker" cx="200" cy="50" r="4"/>
+            <circle class="oc-marker" cx="200" cy="350" r="2.6" opacity=".6"/>
+            <circle class="oc-marker" cx="50" cy="200" r="2.8" opacity=".75"/>
+          </g>
+
+          <!-- inner geometry -->
+          <g class="oc-spin oc-spin-d">
+            <polygon class="oc-geo" points="200,110 278,245 122,245"/>
+          </g>
+          <g class="oc-spin oc-spin-e">
+            <polygon class="oc-geo oc-thin" points="200,290 122,155 278,155"/>
+          </g>
+
+          <!-- scanning arc -->
+          <g class="oc-spin oc-scan">
+            <path class="oc-arc" d="M200,58 A142,142 0 0 1 332,252"/>
+          </g>
+
+          <!-- pulse field -->
+          <circle class="oc-pulse" cx="200" cy="200" r="62"/>
+          <circle class="oc-pulse oc-pulse-2" cx="200" cy="200" r="62"/>
+
+          <!-- particles -->
+          <g id="ocParticles"></g>
+
+          <!-- core -->
+          <circle class="oc-core-halo" cx="200" cy="200" r="46"/>
+          <circle class="oc-core" cx="200" cy="200" r="19"/>
+          <circle class="oc-core-inner" cx="200" cy="200" r="6.4"/>
+        </svg>
+      </div>
+
+      <div class="chamber-readout">
+        <div><span>Pattern</span><b id="chamberPattern">—</b></div>
+        <div><span>Vector</span><b id="chamberVector">—</b></div>
+      </div>
+    </section>
+
+    <!-- ===================== CONSOLE ===================== -->
+    <div class="console">
+
+      <!-- QUESTION -->
+      <section class="card module question-module" id="questionModule" aria-label="Question input">
+        <div class="module-head">
+          <h2>Place Your Question</h2>
+          <span class="hint" id="charCount">0 / 400</span>
+        </div>
+
+        <label class="sr-only" for="questionInput">Your question for the Oracle</label>
+        <textarea id="questionInput" maxlength="400" rows="3"
+          placeholder="Ask something worth knowing..."
+          autocomplete="off" spellcheck="false"></textarea>
+
+        <div class="examples" id="examples" role="group" aria-label="Example questions">
+          <button type="button" class="chip">Should I continue?</button>
+          <button type="button" class="chip">What am I missing?</button>
+          <button type="button" class="chip">What happens next?</button>
+          <button type="button" class="chip">Is it time to change direction?</button>
+          <button type="button" class="chip">Why am I hesitating?</button>
+          <button type="button" class="chip">Where should I begin?</button>
+        </div>
+
+        <div class="submit-row">
+          <button id="consultBtn" class="primary-btn" type="button">
+            <span class="btn-icon" aria-hidden="true">✦</span>
+            <span class="btn-label">Consult the Oracle</span>
+          </button>
+          <span class="kbd-hint">Enter to consult · Shift+Enter for a new line</span>
+        </div>
+
+        <p class="error-line" id="errorLine" role="alert" hidden></p>
+      </section>
+
+      <!-- RESULT -->
+      <section class="card module result-module" id="resultModule" aria-label="Oracle response" aria-live="polite">
+        <div class="module-head">
+          <h2>Oracle Response</h2>
+          <span class="tag" id="resultTag">Standby</span>
+        </div>
+
+        <div class="result-state" id="resultState" data-reveal>Dormant</div>
+
+        <p class="result-lead" id="resultLead" data-reveal>The Oracle is listening.</p>
+        <p class="result-interp" id="resultInterp" data-reveal>
+          No question has been placed before it. The instruments are warm, the signal field is empty.
+        </p>
+
+        <div class="egg-block" id="eggBlock" hidden></div>
+
+        <div class="meters" id="meters" data-reveal>
+          <div class="meter" data-key="signal">
+            <div class="meter-top"><span>Signal</span><b data-val>--</b></div>
+            <div class="meter-track" role="progressbar" aria-label="Signal density" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+          </div>
+          <div class="meter" data-key="uncertainty">
+            <div class="meter-top"><span>Uncertainty</span><b data-val>--</b></div>
+            <div class="meter-track" role="progressbar" aria-label="Uncertainty" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+          </div>
+          <div class="meter" data-key="direction">
+            <div class="meter-top"><span>Direction</span><b data-val>--</b></div>
+            <div class="meter-track" role="progressbar" aria-label="Directional strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+          </div>
+          <div class="meter" data-key="coherence">
+            <div class="meter-top"><span>Coherence</span><b data-val>--</b></div>
+            <div class="meter-track" role="progressbar" aria-label="Pattern coherence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+          </div>
+        </div>
+
+        <div class="result-meta" data-reveal>
+          <div><span>Vector</span><b id="metaVector">—</b></div>
+          <div><span>Classification</span><b id="metaClass">—</b></div>
+        </div>
+
+        <p class="oracle-note" id="oracleNote" data-reveal></p>
+
+        <div class="result-actions" data-reveal>
+          <button id="againBtn" class="ghost-btn" type="button">New Interpretation</button>
+          <button id="editBtn" class="ghost-btn" type="button">Revise Question</button>
+        </div>
+      </section>
+
+      <!-- DEEP ANALYSIS -->
+      <section class="card module deep-module" aria-label="Deep analysis">
+        <button class="disclosure" id="deepToggle" type="button" aria-expanded="false" aria-controls="deepPanel">
+          <span>Deep Analysis</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="deep-panel" id="deepPanel" hidden>
+          <dl class="deep-grid" id="deepGrid"></dl>
+        </div>
+      </section>
+
+      <!-- LOG -->
+      <section class="card module log-module" aria-label="Local oracle log">
+        <div class="module-head">
+          <h2>Local Oracle Log</h2>
+          <div class="log-actions">
+            <span class="tag" id="logCount">0</span>
+            <button class="ghost-btn small" id="clearLogBtn" type="button">Clear Log</button>
+          </div>
+        </div>
+
+        <div class="confirm-row" id="confirmRow" hidden>
+          <span>Clear log?</span>
+          <button class="ghost-btn small danger" id="confirmClear" type="button">Clear</button>
+          <button class="ghost-btn small" id="cancelClear" type="button">Cancel</button>
+        </div>
+
+        <ul class="log-list" id="logList"></ul>
+        <p class="empty-note" id="logEmpty">No consultations recorded. This log exists only in this browser.</p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================= FOOTER ========================= -->
+  <footer class="footer">
+    <p class="honesty">The Oracle interprets patterns. It does not predict reality.</p>
+    <p class="foot-meta">KAITC // 043 — THE ORACLE · Question → Signal → Interpretation · Runs entirely offline</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   01 — DOM REFERENCES
+   ============================================================ */
+const dom = {
+  html: document.documentElement,
+  chamber: document.getElementById('chamber'),
+  statusText: document.getElementById('statusText'),
+  chamberPattern: document.getElementById('chamberPattern'),
+  chamberVector: document.getElementById('chamberVector'),
+  input: document.getElementById('questionInput'),
+  consult: document.getElementById('consultBtn'),
+  charCount: document.getElementById('charCount'),
+  errorLine: document.getElementById('errorLine'),
+  examples: document.getElementById('examples'),
+  questionModule: document.getElementById('questionModule'),
+  resultModule: document.getElementById('resultModule'),
+  resultTag: document.getElementById('resultTag'),
+  resultState: document.getElementById('resultState'),
+  resultLead: document.getElementById('resultLead'),
+  resultInterp: document.getElementById('resultInterp'),
+  oracleNote: document.getElementById('oracleNote'),
+  eggBlock: document.getElementById('eggBlock'),
+  metaVector: document.getElementById('metaVector'),
+  metaClass: document.getElementById('metaClass'),
+  meters: document.getElementById('meters'),
+  deepToggle: document.getElementById('deepToggle'),
+  deepPanel: document.getElementById('deepPanel'),
+  deepGrid: document.getElementById('deepGrid'),
+  logList: document.getElementById('logList'),
+  logEmpty: document.getElementById('logEmpty'),
+  logCount: document.getElementById('logCount'),
+  clearLogBtn: document.getElementById('clearLogBtn'),
+  confirmRow: document.getElementById('confirmRow'),
+  confirmClear: document.getElementById('confirmClear'),
+  cancelClear: document.getElementById('cancelClear'),
+  themeToggle: document.getElementById('themeToggle'),
+  againBtn: document.getElementById('againBtn'),
+  editBtn: document.getElementById('editBtn')
+};
+
+/* ============================================================
+   02 — CONSTANTS & STORAGE
+   ============================================================ */
+const MAX_LEN = 400;
+const MAX_HISTORY = 30;
+const KEY_THEME = 'kaitc043.theme';
+const KEY_LOG   = 'kaitc043.log';
+const KEY_COUNT = 'kaitc043.count';
+const NS = 'http://www.w3.org/2000/svg';
+
+const store = {
+  get: function(k, fb){
+    try { const v = localStorage.getItem(k); return v === null ? fb : v; }
+    catch (e) { return fb; }
+  },
+  set: function(k, v){
+    try { localStorage.setItem(k, v); } catch (e) { /* memory only */ }
+  },
+  del: function(k){
+    try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
+  }
+};
+
+const state = {
+  chamber: 'idle',
+  busy: false,
+  question: '',
+  interpretation: 0,
+  timer: null,
+  count: 0,
+  history: [],
+  last: null
+};
+
+/* ============================================================
+   03 — KEYWORD DICTIONARIES (LOCAL HEURISTIC ENGINE)
+   ============================================================ */
+const LEX = {
+  decision: ['should','shouldn\'t','shouldnt','choose','choice','choices','decide','decision','pick','option','options','continue','stop','start','leave','leaving','stay','staying','change','changing','quit','quitting','keep','keeping','commit','committing','whether','either','alternative','path','route','direction'],
+  future: ['will','future','tomorrow','next','later','soon','eventually','happen','happens','become','becomes','plan','planning','ahead','coming','going','gonna','await','upcoming','predict','afterwards'],
+  past: ['did','was','were','had','before','yesterday','past','already','ago','used','remember','remembering','regret','regretting','happened','earlier','history','back','behind'],
+  forward: ['forward','onward','begin','beginning','start','starting','move','moving','grow','growth','progress','advance','advancing','continue','continuing','push','pushing','build','building','launch','launching','rise','rising','new','next','pursue','pursuing','create','creating'],
+  backward: ['back','return','returning','retreat','retreating','withdraw','reverse','undo','again','revisit','revisiting','backward','fall','falling','retrace','stay','staying','remain','remaining','wait','waiting','hold','holding','stop','stopping'],
+  inward: ['myself','want','wants','wanted','feel','feeling','felt','need','needs','needed','inside','within','identity','who','why','meaning','truth','actually','really','missing','lost','searching','looking','purpose','self','core','deep','understand','understanding','desire','value','values'],
+  outward: ['they','them','their','we','us','our','ours','others','other','people','person','world','around','together','share','sharing','help','helping','someone','everyone','team','friend','friends','family','relationship','relationships','community','society','audience','public'],
+  uncertainty: ['maybe','perhaps','could','might','unsure','uncertain','uncertainty','possibly','probably','probable','wonder','wondering','guess','guessing','confused','confusing','unclear','doubt','doubts','seems','seem','somehow','torn','hesitate','hesitating','hesitant','hesitation','inconsistent','unstable','random','unsure','lost','questioning'],
+  certainty: ['definitely','certain','certainly','always','never','obviously','must','surely','absolutely','clearly','guaranteed','sure','know','known','undeniable','obvious','without','confident','confidence'],
+  positive: ['hope','hoping','love','loving','win','winning','success','successful','happy','happiness','good','better','best','excited','exciting','great','joy','proud','bright','opportunity','amazing','improve','improving','healing','grateful','glad','strong'],
+  negative: ['fear','afraid','lose','losing','loss','failure','fail','failing','bad','worse','worst','worried','worry','worrying','hate','hating','regret','danger','dangerous','pain','painful','hurt','stuck','tired','anxious','anxiety','sad','broken','wrong','difficult','hard','struggle','struggling','empty','alone','lonely'],
+  contradiction: ['but','however','yet','although','though','despite','instead','paradox','both','neither','nor','or','otherwise','contradiction','conflict','conflicting','meanwhile','even','alternatively'],
+  action: ['do','doing','make','making','take','taking','go','going','build','create','start','move','act','acting','try','trying','begin','change','decide','pursue','run','running','write','writing','speak','speaking','choose','work','working','give','giving','find','finding','leave','help','tell','say','saying'],
+  self: ['i','me','my','mine','myself','we','our','ours','im','i\'m','i\'ve','i\'d','i\'ll'],
+  temporal: ['now','then','when','time','day','days','week','weeks','month','months','year','years','today','tomorrow','yesterday','soon','later','always','never','moment','moments','future','past','while','until','during','still']
+};
+
+const RESPONSE_KEYS = ['decision','future','past','forward','backward','inward','outward','uncertainty','certainty','positive','negative','contradiction','action','self','temporal'];
+
+/* ============================================================
+   04 — RESPONSE LIBRARIES
+   ============================================================ */
+const LEADS = {
+  CONVERGENCE: [
+    'THE SIGNAL IS COHERENT.',
+    'THE SIGNALS AGREE.',
+    'THE PATTERN IS COHERENT.',
+    'THE PATH SHOWS A CONSISTENT DIRECTION.',
+    'THE VARIABLES HAVE CONVERGED.',
+    'THE FIELD HOLDS ONE SHAPE.'
+  ],
+  DIVERGENCE: [
+    'THE QUESTION CONTAINS TWO DIRECTIONS.',
+    'TWO SIGNALS ARE COMPETING.',
+    'THE VARIABLES HAVE NOT CONVERGED.',
+    'THE SIGNAL SPLITS.',
+    'THE PATTERN DIVIDES.',
+    'THE QUESTION PULLS IN MORE THAN ONE WAY.'
+  ],
+  STATIC: [
+    'THE PATTERN IS QUIET.',
+    'THE SIGNAL IS TOO SMALL TO ESTABLISH DIRECTION.',
+    'THE QUESTION OFFERS LITTLE STRUCTURE.',
+    'THE FIELD REMAINS FLAT.',
+    'THE INSTRUMENT READS ALMOST NOTHING.'
+  ],
+  ASCENSION: [
+    'THE PATTERN POINTS FORWARD.',
+    'THE SIGNAL LEANS TOWARD MOVEMENT.',
+    'THE PATH REMAINS OPEN.',
+    'THE QUESTION IS ORIENTED TOWARD WHAT COMES NEXT.',
+    'MOTION IS PRESENT IN THE STRUCTURE.'
+  ],
+  DESCENSION: [
+    'THE SIGNAL TURNS BACKWARD.',
+    'THE QUESTION FACES WHAT HAS PASSED.',
+    'THE PATTERN RETURNS TO EARLIER GROUND.',
+    'THE VECTOR POINTS BEHIND.',
+    'THE QUESTION LOOKS OVER ITS SHOULDER.'
+  ],
+  PARADOX: [
+    'THE SYSTEM DETECTS A CONTRADICTION.',
+    'THE QUESTION CONTAINS ITS OWN CONTRADICTION.',
+    'TWO OPPOSING SIGNALS OCCUPY THE SAME SPACE.',
+    'THE STRUCTURE CONTRADICTS ITSELF.',
+    'THE QUESTION HOLDS BOTH SIDES AT ONCE.'
+  ],
+  RESONANCE: [
+    'THE SAME SIGNAL APPEARS MORE THAN ONCE.',
+    'THE PATTERN REPEATS.',
+    'THE SIGNAL REINFORCES ITSELF.',
+    'THE QUESTION ECHOES ITSELF.',
+    'ONE THEME RETURNS REPEATEDLY.'
+  ],
+  UNKNOWN: [
+    'THE SIGNAL IS INSUFFICIENT.',
+    'THE ORACLE CANNOT RESOLVE THIS PATTERN.',
+    'THE VARIABLES REMAIN UNRESOLVED.',
+    'THE QUESTION ESCAPES THE SYSTEM.',
+    'THE READING IS INCONCLUSIVE.'
+  ]
+};
+
+const NOTES = {
+  CONVERGENCE: [
+    'CERTAINTY IS NOT REQUIRED FOR MOVEMENT.',
+    'AGREEMENT IS NOT PROOF.',
+    'THE QUESTION CONTAINS THE FIRST DIRECTION.',
+    'COHERENCE IS A DESCRIPTION, NOT A PROMISE.'
+  ],
+  DIVERGENCE: [
+    'TWO SIGNALS ARE COMPETING.',
+    'THE QUESTION HOLDS MORE THAN ONE CENTER.',
+    'DIVISION IS ALSO INFORMATION.',
+    'NOT EVERY QUESTION WANTS TO BE RESOLVED.'
+  ],
+  STATIC: [
+    'SILENCE IS DATA.',
+    'A SMALL SIGNAL IS STILL A SIGNAL.',
+    'NOT EVERY QUESTION HAS A VECTOR.',
+    'THE UNKNOWN REMAINS SIGNIFICANT.'
+  ],
+  ASCENSION: [
+    'MOMENTUM IS NOT DIRECTION.',
+    'FORWARD IS A TENDENCY, NOT A GUARANTEE.',
+    'MOVEMENT IS PRESENT. CERTAINTY IS NOT.',
+    'THE PATTERN LEANS. IT DOES NOT PROMISE.'
+  ],
+  DESCENSION: [
+    'LOOKING BACK IS ALSO A POSITION.',
+    'THE PAST IS A MEASURABLE SIGNAL, NOT A VERDICT.',
+    'RETURN IS NOT DEFEAT.',
+    'WHAT CAME BEFORE IS STILL PART OF THE STRUCTURE.'
+  ],
+  PARADOX: [
+    'TWO TRUTHS CAN OCCUPY ONE SENTENCE.',
+    'THE CONTRADICTION MAY BE THE ANSWER.',
+    'A QUESTION THAT CONTRADICTS ITSELF IS STILL A QUESTION.',
+    'THE SPLIT IS THE INFORMATION.'
+  ],
+  RESONANCE: [
+    'REPETITION IS EMPHASIS.',
+    'WHAT REPEATS WANTS ATTENTION.',
+    'THE ECHO IS PART OF THE SIGNAL.',
+    'THE QUESTION INSISTS ON SOMETHING.'
+  ],
+  UNKNOWN: [
+    'THE UNKNOWN REMAINS SIGNIFICANT.',
+    'NOT EVERYTHING IS MEASURABLE HERE.',
+    'THE QUESTION MAY BE THE VARIABLE.',
+    'THE ORACLE REPORTS WHAT IT CANNOT RESOLVE.'
+  ]
+};
+
+const DIR_LINES = {
+  FORWARD: [
+    'The language leans forward.',
+    'Movement is present in the wording.',
+    'Your phrasing orients toward what comes next.',
+    'The structure is pointed ahead of itself.'
+  ],
+  BACKWARD: [
+    'The question faces what has already passed.',
+    'The wording returns to earlier ground.',
+    'The structure is oriented behind the present.',
+    'Your phrasing keeps looking back.'
+  ],
+  INWARD: [
+    'The question turns toward you.',
+    'The signal points inward, toward the asker.',
+    'The structure is self-directed.',
+    'This question is addressed to its own author.'
+  ],
+  OUTWARD: [
+    'The question reaches toward others.',
+    'The signal extends outward, beyond the self.',
+    'The structure is oriented toward the surrounding world.',
+    'Your phrasing includes other people in the frame.'
+  ],
+  STABLE: [
+    'No strong direction is present.',
+    'The question holds its position.',
+    'The directional field is flat.',
+    'The structure does not lean.'
+  ],
+  SPLIT: [
+    'Two directions are present at once.',
+    'The question pulls both ways.',
+    'The signal divides along more than one axis.',
+    'The structure carries competing vectors.'
+  ],
+  UNKNOWN: [
+    'Direction could not be established.',
+    'The directional field is unreadable.',
+    'No axis dominates the structure.'
+  ]
+};
+
+const UNC_HIGH = [
+  'Uncertainty is the dominant signal.',
+  'Hesitation is woven through the phrasing.',
+  'The question carries more doubt than direction.',
+  'The variables are explicitly unresolved.'
+];
+const UNC_MID = [
+  'Uncertainty remains present but not dominant.',
+  'The question holds some unresolved tension.',
+  'There is doubt here, though it is not total.'
+];
+const UNC_LOW = [
+  'The phrasing carries comparatively little doubt.',
+  'Certainty is comparatively strong here.',
+  'The wording commits more than it questions.'
+];
+const CONTRA_LINES = [
+  'Competing terms sit beside each other in the same sentence.',
+  'The question contains its own counterweight.',
+  'Opposing markers occupy the same structure.'
+];
+const SIG_HIGH = [
+  'The structure is dense with recognizable signals.',
+  'Multiple linguistic markers are present.',
+  'The question gives the instrument a lot to read.'
+];
+const SIG_LOW = [
+  'The signal is sparse.',
+  'There is little structure to measure.',
+  'The instrument receives very little.'
+];
+
+/* ============================================================
+   05 — EASTER EGGS
+   ============================================================ */
+const EGGS = [
+  {
+    key: 'neonsamurai',
+    test: function(t){ return t.indexOf('neonsamurai') !== -1 || t.indexOf('neon samurai') !== -1; },
+    forceState: 'RESONANCE',
+    block: ['NEONSAMURAI','ARCHIVE // NS-001','IDENTITY: UNKNOWN','SIGNATURE: NEON','AFFILIATION: KAITC','STATUS: ACTIVE'],
+    response: {
+      lead: 'ARCHIVE // NS-001 — SIGNATURE DETECTED.',
+      interp: 'A record exists in the local archive. It contains no face, no place, and no history. Only a designation and a colour.',
+      note: 'THE NEON DOES NOT EXPLAIN ITSELF.'
+    }
+  },
+  {
+    key: 'whoami',
+    test: function(t){ return t.indexOf('who am i') !== -1; },
+    forceState: 'UNKNOWN',
+    response: {
+      lead: 'THAT QUESTION BELONGS TO YOU.',
+      interp: 'The Oracle reads patterns in text. It cannot read a person. Nothing about you is stored here, and nothing about you is measured.',
+      note: 'IDENTITY IS NOT A MEASURABLE SIGNAL.'
+    }
+  },
+  {
+    key: 'whoyou',
+    test: function(t){ return t.indexOf('who are you') !== -1 || t.indexOf('what are you') !== -1; },
+    forceState: 'CONVERGENCE',
+    response: {
+      lead: 'I AM AN INTERPRETER OF QUESTIONS.',
+      interp: 'Not a mind. Not a prophet. A local system that measures the shape of language and reports what it finds in the structure.',
+      note: 'NOTHING HERE KNOWS THE FUTURE.'
+    }
+  },
+  {
+    key: 'kaitc',
+    test: function(t){ return t.indexOf('kaitc') !== -1; },
+    forceState: 'RESONANCE',
+    response: {
+      lead: 'ARCHIVE SIGNATURE RECOGNIZED.',
+      interp: 'KAITC // 043 acknowledges the mark. The archive is local, offline, and continues to accumulate uncertainty.',
+      note: 'LOCAL. OFFLINE. UNRESOLVED.'
+    }
+  },
+  {
+    key: 'oracle',
+    test: function(t){ return t.indexOf('the oracle') !== -1; },
+    forceState: 'PARADOX',
+    response: {
+      lead: 'THE ORACLE HEARS ITS OWN NAME.',
+      interp: 'Naming an instrument does not explain it. The question has circled back to the machine that is asking it.',
+      note: 'A NAME IS NOT A DESCRIPTION.'
+    }
+  },
+  {
+    key: 'deepequation',
+    test: function(t){
+      return /\b42\b/.test(t)
+        || t.indexOf('deep equation') !== -1
+        || t.indexOf('meaning of life') !== -1
+        || t.indexOf('answer to everything') !== -1
+        || t.indexOf('the answer') !== -1;
+    },
+    forceState: 'RESONANCE',
+    response: {
+      lead: 'THE EQUATION HAS ALREADY SPOKEN.',
+      interp: 'This question carries a signature the archive recognizes. KAITC // 042 resolved its variables and left a remainder. The Oracle does not repeat the answer — it reads the shape of the asking.',
+      note: 'THE ANSWER WAS NEVER THE POINT.'
+    }
+  }
+];
+
+/* ============================================================
+   06 — HASH & SEEDED RANDOM
+   ============================================================ */
+function hashString(str){
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a){
+  return function(){
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pick(arr, rand){
+  if (!arr || !arr.length) return '';
+  const i = Math.floor(rand() * arr.length) % arr.length;
+  return arr[i];
+}
+
+function clamp(v, lo, hi){
+  if (!isFinite(v)) return lo;
+  return Math.max(lo, Math.min(hi, v));
+}
+
+/* ============================================================
+   07 — TEXT NORMALISATION & ANALYSIS
+   ============================================================ */
+function normalizeText(text){
+  return String(text)
+    .toLowerCase()
+    .replace(/[\u2018\u2019\u02BC\u2032]/g, "'")
+    .replace(/[^\p{L}\p{N}'\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function sat(n, k){
+  if (!n || n <= 0) return 0;
+  return 1 - Math.exp(-n * k);
+}
+
+function analyzeText(original){
+  const trimmed = String(original).trim();
+  const normalized = normalizeText(trimmed);
+  const tokens = normalized ? normalized.split(' ').filter(Boolean) : [];
+  const wordCount = tokens.length;
+  const charCount = trimmed.length;
+
+  const sentenceParts = trimmed.split(/[.!?]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  const sentences = sentenceParts.length || (wordCount ? 1 : 0);
+
+  let totalLen = 0;
+  const freq = Object.create(null);
+  for (let i = 0; i < tokens.length; i++){
+    totalLen += tokens[i].length;
+    freq[tokens[i]] = (freq[tokens[i]] || 0) + 1;
+  }
+  const avgWordLength = wordCount ? totalLen / wordCount : 0;
+  const uniqueCount = Object.keys(freq).length;
+  const uniqueRatio = wordCount ? uniqueCount / wordCount : 0;
+
+  const questionMarks = (trimmed.match(/\?/g) || []).length;
+  const exclamations = (trimmed.match(/!/g) || []).length;
+  const punctuation = (trimmed.match(/[.,;:!?—–-]/g) || []).length;
+
+  const letters = trimmed.replace(/[^\p{L}]/gu, '');
+  let upper = 0;
+  for (let i = 0; i < letters.length; i++){
+    const c = letters[i];
+    if (c === c.toUpperCase() && c !== c.toLowerCase()) upper++;
+  }
+  const capsRatio = letters.length ? upper / letters.length : 0;
+
+  /* --- keyword group extraction --- */
+  const groups = {};
+  const scores = {};
+  let recognized = 0;
+  for (let i = 0; i < RESPONSE_KEYS.length; i++){
+    const key = RESPONSE_KEYS[i];
+    const set = LEX[key];
+    const hits = [];
+    for (let j = 0; j < tokens.length; j++){
+      if (set.indexOf(tokens[j]) !== -1) hits.push(tokens[j]);
+    }
+    groups[key] = hits;
+    recognized += hits.length;
+    const k = (key === 'uncertainty' || key === 'certainty' || key === 'contradiction') ? 0.72 : 0.55;
+    scores[key] = sat(hits.length, k);
+  }
+
+  let maxGroupHits = 0;
+  for (let i = 0; i < RESPONSE_KEYS.length; i++){
+    const l = groups[RESPONSE_KEYS[i]].length;
+    if (l > maxGroupHits) maxGroupHits = l;
+  }
+
+  return {
+    original: trimmed,
+    normalized: normalized,
+    tokens: tokens,
+    wordCount: wordCount,
+    charCount: charCount,
+    sentences: sentences,
+    avgWordLength: avgWordLength,
+    uniqueRatio: uniqueRatio,
+    capsRatio: capsRatio,
+    questionMarks: questionMarks,
+    exclamations: exclamations,
+    punctuation: punctuation,
+    groups: groups,
+    scores: scores,
+    recognizedSignals: recognized,
+    maxGroupHits: maxGroupHits
+  };
+}
+
+/* ============================================================
+   08 — METRIC GENERATION
+   ============================================================ */
+function computeMetrics(a){
+  const S = a.scores;
+  const wc = a.wordCount;
+  const lengthFactor = 1 - Math.exp(-wc / 14);
+
+  /* signal density */
+  let activeGroups = 0;
+  for (let i = 0; i < RESPONSE_KEYS.length; i++){
+    if (S[RESPONSE_KEYS[i]] > 0.25) activeGroups++;
+  }
+  const signal = clamp(
+    100 * (0.55 * Math.min(1, activeGroups / 7) + 0.25 * lengthFactor + 0.20 * a.uniqueRatio),
+    3, 97
+  );
+
+  /* directional axes */
+  const dForward  = 1.00 * S.forward + 0.70 * S.future + 0.45 * S.action + 0.25 * S.outward;
+  const dBackward = 1.00 * S.backward + 0.70 * S.past + 0.25 * S.negative;
+  const dInward   = 0.90 * S.inward + 0.50 * S.self;
+  const dOutward  = 1.00 * S.outward + 0.35 * S.action;
+
+  const axes = [
+    ['FORWARD', dForward],
+    ['BACKWARD', dBackward],
+    ['INWARD', dInward],
+    ['OUTWARD', dOutward]
+  ].sort(function(x, y){ return y[1] - x[1]; });
+
+  let dirTotal = 0;
+  for (let i = 0; i < axes.length; i++) dirTotal += axes[i][1];
+
+  const top = axes[0];
+  const second = axes[1];
+  const dominance = dirTotal > 0 ? top[1] / dirTotal : 0;
+  let spread = 0;
+  for (let i = 0; i < axes.length; i++){ if (axes[i][1] > 0.22) spread++; }
+
+  let vector;
+  if (wc === 0 || dirTotal <= 0) vector = 'UNKNOWN';
+  else if (dirTotal < 0.26) vector = 'STABLE';
+  else if (second[1] > 0.68 * top[1] && second[1] > 0.20) vector = 'SPLIT';
+  else vector = top[0];
+
+  /* uncertainty */
+  const uncRaw =
+      0.42 * S.uncertainty
+    + 0.24 * S.contradiction
+    + 0.14 * (1 - S.certainty)
+    + 0.20 * S.decision;
+  const uncertainty = clamp(100 * uncRaw, 6, 94);
+
+  /* coherence */
+  const coherence = clamp(
+    100 * (0.62 * dominance + 0.38 * (1 - 0.9 * S.contradiction)),
+    4, 97
+  );
+
+  /* direction strength */
+  const direction = clamp(
+    100 * dominance * (0.35 + 0.65 * Math.min(1, dirTotal / 1.4)),
+    3, 98
+  );
+
+  /* resonance / repetition */
+  let repetition = 0;
+  if (wc > 0){
+    repetition = Math.min(1,
+      (a.maxGroupHits >= 2 ? (a.maxGroupHits - 1) / 4 : 0) + (1 - a.uniqueRatio) * 0.6
+    );
+  }
+
+  /* question entropy (stylised, internally consistent) */
+  const entropy = clamp(
+    100 * (
+      0.34 * a.uniqueRatio
+      + 0.22 * Math.min(1, wc / 22)
+      + 0.24 * S.uncertainty
+      + 0.20 * S.contradiction
+    ),
+    3, 97
+  );
+
+  /* emotional weight */
+  const emoRaw = S.positive - S.negative;
+  let emotionalLabel;
+  if (Math.abs(emoRaw) < 0.18) emotionalLabel = 'NEUTRAL';
+  else if (emoRaw > 0) emotionalLabel = 'POSITIVE · ' + Math.round(Math.min(1, emoRaw) * 100);
+  else emotionalLabel = 'NEGATIVE · ' + Math.round(Math.min(1, -emoRaw) * 100);
+
+  /* temporal pressure */
+  const temporal = clamp(
+    100 * (0.60 * S.temporal + 0.50 * S.future + 0.30 * S.past),
+    0, 100
+  );
+
+  return {
+    signal: signal,
+    uncertainty: uncertainty,
+    direction: direction,
+    coherence: coherence,
+    entropy: entropy,
+    temporal: temporal,
+    emotionalLabel: emotionalLabel,
+    vector: vector,
+    dirTotal: dirTotal,
+    dominance: dominance,
+    spread: spread,
+    repetition: repetition
+  };
+}
+
+/* ============================================================
+   09 — CLASSIFICATION
+   ============================================================ */
+function classify(a, m){
+  const S = a.scores;
+  const candidates = [
+    ['DECISION', S.decision * 1.0],
+    ['FUTURE', S.future * 0.95],
+    ['IDENTITY', S.inward * 0.72 + S.self * 0.42],
+    ['CHANGE', S.forward * 0.60 + S.decision * 0.38],
+    ['RISK', S.negative * 0.70 + S.uncertainty * 0.38],
+    ['PURPOSE', S.inward * 0.80],
+    ['RELATIONSHIP', S.outward * 0.95],
+    ['UNCERTAINTY', S.uncertainty * 0.95],
+    ['DISCOVERY', S.inward * 0.45 + S.action * 0.34]
+  ].filter(function(p){ return p[1] > 0.22; })
+   .sort(function(x, y){ return y[1] - x[1]; });
+
+  if (!candidates.length) return { primary: 'UNKNOWN', secondary: null };
+  return {
+    primary: candidates[0][0],
+    secondary: candidates.length > 1 ? candidates[1][0] : null
+  };
+}
+
+/* ============================================================
+   10 — ORACLE STATE RESOLUTION
+   ============================================================ */
+function resolveState(m, a){
+  const S = a.scores;
+  if (a.wordCount === 0) return 'UNKNOWN';
+  if (a.recognizedSignals === 0 && m.signal < 34) return 'UNKNOWN';
+
+  if (S.contradiction > 0.45 && m.spread >= 2) return 'PARADOX';
+  if (m.repetition > 0.45 && a.wordCount >= 4) return 'RESONANCE';
+  if (m.dirTotal < 0.26 || (a.wordCount <= 2 && m.signal < 48)) return 'STATIC';
+  if (m.vector === 'SPLIT') return 'DIVERGENCE';
+  if (m.coherence < 44 && m.spread >= 2) return 'DIVERGENCE';
+  if (m.vector === 'FORWARD' && m.coherence >= 52 && (S.forward + S.future) > 0.38) return 'ASCENSION';
+  if (m.vector === 'BACKWARD' && m.coherence >= 52) return 'DESCENSION';
+  if (m.coherence >= 56) return 'CONVERGENCE';
+  return 'UNKNOWN';
+}
+
+/* ============================================================
+   11 — RESPONSE GENERATION
+   ============================================================ */
+function buildInterpretation(m, a, rand){
+  const parts = [];
+  parts.push(pick(DIR_LINES[m.vector] || DIR_LINES.UNKNOWN, rand));
+
+  if (m.uncertainty >= 62) parts.push(pick(UNC_HIGH, rand));
+  else if (m.uncertainty >= 38) parts.push(pick(UNC_MID, rand));
+  else parts.push(pick(UNC_LOW, rand));
+
+  if (a.scores.contradiction > 0.45) parts.push(pick(CONTRA_LINES, rand));
+  else if (m.signal >= 68) parts.push(pick(SIG_HIGH, rand));
+  else if (m.signal <= 34) parts.push(pick(SIG_LOW, rand));
+
+  return parts.join(' ');
+}
+
+function buildResponse(oracleState, m, a, rand, egg){
+  if (egg) return egg.response;
+  return {
+    lead: pick(LEADS[oracleState] || LEADS.UNKNOWN, rand),
+    interp: buildInterpretation(m, a, rand),
+    note: pick(NOTES[oracleState] || NOTES.UNKNOWN, rand)
+  };
+}
+
+function detectEgg(normalized, original){
+  const t = ' ' + normalized + ' ';
+  for (let i = 0; i < EGGS.length; i++){
+    try {
+      if (EGGS[i].test(t.trim())) return EGGS[i];
+    } catch (e) { /* ignore */ }
+  }
+  return null;
+}
+
+/* ============================================================
+   12 — FULL ANALYSIS RUN
+   ============================================================ */
+function runAnalysis(text, interpretation){
+  const a = analyzeText(text);
+  const m = computeMetrics(a);
+  const egg = detectEgg(a.normalized, text);
+  const oracleState = egg && egg.forceState ? egg.forceState : resolveState(m, a);
+  const cls = classify(a, m);
+
+  const seed = (hashString(a.normalized) ^ Math.imul(interpretation + 1, 0x9E3779B9)) >>> 0;
+  const rand = mulberry32(seed);
+
+  const response = buildResponse(oracleState, m, a, rand, egg);
+
+  const deepRows = [
+    ['QUESTION LENGTH', a.charCount + ' CHARS'],
+    ['WORD COUNT', String(a.wordCount)],
+    ['SENTENCE COUNT', String(a.sentences)],
+    ['AVG WORD LENGTH', a.avgWordLength.toFixed(1)],
+    ['UNIQUE WORD RATIO', Math.round(a.uniqueRatio * 100) + '%'],
+    ['SIGNAL DENSITY', Math.round(m.signal) + '%'],
+    ['QUESTION ENTROPY', Math.round(m.entropy) + '%'],
+    ['EMOTIONAL WEIGHT', m.emotionalLabel],
+    ['TEMPORAL PRESSURE', Math.round(m.temporal) + '%'],
+    ['DIRECTIONAL BIAS', m.vector + ' · ' + Math.round(m.direction) + '%'],
+    ['PATTERN COHERENCE', Math.round(m.coherence) + '%'],
+    ['PRIMARY CLASS', cls.primary],
+    ['SECONDARY CLASS', cls.secondary || '—'],
+    ['ORACLE STATE', oracleState],
+    ['VECTOR', m.vector]
+  ];
+
+  return {
+    text: text,
+    state: oracleState,
+    metrics: m,
+    classification: cls,
+    response: response,
+    deepRows: deepRows,
+    egg: egg,
+    interpretation: interpretation,
+    ts: Date.now()
+  };
+}
+
+/* ============================================================
+   13 — UI RENDERING
+   ============================================================ */
+function setChamberState(s){
+  state.chamber = s;
+  dom.chamber.setAttribute('data-state', s);
+}
+
+function setStatus(text){
+  dom.statusText.textContent = text;
+}
+
+function setMeter(key, value){
+  const meter = dom.meters.querySelector('.meter[data-key="' + key + '"]');
+  if (!meter) return;
+  const valEl = meter.querySelector('[data-val]');
+  const track = meter.querySelector('.meter-track');
+  const fill = meter.querySelector('.meter-track i');
+  const v = Math.round(clamp(value, 0, 100));
+  if (valEl) valEl.textContent = v + '%';
+  if (fill) fill.style.width = v + '%';
+  if (track) track.setAttribute('aria-valuenow', String(v));
+}
+
+function renderDeep(rows){
+  dom.deepGrid.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < rows.length; i++){
+    const item = document.createElement('div');
+    item.className = 'deep-item';
+    const k = document.createElement('span');
+    k.className = 'k';
+    k.textContent = rows[i][0];
+    const v = document.createElement('span');
+    v.className = 'v';
+    v.textContent = rows[i][1];
+    item.appendChild(k);
+    item.appendChild(v);
+    frag.appendChild(item);
+  }
+  dom.deepGrid.appendChild(frag);
+}
+
+function revealResult(){
+  const rm = dom.resultModule;
+  if (!rm.classList.contains('has-result')){
+    rm.classList.add('has-result');
+  }
+  rm.classList.remove('revealed');
+  void rm.offsetWidth;
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ rm.classList.add('revealed'); });
+  });
+}
+
+function renderResult(r, recalled){
+  dom.resultTag.textContent = recalled ? 'Recalled' : 'Live';
+  dom.resultState.textContent = r.state;
+  dom.resultLead.textContent = r.response.lead;
+  dom.resultInterp.textContent = r.response.interp;
+  dom.oracleNote.textContent = r.response.note;
+
+  dom.metaVector.textContent = r.metrics.vector;
+  dom.metaClass.textContent = r.classification.primary +
+    (r.classification.secondary ? ' / ' + r.classification.secondary : '');
+
+  dom.chamberPattern.textContent = r.state;
+  dom.chamberVector.textContent = r.metrics.vector;
+
+  if (r.egg && r.egg.block){
+    dom.eggBlock.innerHTML = '';
+    for (let i = 0; i < r.egg.block.length; i++){
+      const s = document.createElement('span');
+      s.textContent = r.egg.block[i];
+      dom.eggBlock.appendChild(s);
+    }
+    dom.eggBlock.hidden = false;
+  } else {
+    dom.eggBlock.hidden = true;
+    dom.eggBlock.innerHTML = '';
+  }
+
+  setMeter('signal', r.metrics.signal);
+  setMeter('uncertainty', r.metrics.uncertainty);
+  setMeter('direction', r.metrics.direction);
+  setMeter('coherence', r.metrics.coherence);
+
+  renderDeep(r.deepRows);
+  revealResult();
+}
+
+/* ============================================================
+   14 — ANALYSIS SEQUENCE (PRESENTATION)
+   ============================================================ */
+const STEPS = [
+  ['INITIALIZING ORACLE', 180],
+  ['READING QUESTION', 200],
+  ['EXTRACTING SIGNAL', 220],
+  ['MEASURING STRUCTURE', 240],
+  ['CALCULATING UNCERTAINTY', 220],
+  ['IDENTIFYING VECTOR', 200],
+  ['SEARCHING PATTERN SPACE', 240],
+  ['RESOLVING INTERPRETATION', 220]
+];
+
+function prefersReduced(){
+  try {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (e) { return false; }
+}
+
+function runSequence(done){
+  const factor = prefersReduced() ? 0.4 : 1;
+  let i = 0;
+  clearTimeout(state.timer);
+
+  function step(){
+    if (i < STEPS.length){
+      setStatus(STEPS[i][0]);
+      const d = STEPS[i][1] * factor;
+      i++;
+      state.timer = setTimeout(step, d);
+    } else {
+      setStatus('ORACLE RESPONSE READY');
+      setChamberState('resolving');
+      state.timer = setTimeout(function(){
+        setStatus('RESOLVED');
+        done();
+      }, 320 * factor);
+    }
+  }
+  step();
+}
+
+/* ============================================================
+   15 — ERROR HANDLING
+   ============================================================ */
+let errorTimer = null;
+function showError(msg){
+  dom.errorLine.textContent = msg;
+  dom.errorLine.hidden = false;
+  setChamberState('error');
+  setStatus('UNRESOLVED');
+  clearTimeout(errorTimer);
+  errorTimer = setTimeout(function(){
+    dom.errorLine.hidden = true;
+    if (!state.busy){
+      setChamberState(dom.input.value.trim() ? 'input' : 'idle');
+      setStatus(dom.input.value.trim() ? 'LISTENING' : 'IDLE');
+    }
+  }, 2400);
+}
+function hideError(){
+  dom.errorLine.hidden = true;
+  clearTimeout(errorTimer);
+}
+
+/* ============================================================
+   16 — CONSULTATION FLOW
+   ============================================================ */
+function bumpCount(){
+  state.count += 1;
+  store.set(KEY_COUNT, String(state.count));
+  return state.count;
+}
+
+function consult(override){
+  if (state.busy) return;
+
+  const raw = (override !== undefined) ? override : dom.input.value;
+  const trimmed = String(raw).trim();
+
+  if (!trimmed){
+    showError('The Oracle requires a question.');
+    setStatus('NO SIGNAL');
+    return;
+  }
+  if (trimmed.length > MAX_LEN){
+    showError('The signal is too large to resolve.');
+    return;
+  }
+
+  hideError();
+  state.busy = true;
+  state.question = trimmed;
+
+  if (override === undefined) state.interpretation = 0;
+
+  dom.consult.disabled = true;
+  dom.consult.classList.add('busy');
+  dom.consult.querySelector('.btn-label').textContent = 'Consulting';
+
+  /* intake feedback */
+  dom.chamber.classList.add('intake');
+  dom.questionModule.classList.add('transmitting');
+  setTimeout(function(){
+    dom.chamber.classList.remove('intake');
+    dom.questionModule.classList.remove('transmitting');
+  }, 640);
+
+  /* real computation */
+  let result;
+  try {
+    result = runAnalysis(trimmed, state.interpretation);
+  } catch (e) {
+    state.busy = false;
+    dom.consult.disabled = false;
+    dom.consult.classList.remove('busy');
+    dom.consult.querySelector('.btn-label').textContent = 'Consult the Oracle';
+    showError('The signal could not be resolved.');
+    return;
+  }
+
+  /* consultation counter easter eggs */
+  let count = state.count;
+  if (override === undefined){
+    count = bumpCount();
+    if (!result.egg){
+      if (count === 7) result.response.note = 'YOU KEEP ASKING. THE ORACLE DOES NOT MIND.';
+      else if (count === 42) result.response.note = 'THE ORACLE HAS BEEN ASKED ENOUGH QUESTIONS.';
+    }
+  }
+
+  state.last = result;
+
+  setChamberState('analyzing');
+  runSequence(function(){
+    setChamberState('result');
+    renderResult(result, false);
+    if (override === undefined) pushHistory(result);
+    state.busy = false;
+    dom.consult.disabled = false;
+    dom.consult.classList.remove('busy');
+    dom.consult.querySelector('.btn-label').textContent = 'Consult the Oracle';
+  });
+}
+
+/* ============================================================
+   17 — HISTORY MANAGEMENT
+   ============================================================ */
+function loadHistory(){
+  const raw = store.get(KEY_LOG, '[]');
+  let parsed = [];
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    parsed = [];
+  }
+  if (!Array.isArray(parsed)) parsed = [];
+  state.history = parsed.filter(function(e){
+    return e && typeof e === 'object' && typeof e.q === 'string';
+  }).slice(0, MAX_HISTORY);
+}
+
+function saveHistory(){
+  try {
+    store.set(KEY_LOG, JSON.stringify(state.history.slice(0, MAX_HISTORY)));
+  } catch (e) { /* ignore quota errors */ }
+}
+
+function pushHistory(r){
+  const entry = {
+    id: 'c' + r.ts + '_' + Math.floor(Math.random() * 1e6).toString(36),
+    q: r.text,
+    state: r.state,
+    lead: r.response.lead,
+    interp: r.response.interp,
+    note: r.response.note,
+    vector: r.metrics.vector,
+    cls: r.classification,
+    deepRows: r.deepRows,
+    eggBlock: (r.egg && r.egg.block) ? r.egg.block : null,
+    metrics: {
+      signal: r.metrics.signal,
+      uncertainty: r.metrics.uncertainty,
+      direction: r.metrics.direction,
+      coherence: r.metrics.coherence,
+      vector: r.metrics.vector
+    },
+    ts: r.ts
+  };
+  state.history.unshift(entry);
+  if (state.history.length > MAX_HISTORY) state.history.length = MAX_HISTORY;
+  saveHistory();
+  renderLog();
+}
+
+function formatTime(ts){
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return hh + ':' + mm;
+}
+
+function renderLog(){
+  dom.logList.innerHTML = '';
+  dom.logCount.textContent = String(state.history.length);
+
+  if (!state.history.length){
+    dom.logEmpty.hidden = false;
+    return;
+  }
+  dom.logEmpty.hidden = true;
+
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < state.history.length; i++){
+    const e = state.history[i];
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'log-item';
+    btn.setAttribute('data-id', e.id);
+    btn.setAttribute('aria-label', 'Recall consultation: ' + e.q);
+
+    const time = document.createElement('span');
+    time.className = 'log-time';
+    time.textContent = formatTime(e.ts);
+
+    const q = document.createElement('span');
+    q.className = 'log-q';
+    q.textContent = '“' + e.q + '”';
+
+    const st = document.createElement('span');
+    st.className = 'log-state';
+    st.textContent = e.state;
+
+    const resp = document.createElement('span');
+    resp.className = 'log-resp';
+    resp.textContent = e.lead;
+
+    btn.appendChild(time);
+    btn.appendChild(q);
+    btn.appendChild(st);
+    btn.appendChild(resp);
+    li.appendChild(btn);
+    frag.appendChild(li);
+  }
+  dom.logList.appendChild(frag);
+}
+
+function recallEntry(id){
+  let entry = null;
+  for (let i = 0; i < state.history.length; i++){
+    if (state.history[i].id === id){ entry = state.history[i]; break; }
+  }
+  if (!entry) return;
+
+  if (state.busy) return;
+
+  const pseudo = {
+    text: entry.q,
+    state: entry.state,
+    metrics: {
+      signal: entry.metrics ? entry.metrics.signal : 0,
+      uncertainty: entry.metrics ? entry.metrics.uncertainty : 0,
+      direction: entry.metrics ? entry.metrics.direction : 0,
+      coherence: entry.metrics ? entry.metrics.coherence : 0,
+      vector: entry.vector || 'UNKNOWN'
+    },
+    classification: entry.cls || { primary: 'UNKNOWN', secondary: null },
+    response: { lead: entry.lead, interp: entry.interp || '', note: entry.note || '' },
+    deepRows: entry.deepRows || [],
+    egg: entry.eggBlock ? { block: entry.eggBlock } : null
+  };
+
+  dom.input.value = entry.q;
+  updateCharCount();
+  setChamberState('result');
+  setStatus('RECALLED');
+  renderResult(pseudo, true);
+  state.last = pseudo;
+}
+
+function clearHistory(){
+  state.history = [];
+  store.del(KEY_LOG);
+  renderLog();
+  dom.confirmRow.hidden = true;
+}
+
+/* ============================================================
+   18 — THEME MANAGEMENT
+   ============================================================ */
+function applyTheme(theme){
+  const t = (theme === 'light') ? 'light' : 'dark';
+  dom.html.setAttribute('data-theme', t);
+  dom.themeToggle.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+  dom.themeToggle.setAttribute('aria-label',
+    t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+  store.set(KEY_THEME, t);
+}
+
+function initTheme(){
+  const saved = store.get(KEY_THEME, null);
+  applyTheme(saved === 'light' ? 'light' : 'dark');
+}
+
+function toggleTheme(){
+  const current = dom.html.getAttribute('data-theme');
+  applyTheme(current === 'light' ? 'dark' : 'light');
+}
+
+/* ============================================================
+   19 — SVG CORE CONSTRUCTION
+   ============================================================ */
+function buildCore(){
+  const ticksG = document.getElementById('ocTicks');
+  if (ticksG){
+    const frag = document.createDocumentFragment();
+    const N = 60;
+    for (let i = 0; i < N; i++){
+      const angle = (i / N) * Math.PI * 2;
+      const major = (i % 5 === 0);
+      const r1 = 186;
+      const r2 = major ? 172 : 179;
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', (200 + Math.cos(angle) * r1).toFixed(2));
+      line.setAttribute('y1', (200 + Math.sin(angle) * r1).toFixed(2));
+      line.setAttribute('x2', (200 + Math.cos(angle) * r2).toFixed(2));
+      line.setAttribute('y2', (200 + Math.sin(angle) * r2).toFixed(2));
+      line.setAttribute('class', major ? 'oc-tick major' : 'oc-tick');
+      frag.appendChild(line);
+    }
+    ticksG.appendChild(frag);
+  }
+
+  const partG = document.getElementById('ocParticles');
+  if (partG){
+    const rand = mulberry32(0x5EED0A);
+    const frag = document.createDocumentFragment();
+    const count = 10;
+    for (let i = 0; i < count; i++){
+      const r = 96 + rand() * 74;
+      const mult = (0.9 + rand() * 1.7).toFixed(2);
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'oc-particle-group');
+      g.style.animationDuration = 'calc(var(--s-p, 40s) * ' + mult + ')';
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', '200');
+      c.setAttribute('cy', (200 - r).toFixed(2));
+      c.setAttribute('r', (0.9 + rand() * 1.5).toFixed(2));
+      c.setAttribute('class', 'oc-particle');
+      g.appendChild(c);
+      frag.appendChild(g);
+    }
+    partG.appendChild(frag);
+  }
+}
+
+/* ============================================================
+   20 — INPUT HELPERS
+   ============================================================ */
+function updateCharCount(){
+  const len = dom.input.value.length;
+  dom.charCount.textContent = len + ' / ' + MAX_LEN;
+  dom.charCount.style.color = len > MAX_LEN * 0.9 ? 'var(--bright)' : '';
+}
+
+/* ============================================================
+   21 — EVENT LISTENERS
+   ============================================================ */
+function bindEvents(){
+
+  /* theme */
+  dom.themeToggle.addEventListener('click', toggleTheme);
+
+  /* consult */
+  dom.consult.addEventListener('click', function(){ consult(); });
+
+  /* textarea */
+  dom.input.addEventListener('input', function(){
+    updateCharCount();
+    if (state.chamber === 'idle' && !state.busy){
+      setChamberState('input');
+      setStatus('LISTENING');
+    }
+    if (!dom.errorLine.hidden) hideError();
+  });
+
+  dom.input.addEventListener('focus', function(){
+    if (state.chamber === 'idle' && !state.busy){
+      setChamberState('input');
+      setStatus('LISTENING');
+    }
+  });
+
+  dom.input.addEventListener('blur', function(){
+    if (state.chamber === 'input' && !state.busy){
+      setChamberState(dom.input.value.trim() ? 'result' : 'idle');
+      setStatus(dom.input.value.trim() ? 'STANDBY' : 'IDLE');
+    }
+  });
+
+  dom.input.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      consult();
+    } else if (e.key === 'Escape'){
+      dom.input.blur();
+    }
+  });
+
+  /* example chips */
+  dom.examples.addEventListener('click', function(e){
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    dom.input.value = btn.textContent.trim();
+    updateCharCount();
+    dom.input.focus();
+    setChamberState('input');
+    setStatus('LISTENING');
+  });
+
+  /* deep analysis disclosure */
+  dom.deepToggle.addEventListener('click', function(){
+    const expanded = dom.deepToggle.getAttribute('aria-expanded') === 'true';
+    dom.deepToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+    dom.deepPanel.hidden = expanded;
+  });
+
+  /* result actions */
+  dom.againBtn.addEventListener('click', function(){
+    if (state.busy) return;
+    const q = (state.last && state.last.text) ? state.last.text : dom.input.value.trim();
+    if (!q){
+      showError('The Oracle requires a question.');
+      return;
+    }
+    state.interpretation += 1;
+    dom.input.value = q;
+    updateCharCount();
+    consult(q);
+  });
+
+  dom.editBtn.addEventListener('click', function(){
+    const q = (state.last && state.last.text) ? state.last.text : dom.input.value;
+    dom.input.value = q;
+    updateCharCount();
+    dom.input.focus();
+    try {
+      dom.input.setSelectionRange(q.length, q.length);
+    } catch (e) { /* ignore */ }
+  });
+
+  /* history */
+  dom.logList.addEventListener('click', function(e){
+    const btn = e.target.closest('.log-item');
+    if (!btn) return;
+    recallEntry(btn.getAttribute('data-id'));
+  });
+
+  dom.clearLogBtn.addEventListener('click', function(){
+    if (!state.history.length){
+      dom.confirmRow.hidden = true;
+      return;
+    }
+    dom.confirmRow.hidden = !dom.confirmRow.hidden ? true : false;
+    if (!dom.confirmRow.hidden) dom.confirmClear.focus();
+  });
+
+  dom.confirmClear.addEventListener('click', clearHistory);
+
+  dom.cancelClear.addEventListener('click', function(){
+    dom.confirmRow.hidden = true;
+    dom.clearLogBtn.focus();
+  });
+
+  /* keyboard escape closes inline confirmation */
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !dom.confirmRow.hidden){
+      dom.confirmRow.hidden = true;
+    }
+  });
+}
+
+/* ============================================================
+   22 — INITIALISATION
+   ============================================================ */
+function initRevealDelays(){
+  const els = dom.resultModule.querySelectorAll('[data-reveal]');
+  for (let i = 0; i < els.length; i++){
+    els[i].style.transitionDelay = (i * 55) + 'ms';
+  }
+}
+
+function init(){
+  initTheme();
+  buildCore();
+  loadHistory();
+  renderLog();
+  initRevealDelays();
+  bindEvents();
+
+  state.count = parseInt(store.get(KEY_COUNT, '0'), 10);
+  if (!isFinite(state.count) || state.count < 0) state.count = 0;
+
+  updateCharCount();
+  setChamberState('idle');
+  setStatus('IDLE');
+  dom.chamberPattern.textContent = '—';
+  dom.chamberVector.textContent = '—';
+}
+
+if (document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+})();
+</script>
+</body>
+</html>

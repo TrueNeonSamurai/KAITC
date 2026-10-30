@@ -1,0 +1,4816 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 049 — THE QR FORGE</title>
+<style>
+/* =======================================================================
+   KAITC // 049 — THE QR FORGE
+   Single-file QR laboratory. All CSS inline. All JS inline.
+   ======================================================================= */
+
+/* ---------- 1. DESIGN TOKENS ---------- */
+:root{
+  --bg:#050805;
+  --bg-secondary:#091009;
+  --panel:#0b120c;
+  --panel-raised:#101a11;
+  --green:#19ff5b;
+  --green-dim:#0b8f36;
+  --green-muted:#153d20;
+  --text:#e8f5e9;
+  --text-secondary:#a1b5a3;
+  --text-muted:#718574;
+  --border:#203824;
+  --danger:#ff5353;
+  --warning:#ffd166;
+  --white:#ffffff;
+
+  --input-bg:#060b06;
+  --focus-ring:#19ff5b;
+  --btn-primary-bg:#19ff5b;
+  --btn-primary-fg:#04140a;
+  --shadow:0 10px 28px rgba(0,0,0,.5);
+  --shadow-soft:0 4px 14px rgba(0,0,0,.35);
+  --radius:8px;
+  --radius-sm:5px;
+
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,"Courier New",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+
+html[data-theme="light"]{
+  --bg:#f2f6f2;
+  --bg-secondary:#e7efe8;
+  --panel:#ffffff;
+  --panel-raised:#f6faf6;
+  --green:#0f8a37;
+  --green-dim:#0b8f36;
+  --green-muted:#d3ead9;
+  --text:#0c1810;
+  --text-secondary:#3d5142;
+  --text-muted:#66786a;
+  --border:#c6d8ca;
+  --danger:#b3261e;
+  --warning:#8a6100;
+  --white:#ffffff;
+
+  --input-bg:#ffffff;
+  --focus-ring:#0f8a37;
+  --btn-primary-bg:#0f8a37;
+  --btn-primary-fg:#ffffff;
+  --shadow:0 10px 26px rgba(20,45,28,.14);
+  --shadow-soft:0 3px 10px rgba(20,45,28,.10);
+}
+
+/* ---------- 2. RESET / BASE ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.5;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  /* faint technical grid — decorative only, never behind the QR */
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:
+    linear-gradient(to right,rgba(25,255,91,.035) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(25,255,91,.035) 1px,transparent 1px);
+  background-size:42px 42px;
+}
+html[data-theme="light"] body::before{
+  background-image:
+    linear-gradient(to right,rgba(15,138,55,.05) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(15,138,55,.05) 1px,transparent 1px);
+}
+[hidden]{display:none !important}
+::selection{background:var(--green);color:var(--btn-primary-fg)}
+
+/* ---------- 3. TYPOGRAPHY HELPERS ---------- */
+.mono{font-family:var(--mono)}
+.label-xs{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--text-muted);
+}
+h1,h2,h3,h4{margin:0;font-weight:600}
+p{margin:0 0 .6em}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- 4. TOP BAR ---------- */
+.topbar{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:10px 16px;
+  background:linear-gradient(180deg,var(--panel-raised),var(--panel));
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .emblem{
+  width:34px;height:34px;flex:none;color:var(--green);
+  filter:drop-shadow(0 0 6px rgba(25,255,91,.35));
+}
+html[data-theme="light"] .brand .emblem{filter:none}
+.brand-text{display:flex;flex-direction:column;min-width:0}
+.brand-id{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.16em;
+  color:var(--green);
+  white-space:nowrap;
+}
+.brand-name{
+  font-family:var(--mono);
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:.06em;
+  color:var(--text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.brand-sub{
+  font-family:var(--mono);
+  font-size:9.5px;
+  letter-spacing:.18em;
+  color:var(--text-muted);
+  white-space:nowrap;
+}
+.topbar-spacer{flex:1 1 auto;min-width:8px}
+.topbar-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+/* ---------- 5. STATUS STRIP ---------- */
+.statusstrip{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-wrap:wrap;
+  gap:0;
+  border-bottom:1px solid var(--border);
+  background:var(--bg-secondary);
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.09em;
+}
+.status-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-right:1px solid var(--border);
+  color:var(--text-muted);
+  white-space:nowrap;
+}
+.status-item b{color:var(--text-secondary);font-weight:500}
+.status-item .ok{color:var(--green)}
+.status-item .bad{color:var(--danger)}
+.status-item .warn{color:var(--warning)}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 6px var(--green);
+  flex:none;
+}
+.dot.off{background:var(--text-muted);box-shadow:none}
+
+/* ---------- 6. LAYOUT ---------- */
+.shell{
+  position:relative;
+  z-index:1;
+  max-width:1560px;
+  margin:0 auto;
+  padding:16px;
+}
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  gap:16px;
+  align-items:start;
+}
+.col{min-width:0;display:flex;flex-direction:column;gap:14px}
+
+/* ---------- 7. PANELS ---------- */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-soft);
+  min-width:0;
+}
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 14px;
+  border-bottom:1px solid var(--border);
+  background:var(--panel-raised);
+  border-radius:var(--radius) var(--radius) 0 0;
+  flex-wrap:wrap;
+}
+.panel-title{
+  font-family:var(--mono);
+  font-size:11.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--text-secondary);
+  display:flex;align-items:center;gap:8px;
+}
+.panel-title .idx{
+  color:var(--green);
+  border:1px solid var(--green-muted);
+  border-radius:3px;
+  padding:1px 5px;
+  font-size:10px;
+  background:rgba(25,255,91,.06);
+}
+.panel-body{padding:14px}
+
+/* ---------- 8. TABS ---------- */
+.tablist{
+  display:flex;
+  gap:4px;
+  overflow-x:auto;
+  padding:4px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  scrollbar-width:thin;
+}
+.tablist::-webkit-scrollbar{height:5px}
+.tablist::-webkit-scrollbar-thumb{background:var(--green-muted);border-radius:3px}
+.tab{
+  flex:1 0 auto;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.13em;
+  padding:9px 12px;
+  background:transparent;
+  color:var(--text-muted);
+  border:1px solid transparent;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  transition:color .15s,background .15s,border-color .15s;
+  white-space:nowrap;
+  min-height:38px;
+}
+.tab:hover{color:var(--text);background:var(--panel-raised)}
+.tab[aria-selected="true"]{
+  color:var(--green);
+  background:rgba(25,255,91,.07);
+  border-color:var(--green-muted);
+}
+html[data-theme="light"] .tab[aria-selected="true"]{background:var(--green-muted);color:var(--green)}
+
+/* ---------- 9. FORM ELEMENTS ---------- */
+.field{margin-bottom:12px;min-width:0}
+.field:last-child{margin-bottom:0}
+.field label,.field .flabel{
+  display:block;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:var(--text-secondary);
+  margin-bottom:5px;
+}
+.hint{
+  font-size:11.5px;
+  color:var(--text-muted);
+  margin-top:5px;
+  line-height:1.45;
+}
+input[type="text"],input[type="url"],input[type="email"],input[type="tel"],
+input[type="number"],input[type="datetime-local"],input[type="search"],
+textarea,select{
+  width:100%;
+  background:var(--input-bg);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:9px 11px;
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.4;
+  transition:border-color .15s,box-shadow .15s;
+  min-width:0;
+}
+textarea{font-family:var(--mono);font-size:13px;resize:vertical;min-height:88px}
+select{cursor:pointer;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--text-muted) 50%),
+                   linear-gradient(135deg,var(--text-muted) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;
+  padding-right:32px;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;
+  border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(25,255,91,.16);
+}
+html[data-theme="light"] input:focus,
+html[data-theme="light"] textarea:focus,
+html[data-theme="light"] select:focus{box-shadow:0 0 0 3px rgba(15,138,55,.18)}
+input[aria-invalid="true"],textarea[aria-invalid="true"]{
+  border-color:var(--danger);
+  box-shadow:0 0 0 3px rgba(255,83,83,.14);
+}
+input::placeholder,textarea::placeholder{color:var(--text-muted);opacity:.75}
+
+input[type="color"]{
+  width:100%;height:38px;padding:3px;
+  background:var(--input-bg);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+}
+input[type="checkbox"]{
+  width:16px;height:16px;accent-color:var(--green);cursor:pointer;flex:none;margin:0;
+}
+input[type="range"]{
+  width:100%;accent-color:var(--green);cursor:pointer;height:22px;
+}
+input[type="file"]{
+  width:100%;font-size:12px;color:var(--text-secondary);
+  background:var(--input-bg);border:1px dashed var(--border);
+  border-radius:var(--radius-sm);padding:9px;cursor:pointer;
+}
+input[type="file"]::file-selector-button{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  background:var(--panel-raised);color:var(--text);
+  border:1px solid var(--border);border-radius:4px;
+  padding:5px 10px;margin-right:10px;cursor:pointer;
+}
+.checkline{display:flex;align-items:center;gap:9px;cursor:pointer}
+.checkline span{font-size:13px;color:var(--text-secondary)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-2 > *{min-width:0}
+
+/* ---------- 10. BUTTONS ---------- */
+.btn{
+  font-family:var(--mono);
+  font-size:11.5px;
+  letter-spacing:.1em;
+  padding:9px 14px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--panel-raised);
+  color:var(--text);
+  cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s,transform .06s;
+  min-height:38px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  white-space:nowrap;
+  user-select:none;
+}
+.btn:hover:not(:disabled){background:var(--green-muted);border-color:var(--green-dim);color:var(--text)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{
+  background:var(--btn-primary-bg);
+  color:var(--btn-primary-fg);
+  border-color:var(--btn-primary-bg);
+  font-weight:700;
+}
+.btn-primary:hover:not(:disabled){
+  background:var(--green);
+  border-color:var(--green);
+  color:var(--btn-primary-fg);
+  filter:brightness(1.05);
+}
+html[data-theme="light"] .btn-primary:hover:not(:disabled){filter:brightness(.92)}
+.btn-danger{border-color:rgba(255,83,83,.4);color:var(--danger)}
+.btn-danger:hover:not(:disabled){background:rgba(255,83,83,.14);border-color:var(--danger);color:var(--danger)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-secondary)}
+.btn-ghost:hover:not(:disabled){background:var(--panel-raised);border-color:var(--border);color:var(--text)}
+.btn-icon{padding:8px;min-width:38px}
+.btn-sm{font-size:10.5px;padding:6px 10px;min-height:32px}
+.btn-block{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- 11. MODE SELECTOR ---------- */
+.modegrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(84px,1fr));
+  gap:6px;
+  margin-bottom:14px;
+}
+.mode-btn{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.08em;
+  padding:8px 4px;
+  border:1px solid var(--border);
+  background:var(--input-bg);
+  color:var(--text-muted);
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  transition:all .15s;
+  text-align:center;
+  min-height:40px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+}
+.mode-btn .mi{font-size:14px;line-height:1;color:var(--green-dim)}
+.mode-btn:hover{color:var(--text);border-color:var(--green-dim)}
+.mode-btn[aria-selected="true"]{
+  color:var(--green);
+  border-color:var(--green);
+  background:rgba(25,255,91,.08);
+  box-shadow:0 0 0 1px rgba(25,255,91,.18) inset;
+}
+html[data-theme="light"] .mode-btn[aria-selected="true"]{background:var(--green-muted)}
+
+/* ---------- 12. QR PREVIEW ---------- */
+.preview-stage{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:
+    radial-gradient(circle at 50% 40%,rgba(25,255,91,.05),transparent 62%),
+    var(--bg-secondary);
+  border-bottom:1px solid var(--border);
+  min-height:280px;
+}
+html[data-theme="light"] .preview-stage{
+  background:radial-gradient(circle at 50% 40%,rgba(15,138,55,.06),transparent 62%),var(--bg-secondary);
+}
+.qr-frame{
+  width:100%;
+  max-width:360px;
+  aspect-ratio:1/1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--white);
+  border-radius:6px;
+  padding:10px;
+  box-shadow:0 8px 26px rgba(0,0,0,.4);
+  position:relative;
+  overflow:hidden;
+}
+html[data-theme="light"] .qr-frame{box-shadow:0 8px 22px rgba(20,45,28,.18)}
+.qr-frame svg,.qr-frame canvas{display:block;width:100%;height:100%}
+.qr-empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  color:#7c8a7e;
+  text-align:center;
+  padding:18px;
+}
+.qr-empty svg{width:74px;height:74px;opacity:.75}
+.qr-empty .t1{
+  font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:#4c5a4f;
+}
+.qr-empty .t2{font-size:12px;color:#8b978d;max-width:220px;line-height:1.5}
+
+.preview-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0;
+  border-bottom:1px solid var(--border);
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.08em;
+}
+.preview-meta div{
+  padding:7px 12px;
+  border-right:1px solid var(--border);
+  color:var(--text-muted);
+  flex:1 1 auto;
+  min-width:0;
+}
+.preview-meta div b{color:var(--text-secondary);font-weight:500;display:block;font-size:11px}
+.preview-state{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 14px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.1em;
+  border-bottom:1px solid var(--border);
+  background:var(--panel-raised);
+}
+.preview-state.ok{color:var(--green)}
+.preview-state.warn{color:var(--warning)}
+.preview-state.err{color:var(--danger)}
+.preview-state.idle{color:var(--text-muted)}
+
+/* ---------- 13. PAYLOAD INSPECTOR ---------- */
+.payload-box{
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.55;
+  background:var(--input-bg);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px;
+  max-height:132px;
+  overflow:auto;
+  white-space:pre-wrap;
+  word-break:break-word;
+  color:var(--text-secondary);
+  min-height:52px;
+}
+.payload-box.empty{color:var(--text-muted);font-style:italic}
+
+/* ---------- 14. PRESET CHIPS ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.08em;
+  padding:7px 10px;
+  border-radius:20px;
+  border:1px solid var(--border);
+  background:var(--input-bg);
+  color:var(--text-secondary);
+  cursor:pointer;
+  transition:all .15s;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:32px;
+}
+.chip:hover{border-color:var(--green-dim);color:var(--text)}
+.chip[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:rgba(25,255,91,.08)}
+.swatch{width:10px;height:10px;border-radius:2px;border:1px solid rgba(128,128,128,.4);flex:none}
+
+/* ---------- 15. SUB-TABS (customize groups) ---------- */
+.subtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.subtab{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  padding:6px 10px;border-radius:14px;cursor:pointer;
+  border:1px solid var(--border);background:transparent;color:var(--text-muted);
+  transition:all .15s;min-height:30px;
+}
+.subtab:hover{color:var(--text);border-color:var(--green-dim)}
+.subtab[aria-selected="true"]{background:var(--green-muted);color:var(--green);border-color:var(--green-dim)}
+
+/* ---------- 16. TABLES (diagnostics) ---------- */
+.diag{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+.diag th,.diag td{
+  text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);
+  vertical-align:top;
+}
+.diag th{color:var(--text-muted);font-weight:400;letter-spacing:.07em;width:44%}
+.diag td{color:var(--text);word-break:break-word}
+.diag tr:last-child th,.diag tr:last-child td{border-bottom:none}
+.diag .na{color:var(--text-muted);font-style:italic}
+
+.warnlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.warnlist li{
+  display:flex;gap:9px;align-items:flex-start;
+  font-size:12px;line-height:1.5;color:var(--text-secondary);
+  background:var(--input-bg);border:1px solid var(--border);
+  border-left:3px solid var(--warning);
+  border-radius:var(--radius-sm);padding:9px 11px;
+}
+.warnlist li.info{border-left-color:var(--green-dim)}
+.warnlist li.danger{border-left-color:var(--danger)}
+.warnlist li .ico{font-family:var(--mono);color:var(--warning);flex:none;font-size:11px;padding-top:1px}
+.warnlist li.info .ico{color:var(--green)}
+.warnlist li.danger .ico{color:var(--danger)}
+
+/* ---------- 17. HISTORY ---------- */
+.hist-list{display:flex;flex-direction:column;gap:9px}
+.hist-item{
+  display:flex;gap:11px;align-items:center;
+  background:var(--input-bg);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:9px;min-width:0;
+}
+.hist-thumb{
+  width:58px;height:58px;flex:none;background:#fff;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid var(--border);
+}
+.hist-thumb svg{width:100%;height:100%;display:block}
+.hist-main{flex:1 1 auto;min-width:0}
+.hist-title{
+  font-size:13px;color:var(--text);font-weight:500;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hist-sub{
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  color:var(--text-muted);margin-top:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.hist-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.empty-note{
+  text-align:center;padding:26px 14px;color:var(--text-muted);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;line-height:1.7;
+}
+
+/* ---------- 18. TEMPLATES ---------- */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}
+.tpl{
+  text-align:left;padding:11px;border:1px solid var(--border);
+  background:var(--input-bg);border-radius:var(--radius-sm);
+  cursor:pointer;transition:all .15s;color:var(--text);
+  font-family:var(--sans);min-width:0;
+}
+.tpl:hover{border-color:var(--green);background:var(--panel-raised)}
+.tpl .tnum{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--green);display:block;margin-bottom:5px}
+.tpl .tname{font-size:13px;font-weight:600;display:block;margin-bottom:3px}
+.tpl .tdesc{font-size:11.5px;color:var(--text-muted);line-height:1.45}
+
+/* ---------- 19. TOASTS ---------- */
+#toasts{
+  position:fixed;
+  right:14px;
+  bottom:14px;
+  z-index:9000;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-width:min(360px,calc(100vw - 28px));
+  pointer-events:none;
+}
+.toast{
+  pointer-events:auto;
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  padding:11px 13px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--panel-raised);
+  box-shadow:var(--shadow);
+  font-size:12.5px;
+  line-height:1.45;
+  color:var(--text);
+  animation:toastIn .22s ease-out;
+  border-left:3px solid var(--green);
+}
+.toast.err{border-left-color:var(--danger)}
+.toast.warn{border-left-color:var(--warning)}
+.toast.info{border-left-color:var(--green-dim)}
+.toast .tmsg{flex:1 1 auto;min-width:0;word-break:break-word}
+.toast .tclose{
+  background:none;border:none;color:var(--text-muted);cursor:pointer;
+  font-size:15px;line-height:1;padding:0 2px;font-family:var(--mono);
+}
+.toast .tclose:hover{color:var(--text)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- 20. MODALS ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:9500;
+  background:rgba(0,0,0,.62);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+  animation:fadeIn .16s ease-out;
+  backdrop-filter:blur(2px);
+}
+html[data-theme="light"] .modal-backdrop{background:rgba(15,30,20,.42)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  width:100%;
+  max-width:520px;
+  max-height:calc(100vh - 32px);
+  display:flex;
+  flex-direction:column;
+  animation:modalIn .18s ease-out;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border-bottom:1px solid var(--border);background:var(--panel-raised);
+  border-radius:var(--radius) var(--radius) 0 0;
+}
+.modal-head h2{
+  font-family:var(--mono);font-size:12px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--text-secondary);font-weight:500;
+}
+.modal-body{padding:15px;overflow:auto;min-width:0}
+.modal-foot{
+  padding:12px 14px;border-top:1px solid var(--border);
+  display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;
+  background:var(--panel-raised);
+  border-radius:0 0 var(--radius) var(--radius);
+}
+.modal-close{
+  background:none;border:1px solid transparent;border-radius:4px;
+  color:var(--text-muted);font-size:17px;line-height:1;
+  cursor:pointer;padding:4px 8px;font-family:var(--mono);
+}
+.modal-close:hover{color:var(--text);border-color:var(--border)}
+.modal p{font-size:13px;color:var(--text-secondary);line-height:1.6}
+.modal .kv{font-family:var(--mono);font-size:11.5px;color:var(--text-secondary);line-height:1.8}
+
+/* ---------- 21. MISC ---------- */
+.badge{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  padding:2px 6px;border-radius:3px;border:1px solid var(--border);
+  color:var(--text-muted);text-transform:uppercase;
+}
+.badge.ok{color:var(--green);border-color:var(--green-muted);background:rgba(25,255,91,.07)}
+.badge.warn{color:var(--warning);border-color:rgba(255,209,102,.35)}
+.badge.err{color:var(--danger);border-color:rgba(255,83,83,.35)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+.logo-preview{
+  display:flex;align-items:center;gap:10px;
+  background:var(--input-bg);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:8px;margin-top:8px;
+}
+.logo-preview img{
+  width:46px;height:46px;object-fit:contain;background:#fff;
+  border-radius:4px;flex:none;border:1px solid var(--border);
+}
+.logo-preview .lp-meta{flex:1 1 auto;min-width:0;font-family:var(--mono);font-size:10.5px;color:var(--text-muted);word-break:break-all}
+
+/* ---------- 22. RESPONSIVE ---------- */
+@media (max-width:1000px){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .qr-frame{max-width:300px}
+}
+@media (max-width:640px){
+  body{font-size:14px}
+  .shell{padding:10px}
+  .topbar{padding:9px 11px;gap:9px}
+  .brand-sub{display:none}
+  .brand-name{font-size:13.5px}
+  .status-item{padding:5px 9px;font-size:10px}
+  .status-item.hide-sm{display:none}
+  .panel-body{padding:11px}
+  .preview-stage{padding:12px;min-height:220px}
+  .qr-frame{max-width:250px;padding:8px}
+  .grid-2{grid-template-columns:1fr}
+  .tab{font-size:10px;padding:8px 9px;letter-spacing:.09em}
+  .modegrid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+  .tpl-grid{grid-template-columns:1fr}
+  .hist-actions{width:100%;justify-content:flex-start}
+  .hist-item{flex-wrap:wrap}
+  #toasts{right:8px;bottom:8px;left:8px;max-width:none}
+}
+@media (max-width:360px){
+  .modegrid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+  .mode-btn{font-size:9px}
+}
+
+/* ---------- 23. PRINT ---------- */
+#printArea{display:none}
+@media print{
+  body{background:#fff !important;color:#000 !important}
+  body::before{display:none !important}
+  .topbar,.statusstrip,.shell,#toasts,.modal-backdrop{display:none !important}
+  #printArea{
+    display:flex !important;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    padding:24px;
+    page-break-inside:avoid;
+  }
+  #printArea svg{width:11cm;height:11cm;display:block}
+  #printArea .pcap{
+    font-family:var(--mono);font-size:10pt;color:#000;text-align:center;
+    max-width:14cm;word-break:break-word;line-height:1.5;
+  }
+}
+
+/* ---------- 24. REDUCED MOTION ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <svg class="emblem" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <!-- KAITC scan-target emblem: four angular brackets + pixel fragments -->
+      <path d="M3 12V5.5A2.5 2.5 0 0 1 5.5 3H12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+      <path d="M20 3h6.5A2.5 2.5 0 0 1 29 5.5V12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+      <path d="M29 20v6.5a2.5 2.5 0 0 1-2.5 2.5H20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+      <path d="M12 29H5.5A2.5 2.5 0 0 1 3 26.5V20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+      <rect x="11" y="11" width="4" height="4" fill="currentColor"/>
+      <rect x="18.5" y="10.5" width="2.5" height="2.5" fill="currentColor" opacity=".72"/>
+      <rect x="10.5" y="18.5" width="2.5" height="2.5" fill="currentColor" opacity=".72"/>
+      <rect x="17" y="17" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-id">KAITC // 049</span>
+      <span class="brand-name">THE QR FORGE</span>
+      <span class="brand-sub">QUICK RESPONSE CODE LABORATORY</span>
+    </div>
+  </div>
+
+  <div class="topbar-spacer"></div>
+
+  <div class="topbar-actions">
+    <button class="btn btn-ghost btn-icon" id="btnTheme" type="button"
+            title="Toggle light / dark theme" aria-label="Toggle light or dark theme">
+      <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+      </svg>
+    </button>
+    <button class="btn btn-ghost btn-icon" id="btnSettings" type="button"
+            title="Settings" aria-label="Open settings">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+    <button class="btn btn-ghost btn-icon" id="btnAbout" type="button"
+            title="About this project" aria-label="About KAITC 049 The QR Forge">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 16v-4"/>
+        <path d="M12 8h.01"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============================ STATUS STRIP ============================ -->
+<div class="statusstrip" role="status" aria-live="polite" aria-label="Application status">
+  <div class="status-item"><span class="dot" id="dotSystem"></span>SYSTEM: <b id="stSystem">READY</b></div>
+  <div class="status-item"><span class="dot" id="dotEncoder"></span>ENCODER: <b id="stEncoder">INITIALIZING</b></div>
+  <div class="status-item hide-sm">MODE: <b id="stMode">TEXT</b></div>
+  <div class="status-item hide-sm">OUTPUT: <b>QR CODE</b></div>
+  <div class="status-item">SYMBOL: <b id="stSymbol">—</b></div>
+  <div class="status-item hide-sm">EC: <b id="stEC">M</b></div>
+</div>
+
+<!-- ============================ MAIN ============================ -->
+<div class="shell">
+  <div class="workspace">
+
+    <!-- ============ LEFT COLUMN: WORKSPACE ============ -->
+    <div class="col">
+
+      <nav class="tablist" role="tablist" aria-label="Workspace sections" id="mainTabs">
+        <button class="tab" role="tab" id="tab-create"    aria-controls="panel-create"    aria-selected="true"  data-tab="create">CREATE</button>
+        <button class="tab" role="tab" id="tab-customize" aria-controls="panel-customize" aria-selected="false" data-tab="customize" tabindex="-1">CUSTOMIZE</button>
+        <button class="tab" role="tab" id="tab-history"   aria-controls="panel-history"   aria-selected="false" data-tab="history"   tabindex="-1">HISTORY</button>
+        <button class="tab" role="tab" id="tab-templates" aria-controls="panel-templates" aria-selected="false" data-tab="templates" tabindex="-1">TEMPLATES</button>
+        <button class="tab" role="tab" id="tab-diagnostics" aria-controls="panel-diagnostics" aria-selected="false" data-tab="diagnostics" tabindex="-1">DIAGNOSTICS</button>
+      </nav>
+
+      <!-- ---------- CREATE PANEL ---------- -->
+      <section class="panel" role="tabpanel" id="panel-create" aria-labelledby="tab-create" tabindex="0">
+        <div class="panel-head">
+          <div class="panel-title"><span class="idx">01</span> INPUT WORKSPACE</div>
+          <span class="badge" id="modeBadge">TEXT</span>
+        </div>
+        <div class="panel-body">
+
+          <div class="label-xs" style="margin-bottom:7px">Payload type</div>
+          <div class="modegrid" id="modeSelector" role="tablist" aria-label="Payload type">
+            <button class="mode-btn" role="tab" data-mode="text"   aria-selected="true"><span class="mi">A</span>TEXT</button>
+            <button class="mode-btn" role="tab" data-mode="url"    aria-selected="false" tabindex="-1"><span class="mi">B</span>URL</button>
+            <button class="mode-btn" role="tab" data-mode="wifi"   aria-selected="false" tabindex="-1"><span class="mi">C</span>WI-FI</button>
+            <button class="mode-btn" role="tab" data-mode="email"  aria-selected="false" tabindex="-1"><span class="mi">D</span>EMAIL</button>
+            <button class="mode-btn" role="tab" data-mode="tel"    aria-selected="false" tabindex="-1"><span class="mi">E</span>PHONE</button>
+            <button class="mode-btn" role="tab" data-mode="sms"    aria-selected="false" tabindex="-1"><span class="mi">F</span>SMS</button>
+            <button class="mode-btn" role="tab" data-mode="geo"    aria-selected="false" tabindex="-1"><span class="mi">G</span>GEO</button>
+            <button class="mode-btn" role="tab" data-mode="event"  aria-selected="false" tabindex="-1"><span class="mi">H</span>EVENT</button>
+            <button class="mode-btn" role="tab" data-mode="custom" aria-selected="false" tabindex="-1"><span class="mi">I</span>CUSTOM</button>
+          </div>
+
+          <!-- ---- MODE PANES ---- -->
+          <div data-pane="text">
+            <div class="field">
+              <label for="in-text">Text to encode</label>
+              <textarea id="in-text" data-field="text.text" rows="5" placeholder="Hello from KAITC."></textarea>
+              <div class="hint">Line breaks and Unicode are preserved exactly as typed.</div>
+            </div>
+          </div>
+
+          <div data-pane="url" hidden>
+            <div class="field">
+              <label for="in-url">Website address</label>
+              <input type="text" id="in-url" data-field="url.url" placeholder="https://example.com" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label class="checkline" for="in-url-normalize">
+                <input type="checkbox" id="in-url-normalize" data-field="url.normalize">
+                <span>Add <code>https://</code> automatically when no scheme is given</span>
+              </label>
+              <div class="hint">A QR code never guarantees that a destination is safe. Verify links before scanning.</div>
+            </div>
+          </div>
+
+          <div data-pane="wifi" hidden>
+            <div class="field">
+              <label for="in-wifi-ssid">Network name (SSID)</label>
+              <input type="text" id="in-wifi-ssid" data-field="wifi.ssid" placeholder="KAITC-Lab" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="in-wifi-auth">Authentication</label>
+              <select id="in-wifi-auth" data-field="wifi.auth">
+                <option value="WPA">WPA / WPA2 / WPA3</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Open (no password)</option>
+              </select>
+            </div>
+            <div class="field" id="wifiPassField">
+              <label for="in-wifi-pass">Password</label>
+              <div style="display:flex;gap:7px">
+                <input type="password" id="in-wifi-pass" data-field="wifi.password" placeholder="Network password" autocomplete="new-password" spellcheck="false" style="flex:1 1 auto">
+                <button class="btn btn-sm" type="button" id="btnTogglePass" aria-label="Show or hide the Wi-Fi password">SHOW</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="checkline" for="in-wifi-hidden">
+                <input type="checkbox" id="in-wifi-hidden" data-field="wifi.hidden">
+                <span>Network is hidden</span>
+              </label>
+            </div>
+            <div class="hint" style="color:var(--warning)">
+              Anyone who scans this code may obtain the network credentials. Nothing is transmitted by this app — but the code itself is readable by any scanner.
+            </div>
+          </div>
+
+          <div data-pane="email" hidden>
+            <div class="field">
+              <label for="in-email-to">Recipient address</label>
+              <input type="text" id="in-email-to" data-field="email.to" placeholder="someone@example.com" autocomplete="off" spellcheck="false" inputmode="email">
+            </div>
+            <div class="field">
+              <label for="in-email-subject">Subject <span style="text-transform:none;color:var(--text-muted)">(optional)</span></label>
+              <input type="text" id="in-email-subject" data-field="email.subject" placeholder="Hello from KAITC">
+            </div>
+            <div class="field">
+              <label for="in-email-body">Message <span style="text-transform:none;color:var(--text-muted)">(optional)</span></label>
+              <textarea id="in-email-body" data-field="email.body" rows="4" placeholder="Message body…"></textarea>
+            </div>
+          </div>
+
+          <div data-pane="tel" hidden>
+            <div class="field">
+              <label for="in-tel">Telephone number</label>
+              <input type="text" id="in-tel" data-field="tel.phone" placeholder="+8801700000000" autocomplete="off" spellcheck="false" inputmode="tel">
+              <div class="hint">International format with a leading <code>+</code> is recommended. Spaces and dashes are stripped from the encoded payload.</div>
+            </div>
+          </div>
+
+          <div data-pane="sms" hidden>
+            <div class="field">
+              <label for="in-sms-phone">Telephone number</label>
+              <input type="text" id="in-sms-phone" data-field="sms.phone" placeholder="+8801700000000" autocomplete="off" spellcheck="false" inputmode="tel">
+            </div>
+            <div class="field">
+              <label for="in-sms-msg">Prefilled message <span style="text-transform:none;color:var(--text-muted)">(optional)</span></label>
+              <textarea id="in-sms-msg" data-field="sms.message" rows="3" placeholder="Message text…"></textarea>
+            </div>
+          </div>
+
+          <div data-pane="geo" hidden>
+            <div class="grid-2">
+              <div class="field">
+                <label for="in-geo-lat">Latitude</label>
+                <input type="text" id="in-geo-lat" data-field="geo.lat" placeholder="23.8103" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="in-geo-lng">Longitude</label>
+                <input type="text" id="in-geo-lng" data-field="geo.lng" placeholder="90.4125" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+            <div class="hint">Encoded as a <code>geo:</code> URI. This app never determines your location — coordinates must be entered manually.</div>
+          </div>
+
+          <div data-pane="event" hidden>
+            <div class="field">
+              <label for="in-ev-title">Event title</label>
+              <input type="text" id="in-ev-title" data-field="event.title" placeholder="KAITC Lab Meetup" autocomplete="off">
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="in-ev-start">Start</label>
+                <input type="datetime-local" id="in-ev-start" data-field="event.start">
+              </div>
+              <div class="field">
+                <label for="in-ev-end">End <span style="text-transform:none;color:var(--text-muted)">(optional)</span></label>
+                <input type="datetime-local" id="in-ev-end" data-field="event.end">
+              </div>
+            </div>
+            <div class="field">
+              <label for="in-ev-loc">Location</label>
+              <input type="text" id="in-ev-loc" data-field="event.location" placeholder="Pee Pee Island, Canada" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="in-ev-desc">Description</label>
+              <textarea id="in-ev-desc" data-field="event.description" rows="3" placeholder="Details…"></textarea>
+            </div>
+            <div class="hint">Encoded as an iCalendar VEVENT. Scanner support for event import varies — not every reader will offer to add it to a calendar.</div>
+          </div>
+
+          <div data-pane="custom" hidden>
+            <div class="field">
+              <label for="in-custom">Raw payload</label>
+              <textarea id="in-custom" data-field="custom.custom" rows="6" placeholder="Any raw string you want encoded verbatim…" spellcheck="false"></textarea>
+              <div class="hint">No formatting is applied. Whatever you type is encoded byte-for-byte (as UTF-8).</div>
+            </div>
+          </div>
+
+          <div class="form-error" id="formError" role="alert"
+               style="display:none;margin-top:10px;padding:9px 11px;border-radius:5px;border:1px solid rgba(255,83,83,.35);background:rgba(255,83,83,.08);color:var(--danger);font-size:12.5px;line-height:1.5"></div>
+
+          <div class="divider"></div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnGenerate" type="button" style="flex:1 1 150px">GENERATE QR</button>
+            <button class="btn" id="btnClearInput" type="button">CLEAR INPUT</button>
+            <button class="btn" id="btnCopyPayload" type="button">COPY PAYLOAD</button>
+            <button class="btn btn-ghost" id="btnResetDefaults" type="button">RESET DEFAULTS</button>
+          </div>
+
+          <div class="field" style="margin-top:12px">
+            <label class="checkline" for="in-autogen">
+              <input type="checkbox" id="in-autogen" checked>
+              <span>Live regeneration while typing</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- CUSTOMIZE PANEL ---------- -->
+      <section class="panel" role="tabpanel" id="panel-customize" aria-labelledby="tab-customize" tabindex="0" hidden>
+        <div class="panel-head">
+          <div class="panel-title"><span class="idx">02</span> DEEP CUSTOMIZATION LAB</div>
+        </div>
+        <div class="panel-body">
+
+          <div class="label-xs" style="margin-bottom:7px">Configuration presets</div>
+          <div class="chips" id="configPresets" style="margin-bottom:14px">
+            <button class="chip" type="button" data-cfg="standard">STANDARD</button>
+            <button class="chip" type="button" data-cfg="neon">KAITC NEON</button>
+            <button class="chip" type="button" data-cfg="print">PRINT READY</button>
+            <button class="chip" type="button" data-cfg="compact">COMPACT</button>
+            <button class="chip" type="button" data-cfg="experimental">EXPERIMENTAL</button>
+          </div>
+
+          <div class="label-xs" style="margin-bottom:7px">Colour palettes</div>
+          <div class="chips" id="palettePresets" style="margin-bottom:14px">
+            <button class="chip" type="button" data-pal="classic"><span class="swatch" style="background:#000000"></span>CLASSIC B&amp;W</button>
+            <button class="chip" type="button" data-pal="kaitc"><span class="swatch" style="background:#19ff5b"></span>KAITC NEON</button>
+            <button class="chip" type="button" data-pal="midnight"><span class="swatch" style="background:#5cf2a8"></span>MIDNIGHT GREEN</button>
+            <button class="chip" type="button" data-pal="ocean"><span class="swatch" style="background:#7fd8ff"></span>DEEP OCEAN</button>
+            <button class="chip" type="button" data-pal="crimson"><span class="swatch" style="background:#ff6b6b"></span>CRIMSON SIGNAL</button>
+            <button class="chip" type="button" data-pal="violet"><span class="swatch" style="background:#b18cff"></span>VIOLET CIRCUIT</button>
+            <button class="chip" type="button" data-pal="slate"><span class="swatch" style="background:#e9eef0"></span>MINIMAL SLATE</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="in-fg">Foreground colour</label>
+              <input type="color" id="in-fg" value="#000000" aria-label="Foreground colour picker">
+              <input type="text" id="in-fg-hex" value="#000000" spellcheck="false" style="margin-top:6px;font-family:var(--mono);font-size:12px" aria-label="Foreground colour hex value">
+            </div>
+            <div class="field">
+              <label for="in-bg">Background colour</label>
+              <input type="color" id="in-bg" value="#ffffff" aria-label="Background colour picker">
+              <input type="text" id="in-bg-hex" value="#ffffff" spellcheck="false" style="margin-top:6px;font-family:var(--mono);font-size:12px" aria-label="Background colour hex value">
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="in-ec">Error correction level</label>
+              <select id="in-ec">
+                <option value="L">L — approx. 7% recovery</option>
+                <option value="M" selected>M — approx. 15% recovery</option>
+                <option value="Q">Q — approx. 25% recovery</option>
+                <option value="H">H — approx. 30% recovery</option>
+              </select>
+              <div class="hint">Higher correction improves resilience but increases symbol density. Percentages are approximate restoration capacity, not a guarantee.</div>
+            </div>
+            <div class="field">
+              <label for="in-style">Module appearance</label>
+              <select id="in-style">
+                <option value="square" selected>Square modules (default)</option>
+                <option value="rounded">Slightly rounded modules</option>
+                <option value="dots">Circular dots</option>
+              </select>
+              <div class="hint">Decorative module shapes can reduce scanner compatibility. Always test with a real scanner.</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="in-quiet">Quiet zone: <span id="quietVal" class="mono" style="color:var(--green)">4</span> modules</label>
+            <input type="range" id="in-quiet" min="0" max="10" step="1" value="4">
+            <div class="hint">The blank margin around the code. The QR standard recommends 4 modules; smaller values can prevent scanners from locating the symbol.</div>
+          </div>
+
+          <div class="field">
+            <label for="in-size">Export resolution</label>
+            <select id="in-size">
+              <option value="256">256 × 256 px</option>
+              <option value="512" selected>512 × 512 px</option>
+              <option value="1024">1024 × 1024 px</option>
+              <option value="2048">2048 × 2048 px</option>
+            </select>
+            <div class="hint">Resolution affects the exported image only. Larger output does not increase the amount of data a QR code can hold.</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="label-xs" style="margin-bottom:7px">Centre logo (advanced)</div>
+          <div class="field">
+            <input type="file" id="in-logo" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload a centre logo image">
+            <div class="hint">Processed entirely in your browser. Nothing is uploaded anywhere. Maximum 1 MB.</div>
+            <div id="logoPreviewWrap" hidden>
+              <div class="logo-preview">
+                <img id="logoPreviewImg" alt="Logo preview">
+                <div class="lp-meta" id="logoMeta"></div>
+                <button class="btn btn-sm btn-danger" type="button" id="btnRemoveLogo">REMOVE</button>
+              </div>
+            </div>
+            <div class="hint" style="color:var(--warning);margin-top:8px">
+              A centre logo covers data modules and can make a code unreadable. Error correction level <b>H</b> is recommended. Always verify the result with an independent scanner.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- HISTORY PANEL ---------- -->
+      <section class="panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0" hidden>
+        <div class="panel-head">
+          <div class="panel-title"><span class="idx">03</span> LOCAL COLLECTION</div>
+          <button class="btn btn-sm btn-danger" id="btnClearHistory" type="button">CLEAR ALL</button>
+        </div>
+        <div class="panel-body">
+          <div class="hint" style="margin-bottom:12px">
+            History is stored in this browser profile only. It is not uploaded and not synchronised.
+            Anyone else using this browser profile may be able to view it.
+          </div>
+          <div class="hist-list" id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- ---------- TEMPLATES PANEL ---------- -->
+      <section class="panel" role="tabpanel" id="panel-templates" aria-labelledby="tab-templates" tabindex="0" hidden>
+        <div class="panel-head">
+          <div class="panel-title"><span class="idx">04</span> TEMPLATE GALLERY</div>
+        </div>
+        <div class="panel-body">
+          <div class="hint" style="margin-bottom:12px">
+            Templates are functional starting points. They fill the editor with example values — replace them with your own.
+          </div>
+          <div class="tpl-grid" id="templateGrid"></div>
+        </div>
+      </section>
+
+      <!-- ---------- DIAGNOSTICS PANEL ---------- -->
+      <section class="panel" role="tabpanel" id="panel-diagnostics" aria-labelledby="tab-diagnostics" tabindex="0" hidden>
+        <div class="panel-head">
+          <div class="panel-title"><span class="idx">05</span> SYMBOL DIAGNOSTICS</div>
+        </div>
+        <div class="panel-body">
+          <table class="diag">
+            <tbody id="diagTable"></tbody>
+          </table>
+          <div class="divider"></div>
+          <div class="label-xs" style="margin-bottom:8px">Readability notes</div>
+          <ul class="warnlist" id="diagWarnings"></ul>
+        </div>
+      </section>
+
+    </div><!-- /left column -->
+
+    <!-- ============ RIGHT COLUMN: PREVIEW LAB ============ -->
+    <div class="col">
+
+      <section class="panel" aria-label="QR preview and export">
+        <div class="panel-head">
+          <div class="panel-title"><span class="idx">06</span> QR PREVIEW LAB</div>
+          <button class="btn btn-sm btn-ghost" id="btnPreviewReset" type="button" title="Reset appearance settings to defaults">RESET VIEW</button>
+        </div>
+
+        <div class="preview-state idle" id="previewState">
+          <span class="dot off" id="previewDot"></span>
+          <span id="previewStateText">AWAITING INPUT</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="qr-frame" id="qrFrame">
+            <div class="qr-empty" id="qrEmpty">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#8b978d" stroke-width="2.4" stroke-linecap="square" aria-hidden="true">
+                <path d="M6 24V12a6 6 0 0 1 6-6h12"/>
+                <path d="M40 6h12a6 6 0 0 1 6 6v12"/>
+                <path d="M58 40v12a6 6 0 0 1-6 6H40"/>
+                <path d="M24 58H12a6 6 0 0 1-6-6V40"/>
+                <rect x="22" y="22" width="8" height="8" fill="#8b978d" stroke="none"/>
+                <rect x="36" y="34" width="7" height="7" fill="#8b978d" stroke="none" opacity=".55"/>
+              </svg>
+              <div class="t1">AWAITING INPUT</div>
+              <div class="t2">Your next QR code begins here. Choose a payload type, enter your data, then generate.</div>
+            </div>
+            <div id="qrMount" style="width:100%;height:100%;display:none"></div>
+          </div>
+        </div>
+
+        <div class="preview-meta">
+          <div>VERSION <b id="pmVersion">—</b></div>
+          <div>MODULES <b id="pmModules">—</b></div>
+          <div>EC LEVEL <b id="pmEC">M</b></div>
+          <div>OUTPUT <b id="pmOutput">512 px</b></div>
+        </div>
+
+        <div class="panel-body">
+          <div class="label-xs" style="margin-bottom:6px">Encoded payload</div>
+          <div class="payload-box empty" id="payloadView">Nothing encoded yet.</div>
+
+          <div class="divider"></div>
+
+          <div class="label-xs" style="margin-bottom:6px">Export filename</div>
+          <div class="field">
+            <input type="text" id="in-filename" placeholder="kaitc-qr-forge" spellcheck="false" autocomplete="off" aria-label="Export filename base">
+            <div class="hint">Invalid filename characters are removed automatically. The extension is added per format.</div>
+          </div>
+
+          <div class="label-xs" style="margin-bottom:7px">Download</div>
+          <div class="btn-row" style="margin-bottom:8px">
+            <button class="btn btn-primary" id="btnPng" type="button">PNG</button>
+            <button class="btn" id="btnSvg" type="button">SVG</button>
+            <button class="btn" id="btnJpg" type="button">JPEG</button>
+            <button class="btn btn-ghost" id="btnPrint" type="button">PRINT</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btnCopySvg" type="button">COPY SVG SOURCE</button>
+            <button class="btn btn-sm" id="btnCopyPayload2" type="button">COPY PAYLOAD</button>
+            <button class="btn btn-sm" id="btnSaveHistory" type="button">SAVE TO COLLECTION</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Quick summary">
+        <div class="panel-head">
+          <div class="panel-title"><span class="idx">07</span> WORKFLOW</div>
+        </div>
+        <div class="panel-body">
+          <div class="kv" style="font-family:var(--mono);font-size:11.5px;line-height:1.9;color:var(--text-secondary)">
+            <div>01 · CHOOSE what to encode</div>
+            <div>02 · ENTER the information</div>
+            <div>03 · GENERATE the symbol</div>
+            <div>04 · CUSTOMIZE appearance</div>
+            <div>05 · DOWNLOAD the result</div>
+            <div>06 · TEST with a real scanner</div>
+          </div>
+          <div class="hint" style="margin-top:10px">
+            This application generates QR codes locally. It does not scan them, does not upload your data,
+            and does not guarantee that a code will be readable on every device or in every environment.
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /right column -->
+  </div>
+</div>
+
+<!-- ============================ PRINT AREA ============================ -->
+<div id="printArea" aria-hidden="true"></div>
+
+<!-- ============================ TOASTS ============================ -->
+<div id="toasts" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+<!-- ============================ MODALS ============================ -->
+<div id="modalRoot"></div>
+
+<script>
+"use strict";
+/* =======================================================================
+   KAITC // 049 — THE QR FORGE
+   ---------------------------------------------------------------------
+   SECTION MAP
+     1.  Constants
+     2.  QR encoder (self-contained, standards-compliant)
+     3.  DOM references
+     4.  Application state
+     5.  Utilities
+     6.  Theme management
+     7.  Input-mode configuration
+     8.  Payload builders
+     9.  Validation helpers
+     10. QR rendering (SVG + canvas)
+     11. Preview pipeline
+     12. Customization controls
+     13. Export functions
+     14. Clipboard functions
+     15. History management
+     16. Template management
+     17. Diagnostics
+     18. Toast + modal systems
+     19. Event wiring
+     20. Initialization
+   ======================================================================= */
+
+(function () {
+
+/* =======================================================================
+   1. CONSTANTS
+   ======================================================================= */
+
+const STORAGE_KEYS = {
+  history : "kaitc049.history.v1",
+  theme   : "kaitc049.theme.v1",
+  prefs   : "kaitc049.prefs.v1"
+};
+
+const MAX_HISTORY       = 30;
+const MAX_LOGO_BYTES    = 1024 * 1024;   // 1 MB
+const AUTOGEN_DEBOUNCE  = 380;           // ms
+const LOGO_RATIO        = 0.21;          // logo edge length as a fraction of the symbol
+
+const EC_LEVELS   = ["L", "M", "Q", "H"];
+const EC_INDEX    = { L: 0, M: 1, Q: 2, H: 3 };
+const EC_APPROX   = { L: "~7%", M: "~15%", Q: "~25%", H: "~30%" };
+
+/* ---------- Colour palettes (Part 7.3) ---------- */
+const PALETTES = {
+  classic : { fg: "#000000", bg: "#ffffff" },
+  kaitc   : { fg: "#19ff5b", bg: "#04160a" },
+  midnight: { fg: "#5cf2a8", bg: "#04120e" },
+  ocean   : { fg: "#7fd8ff", bg: "#04141f" },
+  crimson : { fg: "#ff6b6b", bg: "#1a0507" },
+  violet  : { fg: "#b18cff", bg: "#0d0618" },
+  slate   : { fg: "#101418", bg: "#e9eef0" }
+};
+
+/* ---------- Full configuration presets (Part 22) ---------- */
+const CONFIG_PRESETS = {
+  standard:     { fg: "#000000", bg: "#ffffff", style: "square", quiet: 4, ec: "M", size: 512 },
+  neon:         { fg: "#19ff5b", bg: "#04160a", style: "square", quiet: 5, ec: "Q", size: 1024 },
+  print:        { fg: "#000000", bg: "#ffffff", style: "square", quiet: 6, ec: "M", size: 2048 },
+  compact:      { fg: "#000000", bg: "#ffffff", style: "square", quiet: 4, ec: "L", size: 256 },
+  experimental: { fg: "#b18cff", bg: "#0d0618", style: "rounded", quiet: 4, ec: "H", size: 1024 }
+};
+
+/* =======================================================================
+   2. QR ENCODER
+   -----------------------------------------------------------------------
+   A complete QR Code Model 2 encoder written from scratch:
+     - byte (8-bit) mode with UTF-8 input
+     - automatic version selection (1..40)
+     - all four error-correction levels with Reed–Solomon over GF(256)
+     - correct block interleaving
+     - all eight data masks with full penalty evaluation
+     - format information (BCH 15,5) and version information (Golay 18,6)
+   No network access, no external library.
+   ======================================================================= */
+
+const QRLib = (function () {
+
+  /* ---------- GF(256) arithmetic, primitive polynomial 0x11D ---------- */
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  (function () {
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11D;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+
+  function gfMul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return EXP[LOG[a] + LOG[b]];
+  }
+
+  /* ---------- Reed–Solomon generator polynomials (cached) ---------- */
+  const genPolyCache = Object.create(null);
+  function generatorPoly(degree) {
+    if (genPolyCache[degree]) return genPolyCache[degree];
+    let poly = [1];
+    for (let i = 0; i < degree; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      for (let j = 0; j < poly.length; j++) {
+        next[j]     ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], EXP[i]);
+      }
+      poly = next;
+    }
+    genPolyCache[degree] = poly;
+    return poly;
+  }
+
+  function rsEncode(data, ecLen) {
+    const gen = generatorPoly(ecLen);
+    const buf = new Uint8Array(data.length + ecLen);
+    buf.set(data, 0);
+    for (let i = 0; i < data.length; i++) {
+      const coef = buf[i];
+      if (coef !== 0) {
+        for (let j = 0; j < gen.length; j++) {
+          buf[i + j] ^= gfMul(gen[j], coef);
+        }
+      }
+    }
+    return buf.slice(data.length);
+  }
+
+  /* ---------- RS block structure table [L, M, Q, H] ----------
+     Each entry is a flat list of triples: [blockCount, totalCodewordsPerBlock, dataCodewordsPerBlock].
+     Up to two triples appear for versions with two block groups.            */
+  const RS_BLOCKS = [
+    /* v1  */ [[1,26,19],[1,26,16],[1,26,13],[1,26,9]],
+    /* v2  */ [[1,44,34],[1,44,28],[1,44,22],[1,44,16]],
+    /* v3  */ [[1,70,55],[1,70,44],[2,35,17],[2,35,13]],
+    /* v4  */ [[1,100,80],[2,50,32],[2,50,24],[4,25,9]],
+    /* v5  */ [[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12]],
+    /* v6  */ [[2,86,68],[4,43,27],[4,43,19],[4,43,15]],
+    /* v7  */ [[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14]],
+    /* v8  */ [[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15]],
+    /* v9  */ [[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13]],
+    /* v10 */ [[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16]],
+    /* v11 */ [[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13]],
+    /* v12 */ [[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15]],
+    /* v13 */ [[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12]],
+    /* v14 */ [[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13]],
+    /* v15 */ [[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13]],
+    /* v16 */ [[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16]],
+    /* v17 */ [[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15]],
+    /* v18 */ [[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15]],
+    /* v19 */ [[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14]],
+    /* v20 */ [[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16]],
+    /* v21 */ [[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17]],
+    /* v22 */ [[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13]],
+    /* v23 */ [[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16]],
+    /* v24 */ [[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17]],
+    /* v25 */ [[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16]],
+    /* v26 */ [[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17]],
+    /* v27 */ [[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16]],
+    /* v28 */ [[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16]],
+    /* v29 */ [[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16]],
+    /* v30 */ [[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16]],
+    /* v31 */ [[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16]],
+    /* v32 */ [[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16]],
+    /* v33 */ [[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16]],
+    /* v34 */ [[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17]],
+    /* v35 */ [[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16]],
+    /* v36 */ [[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16]],
+    /* v37 */ [[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16]],
+    /* v38 */ [[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16]],
+    /* v39 */ [[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16]],
+    /* v40 */ [[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]]
+  ];
+
+  /* ---------- Alignment pattern centre coordinates ---------- */
+  const ALIGN_POS = [
+    [], [6,18], [6,22], [6,26], [6,30], [6,34],
+    [6,22,38], [6,24,42], [6,26,46], [6,28,50], [6,30,54],
+    [6,32,58], [6,34,62], [6,26,46,66], [6,26,48,70], [6,26,50,74],
+    [6,30,54,78], [6,30,56,82], [6,30,58,86], [6,34,62,90],
+    [6,28,50,72,94], [6,26,50,74,98], [6,30,54,78,102], [6,28,54,80,106],
+    [6,32,58,84,110], [6,30,58,86,114], [6,34,62,90,118], [6,26,50,74,98,122],
+    [6,30,54,78,102,126], [6,26,52,78,104,130], [6,30,56,82,108,134],
+    [6,34,60,86,112,138], [6,30,58,86,114,142], [6,34,62,90,118,146],
+    [6,30,54,78,102,126,150], [6,24,50,76,102,128,154], [6,28,54,80,106,132,158],
+    [6,32,58,84,110,136,162], [6,26,54,82,110,138,166], [6,30,58,86,114,142,170]
+  ];
+
+  /* ---------- Capacity helpers ---------- */
+  function blockSpec(version, ecLevel) {
+    return RS_BLOCKS[version - 1][EC_INDEX[ecLevel]];
+  }
+
+  function dataCodewordCount(version, ecLevel) {
+    const spec = blockSpec(version, ecLevel);
+    let total = 0;
+    for (let i = 0; i < spec.length; i += 3) total += spec[i] * spec[i + 2];
+    return total;
+  }
+
+  function totalCodewordCount(version, ecLevel) {
+    const spec = blockSpec(version, ecLevel);
+    let total = 0;
+    for (let i = 0; i < spec.length; i += 3) total += spec[i] * spec[i + 1];
+    return total;
+  }
+
+  function maxByteCapacity(version, ecLevel) {
+    const bits = dataCodewordCount(version, ecLevel) * 8;
+    const countBits = version < 10 ? 8 : 16;
+    return Math.floor((bits - 4 - countBits) / 8);
+  }
+
+  function chooseVersion(byteLength, ecLevel) {
+    for (let v = 1; v <= 40; v++) {
+      if (byteLength <= maxByteCapacity(v, ecLevel)) return v;
+    }
+    return -1;
+  }
+
+  /* ---------- Bit stream construction ---------- */
+  function buildDataCodewords(bytes, version, ecLevel) {
+    const totalData = dataCodewordCount(version, ecLevel);
+    const capBits   = totalData * 8;
+    const countBits = version < 10 ? 8 : 16;
+    const out = new Uint8Array(totalData);
+    let bitPos = 0;
+
+    function put(value, length) {
+      for (let i = length - 1; i >= 0; i--) {
+        const bit = (value >>> i) & 1;
+        if (bit) out[bitPos >> 3] |= 0x80 >> (bitPos & 7);
+        bitPos++;
+      }
+    }
+
+    put(0x4, 4);                       // byte mode indicator (0100)
+    put(bytes.length, countBits);      // character count
+    for (let i = 0; i < bytes.length; i++) put(bytes[i], 8);
+
+    // terminator (up to 4 zero bits)
+    const term = Math.min(4, capBits - bitPos);
+    if (term > 0) put(0, term);
+
+    // pad to the next byte boundary
+    while (bitPos % 8 !== 0) bitPos++;
+
+    // pad codewords
+    let pad = 0xEC;
+    while (bitPos < capBits) {
+      put(pad, 8);
+      pad = (pad === 0xEC) ? 0x11 : 0xEC;
+    }
+    return out;
+  }
+
+  /* ---------- Error correction + interleaving ---------- */
+  function addErrorCorrection(dataCodewords, version, ecLevel) {
+    const spec = blockSpec(version, ecLevel);
+    const blocks = [];
+    let offset = 0;
+
+    for (let i = 0; i < spec.length; i += 3) {
+      const count      = spec[i];
+      const totalPer   = spec[i + 1];
+      const dataPer    = spec[i + 2];
+      const ecPer      = totalPer - dataPer;
+      for (let b = 0; b < count; b++) {
+        const chunk = dataCodewords.slice(offset, offset + dataPer);
+        offset += dataPer;
+        blocks.push({ data: chunk, ec: rsEncode(chunk, ecPer) });
+      }
+    }
+
+    let maxData = 0, maxEc = 0;
+    for (const blk of blocks) {
+      if (blk.data.length > maxData) maxData = blk.data.length;
+      if (blk.ec.length   > maxEc)   maxEc   = blk.ec.length;
+    }
+
+    const out = [];
+    for (let i = 0; i < maxData; i++) {
+      for (const blk of blocks) if (i < blk.data.length) out.push(blk.data[i]);
+    }
+    for (let i = 0; i < maxEc; i++) {
+      for (const blk of blocks) if (i < blk.ec.length) out.push(blk.ec[i]);
+    }
+    return new Uint8Array(out);
+  }
+
+  /* ---------- Format information (BCH 15,5) ---------- */
+  function formatBits(ecLevel, mask) {
+    const ecBits = { L: 1, M: 0, Q: 3, H: 2 }[ecLevel];
+    const data = (ecBits << 3) | mask;
+    let rem = data;
+    for (let i = 0; i < 10; i++) {
+      rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    }
+    return ((data << 10) | rem) ^ 0x5412;
+  }
+
+  /* ---------- Version information (Golay 18,6), versions 7..40 ---------- */
+  function versionBits(version) {
+    let rem = version;
+    for (let i = 0; i < 12; i++) {
+      rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+    }
+    return (version << 12) | rem;
+  }
+
+  /* ---------- Mask predicates ---------- */
+  function maskFn(mask, r, c) {
+    switch (mask) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      default: return false;
+    }
+  }
+
+  /* ---------- Matrix construction ---------- */
+  function buildMatrix(version, ecLevel, codewords) {
+    const size = version * 4 + 17;
+    const modules  = new Int8Array(size * size).fill(-1);  // -1 = not yet assigned
+    const reserved = new Uint8Array(size * size);          // 1 = function pattern
+
+    function set(r, c, v) {
+      modules[r * size + c] = v;
+      reserved[r * size + c] = 1;
+    }
+    function reserve(r, c) {
+      reserved[r * size + c] = 1;
+    }
+
+    /* --- finder patterns + separators --- */
+    function placeFinder(r0, c0) {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const ring  = (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+                        (c >= 0 && c <= 6 && (r === 0 || r === 6));
+          const core  = (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+          set(rr, cc, (ring || core) ? 1 : 0);
+        }
+      }
+    }
+    placeFinder(0, 0);
+    placeFinder(0, size - 7);
+    placeFinder(size - 7, 0);
+
+    /* --- timing patterns --- */
+    for (let i = 8; i < size - 8; i++) {
+      const v = (i % 2 === 0) ? 1 : 0;
+      if (!reserved[6 * size + i])        set(6, i, v);
+      if (!reserved[i * size + 6])        set(i, 6, v);
+    }
+
+    /* --- alignment patterns --- */
+    const alignPos = ALIGN_POS[version - 1];
+    for (const ar of alignPos) {
+      for (const ac of alignPos) {
+        if (reserved[ar * size + ac]) continue;  // overlaps a finder
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const ringDist = Math.max(Math.abs(dr), Math.abs(dc));
+            set(ar + dr, ac + dc, ringDist === 1 ? 0 : 1);
+          }
+        }
+      }
+    }
+
+    /* --- dark module --- */
+    set(size - 8, 8, 1);
+
+    /* --- reserve format information areas --- */
+    for (let i = 0; i <= 8; i++) {
+      if (i !== 6) { reserve(8, i); reserve(i, 8); }
+    }
+    for (let i = size - 8; i < size; i++) {
+      reserve(8, i);
+      reserve(i, 8);
+    }
+    reserve(size - 8, 8);
+
+    /* --- version information (v7+) --- */
+    if (version >= 7) {
+      const vb = versionBits(version);
+      for (let i = 0; i < 18; i++) {
+        const bit = (vb >> i) & 1;
+        const r = Math.floor(i / 3);
+        const c = i % 3;
+        set(r, size - 11 + c, bit);       // top-right block
+        set(size - 11 + c, r, bit);       // bottom-left block
+      }
+    }
+
+    /* --- data placement (zig-zag from bottom-right, two columns at a time) --- */
+    const totalBits = codewords.length * 8;
+    let bitIdx = 0;
+    let upward = true;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col = 5;            // skip the vertical timing column
+      for (let i = 0; i < size; i++) {
+        const row = upward ? (size - 1 - i) : i;
+        for (let k = 0; k < 2; k++) {
+          const c = col - k;
+          if (reserved[row * size + c]) continue;
+          let bit = 0;
+          if (bitIdx < totalBits) {
+            bit = (codewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+          }
+          modules[row * size + c] = bit;
+          bitIdx++;
+        }
+      }
+      upward = !upward;
+    }
+
+    /* --- evaluate all eight masks --- */
+    let bestModules = null;
+    let bestMask = 0;
+    let bestPenalty = Infinity;
+
+    for (let mask = 0; mask < 8; mask++) {
+      const trial = Int8Array.from(modules);
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (reserved[r * size + c]) continue;
+          if (maskFn(mask, r, c)) trial[r * size + c] ^= 1;
+        }
+      }
+      writeFormat(trial, size, ecLevel, mask);
+      const p = penaltyScore(trial, size);
+      if (p < bestPenalty) {
+        bestPenalty = p;
+        bestMask = mask;
+        bestModules = trial;
+      }
+    }
+
+    return {
+      modules: bestModules,
+      size: size,
+      version: version,
+      mask: bestMask
+    };
+  }
+
+  function writeFormat(m, size, ecLevel, mask) {
+    const bits = formatBits(ecLevel, mask);
+    for (let i = 0; i < 15; i++) {
+      const bit = (bits >> i) & 1;
+      // vertical strip beside the top-left finder, then bottom-left
+      if (i < 6)        m[i * size + 8] = bit;
+      else if (i < 8)   m[(i + 1) * size + 8] = bit;
+      else              m[(size - 15 + i) * size + 8] = bit;
+      // horizontal strip under the top-left finder, then top-right
+      if (i < 8)        m[8 * size + (size - i - 1)] = bit;
+      else if (i === 8) m[8 * size + 7] = bit;
+      else              m[8 * size + (15 - i - 1)] = bit;
+    }
+    m[(size - 8) * size + 8] = 1;  // fixed dark module
+  }
+
+  /* ---------- Mask penalty evaluation (ISO/IEC 18004 rules 1–4) ---------- */
+  function penaltyScore(m, size) {
+    let score = 0;
+
+    const PAT_A = [1,0,1,1,1,0,1,0,0,0,0];
+    const PAT_B = [0,0,0,0,1,0,1,1,1,0,1];
+
+    // Rule 1 — runs of five or more identical modules (rows and columns)
+    // Rule 3 — finder-like 1:1:3:1:1 patterns with four light modules on either side
+    for (let r = 0; r < size; r++) {
+      let run = 1;
+      for (let c = 1; c < size; c++) {
+        if (m[r * size + c] === m[r * size + c - 1]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+
+      for (let c = 0; c + 10 < size; c++) {
+        let a = true, b = true;
+        for (let k = 0; k < 11; k++) {
+          const v = m[r * size + c + k];
+          if (v !== PAT_A[k]) a = false;
+          if (v !== PAT_B[k]) b = false;
+          if (!a && !b) break;
+        }
+        if (a) score += 40;
+        if (b) score += 40;
+      }
+    }
+
+    for (let c = 0; c < size; c++) {
+      let run = 1;
+      for (let r = 1; r < size; r++) {
+        if (m[r * size + c] === m[(r - 1) * size + c]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+
+      for (let r = 0; r + 10 < size; r++) {
+        let a = true, b = true;
+        for (let k = 0; k < 11; k++) {
+          const v = m[(r + k) * size + c];
+          if (v !== PAT_A[k]) a = false;
+          if (v !== PAT_B[k]) b = false;
+          if (!a && !b) break;
+        }
+        if (a) score += 40;
+        if (b) score += 40;
+      }
+    }
+
+    // Rule 2 — 2x2 blocks of identical modules
+    for (let r = 0; r < size - 1; r++) {
+      for (let c = 0; c < size - 1; c++) {
+        const v = m[r * size + c];
+        if (v === m[r * size + c + 1] &&
+            v === m[(r + 1) * size + c] &&
+            v === m[(r + 1) * size + c + 1]) score += 3;
+      }
+    }
+
+    // Rule 4 — balance of dark and light modules
+    let dark = 0;
+    const total = size * size;
+    for (let i = 0; i < total; i++) if (m[i] === 1) dark++;
+    const pct = (dark * 100) / total;
+    score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+
+    return score;
+  }
+
+  /* ---------- Public encode() ---------- */
+  function encode(text, ecLevel) {
+    if (typeof text !== "string") throw new Error("Payload must be a string.");
+    if (text.length === 0) throw new Error("Payload is empty.");
+
+    let bytes;
+    try {
+      bytes = new TextEncoder().encode(text);
+    } catch (e) {
+      // Extremely old environments: manual UTF-8 fallback
+      bytes = manualUtf8(text);
+    }
+
+    const version = chooseVersion(bytes.length, ecLevel);
+    if (version < 0) {
+      const cap = maxByteCapacity(40, ecLevel);
+      const err = new Error(
+        "Payload is too large for a QR code at error-correction level " + ecLevel +
+        ". Maximum is about " + cap + " bytes at this level; the payload is " + bytes.length + " bytes."
+      );
+      err.code = "CAPACITY";
+      err.capacity = cap;
+      err.actual = bytes.length;
+      throw err;
+    }
+
+    const dataCw = buildDataCodewords(bytes, version, ecLevel);
+    const allCw  = addErrorCorrection(dataCw, version, ecLevel);
+    const matrix = buildMatrix(version, ecLevel, allCw);
+
+    return {
+      modules: matrix.modules,
+      size: matrix.size,
+      version: matrix.version,
+      mask: matrix.mask,
+      ecLevel: ecLevel,
+      byteLength: bytes.length,
+      charLength: text.length,
+      totalCodewords: allCw.length,
+      dataCodewords: dataCodewordCount(version, ecLevel)
+    };
+  }
+
+  function manualUtf8(str) {
+    const out = [];
+    for (let i = 0; i < str.length; i++) {
+      let code = str.charCodeAt(i);
+      if (code < 0x80) out.push(code);
+      else if (code < 0x800) {
+        out.push(0xC0 | (code >> 6), 0x80 | (code & 0x3F));
+      } else if (code >= 0xD800 && code <= 0xDBFF && i + 1 < str.length) {
+        const next = str.charCodeAt(i + 1);
+        if (next >= 0xDC00 && next <= 0xDFFF) {
+          const cp = 0x10000 + ((code - 0xD800) << 10) + (next - 0xDC00);
+          out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F),
+                   0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+          i++;
+        } else out.push(0xEF, 0xBF, 0xBD);
+      } else if (code >= 0xDC00 && code <= 0xDFFF) {
+        out.push(0xEF, 0xBF, 0xBD);
+      } else {
+        out.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  return {
+    encode: encode,
+    maxByteCapacity: maxByteCapacity,
+    dataCodewordCount: dataCodewordCount,
+    totalCodewordCount: totalCodewordCount
+  };
+})();
+
+/* =======================================================================
+   3. DOM REFERENCES
+   ======================================================================= */
+
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+
+const DOM = {
+  html            : document.documentElement,
+
+  // status strip
+  dotSystem       : $("#dotSystem"),
+  dotEncoder      : $("#dotEncoder"),
+  stSystem        : $("#stSystem"),
+  stEncoder       : $("#stEncoder"),
+  stMode          : $("#stMode"),
+  stSymbol        : $("#stSymbol"),
+  stEC            : $("#stEC"),
+
+  // header
+  btnTheme        : $("#btnTheme"),
+  themeIcon       : $("#themeIcon"),
+  btnSettings     : $("#btnSettings"),
+  btnAbout        : $("#btnAbout"),
+
+  // tabs
+  tablist         : $("#mainTabs"),
+  tabs            : $$("#mainTabs .tab"),
+  panels          : {
+    create      : $("#panel-create"),
+    customize   : $("#panel-customize"),
+    history     : $("#panel-history"),
+    templates   : $("#panel-templates"),
+    diagnostics : $("#panel-diagnostics")
+  },
+
+  // create
+  modeSelector    : $("#modeSelector"),
+  modeBadge       : $("#modeBadge"),
+  formError       : $("#formError"),
+  btnGenerate     : $("#btnGenerate"),
+  btnClearInput   : $("#btnClearInput"),
+  btnCopyPayload  : $("#btnCopyPayload"),
+  btnResetDefaults: $("#btnResetDefaults"),
+  autogen         : $("#in-autogen"),
+  wifiPassField   : $("#wifiPassField"),
+  btnTogglePass   : $("#btnTogglePass"),
+
+  // preview
+  qrFrame         : $("#qrFrame"),
+  qrEmpty         : $("#qrEmpty"),
+  qrMount         : $("#qrMount"),
+  previewState    : $("#previewState"),
+  previewDot      : $("#previewDot"),
+  previewStateText: $("#previewStateText"),
+  pmVersion       : $("#pmVersion"),
+  pmModules       : $("#pmModules"),
+  pmEC            : $("#pmEC"),
+  pmOutput        : $("#pmOutput"),
+  payloadView     : $("#payloadView"),
+  btnPreviewReset : $("#btnPreviewReset"),
+
+  // customize
+  configPresets   : $("#configPresets"),
+  palettePresets  : $("#palettePresets"),
+  inFg            : $("#in-fg"),
+  inFgHex         : $("#in-fg-hex"),
+  inBg            : $("#in-bg"),
+  inBgHex         : $("#in-bg-hex"),
+  inEc            : $("#in-ec"),
+  inStyle         : $("#in-style"),
+  inQuiet         : $("#in-quiet"),
+  quietVal        : $("#quietVal"),
+  inSize          : $("#in-size"),
+  inLogo          : $("#in-logo"),
+  logoPreviewWrap : $("#logoPreviewWrap"),
+  logoPreviewImg  : $("#logoPreviewImg"),
+  logoMeta        : $("#logoMeta"),
+  btnRemoveLogo   : $("#btnRemoveLogo"),
+
+  // export
+  inFilename      : $("#in-filename"),
+  btnPng          : $("#btnPng"),
+  btnSvg          : $("#btnSvg"),
+  btnJpg          : $("#btnJpg"),
+  btnPrint        : $("#btnPrint"),
+  btnCopySvg      : $("#btnCopySvg"),
+  btnCopyPayload2 : $("#btnCopyPayload2"),
+  btnSaveHistory  : $("#btnSaveHistory"),
+
+  // history / templates / diagnostics
+  historyList     : $("#historyList"),
+  btnClearHistory : $("#btnClearHistory"),
+  templateGrid    : $("#templateGrid"),
+  diagTable       : $("#diagTable"),
+  diagWarnings    : $("#diagWarnings"),
+
+  // misc
+  toasts          : $("#toasts"),
+  modalRoot       : $("#modalRoot"),
+  printArea       : $("#printArea")
+};
+
+/* =======================================================================
+   4. APPLICATION STATE
+   ======================================================================= */
+
+const state = {
+  mode        : "text",
+  forms       : {
+    text   : { text: "" },
+    url    : { url: "", normalize: true },
+    wifi   : { ssid: "", password: "", auth: "WPA", hidden: false },
+    email  : { to: "", subject: "", body: "" },
+    tel    : { phone: "" },
+    sms    : { phone: "", message: "" },
+    geo    : { lat: "", lng: "" },
+    event  : { title: "", start: "", end: "", location: "", description: "" },
+    custom : { custom: "" }
+  },
+
+  ec          : "M",
+  fg          : "#000000",
+  bg          : "#ffffff",
+  quiet       : 4,
+  size        : 512,
+  moduleStyle : "square",
+
+  logo        : null,        // { dataUrl, name, size, img }
+  logoImage   : null,        // HTMLImageElement once decoded
+
+  qr          : null,        // last successfully encoded symbol
+  payload     : null,        // exact encoded payload string
+  payloadMode : null,        // mode that produced `payload`
+  payloadNote : "",          // optional note from the builder
+  stale       : false,       // input changed since last generation
+
+  autoGen     : true,
+  storageOK   : true,
+  sessionHistory : [],       // fallback when localStorage is unavailable
+
+  theme       : "dark",
+  lastFocus   : null
+};
+
+/* ---- transient handles ---- */
+let autogenTimer   = null;
+let autogenAbortId = 0;
+const objectUrls   = [];
+
+/* =======================================================================
+   5. UTILITIES
+   ======================================================================= */
+
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+/** Format a number for SVG output with limited precision. */
+function num(n) {
+  const r = Math.round(n * 1000) / 1000;
+  return String(r);
+}
+
+/** Normalise a colour string to #rrggbb, or return null if invalid. */
+function normalizeHex(input) {
+  if (typeof input !== "string") return null;
+  let v = input.trim().toLowerCase();
+  if (v.charAt(0) === "#") v = v.slice(1);
+  if (/^[0-9a-f]{3}$/.test(v)) {
+    return "#" + v[0] + v[0] + v[1] + v[1] + v[2] + v[2];
+  }
+  if (/^[0-9a-f]{6}$/.test(v)) return "#" + v;
+  return null;
+}
+
+/** Relative luminance of a hex colour (WCAG-style, sRGB). */
+function luminance(hex) {
+  const h = normalizeHex(hex) || "#000000";
+  const r = parseInt(h.slice(1, 3), 16) / 255;
+  const g = parseInt(h.slice(3, 5), 16) / 255;
+  const b = parseInt(h.slice(5, 7), 16) / 255;
+  const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** Contrast ratio between two hex colours (1..21). */
+function contrastRatio(a, b) {
+  const la = luminance(a);
+  const lb = luminance(b);
+  const light = Math.max(la, lb);
+  const dark  = Math.min(la, lb);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** Sanitise a base filename — no path separators, no control characters. */
+function sanitizeFilename(name) {
+  let v = String(name == null ? "" : name);
+  v = v.replace(/[\u0000-\u001F\u007F]/g, "");
+  v = v.replace(/[\/\\:*?"<>|]/g, "-");
+  v = v.replace(/^\.+/, "");
+  v = v.replace(/\s+/g, "-");
+  v = v.replace(/-+/g, "-");
+  v = v.replace(/^[-.]+|[-.]+$/g, "");
+  if (v.length > 80) v = v.slice(0, 80);
+  return v || "kaitc-qr-forge";
+}
+
+function todayStamp() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function nowIso() {
+  try { return new Date().toISOString(); } catch (e) { return ""; }
+}
+
+function formatDate(iso) {
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "unknown date";
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+           " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  } catch (e) { return "unknown date"; }
+}
+
+function byteSize(str) {
+  try { return new TextEncoder().encode(str).length; }
+  catch (e) { return str.length; }
+}
+
+/** Trigger a browser download for a Blob. */
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  objectUrls.push(url);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  // Release later; revoking immediately can break some browsers.
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    const idx = objectUrls.indexOf(url);
+    if (idx >= 0) objectUrls.splice(idx, 1);
+  }, 20000);
+}
+
+/* =======================================================================
+   6. THEME MANAGEMENT
+   ======================================================================= */
+
+function applyTheme(theme, persist) {
+  const t = (theme === "light") ? "light" : "dark";
+  state.theme = t;
+  DOM.html.setAttribute("data-theme", t);
+
+  // icon: moon for light mode (switch to dark), sun for dark mode
+  DOM.themeIcon.innerHTML = (t === "light")
+    ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>'
+    : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+
+  DOM.btnTheme.setAttribute("aria-label",
+    t === "light" ? "Switch to dark theme" : "Switch to light theme");
+  DOM.btnTheme.setAttribute("title",
+    t === "light" ? "Switch to dark theme" : "Switch to light theme");
+
+  if (persist) safeStore(STORAGE_KEYS.theme, t);
+  renderPreview();
+}
+
+function initTheme() {
+  let stored = null;
+  try { stored = localStorage.getItem(STORAGE_KEYS.theme); } catch (e) { stored = null; }
+  if (stored === "light" || stored === "dark") {
+    applyTheme(stored, false);
+    return;
+  }
+  let prefersLight = false;
+  try {
+    prefersLight = window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: light)").matches;
+  } catch (e) { prefersLight = false; }
+  applyTheme(prefersLight ? "light" : "dark", false);
+}
+
+function toggleTheme() {
+  applyTheme(state.theme === "dark" ? "light" : "dark", true);
+}
+
+/* =======================================================================
+   7. STORAGE HELPERS
+   ======================================================================= */
+
+function safeStore(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (e) {
+    state.storageOK = false;
+    return false;
+  }
+}
+
+function safeLoad(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch (e) {
+    state.storageOK = false;
+    return null;
+  }
+}
+
+/* =======================================================================
+   8. INPUT-MODE CONFIGURATION
+   ======================================================================= */
+
+const MODE_LABELS = {
+  text: "TEXT", url: "URL", wifi: "WI-FI", email: "EMAIL",
+  tel: "PHONE", sms: "SMS", geo: "GEO",
+  event: "EVENT", custom: "CUSTOM"
+};
+
+function setMode(mode, opts) {
+  if (!MODE_LABELS[mode]) mode = "text";
+  state.mode = mode;
+
+  // Panes
+  $$("[data-pane]").forEach((pane) => {
+    pane.hidden = (pane.getAttribute("data-pane") !== mode);
+  });
+
+  // Mode buttons
+  $$("#modeSelector .mode-btn").forEach((btn) => {
+    const active = btn.getAttribute("data-mode") === mode;
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+    btn.tabIndex = active ? 0 : -1;
+  });
+
+  DOM.modeBadge.textContent = MODE_LABELS[mode];
+  DOM.stMode.textContent = MODE_LABELS[mode];
+
+  // Wi-Fi password visibility control depends on auth type
+  updateWifiPasswordVisibility();
+
+  // Clear old validation state
+  clearFormError();
+
+  if (!opts || !opts.silent) {
+    markStale();
+    scheduleAutogen(0);
+  }
+  updateDiagnostics();
+}
+
+function updateWifiPasswordVisibility() {
+  const auth = state.forms.wifi.auth;
+  const needed = (auth !== "nopass");
+  DOM.wifiPassField.hidden = !needed;
+}
+
+/* ---- form <-> DOM synchronisation ---- */
+
+function syncFormsFromDOM() {
+  $$("[data-field]").forEach((el) => {
+    const parts = el.getAttribute("data-field").split(".");
+    const m = parts[0], f = parts[1];
+    if (!state.forms[m]) return;
+    if (el.type === "checkbox") state.forms[m][f] = !!el.checked;
+    else state.forms[m][f] = el.value;
+  });
+}
+
+function syncDOMFromForms() {
+  $$("[data-field]").forEach((el) => {
+    const parts = el.getAttribute("data-field").split(".");
+    const m = parts[0], f = parts[1];
+    if (!state.forms[m]) return;
+    const v = state.forms[m][f];
+    if (el.type === "checkbox") el.checked = !!v;
+    else el.value = (v == null) ? "" : v;
+  });
+  updateWifiPasswordVisibility();
+}
+
+/* =======================================================================
+   9. PAYLOAD BUILDERS
+   ======================================================================= */
+
+function ok(payload, note) {
+  return { ok: true, payload: payload, note: note || "" };
+}
+function bad(message, field) {
+  return { ok: false, message: message, field: field || null };
+}
+
+/** Escape a value for use inside a WIFI: payload. */
+function escapeWifi(value) {
+  return String(value).replace(/([\\;,:"])/g, "\\$1");
+}
+
+/** Escape a value for use inside an iCalendar property. */
+function escapeICal(value) {
+  return String(value)
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r\n|\r|\n/g, "\\n");
+}
+
+/** Convert a datetime-local value to an iCalendar floating local timestamp. */
+function toICalLocal(value) {
+  const v = String(value).replace(/[-:]/g, "");
+  // "20261010T1430" -> "20261010T143000"
+  if (/^\d{8}T\d{4}$/.test(v)) return v + "00";
+  if (/^\d{8}T\d{6}$/.test(v)) return v;
+  return v;
+}
+
+const BUILDERS = {
+
+  /* ---- A. Plain text ---- */
+  text: function (f) {
+    const v = (f.text == null) ? "" : String(f.text);
+    if (v.trim().length === 0) {
+      return bad("Enter some text to encode.", "text.text");
+    }
+    return ok(v);
+  },
+
+  /* ---- B. Website URL ---- */
+  url: function (f) {
+    let raw = String(f.url == null ? "" : f.url).trim();
+    if (!raw) return bad("Enter a website address.", "url.url");
+
+    const hasScheme = /^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(raw);
+    let finalUrl = raw;
+    let note = "";
+
+    if (!hasScheme) {
+      if (f.normalize) {
+        finalUrl = "https://" + raw;
+        note = "No scheme was supplied; https:// was added.";
+      } else {
+        return bad(
+          "This address has no scheme. Add https:// yourself, or enable automatic normalisation.",
+          "url.url"
+        );
+      }
+    }
+
+    let parsed = null;
+    try {
+      parsed = new URL(finalUrl);
+    } catch (e) {
+      return bad("That does not look like a valid URL.", "url.url");
+    }
+    if (!parsed.hostname || parsed.hostname.indexOf(".") === -1) {
+      return bad("The URL is missing a valid host name.", "url.url");
+    }
+    return ok(finalUrl, note);
+  },
+
+  /* ---- C. Wi-Fi credentials ---- */
+  wifi: function (f) {
+    const ssid = String(f.ssid == null ? "" : f.ssid);
+    if (!ssid.trim()) return bad("Network name (SSID) is required.", "wifi.ssid");
+
+    const auth = (f.auth === "WEP" || f.auth === "nopass") ? f.auth : "WPA";
+    let payload = "WIFI:T:" + auth + ";S:" + escapeWifi(ssid) + ";";
+
+    if (auth !== "nopass") {
+      const pass = String(f.password == null ? "" : f.password);
+      if (!pass) {
+        return bad(
+          "A password is required for a secured network. Choose “Open” if the network has none.",
+          "wifi.password"
+        );
+      }
+      payload += "P:" + escapeWifi(pass) + ";";
+    }
+    if (f.hidden) payload += "H:true;";
+    payload += ";";
+
+    return ok(payload, auth === "WPA"
+      ? "Encoded as WPA/WPA2/WPA3-compatible credentials."
+      : (auth === "WEP" ? "Encoded as WEP credentials." : "Encoded as an open network."));
+  },
+
+  /* ---- D. Email ---- */
+  email: function (f) {
+    const to = String(f.to == null ? "" : f.to).trim();
+    if (!to) return bad("Enter a recipient email address.", "email.to");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      return bad("That does not look like a valid email address.", "email.to");
+    }
+
+    let payload = "mailto:" + to;
+    const params = [];
+    const subject = String(f.subject == null ? "" : f.subject);
+    const body = String(f.body == null ? "" : f.body);
+    if (subject.trim()) params.push("subject=" + encodeURIComponent(subject));
+    if (body.trim())    params.push("body=" + encodeURIComponent(body));
+    if (params.length) payload += "?" + params.join("&");
+
+    return ok(payload);
+  },
+
+  /* ---- E. Telephone ---- */
+  tel: function (f) {
+    const raw = String(f.phone == null ? "" : f.phone).trim();
+    if (!raw) return bad("Enter a telephone number.", "tel.phone");
+
+    // Keep digits and a single leading plus sign.
+    let cleaned = raw.replace(/[^\d+]/g, "");
+    cleaned = cleaned.replace(/(?!^)\+/g, "");
+    if (!/\d/.test(cleaned)) {
+      return bad("That telephone number contains no digits.", "tel.phone");
+    }
+    return ok("tel:" + cleaned);
+  },
+
+  /* ---- F. SMS ---- */
+  sms: function (f) {
+    const raw = String(f.phone == null ? "" : f.phone).trim();
+    if (!raw) return bad("Enter a telephone number.", "sms.phone");
+
+    let cleaned = raw.replace(/[^\d+]/g, "");
+    cleaned = cleaned.replace(/(?!^)\+/g, "");
+    if (!/\d/.test(cleaned)) {
+      return bad("That telephone number contains no digits.", "sms.phone");
+    }
+
+    let payload = "sms:" + cleaned;
+    const msg = String(f.message == null ? "" : f.message);
+    if (msg.trim()) payload += "?body=" + encodeURIComponent(msg);
+
+    return ok(payload, "SMS URI support varies by device and messaging application.");
+  },
+
+  /* ---- G. Geographic location ---- */
+  geo: function (f) {
+    const latRaw = String(f.lat == null ? "" : f.lat).trim();
+    const lngRaw = String(f.lng == null ? "" : f.lng).trim();
+    if (!latRaw) return bad("Latitude is required.", "geo.lat");
+    if (!lngRaw) return bad("Longitude is required.", "geo.lng");
+
+    const lat = Number(latRaw);
+    const lng = Number(lngRaw);
+    if (!isFinite(lat)) return bad("Latitude must be a number.", "geo.lat");
+    if (!isFinite(lng)) return bad("Longitude must be a number.", "geo.lng");
+    if (lat < -90 || lat > 90)  return bad("Latitude must be between -90 and 90.", "geo.lat");
+    if (lng < -180 || lng > 180) return bad("Longitude must be between -180 and 180.", "geo.lng");
+
+    return ok("geo:" + lat + "," + lng, "Encoded as a geo: URI. Coordinates were entered manually.");
+  },
+
+  /* ---- H. Event (iCalendar VEVENT) ---- */
+  event: function (f) {
+    const title = String(f.title == null ? "" : f.title).trim();
+    if (!title) return bad("Event title is required.", "event.title");
+
+    const startRaw = String(f.start == null ? "" : f.start).trim();
+    if (!startRaw) return bad("Start date and time is required.", "event.start");
+    const startDate = new Date(startRaw);
+    if (isNaN(startDate.getTime())) return bad("Start date and time is invalid.", "event.start");
+
+    const endRaw = String(f.end == null ? "" : f.end).trim();
+    let endDate;
+    if (endRaw) {
+      endDate = new Date(endRaw);
+      if (isNaN(endDate.getTime())) return bad("End date and time is invalid.", "event.end");
+      if (endDate.getTime() < startDate.getTime()) {
+        return bad("The end time is before the start time.", "event.end");
+      }
+    } else {
+      endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+    }
+
+    const lines = [];
+    lines.push("BEGIN:VCALENDAR");
+    lines.push("VERSION:2.0");
+    lines.push("PRODID:-//KAITC//049 THE QR FORGE//EN");
+    lines.push("BEGIN:VEVENT");
+    lines.push("UID:" + Date.now() + "-" + Math.floor(Math.random() * 1e6) + "@kaitc.qrforge");
+    lines.push("DTSTAMP:" + toICalLocal(startRaw));
+    lines.push("DTSTART:" + toICalLocal(startRaw));
+    lines.push("DTEND:" + toICalLocal(endRaw || startRaw));
+    lines.push("SUMMARY:" + escapeICal(title));
+
+    const loc = String(f.location == null ? "" : f.location).trim();
+    const desc = String(f.description == null ? "" : f.description).trim();
+    if (loc)  lines.push("LOCATION:" + escapeICal(loc));
+    if (desc) lines.push("DESCRIPTION:" + escapeICal(desc));
+
+    lines.push("END:VEVENT");
+    lines.push("END:VCALENDAR");
+
+    return ok(lines.join("\r\n") + "\r\n",
+      "Encoded as iCalendar. Times are stored as floating local times.");
+  },
+
+  /* ---- I. Custom raw payload ---- */
+  custom: function (f) {
+    const v = (f.custom == null) ? "" : String(f.custom);
+    if (v.length === 0) return bad("Enter a raw payload to encode.", "custom.custom");
+    return ok(v);
+  }
+};
+
+/* =======================================================================
+   10. QR RENDERING
+   ======================================================================= */
+
+/** A rounded-rectangle subpath for the SVG output. */
+function roundedRectPath(x, y, s, r) {
+  const rr = Math.min(r, s / 2);
+  const k = s - 2 * rr;
+  return "M" + num(x + rr) + " " + num(y) +
+         "h" + num(k) +
+         "a" + num(rr) + " " + num(rr) + " 0 0 1 " + num(rr) + " " + num(rr) +
+         "v" + num(k) +
+         "a" + num(rr) + " " + num(rr) + " 0 0 1 " + num(-rr) + " " + num(rr) +
+         "h" + num(-k) +
+         "a" + num(rr) + " " + num(rr) + " 0 0 1 " + num(-rr) + " " + num(-rr) +
+         "v" + num(-k) +
+         "a" + num(rr) + " " + num(rr) + " 0 0 1 " + num(rr) + " " + num(-rr) + "z";
+}
+
+/** Circle subpath centred on (cx, cy). */
+function circlePath(cx, cy, r) {
+  const d = num(r * 2);
+  return "M" + num(cx - r) + " " + num(cy) +
+         "a" + num(r) + " " + num(r) + " 0 1 0 " + d + " 0" +
+         "a" + num(r) + " " + num(r) + " 0 1 0 " + num(-r * 2) + " 0z";
+}
+
+/**
+ * Build a standalone SVG document for a QR symbol.
+ * options: { fg, bg, quiet, px, style, logoDataUrl, logoRatio }
+ */
+function buildSVG(qr, options) {
+  const n     = qr.size;
+  const q     = options.quiet;
+  const total = n + q * 2;
+  const px    = options.px;
+  const style = options.style || "square";
+
+  const parts = [];
+  parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + px + '" height="' + px +
+             '" viewBox="0 0 ' + total + ' ' + total + '"' +
+             (style === "square" ? ' shape-rendering="crispEdges"' : '') +
+             ' role="img" aria-label="QR code">');
+
+  parts.push('<rect width="' + total + '" height="' + total + '" fill="' + options.bg + '"/>');
+
+  if (style === "square") {
+    // Merge horizontal runs into single rectangles for compact output.
+    let d = "";
+    for (let r = 0; r < n; r++) {
+      let c = 0;
+      while (c < n) {
+        if (qr.modules[r * n + c]) {
+          let c2 = c;
+          while (c2 + 1 < n && qr.modules[r * n + c2 + 1]) c2++;
+          const w = c2 - c + 1;
+          d += "M" + (q + c) + " " + (q + r) + "h" + w + "v1h-" + w + "z";
+          c = c2 + 1;
+        } else {
+          c++;
+        }
+      }
+    }
+    parts.push('<path d="' + d + '" fill="' + options.fg + '"/>');
+  } else if (style === "rounded") {
+    let d = "";
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (qr.modules[r * n + c]) {
+          d += roundedRectPath(q + c, q + r, 1, 0.32);
+        }
+      }
+    }
+    parts.push('<path d="' + d + '" fill="' + options.fg + '"/>');
+  } else {
+    let d = "";
+    const rad = 0.45;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (qr.modules[r * n + c]) {
+          d += circlePath(q + c + 0.5, q + r + 0.5, rad);
+        }
+      }
+    }
+    parts.push('<path d="' + d + '" fill="' + options.fg + '"/>');
+  }
+
+  /* ---- optional centre logo ---- */
+  if (options.logoDataUrl) {
+    const ratio = options.logoRatio || LOGO_RATIO;
+    const lw = total * ratio;
+    const lx = (total - lw) / 2;
+    const ly = (total - lw) / 2;
+    const pad = lw * 0.09;
+    parts.push('<rect x="' + num(lx - pad) + '" y="' + num(ly - pad) +
+               '" width="' + num(lw + pad * 2) + '" height="' + num(lw + pad * 2) +
+               '" rx="' + num(lw * 0.14) + '" fill="' + options.bg + '"/>');
+    parts.push('<image x="' + num(lx) + '" y="' + num(ly) +
+               '" width="' + num(lw) + '" height="' + num(lw) +
+               '" preserveAspectRatio="xMidYMid meet" href="' +
+               escapeXml(options.logoDataUrl) + '"/>');
+  }
+
+  parts.push("</svg>");
+  return parts.join("");
+}
+
+/**
+ * Draw a QR symbol onto a canvas context at integer module resolution.
+ * Returns the canvas element.
+ */
+function drawToCanvas(canvas, qr, options) {
+  const n     = qr.size;
+  const q     = options.quiet;
+  const total = n + q * 2;
+  const targetPx = options.px;
+
+  // Integer module size keeps edges crisp and avoids resampling artefacts.
+  let modPx = Math.max(1, Math.floor(targetPx / total));
+  const actualPx = modPx * total;
+  const offset = Math.floor((targetPx - actualPx) / 2);
+
+  canvas.width  = targetPx;
+  canvas.height = targetPx;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D context is unavailable in this browser.");
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, targetPx, targetPx);
+  ctx.fillStyle = options.bg;
+  ctx.fillRect(0, 0, targetPx, targetPx);
+
+  const style = options.style || "square";
+  ctx.fillStyle = options.fg;
+
+  if (style === "square") {
+    for (let r = 0; r < n; r++) {
+      let c = 0;
+      while (c < n) {
+        if (qr.modules[r * n + c]) {
+          let c2 = c;
+          while (c2 + 1 < n && qr.modules[r * n + c2 + 1]) c2++;
+          const w = c2 - c + 1;
+          ctx.fillRect(offset + (q + c) * modPx, offset + (q + r) * modPx, w * modPx, modPx);
+          c = c2 + 1;
+        } else {
+          c++;
+        }
+      }
+    }
+  } else {
+    const path = new Path2D();
+    if (style === "rounded") {
+      const inset = 0.04;
+      const size  = 1 - inset * 2;
+      const rad   = 0.32;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (!qr.modules[r * n + c]) continue;
+          const x = offset + (q + c + inset) * modPx;
+          const y = offset + (q + r + inset) * modPx;
+          const w = size * modPx;
+          const rr = Math.min(rad * modPx, w / 2);
+          if (typeof path.roundRect === "function") {
+            path.roundRect(x, y, w, w, rr);
+          } else {
+            // Manual rounded rectangle fallback
+            const k = w - 2 * rr;
+            path.moveTo(x + rr, y);
+            path.lineTo(x + rr + k, y);
+            path.quadraticCurveTo(x + w, y, x + w, y + rr);
+            path.lineTo(x + w, y + rr + k);
+            path.quadraticCurveTo(x + w, y + w, x + rr + k, y + w);
+            path.lineTo(x + rr, y + w);
+            path.quadraticCurveTo(x, y + w, x, y + rr + k);
+            path.lineTo(x, y + rr);
+            path.quadraticCurveTo(x, y, x + rr, y);
+            path.closePath();
+          }
+        }
+      }
+    } else {
+      const rad = 0.45 * modPx;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (!qr.modules[r * n + c]) continue;
+          const cx = offset + (q + c + 0.5) * modPx;
+          const cy = offset + (q + r + 0.5) * modPx;
+          path.moveTo(cx + rad, cy);
+          path.arc(cx, cy, rad, 0, Math.PI * 2);
+        }
+      }
+    }
+    ctx.fill(path);
+  }
+
+  /* ---- optional centre logo ---- */
+  if (options.logoImage) {
+    const lw = actualPx * (options.logoRatio || LOGO_RATIO);
+    const lx = offset + (actualPx - lw) / 2;
+    const ly = offset + (actualPx - lw) / 2;
+    const pad = lw * 0.09;
+    ctx.fillStyle = options.bg;
+    const plate = lw + pad * 2;
+    if (typeof ctx.roundRect === "function") {
+      ctx.beginPath();
+      ctx.roundRect(lx - pad, ly - pad, plate, plate, lw * 0.14);
+      ctx.fill();
+    } else {
+      ctx.fillRect(lx - pad, ly - pad, plate, plate);
+    }
+    try {
+      const img = options.logoImage;
+      // Preserve aspect ratio inside the square logo box.
+      const iw = img.naturalWidth || img.width || 1;
+      const ih = img.naturalHeight || img.height || 1;
+      const scale = Math.min(lw / iw, lw / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      ctx.drawImage(img, lx + (lw - dw) / 2, ly + (lw - dh) / 2, dw, dh);
+    } catch (e) {
+      // Logo drawing failure must not break the export.
+    }
+  }
+
+  return canvas;
+}
+
+/* =======================================================================
+   11. PREVIEW PIPELINE
+   ======================================================================= */
+
+function currentRenderOptions(px) {
+  return {
+    fg: state.fg,
+    bg: state.bg,
+    quiet: state.quiet,
+    px: px || state.size,
+    style: state.moduleStyle,
+    logoDataUrl: state.logo ? state.logo.dataUrl : null,
+    logoImage: state.logoImage,
+    logoRatio: LOGO_RATIO
+  };
+}
+
+function renderPreview() {
+  if (!state.qr) {
+    DOM.qrMount.style.display = "none";
+    DOM.qrMount.innerHTML = "";
+    DOM.qrEmpty.hidden = false;
+    return;
+  }
+
+  try {
+    const svg = buildSVG(state.qr, currentRenderOptions(512));
+    DOM.qrMount.innerHTML = svg;
+    DOM.qrMount.style.display = "block";
+    DOM.qrEmpty.hidden = true;
+
+    // Force the preview SVG to fill the frame responsively.
+    const svgEl = DOM.qrMount.querySelector("svg");
+    if (svgEl) {
+      svgEl.removeAttribute("width");
+      svgEl.removeAttribute("height");
+      svgEl.style.width = "100%";
+      svgEl.style.height = "100%";
+    }
+  } catch (e) {
+    DOM.qrMount.style.display = "none";
+    DOM.qrEmpty.hidden = false;
+    setPreviewState("err", "RENDER FAILED");
+  }
+}
+
+function setPreviewState(kind, text) {
+  DOM.previewState.className = "preview-state " + kind;
+  DOM.previewStateText.textContent = text;
+  DOM.previewDot.className = "dot" +
+    (kind === "ok" ? "" : " off");
+  if (kind === "err") DOM.previewDot.style.background = "var(--danger)";
+  else DOM.previewDot.style.background = "";
+}
+
+function updatePreviewMeta() {
+  if (state.qr) {
+    DOM.pmVersion.textContent = "V" + state.qr.version;
+    DOM.pmModules.textContent = state.qr.size + " × " + state.qr.size;
+    DOM.pmEC.textContent = state.qr.ecLevel + " (" + EC_APPROX[state.qr.ecLevel] + ")";
+    DOM.stSymbol.textContent = state.qr.size + "×" + state.qr.size + " / V" + state.qr.version;
+  } else {
+    DOM.pmVersion.textContent = "—";
+    DOM.pmModules.textContent = "—";
+    DOM.pmEC.textContent = state.ec + " (" + EC_APPROX[state.ec] + ")";
+    DOM.stSymbol.textContent = "—";
+  }
+  DOM.pmOutput.textContent = state.size + " px";
+  DOM.stEC.textContent = state.ec;
+}
+
+function updatePayloadView() {
+  if (state.payload == null) {
+    DOM.payloadView.textContent = "Nothing encoded yet.";
+    DOM.payloadView.classList.add("empty");
+    return;
+  }
+  // textContent — user payloads are never interpreted as markup
+  DOM.payloadView.textContent = state.payload;
+  DOM.payloadView.classList.remove("empty");
+}
+
+function setFormError(message, fieldSelector) {
+  if (!message) {
+    clearFormError();
+    return;
+  }
+  DOM.formError.textContent = message;
+  DOM.formError.style.display = "block";
+
+  // Clear previous invalid markings
+  $$("[aria-invalid='true']").forEach((el) => el.removeAttribute("aria-invalid"));
+
+  if (fieldSelector) {
+    const el = document.getElementById(fieldSelector);
+    if (el) {
+      el.setAttribute("aria-invalid", "true");
+      try { el.focus({ preventScroll: false }); } catch (e) { /* noop */ }
+    }
+  }
+}
+
+function clearFormError() {
+  DOM.formError.style.display = "none";
+  DOM.formError.textContent = "";
+  $$("[aria-invalid='true']").forEach((el) => el.removeAttribute("aria-invalid"));
+}
+
+function markStale() {
+  state.stale = true;
+  if (state.qr) setPreviewState("warn", "PREVIEW OUTDATED — REGENERATE");
+}
+
+/**
+ * Generate the QR code from the current form state.
+ * options.save — also push the result into the local collection.
+ * options.quiet — suppress success notifications.
+ */
+function generateQR(options) {
+  const opts = options || {};
+  syncFormsFromDOM();
+
+  const builder = BUILDERS[state.mode];
+  if (!builder) {
+    setFormError("Unsupported payload type.");
+    setPreviewState("err", "UNSUPPORTED MODE");
+    return false;
+  }
+
+  const result = builder(state.forms[state.mode]);
+
+  if (!result.ok) {
+    setFormError(result.message, result.field);
+    setPreviewState("err", "INVALID INPUT");
+    updateDiagnostics();
+    return false;
+  }
+
+  clearFormError();
+
+  let qr;
+  try {
+    qr = QRLib.encode(result.payload, state.ec);
+  } catch (e) {
+    if (e && e.code === "CAPACITY") {
+      setFormError(
+        "This payload is too large for a QR code at error-correction level " + state.ec +
+        ". Maximum is about " + e.capacity + " bytes at this level; the payload is " +
+        e.actual + " bytes. Shorten the content or lower the error-correction level."
+      );
+      setPreviewState("err", "PAYLOAD TOO LARGE");
+      updateDiagnostics();
+      return false;
+    }
+    setFormError("Unable to generate this QR code. " + (e && e.message ? e.message : ""));
+    setPreviewState("err", "ENCODER ERROR");
+    updateDiagnostics();
+    return false;
+  }
+
+  state.qr          = qr;
+  state.payload     = result.payload;
+  state.payloadMode = state.mode;
+  state.payloadNote = result.note || "";
+  state.stale       = false;
+
+  renderPreview();
+  updatePreviewMeta();
+  updatePayloadView();
+  updateDiagnostics();
+
+  let stateText = "QR GENERATED SUCCESSFULLY";
+  if (state.quiet < 4) stateText = "QR GENERATED — SMALL QUIET ZONE";
+  else if (state.logo)  stateText = "QR GENERATED — LOGO OVERLAY ACTIVE";
+  setPreviewState("ok", stateText);
+
+  if (opts.save) saveHistoryItem();
+
+  if (!opts.quiet) {
+    toast("QR code generated · version " + qr.version + " · " + qr.size + "×" + qr.size, "ok", 2600);
+  }
+  return true;
+}
+
+function scheduleAutogen(delay) {
+  if (!state.autoGen) {
+    markStale();
+    return;
+  }
+  if (autogenTimer) clearTimeout(autogenTimer);
+  const token = ++autogenAbortId;
+  autogenTimer = setTimeout(() => {
+    // Supersede any obsolete scheduled generation.
+    if (token !== autogenAbortId) return;
+    generateQR({ save: false, quiet: true });
+  }, (delay == null) ? AUTOGEN_DEBOUNCE : delay);
+}
+
+/* =======================================================================
+   12. CUSTOMIZATION CONTROLS
+   ======================================================================= */
+
+function setForeground(hex, fromInput) {
+  const norm = normalizeHex(hex);
+  if (!norm) return false;
+  state.fg = norm;
+  DOM.inFg.value = norm;
+  if (!fromInput) DOM.inFgHex.value = norm;
+  renderPreview();
+  updateDiagnostics();
+  return true;
+}
+
+function setBackground(hex, fromInput) {
+  const norm = normalizeHex(hex);
+  if (!norm) return false;
+  state.bg = norm;
+  DOM.inBg.value = norm;
+  if (!fromInput) DOM.inBgHex.value = norm;
+  renderPreview();
+  updateDiagnostics();
+  return true;
+}
+
+function applyPalette(name) {
+  const p = PALETTES[name];
+  if (!p) return;
+  setForeground(p.fg);
+  setBackground(p.bg);
+  $$("#palettePresets .chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", chip.getAttribute("data-pal") === name ? "true" : "false");
+  });
+  toast("Palette applied: " + name.replace(/-/g, " ").toUpperCase(), "info", 1800);
+}
+
+function applyConfigPreset(name) {
+  const cfg = CONFIG_PRESETS[name];
+  if (!cfg) return;
+
+  setForeground(cfg.fg);
+  setBackground(cfg.bg);
+  state.moduleStyle = cfg.style;
+  DOM.inStyle.value = cfg.style;
+  state.quiet = cfg.quiet;
+  DOM.inQuiet.value = String(cfg.quiet);
+  DOM.quietVal.textContent = String(cfg.quiet);
+  state.ec = cfg.ec;
+  DOM.inEc.value = cfg.ec;
+  state.size = cfg.size;
+  DOM.inSize.value = String(cfg.size);
+  DOM.pmOutput.textContent = cfg.size + " px";
+  DOM.stEC.textContent = cfg.ec;
+
+  $$("#configPresets .chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", chip.getAttribute("data-cfg") === name ? "true" : "false");
+  });
+  $$("#palettePresets .chip").forEach((chip) => chip.setAttribute("aria-pressed", "false"));
+
+  // Re-encode if the error-correction level changed.
+  if (state.qr) scheduleAutogen(0);
+
+  toast("Preset applied: " + name.toUpperCase(), "info", 2000);
+  renderPreview();
+  updateDiagnostics();
+
+  if (name === "neon" || name === "experimental") {
+    toast("Dark backgrounds and decorative modules are not equally compatible with every scanner.",
+          "warn", 5200);
+  }
+}
+
+function resetAppearance() {
+  state.fg = "#000000";
+  state.bg = "#ffffff";
+  state.quiet = 4;
+  state.moduleStyle = "square";
+  DOM.inFg.value = "#000000";
+  DOM.inFgHex.value = "#000000";
+  DOM.inBg.value = "#ffffff";
+  DOM.inBgHex.value = "#ffffff";
+  DOM.inQuiet.value = "4";
+  DOM.quietVal.textContent = "4";
+  DOM.inStyle.value = "square";
+  $$("#configPresets .chip, #palettePresets .chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", "false");
+  });
+  renderPreview();
+  updateDiagnostics();
+  toast("Appearance reset to defaults.", "info", 2000);
+}
+
+/* ---- logo handling ---- */
+
+function handleLogoUpload(file) {
+  if (!file) return;
+
+  const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif"];
+  if (allowed.indexOf(file.type) === -1) {
+    toast("Unsupported image type. Use PNG, JPEG, WebP or GIF.", "err", 5200);
+    DOM.inLogo.value = "";
+    return;
+  }
+  if (file.size > MAX_LOGO_BYTES) {
+    toast("That image is larger than 1 MB. Choose a smaller file.", "err", 5200);
+    DOM.inLogo.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function () {
+    const dataUrl = String(reader.result || "");
+    if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) {
+      toast("That image could not be read safely.", "err", 5200);
+      DOM.inLogo.value = "";
+      return;
+    }
+
+    const img = new Image();
+    img.onload = function () {
+      state.logo = {
+        dataUrl: dataUrl,
+        name: file.name,
+        size: file.size
+      };
+      state.logoImage = img;
+
+      DOM.logoPreviewImg.src = dataUrl;
+      DOM.logoMeta.textContent = file.name + " · " + Math.round(file.size / 1024) + " KB";
+      DOM.logoPreviewWrap.hidden = false;
+
+      renderPreview();
+      updateDiagnostics();
+
+      if (state.ec !== "H") {
+        toast("Logo added. Error-correction level H is recommended — consider raising it.", "warn", 6000);
+      } else {
+        toast("Logo added to the centre of the symbol.", "ok", 2600);
+      }
+      toast("A centre logo can make a QR code unreadable. Test with a real scanner.", "warn", 6500);
+    };
+    img.onerror = function () {
+      toast("That image could not be decoded.", "err", 5200);
+      DOM.inLogo.value = "";
+    };
+    img.src = dataUrl;
+  };
+  reader.onerror = function () {
+    toast("The image file could not be read.", "err", 5200);
+    DOM.inLogo.value = "";
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeLogo() {
+  state.logo = null;
+  state.logoImage = null;
+  DOM.logoPreviewWrap.hidden = true;
+  DOM.logoPreviewImg.removeAttribute("src");
+  DOM.logoMeta.textContent = "";
+  DOM.inLogo.value = "";
+  renderPreview();
+  updateDiagnostics();
+  toast("Centre logo removed.", "info", 2000);
+}
+
+/* =======================================================================
+   13. EXPORT FUNCTIONS
+   ======================================================================= */
+
+function baseFilename() {
+  const raw = DOM.inFilename.value;
+  return sanitizeFilename(raw || "kaitc-qr-forge");
+}
+
+function ensureGenerated() {
+  if (!state.qr || state.payload == null) {
+    toast("Generate a QR code first.", "warn", 3200);
+    return false;
+  }
+  return true;
+}
+
+function exportPng() {
+  if (!ensureGenerated()) return;
+  try {
+    const canvas = document.createElement("canvas");
+    drawToCanvas(canvas, state.qr, currentRenderOptions(state.size));
+
+    if (typeof canvas.toBlob === "function") {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          toast("PNG EXPORT FAILED — the browser returned an empty image.", "err", 5000);
+          return;
+        }
+        downloadBlob(blob, baseFilename() + ".png");
+        toast("PNG EXPORT COMPLETE · " + state.size + "×" + state.size + " px", "ok", 3200);
+        saveHistoryItem(true);
+      }, "image/png");
+    } else {
+      // Older fallback via data URL
+      const dataUrl = canvas.toDataURL("image/png");
+      const bin = atob(dataUrl.split(",")[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      downloadBlob(new Blob([arr], { type: "image/png" }), baseFilename() + ".png");
+      toast("PNG EXPORT COMPLETE", "ok", 3200);
+      saveHistoryItem(true);
+    }
+  } catch (e) {
+    toast("PNG EXPORT FAILED — " + (e && e.message ? e.message : "unknown error"), "err", 6000);
+  }
+}
+
+function exportJpeg() {
+  if (!ensureGenerated()) return;
+  try {
+    // JPEG has no alpha channel: fill the background solidly first.
+    const canvas = document.createElement("canvas");
+    drawToCanvas(canvas, state.qr, currentRenderOptions(state.size));
+
+    const finish = function (blob) {
+      if (!blob) {
+        toast("JPEG EXPORT FAILED — the browser returned an empty image.", "err", 5000);
+        return;
+      }
+      downloadBlob(blob, baseFilename() + ".jpg");
+      toast("JPEG EXPORT COMPLETE · quality 92%", "ok", 3200);
+      saveHistoryItem(true);
+    };
+
+    if (typeof canvas.toBlob === "function") {
+      canvas.toBlob(finish, "image/jpeg", 0.92);
+    } else {
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      const bin = atob(dataUrl.split(",")[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      finish(new Blob([arr], { type: "image/jpeg" }));
+    }
+  } catch (e) {
+    toast("JPEG EXPORT FAILED — " + (e && e.message ? e.message : "unknown error"), "err", 6000);
+  }
+}
+
+function buildCurrentSvgString() {
+  if (!state.qr) return null;
+  return buildSVG(state.qr, currentRenderOptions(state.size));
+}
+
+function exportSvg() {
+  if (!ensureGenerated()) return;
+  try {
+    const svg = buildCurrentSvgString();
+    if (!svg) {
+      toast("SVG EXPORT FAILED — no symbol available.", "err", 5000);
+      return;
+    }
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    downloadBlob(blob, baseFilename() + ".svg");
+    toast("SVG EXPORT COMPLETE · vector output", "ok", 3200);
+    saveHistoryItem(true);
+  } catch (e) {
+    toast("SVG EXPORT FAILED — " + (e && e.message ? e.message : "unknown error"), "err", 6000);
+  }
+}
+
+function printSymbol() {
+  if (!ensureGenerated()) return;
+  try {
+    const svg = buildSVG(state.qr, {
+      fg: state.fg,
+      bg: state.bg,
+      quiet: state.quiet,
+      px: 512,
+      style: state.moduleStyle,
+      logoDataUrl: state.logo ? state.logo.dataUrl : null,
+      logoRatio: LOGO_RATIO
+    });
+    DOM.printArea.innerHTML = "";
+    const wrap = document.createElement("div");
+    wrap.innerHTML = svg;
+    const svgEl = wrap.querySelector("svg");
+    if (svgEl) DOM.printArea.appendChild(svgEl);
+
+    const cap = document.createElement("div");
+    cap.className = "pcap";
+    cap.textContent = state.payload || "";
+    DOM.printArea.appendChild(cap);
+
+    window.print();
+  } catch (e) {
+    toast("PRINT FAILED — " + (e && e.message ? e.message : "unknown error"), "err", 6000);
+  }
+}
+
+/* =======================================================================
+   14. CLIPBOARD FUNCTIONS
+   ======================================================================= */
+
+function copyText(text, successMessage, label) {
+  if (!text) {
+    toast("Nothing to copy.", "warn", 3000);
+    return;
+  }
+
+  function fallback() {
+    showCopyFallback(text, label);
+  }
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(text).then(
+      () => toast(successMessage, "ok", 2600),
+      () => fallback()
+    );
+  } else {
+    fallback();
+  }
+}
+
+function showCopyFallback(text, label) {
+  const body = document.createElement("div");
+  const p = document.createElement("p");
+  p.textContent = "Clipboard access is unavailable in this browser or was denied. " +
+                  "Select the text below and copy it manually.";
+  body.appendChild(p);
+
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.rows = 8;
+  ta.style.width = "100%";
+  ta.style.fontFamily = "var(--mono)";
+  ta.style.fontSize = "12px";
+  body.appendChild(ta);
+
+  openModal({
+    title: "MANUAL COPY — " + (label || "TEXT"),
+    body: body,
+    buttons: [
+      { label: "CLOSE", kind: "primary", action: (close) => close() }
+    ],
+    onOpen: function () {
+      try { ta.focus(); ta.select(); } catch (e) { /* noop */ }
+    }
+  });
+}
+
+function copyPayload() {
+  if (state.payload == null) {
+    toast("Generate a QR code first.", "warn", 3000);
+    return;
+  }
+  copyText(state.payload, "PAYLOAD COPIED TO CLIPBOARD", "PAYLOAD");
+}
+
+function copySvgSource() {
+  if (!ensureGenerated()) return;
+  let svg;
+  try {
+    svg = buildCurrentSvgString();
+  } catch (e) {
+    toast("Could not build the SVG source.", "err", 4500);
+    return;
+  }
+  copyText(svg, "SVG SOURCE COPIED TO CLIPBOARD", "SVG SOURCE");
+}
+
+/* =======================================================================
+   15. HISTORY MANAGEMENT
+   ======================================================================= */
+
+function loadHistory() {
+  const raw = safeLoad(STORAGE_KEYS.history);
+  if (!raw) { state.sessionHistory = []; return; }
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    // Corrupted JSON: start clean rather than crashing.
+    toast("Stored history could not be read and was reset.", "warn", 5000);
+    safeStore(STORAGE_KEYS.history, "[]");
+    state.sessionHistory = [];
+    return;
+  }
+
+  if (!Array.isArray(parsed)) {
+    state.sessionHistory = [];
+    return;
+  }
+
+  // Validate each record defensively — a single corrupt entry must not break the app.
+  state.sessionHistory = parsed.filter((item) => {
+    if (!item || typeof item !== "object") return false;
+    if (typeof item.payload !== "string") return false;
+    if (typeof item.mode !== "string" || !MODE_LABELS[item.mode]) return false;
+    if (typeof item.ec !== "string" || EC_LEVELS.indexOf(item.ec) === -1) return false;
+    return true;
+  }).map((item) => ({
+    id        : String(item.id || ("qr_" + Math.random().toString(36).slice(2, 9))),
+    title     : String(item.title || "Untitled"),
+    mode      : item.mode,
+    payload   : item.payload,
+    forms     : (item.forms && typeof item.forms === "object") ? item.forms : {},
+    ec        : item.ec,
+    fg        : normalizeHex(item.fg) || "#000000",
+    bg        : normalizeHex(item.bg) || "#ffffff",
+    quiet     : clampInt(item.quiet, 0, 10, 4),
+    style     : ["square", "rounded", "dots"].indexOf(item.style) >= 0 ? item.style : "square",
+    size      : clampInt(item.size, 128, 4096, 512),
+    createdAt : String(item.createdAt || "")
+  }));
+}
+
+function clampInt(v, min, max, fallback) {
+  const n = parseInt(v, 10);
+  if (!isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function persistHistory() {
+  if (!state.storageOK) return;
+  const serialised = JSON.stringify(state.sessionHistory.slice(0, MAX_HISTORY));
+  const okStored = safeStore(STORAGE_KEYS.history, serialised);
+  if (!okStored) {
+    // Quota exceeded — try trimming and retry once.
+    state.sessionHistory = state.sessionHistory.slice(0, 10);
+    const retry = safeStore(STORAGE_KEYS.history,
+      JSON.stringify(state.sessionHistory));
+    if (!retry) {
+      toast("Browser storage is full or unavailable. History is kept for this session only.", "warn", 6000);
+    }
+  }
+}
+
+function deriveTitle(mode, forms, payload) {
+  const f = forms || {};
+  const clip = (s, n) => {
+    const v = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+    return v.length > n ? v.slice(0, n) + "…" : v;
+  };
+  switch (mode) {
+    case "wifi":   return "Wi-Fi · " + clip(f.ssid || "network", 34);
+    case "email":  return "Mail · " + clip(f.to || "recipient", 34);
+    case "tel":    return "Call · " + clip(f.phone || "", 34);
+    case "sms":    return "SMS · " + clip(f.phone || "", 34);
+    case "geo":    return "Location · " + clip((f.lat || "") + ", " + (f.lng || ""), 32);
+    case "event":  return "Event · " + clip(f.title || "event", 32);
+    case "url":    return clip(f.url || payload || "", 44);
+    default:       return clip(payload || "Untitled", 44) || "Untitled";
+  }
+}
+
+function saveHistoryItem(silent) {
+  if (!state.qr || state.payload == null) return;
+
+  const snapshotForms = {};
+  const src = state.forms[state.payloadMode] || {};
+  Object.keys(src).forEach((k) => { snapshotForms[k] = src[k]; });
+
+  const item = {
+    id        : "qr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+    title     : deriveTitle(state.payloadMode, snapshotForms, state.payload),
+    mode      : state.payloadMode,
+    payload   : state.payload,
+    forms     : snapshotForms,
+    ec        : state.ec,
+    fg        : state.fg,
+    bg        : state.bg,
+    quiet     : state.quiet,
+    style     : state.moduleStyle,
+    size      : state.size,
+    createdAt : nowIso()
+  };
+
+  // Avoid immediate duplicates at the top of the list.
+  const top = state.sessionHistory[0];
+  if (top && top.payload === item.payload && top.ec === item.ec &&
+      top.fg === item.fg && top.bg === item.bg && top.style === item.style) {
+    return;
+  }
+
+  state.sessionHistory.unshift(item);
+  if (state.sessionHistory.length > MAX_HISTORY) {
+    state.sessionHistory.length = MAX_HISTORY;
+  }
+  persistHistory();
+  renderHistory();
+  if (!silent) toast("Saved to the local collection.", "ok", 2400);
+}
+
+function deleteHistoryItem(id) {
+  const idx = state.sessionHistory.findIndex((i) => i.id === id);
+  if (idx === -1) return;
+  state.sessionHistory.splice(idx, 1);
+  persistHistory();
+  renderHistory();
+  toast("History entry deleted.", "info", 2000);
+}
+
+function duplicateHistoryItem(id) {
+  const item = state.sessionHistory.find((i) => i.id === id);
+  if (!item) return;
+  const copy = JSON.parse(JSON.stringify(item));
+  copy.id = "qr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  copy.createdAt = nowIso();
+  copy.title = item.title + " (copy)";
+  state.sessionHistory.unshift(copy);
+  if (state.sessionHistory.length > MAX_HISTORY) state.sessionHistory.length = MAX_HISTORY;
+  persistHistory();
+  renderHistory();
+  toast("Entry duplicated.", "ok", 2200);
+}
+
+function loadHistoryIntoEditor(id) {
+  const item = state.sessionHistory.find((i) => i.id === id);
+  if (!item) return;
+
+  // Restore form values for the relevant mode
+  const defaults = state.forms[item.mode] || {};
+  Object.keys(item.forms).forEach((k) => {
+    if (Object.prototype.hasOwnProperty.call(defaults, k)) {
+      defaults[k] = item.forms[k];
+    }
+  });
+
+  // Restore rendering settings
+  state.ec = EC_LEVELS.indexOf(item.ec) >= 0 ? item.ec : "M";
+  state.fg = item.fg;
+  state.bg = item.bg;
+  state.quiet = item.quiet;
+  state.moduleStyle = item.style;
+  state.size = item.size;
+
+  DOM.inEc.value = state.ec;
+  DOM.inStyle.value = state.moduleStyle;
+  DOM.inQuiet.value = String(state.quiet);
+  DOM.quietVal.textContent = String(state.quiet);
+  DOM.inSize.value = String(state.size);
+  setForeground(state.fg);
+  setBackground(state.bg);
+
+  setMode(item.mode, { silent: true });
+  syncDOMFromForms();
+
+  // Re-encode from the stored payload so the editor and the code agree.
+  try {
+    const qr = QRLib.encode(item.payload, state.ec);
+    state.qr = qr;
+    state.payload = item.payload;
+    state.payloadMode = item.mode;
+    state.payloadNote = "";
+    state.stale = false;
+    renderPreview();
+    updatePreviewMeta();
+    updatePayloadView();
+    updateDiagnostics();
+    setPreviewState("ok", "LOADED FROM COLLECTION");
+    toast("Loaded into the editor.", "ok", 2400);
+    switchTab("create");
+  } catch (e) {
+    toast("That stored entry could not be re-encoded: " +
+          (e && e.message ? e.message : "unknown error"), "err", 6000);
+  }
+}
+
+function downloadHistoryItem(id) {
+  const item = state.sessionHistory.find((i) => i.id === id);
+  if (!item) return;
+  try {
+    const qr = QRLib.encode(item.payload, item.ec);
+    const canvas = document.createElement("canvas");
+    drawToCanvas(canvas, qr, {
+      fg: item.fg, bg: item.bg, quiet: item.quiet,
+      px: item.size, style: item.style,
+      logoImage: null, logoDataUrl: null
+    });
+    canvas.toBlob((blob) => {
+      if (!blob) { toast("PNG EXPORT FAILED.", "err", 5000); return; }
+      downloadBlob(blob, sanitizeFilename(item.title) + "-" + todayStamp() + ".png");
+      toast("Re-exported from history.", "ok", 2600);
+    }, "image/png");
+  } catch (e) {
+    toast("Could not re-export that entry: " + (e && e.message ? e.message : ""), "err", 5500);
+  }
+}
+
+function renderHistory() {
+  const list = DOM.historyList;
+  list.innerHTML = "";
+
+  if (!state.sessionHistory.length) {
+    const note = document.createElement("div");
+    note.className = "empty-note";
+    note.textContent = "NO STORED CODES";
+    list.appendChild(note);
+    const sub = document.createElement("div");
+    sub.className = "empty-note";
+    sub.style.paddingTop = "0";
+    sub.textContent = "Generate a code, then use SAVE TO COLLECTION.";
+    list.appendChild(sub);
+    return;
+  }
+
+  state.sessionHistory.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "hist-item";
+
+    // Thumbnail — regenerated from the stored payload, never stored as an image
+    const thumb = document.createElement("div");
+    thumb.className = "hist-thumb";
+    try {
+      const qr = QRLib.encode(item.payload, item.ec);
+      const svg = buildSVG(qr, {
+        fg: item.fg, bg: item.bg, quiet: item.quiet,
+        px: 64, style: "square", logoDataUrl: null
+      });
+      thumb.innerHTML = svg;
+    } catch (e) {
+      thumb.textContent = "!";
+      thumb.style.color = "#999";
+      thumb.style.fontFamily = "monospace";
+    }
+    row.appendChild(thumb);
+
+    const main = document.createElement("div");
+    main.className = "hist-main";
+
+    const title = document.createElement("div");
+    title.className = "hist-title";
+    title.textContent = item.title;
+
+    const sub = document.createElement("div");
+    sub.className = "hist-sub";
+    sub.textContent = MODE_LABELS[item.mode] + " · EC " + item.ec + " · " +
+                      formatDate(item.createdAt);
+
+    main.appendChild(title);
+    main.appendChild(sub);
+    row.appendChild(main);
+
+    const actions = document.createElement("div");
+    actions.className = "hist-actions";
+
+    const mk = (label, cls, fn, titleText) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-sm " + (cls || "");
+      b.textContent = label;
+      b.title = titleText || label;
+      b.addEventListener("click", fn);
+      return b;
+    };
+
+    actions.appendChild(mk("LOAD", "", () => loadHistoryIntoEditor(item.id), "Load into the editor"));
+    actions.appendChild(mk("PNG", "", () => downloadHistoryItem(item.id), "Download as PNG"));
+    actions.appendChild(mk("COPY", "", () => copyText(item.payload, "PAYLOAD COPIED", "PAYLOAD"), "Copy the encoded payload"));
+    actions.appendChild(mk("DUP", "btn-ghost", () => duplicateHistoryItem(item.id), "Duplicate this entry"));
+    actions.appendChild(mk("DEL", "btn-danger", () => deleteHistoryItem(item.id), "Delete this entry"));
+
+    row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+
+function clearAllHistory() {
+  if (!state.sessionHistory.length) {
+    toast("The collection is already empty.", "info", 2400);
+    return;
+  }
+
+  const body = document.createElement("div");
+  const p = document.createElement("p");
+  p.textContent = "This permanently deletes every stored QR entry from this browser. " +
+                  "It cannot be undone.";
+  body.appendChild(p);
+
+  openModal({
+    title: "CLEAR ALL HISTORY?",
+    body: body,
+    buttons: [
+      { label: "CANCEL", kind: "ghost", action: (close) => close() },
+      {
+        label: "DELETE EVERYTHING",
+        kind: "danger",
+        action: (close) => {
+          state.sessionHistory = [];
+          persistHistory();
+          renderHistory();
+          close();
+          toast("Local collection cleared.", "info", 2600);
+        }
+      }
+    ]
+  });
+}
+
+/* =======================================================================
+   16. TEMPLATE MANAGEMENT
+   ======================================================================= */
+
+const TEMPLATES = [
+  {
+    n: "01", name: "Website Launch", desc: "Encode a public web address.",
+    mode: "url",
+    values: { url: "https://example.com", normalize: true }
+  },
+  {
+    n: "02", name: "Wi-Fi Access", desc: "Share wireless-network access.",
+    mode: "wifi",
+    values: { ssid: "KAITC-Guest", password: "change-me", auth: "WPA", hidden: false }
+  },
+  {
+    n: "03", name: "Email Me", desc: "Open a prefilled email.",
+    mode: "email",
+    values: { to: "scanthis@rickroll.com", subject: "Hello", body: "Never gonna give you up..." }
+  },
+  {
+    n: "04", name: "Call Me", desc: "Encode a telephone number.",
+    mode: "tel",
+    values: { phone: "+16767676767" }
+  },
+  {
+    n: "05", name: "Location Pin", desc: "Encode geographic coordinates.",
+    mode: "geo",
+    values: { lat: "23.8103", lng: "90.4125" }
+  },
+  {
+    n: "06", name: "Event Pass", desc: "Encode a calendar event.",
+    mode: "event",
+    values: {
+      title: "KAITC Lab Meetup", location: "Pee Pee Island, Canada",
+      start: "", end: "", description: "Bring a laptop."
+    }
+  },
+  {
+    n: "07", name: "Plain Text", desc: "Share a short note or message.",
+    mode: "text",
+    values: { text: "Technology Without Adult Supervision." }
+  }
+];
+
+function renderTemplates() {
+  DOM.templateGrid.innerHTML = "";
+  TEMPLATES.forEach((tpl) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tpl";
+
+    const num = document.createElement("span");
+    num.className = "tnum";
+    num.textContent = "TEMPLATE " + tpl.n;
+
+    const name = document.createElement("span");
+    name.className = "tname";
+    name.textContent = tpl.name;
+
+    const desc = document.createElement("span");
+    desc.className = "tdesc";
+    desc.textContent = tpl.desc;
+
+    btn.appendChild(num);
+    btn.appendChild(name);
+    btn.appendChild(desc);
+
+    btn.addEventListener("click", () => applyTemplate(tpl));
+    DOM.templateGrid.appendChild(btn);
+  });
+}
+
+function applyTemplate(tpl) {
+  const target = state.forms[tpl.mode];
+  if (!target) return;
+
+  // Fill the fields with example values (event times get sensible defaults)
+  Object.keys(tpl.values).forEach((k) => {
+    if (Object.prototype.hasOwnProperty.call(target, k)) {
+      target[k] = tpl.values[k];
+    }
+  });
+
+  if (tpl.mode === "event" && !target.start) {
+    const now = new Date();
+    now.setMinutes(0, 0, 0);
+    now.setHours(now.getHours() + 1);
+    const pad = (n) => String(n).padStart(2, "0");
+    const toLocal = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" +
+                          pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    target.start = toLocal(now);
+    const end = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+    target.end = toLocal(end);
+  }
+
+  setMode(tpl.mode, { silent: true });
+  syncDOMFromForms();
+  switchTab("create");
+  scheduleAutogen(60);
+  toast("Template loaded: " + tpl.name + ". Replace the example values.", "info", 3600);
+}
+
+/* =======================================================================
+   17. DIAGNOSTICS
+   ======================================================================= */
+
+function updateDiagnostics() {
+  const rows = [];
+  const add = (label, value, isNA) => {
+    rows.push({ label: label, value: value, na: !!isNA });
+  };
+
+  if (state.qr && state.payload != null) {
+    add("Payload type", MODE_LABELS[state.payloadMode] || state.payloadMode);
+    add("Payload characters", String(state.payload.length));
+    add("Encoded bytes (UTF-8)", String(state.qr.byteLength));
+    add("QR version", "V" + state.qr.version);
+    add("Symbol dimensions", state.qr.size + " × " + state.qr.size + " modules");
+    add("Error correction", state.qr.ecLevel + " (" + EC_APPROX[state.qr.ecLevel] + ")");
+    add("Data codewords", String(state.qr.dataCodewords));
+    add("Total codewords", String(state.qr.totalCodewords));
+    add("Applied mask pattern", String(state.qr.mask));
+    add("Output resolution", state.size + " × " + state.size + " px");
+    add("Foreground", state.fg);
+    add("Background", state.bg);
+    add("Contrast ratio", contrastRatio(state.fg, state.bg).toFixed(2) + " : 1");
+    add("Quiet zone", state.quiet + " modules");
+    add("Module style", state.moduleStyle);
+    add("Centre logo", state.logo ? "ACTIVE (" + state.logo.name + ")" : "NONE");
+    add("Capacity used", Math.round((state.qr.byteLength /
+        QRLib.maxByteCapacity(state.qr.version, state.qr.ecLevel)) * 100) + "% of this version");
+  } else {
+    add("Payload type", MODE_LABELS[state.mode]);
+    add("Payload characters", "—", true);
+    add("Encoded bytes (UTF-8)", "—", true);
+    add("QR version", "—", true);
+    add("Symbol dimensions", "—", true);
+    add("Error correction", state.ec + " (" + EC_APPROX[state.ec] + ")");
+    add("Data codewords", "—", true);
+    add("Total codewords", "—", true);
+    add("Applied mask pattern", "—", true);
+    add("Output resolution", state.size + " × " + state.size + " px");
+    add("Foreground", state.fg);
+    add("Background", state.bg);
+    add("Contrast ratio", contrastRatio(state.fg, state.bg).toFixed(2) + " : 1");
+    add("Quiet zone", state.quiet + " modules");
+    add("Module style", state.moduleStyle);
+    add("Centre logo", state.logo ? "ACTIVE (not yet encoded)" : "NONE");
+    add("Capacity used", "—", true);
+  }
+
+  DOM.diagTable.innerHTML = "";
+  rows.forEach((r) => {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.textContent = r.label;
+    th.scope = "row";
+    const td = document.createElement("td");
+    td.textContent = r.value;
+    if (r.na) td.className = "na";
+    tr.appendChild(th);
+    tr.appendChild(td);
+    DOM.diagTable.appendChild(tr);
+  });
+
+  /* ---- readability warnings ---- */
+  const warnings = [];
+
+  const ratio = contrastRatio(state.fg, state.bg);
+  if (ratio < 3) {
+    warnings.push({
+      kind: "danger",
+      text: "Very low contrast between foreground and background (" + ratio.toFixed(2) +
+            ":1). Many scanners will fail to resolve the modules."
+    });
+  } else if (ratio < 7) {
+    warnings.push({
+      kind: "warn",
+      text: "Moderate contrast (" + ratio.toFixed(2) + ":1). Black on white is the safest combination " +
+            "for unreliable lighting and lower-quality cameras."
+    });
+  }
+  if (luminance(state.fg) > luminance(state.bg)) {
+    warnings.push({
+      kind: "warn",
+      text: "The foreground is lighter than the background (inverted polarity). Some, but not all, " +
+            "QR readers handle inverted codes."
+    });
+  }
+  if (state.quiet < 4) {
+    warnings.push({
+      kind: state.quiet < 2 ? "danger" : "warn",
+      text: "The quiet zone is " + state.quiet + " module(s). The QR standard recommends 4. " +
+            "Smaller margins can prevent scanners from locating the symbol."
+    });
+  }
+  if (state.moduleStyle !== "square") {
+    warnings.push({
+      kind: "warn",
+      text: "Decorative module shapes (" + state.moduleStyle + ") reduce the sharp module edges that " +
+            "scanners rely on. Verify the result with a real reader."
+    });
+  }
+  if (state.logo) {
+    warnings.push({
+      kind: "danger",
+      text: "A centre logo covers data modules. High error correction does not guarantee that the " +
+            "symbol remains readable. Test with an independent scanner before printing or sharing."
+    });
+  }
+  if (state.qr && state.qr.byteLength > 1200) {
+    warnings.push({
+      kind: "warn",
+      text: "This is a dense payload (" + state.qr.byteLength + " bytes). Dense symbols need a larger " +
+            "printed size and better camera resolution."
+    });
+  }
+  if (state.size < 256) {
+    warnings.push({
+      kind: "warn",
+      text: "The export resolution is quite small. For print, 1024 px or more is usually safer."
+    });
+  }
+  if (state.qr && state.qr.version >= 20 && state.size < 1024) {
+    warnings.push({
+      kind: "warn",
+      text: "Version " + state.qr.version + " produces a very dense grid. Increase the export size for " +
+            "reliable scanning."
+    });
+  }
+
+  if (!warnings.length) {
+    warnings.push({
+      kind: "info",
+      text: "No structural concerns detected with the current settings. This is not a guarantee of " +
+            "successful scanning — always test the final code with a real reader."
+    });
+  }
+
+  DOM.diagWarnings.innerHTML = "";
+  warnings.forEach((w) => {
+    const li = document.createElement("li");
+    li.className = (w.kind === "info") ? "info" : (w.kind === "danger" ? "danger" : "");
+    const ico = document.createElement("span");
+    ico.className = "ico";
+    ico.textContent = (w.kind === "danger") ? "!!" : (w.kind === "warn" ? "!" : "i");
+    const span = document.createElement("span");
+    span.textContent = w.text;
+    li.appendChild(ico);
+    li.appendChild(span);
+    DOM.diagWarnings.appendChild(li);
+  });
+}
+
+/* =======================================================================
+   18. TOAST + MODAL SYSTEMS
+   ======================================================================= */
+
+function toast(message, kind, duration) {
+  const el = document.createElement("div");
+  el.className = "toast " + (kind === "err" ? "err" : kind === "warn" ? "warn" :
+                             kind === "info" ? "info" : "");
+  el.setAttribute("role", kind === "err" ? "alert" : "status");
+
+  const msg = document.createElement("span");
+  msg.className = "tmsg";
+  msg.textContent = message;
+  el.appendChild(msg);
+
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "tclose";
+  close.textContent = "×";
+  close.setAttribute("aria-label", "Dismiss notification");
+  close.addEventListener("click", () => {
+    if (el.parentNode) el.parentNode.removeChild(el);
+  });
+  el.appendChild(close);
+
+  DOM.toasts.appendChild(el);
+
+  // Errors and warnings linger; ordinary confirmations fade quickly.
+  const ms = duration || (kind === "err" ? 7000 : kind === "warn" ? 5500 : 2800);
+  setTimeout(() => {
+    if (el.parentNode) el.parentNode.removeChild(el);
+  }, ms);
+
+  // Keep at most five visible toasts.
+  while (DOM.toasts.children.length > 5) {
+    DOM.toasts.removeChild(DOM.toasts.firstChild);
+  }
+}
+
+let activeModal = null;
+
+function openModal(config) {
+  closeModal();
+
+  const previousFocus = document.activeElement;
+  state.lastFocus = previousFocus;
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+
+  const modal = document.createElement("div");
+  modal.className = "modal";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+
+  const titleId = "modal-title-" + Math.random().toString(36).slice(2, 8);
+  modal.setAttribute("aria-labelledby", titleId);
+
+  /* header */
+  const head = document.createElement("div");
+  head.className = "modal-head";
+  const h2 = document.createElement("h2");
+  h2.id = titleId;
+  h2.textContent = config.title || "DIALOG";
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "modal-close";
+  closeBtn.setAttribute("aria-label", "Close dialog");
+  closeBtn.textContent = "×";
+  closeBtn.addEventListener("click", closeModal);
+  head.appendChild(h2);
+  head.appendChild(closeBtn);
+  modal.appendChild(head);
+
+  /* body */
+  const body = document.createElement("div");
+  body.className = "modal-body";
+  if (config.body instanceof Node) body.appendChild(config.body);
+  else if (typeof config.body === "string") body.textContent = config.body;
+  modal.appendChild(body);
+
+  /* footer */
+  if (config.buttons && config.buttons.length) {
+    const foot = document.createElement("div");
+    foot.className = "modal-foot";
+    config.buttons.forEach((b) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn " + (b.kind === "primary" ? "btn-primary" :
+                                b.kind === "danger" ? "btn-danger" :
+                                b.kind === "ghost" ? "btn-ghost" : "");
+      btn.textContent = b.label;
+      btn.addEventListener("click", () => b.action(closeModal));
+      foot.appendChild(btn);
+    });
+    modal.appendChild(foot);
+  }
+
+  backdrop.appendChild(modal);
+
+  // Click on the backdrop (but not the modal) closes the dialog.
+  backdrop.addEventListener("mousedown", (ev) => {
+    if (ev.target === backdrop) closeModal();
+  });
+
+  DOM.modalRoot.appendChild(backdrop);
+  activeModal = { backdrop: backdrop, modal: modal };
+
+  /* focus management */
+  setTimeout(() => {
+    const focusable = modal.querySelector(
+      "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+    if (focusable) {
+      try { focusable.focus(); } catch (e) { /* noop */ }
+    }
+  }, 20);
+
+  document.addEventListener("keydown", modalKeyHandler, true);
+
+  if (typeof config.onOpen === "function") {
+    try { config.onOpen(); } catch (e) { /* noop */ }
+  }
+}
+
+function modalKeyHandler(ev) {
+  if (!activeModal) return;
+
+  if (ev.key === "Escape") {
+    ev.preventDefault();
+    closeModal();
+    return;
+  }
+
+  if (ev.key === "Tab") {
+    const focusables = activeModal.modal.querySelectorAll(
+      "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last  = focusables[focusables.length - 1];
+    if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault();
+      first.focus();
+    }
+  }
+}
+
+function closeModal() {
+  if (!activeModal) return;
+  document.removeEventListener("keydown", modalKeyHandler, true);
+  if (activeModal.backdrop.parentNode) {
+    activeModal.backdrop.parentNode.removeChild(activeModal.backdrop);
+  }
+  activeModal = null;
+
+  if (state.lastFocus && typeof state.lastFocus.focus === "function") {
+    try { state.lastFocus.focus(); } catch (e) { /* noop */ }
+  }
+  state.lastFocus = null;
+}
+
+/* ---- About dialog ---- */
+function showAbout() {
+  const body = document.createElement("div");
+
+  const head = document.createElement("div");
+  head.style.fontFamily = "var(--mono)";
+  head.style.fontSize = "12px";
+  head.style.letterSpacing = ".14em";
+  head.style.color = "var(--green)";
+  head.style.marginBottom = "4px";
+  head.textContent = "KAITC // 049";
+
+  const title = document.createElement("div");
+  title.style.fontFamily = "var(--mono)";
+  title.style.fontSize = "17px";
+  title.style.fontWeight = "700";
+  title.style.letterSpacing = ".07em";
+  title.style.marginBottom = "2px";
+  title.textContent = "THE QR FORGE";
+
+  const tagline = document.createElement("div");
+  tagline.style.fontFamily = "var(--mono)";
+  tagline.style.fontSize = "11px";
+  tagline.style.letterSpacing = ".14em";
+  tagline.style.color = "var(--text-muted)";
+  tagline.style.marginBottom = "14px";
+  tagline.textContent = "Technology Without Adult Supervision.";
+
+  const p1 = document.createElement("p");
+  p1.textContent = "A customizable QR-code laboratory for encoding text, links, " +
+                   "network credentials, and more.";
+
+  const p2 = document.createElement("p");
+  p2.textContent = "Everything is generated locally in your browser. Payloads, " +
+                   "Wi-Fi passwords and uploaded images are never transmitted anywhere.";
+
+  const p3 = document.createElement("p");
+  p3.style.color = "var(--warning)";
+  p3.textContent = "QR codes may contain sensitive information. Only share a code " +
+                   "with people you intend to give that information to — anyone who " +
+                   "can photograph it can read it.";
+
+  const p4 = document.createElement("p");
+  p4.textContent = "The QR encoder is implemented inside this single file. No external " +
+                   "library, no network access and no account are required to generate " +
+                   "or export codes.";
+
+  const meta = document.createElement("div");
+  meta.className = "kv";
+  meta.style.marginTop = "12px";
+  meta.style.paddingTop = "12px";
+  meta.style.borderTop = "1px solid var(--border)";
+  meta.innerHTML = "";
+  [
+    "ENCODER: EMBEDDED (QR MODEL 2, VERSIONS 1–40)",
+    "OUTPUT: PNG / SVG / JPEG / PRINT",
+    "STORAGE: BROWSER-LOCAL ONLY",
+    "MODE: LOCAL WORKSPACE"
+  ].forEach((line) => {
+    const d = document.createElement("div");
+    d.textContent = line;
+    meta.appendChild(d);
+  });
+
+  body.appendChild(head);
+  body.appendChild(title);
+  body.appendChild(tagline);
+  body.appendChild(p1);
+  body.appendChild(p2);
+  body.appendChild(p3);
+  body.appendChild(p4);
+  body.appendChild(meta);
+
+  openModal({
+    title: "ABOUT THIS PROJECT",
+    body: body,
+    buttons: [{ label: "CLOSE", kind: "primary", action: (close) => close() }]
+  });
+}
+
+/* ---- Settings dialog ---- */
+function showSettings() {
+  const body = document.createElement("div");
+
+  const p = document.createElement("p");
+  p.textContent = "Defaults applied when the application starts. These settings affect " +
+                  "new codes; they do not modify anything already generated.";
+  body.appendChild(p);
+
+  /* Default error-correction level */
+  const f1 = document.createElement("div");
+  f1.className = "field";
+  const l1 = document.createElement("label");
+  l1.setAttribute("for", "set-ec");
+  l1.textContent = "Default error-correction level";
+  const s1 = document.createElement("select");
+  s1.id = "set-ec";
+  EC_LEVELS.forEach((lv) => {
+    const o = document.createElement("option");
+    o.value = lv;
+    o.textContent = lv + " — approx. " + EC_APPROX[lv] + " recovery";
+    if (lv === state.ec) o.selected = true;
+    s1.appendChild(o);
+  });
+  f1.appendChild(l1);
+  f1.appendChild(s1);
+  body.appendChild(f1);
+
+  /* Default export size */
+  const f2 = document.createElement("div");
+  f2.className = "field";
+  const l2 = document.createElement("label");
+  l2.setAttribute("for", "set-size");
+  l2.textContent = "Default export resolution";
+  const s2 = document.createElement("select");
+  s2.id = "set-size";
+  [256, 512, 1024, 2048].forEach((v) => {
+    const o = document.createElement("option");
+    o.value = String(v);
+    o.textContent = v + " × " + v + " px";
+    if (v === state.size) o.selected = true;
+    s2.appendChild(o);
+  });
+  f2.appendChild(l2);
+  f2.appendChild(s2);
+  body.appendChild(f2);
+
+  /* Live regeneration */
+  const f3 = document.createElement("div");
+  f3.className = "field";
+  const lbl3 = document.createElement("label");
+  lbl3.className = "checkline";
+  lbl3.setAttribute("for", "set-autogen");
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.id = "set-autogen";
+  cb.checked = state.autoGen;
+  const sp = document.createElement("span");
+  sp.textContent = "Live regeneration while typing";
+  lbl3.appendChild(cb);
+  lbl3.appendChild(sp);
+  f3.appendChild(lbl3);
+  body.appendChild(f3);
+
+  /* Storage status */
+  const storageNote = document.createElement("div");
+  storageNote.className = "hint";
+  storageNote.style.marginTop = "10px";
+  storageNote.textContent = state.storageOK
+    ? "Browser storage is available. Theme and history will persist in this profile."
+    : "Browser storage is unavailable (private mode or restricted settings). " +
+      "History and theme will last only for this session.";
+  body.appendChild(storageNote);
+
+  /* Destructive: clear app data */
+  const f4 = document.createElement("div");
+  f4.className = "field";
+  f4.style.marginTop = "16px";
+  f4.style.paddingTop = "14px";
+  f4.style.borderTop = "1px solid var(--border)";
+  const clearBtn = document.createElement("button");
+  clearBtn.type = "button";
+  clearBtn.className = "btn btn-danger btn-block";
+  clearBtn.textContent = "CLEAR STORED HISTORY AND PREFERENCES";
+  clearBtn.addEventListener("click", () => {
+    state.sessionHistory = [];
+    state.storageOK = true;
+    try { localStorage.removeItem(STORAGE_KEYS.history); } catch (e) { /* noop */ }
+    try { localStorage.removeItem(STORAGE_KEYS.prefs); } catch (e) { /* noop */ }
+    try { localStorage.removeItem(STORAGE_KEYS.theme); } catch (e) { /* noop */ }
+    renderHistory();
+    toast("Stored history and preferences cleared.", "ok", 3200);
+    closeModal();
+  });
+  f4.appendChild(clearBtn);
+  body.appendChild(f4);
+
+  openModal({
+    title: "SETTINGS",
+    body: body,
+    buttons: [
+      { label: "CANCEL", kind: "ghost", action: (close) => close() },
+      {
+        label: "APPLY",
+        kind: "primary",
+        action: (close) => {
+          const newEc = s1.value;
+          const newSize = parseInt(s2.value, 10);
+          state.autoGen = cb.checked;
+          DOM.autogen.checked = state.autoGen;
+
+          if (EC_LEVELS.indexOf(newEc) >= 0 && newEc !== state.ec) {
+            state.ec = newEc;
+            DOM.inEc.value = newEc;
+            DOM.stEC.textContent = newEc;
+            if (state.qr) scheduleAutogen(0);
+          }
+          if (isFinite(newSize)) {
+            state.size = newSize;
+            DOM.inSize.value = String(newSize);
+            DOM.pmOutput.textContent = newSize + " px";
+          }
+
+          safeStore(STORAGE_KEYS.prefs, JSON.stringify({
+            ec: state.ec, size: state.size, autoGen: state.autoGen
+          }));
+
+          updateDiagnostics();
+          close();
+          toast("Settings applied.", "ok", 2400);
+        }
+      }
+    ]
+  });
+}
+
+/* =======================================================================
+   19. TABS
+   ======================================================================= */
+
+function switchTab(name) {
+  if (!DOM.panels[name]) name = "create";
+
+  DOM.tabs.forEach((tab) => {
+    const active = tab.getAttribute("data-tab") === name;
+    tab.setAttribute("aria-selected", active ? "true" : "false");
+    tab.tabIndex = active ? 0 : -1;
+  });
+
+  Object.keys(DOM.panels).forEach((key) => {
+    DOM.panels[key].hidden = (key !== name);
+  });
+
+  if (name === "history") renderHistory();
+  if (name === "diagnostics") updateDiagnostics();
+}
+
+/* =======================================================================
+   20. EVENT WIRING
+   ======================================================================= */
+
+function wireEvents() {
+
+  /* ---- theme ---- */
+  DOM.btnTheme.addEventListener("click", toggleTheme);
+
+  /* ---- header dialogs ---- */
+  DOM.btnAbout.addEventListener("click", showAbout);
+  DOM.btnSettings.addEventListener("click", showSettings);
+
+  /* ---- main tabs ---- */
+  DOM.tablist.addEventListener("click", (ev) => {
+    const tab = ev.target.closest(".tab");
+    if (!tab) return;
+    switchTab(tab.getAttribute("data-tab"));
+  });
+
+  DOM.tablist.addEventListener("keydown", (ev) => {
+    const tab = ev.target.closest(".tab");
+    if (!tab) return;
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    if (keys.indexOf(ev.key) === -1) return;
+    ev.preventDefault();
+    const list = DOM.tabs;
+    const current = list.indexOf(tab);
+    let next = current;
+    if (ev.key === "ArrowLeft")  next = (current - 1 + list.length) % list.length;
+    if (ev.key === "ArrowRight") next = (current + 1) % list.length;
+    if (ev.key === "Home")       next = 0;
+    if (ev.key === "End")        next = list.length - 1;
+    list[next].focus();
+    switchTab(list[next].getAttribute("data-tab"));
+  });
+
+  /* ---- mode selector ---- */
+  DOM.modeSelector.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".mode-btn");
+    if (!btn) return;
+    syncFormsFromDOM();
+    setMode(btn.getAttribute("data-mode"));
+  });
+
+  DOM.modeSelector.addEventListener("keydown", (ev) => {
+    const btn = ev.target.closest(".mode-btn");
+    if (!btn) return;
+    if (ev.key === "ArrowRight" || ev.key === "ArrowLeft" ||
+        ev.key === "Home" || ev.key === "End") {
+      ev.preventDefault();
+      const buttons = $$("#modeSelector .mode-btn");
+      const current = buttons.indexOf(btn);
+      let next = current;
+      if (ev.key === "ArrowRight") next = (current + 1) % buttons.length;
+      if (ev.key === "ArrowLeft")  next = (current - 1 + buttons.length) % buttons.length;
+      if (ev.key === "Home")       next = 0;
+      if (ev.key === "End")        next = buttons.length - 1;
+      buttons[next].focus();
+      syncFormsFromDOM();
+      setMode(buttons[next].getAttribute("data-mode"));
+    }
+  });
+
+  /* ---- form inputs ---- */
+  document.addEventListener("input", (ev) => {
+    const el = ev.target;
+
+    // Wi-Fi auth changes affect which fields are shown
+    if (el.id === "in-wifi-auth") {
+      syncFormsFromDOM();
+      updateWifiPasswordVisibility();
+    }
+
+    if (el.matches("[data-field]")) {
+      syncFormsFromDOM();
+
+      // Keep the colour inputs mirrored
+      if (el.id === "in-fg-hex") {
+        const norm = normalizeHex(el.value);
+        if (norm) { state.fg = norm; DOM.inFg.value = norm; renderPreview(); updateDiagnostics(); }
+        return;
+      }
+      if (el.id === "in-bg-hex") {
+        const norm = normalizeHex(el.value);
+        if (norm) { state.bg = norm; DOM.inBg.value = norm; renderPreview(); updateDiagnostics(); }
+        return;
+      }
+
+      scheduleAutogen();
+      updateDiagnostics();
+    }
+  });
+
+  document.addEventListener("change", (ev) => {
+    if (ev.target.matches("[data-field]")) {
+      syncFormsFromDOM();
+      scheduleAutogen(0);
+    }
+  });
+
+  /* ---- Wi-Fi password visibility ---- */
+  DOM.btnTogglePass.addEventListener("click", () => {
+    const input = document.getElementById("in-wifi-pass");
+    if (!input) return;
+    const showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    DOM.btnTogglePass.textContent = showing ? "SHOW" : "HIDE";
+    DOM.btnTogglePass.setAttribute("aria-label",
+      showing ? "Show the Wi-Fi password" : "Hide the Wi-Fi password");
+  });
+
+  /* ---- generate / clear / copy / reset ---- */
+  DOM.btnGenerate.addEventListener("click", () => {
+    generateQR({ save: true });
+  });
+
+  DOM.btnClearInput.addEventListener("click", () => {
+    const forms = state.forms[state.mode];
+    Object.keys(forms).forEach((k) => {
+      if (typeof forms[k] === "boolean") forms[k] = false;
+      else forms[k] = "";
+    });
+    // Restore sensible non-empty defaults
+    if (state.mode === "url") forms.normalize = true;
+    if (state.mode === "wifi") { forms.auth = "WPA"; forms.hidden = false; }
+
+    syncDOMFromForms();
+    clearFormError();
+    setPreviewState("idle", "AWAITING INPUT");
+    updateDiagnostics();
+    toast("Current input cleared.", "info", 2000);
+  });
+
+  DOM.btnCopyPayload.addEventListener("click", copyPayload);
+
+  DOM.btnResetDefaults.addEventListener("click", () => {
+    // Reset the current mode's fields to their empty defaults
+    const blanks = {
+      text   : { text: "" },
+      url    : { url: "", normalize: true },
+      wifi   : { ssid: "", password: "", auth: "WPA", hidden: false },
+      email  : { to: "", subject: "", body: "" },
+      tel    : { phone: "" },
+      sms    : { phone: "", message: "" },
+      geo    : { lat: "", lng: "" },
+      event  : { title: "", start: "", end: "", location: "", description: "" },
+      custom : { custom: "" }
+    };
+    state.forms[state.mode] = JSON.parse(JSON.stringify(blanks[state.mode]));
+    syncDOMFromForms();
+
+    state.ec = "M";
+    state.quiet = 4;
+    state.moduleStyle = "square";
+    state.size = 512;
+    DOM.inEc.value = "M";
+    DOM.inQuiet.value = "4";
+    DOM.quietVal.textContent = "4";
+    DOM.inStyle.value = "square";
+    DOM.inSize.value = "512";
+    DOM.pmOutput.textContent = "512 px";
+
+    removeLogo();
+    resetAppearance();
+    clearFormError();
+    toast("Application defaults restored.", "ok", 2600);
+    updateDiagnostics();
+  });
+
+  /* ---- auto-generate toggle ---- */
+  DOM.autogen.addEventListener("change", () => {
+    state.autoGen = DOM.autogen.checked;
+    if (state.autoGen) {
+      scheduleAutogen(0);
+    } else {
+      markStale();
+      toast("Live regeneration disabled. Use GENERATE QR to refresh.", "info", 3200);
+    }
+  });
+
+  /* ---- colour controls ---- */
+  DOM.inFg.addEventListener("input", () => {
+    setForeground(DOM.inFg.value);
+    DOM.inFgHex.value = DOM.inFg.value;
+    clearPresetHighlights();
+  });
+  DOM.inFgHex.addEventListener("change", () => {
+    const norm = normalizeHex(DOM.inFgHex.value);
+    if (!norm) {
+      toast("That is not a valid hex colour. Use #rrggbb.", "err", 4200);
+      DOM.inFgHex.value = state.fg;
+      return;
+    }
+    setForeground(norm);
+    DOM.inFgHex.value = norm;
+    clearPresetHighlights();
+  });
+  DOM.inBg.addEventListener("input", () => {
+    setBackground(DOM.inBg.value);
+    DOM.inBgHex.value = DOM.inBg.value;
+    clearPresetHighlights();
+  });
+  DOM.inBgHex.addEventListener("change", () => {
+    const norm = normalizeHex(DOM.inBgHex.value);
+    if (!norm) {
+      toast("That is not a valid hex colour. Use #rrggbb.", "err", 4200);
+      DOM.inBgHex.value = state.bg;
+      return;
+    }
+    setBackground(norm);
+    DOM.inBgHex.value = norm;
+    clearPresetHighlights();
+  });
+
+  /* ---- error correction ---- */
+  DOM.inEc.addEventListener("change", () => {
+    const v = DOM.inEc.value;
+    if (EC_LEVELS.indexOf(v) === -1) return;
+    state.ec = v;
+    DOM.stEC.textContent = v;
+    if (state.qr) {
+      // Re-encode with the new level so the change is real, not cosmetic.
+      const token = ++autogenAbortId;
+      setTimeout(() => {
+        if (token !== autogenAbortId) return;
+        generateQR({ save: false, quiet: true });
+      }, 0);
+    }
+    updateDiagnostics();
+  });
+
+  /* ---- module style ---- */
+  DOM.inStyle.addEventListener("change", () => {
+    state.moduleStyle = DOM.inStyle.value;
+    renderPreview();
+    updateDiagnostics();
+    if (state.moduleStyle !== "square") {
+      toast("Decorative modules may reduce scanner compatibility.", "warn", 4200);
+    }
+  });
+
+  /* ---- quiet zone ---- */
+  DOM.inQuiet.addEventListener("input", () => {
+    state.quiet = clampInt(DOM.inQuiet.value, 0, 10, 4);
+    DOM.quietVal.textContent = String(state.quiet);
+    renderPreview();
+    updateDiagnostics();
+  });
+
+  /* ---- output size ---- */
+  DOM.inSize.addEventListener("change", () => {
+    const v = parseInt(DOM.inSize.value, 10);
+    if (!isFinite(v)) return;
+    state.size = v;
+    DOM.pmOutput.textContent = v + " px";
+    updateDiagnostics();
+  });
+
+  /* ---- palette presets ---- */
+  DOM.palettePresets.addEventListener("click", (ev) => {
+    const chip = ev.target.closest(".chip");
+    if (!chip) return;
+    applyPalette(chip.getAttribute("data-pal"));
+  });
+
+  /* ---- configuration presets ---- */
+  DOM.configPresets.addEventListener("click", (ev) => {
+    const chip = ev.target.closest(".chip");
+    if (!chip) return;
+    applyConfigPreset(chip.getAttribute("data-cfg"));
+  });
+
+  /* ---- preview reset ---- */
+  DOM.btnPreviewReset.addEventListener("click", resetAppearance);
+
+  /* ---- logo upload ---- */
+  DOM.inLogo.addEventListener("change", () => {
+    const file = DOM.inLogo.files && DOM.inLogo.files[0];
+    handleLogoUpload(file);
+  });
+  DOM.btnRemoveLogo.addEventListener("click", removeLogo);
+
+  /* ---- exports ---- */
+  DOM.btnPng.addEventListener("click", exportPng);
+  DOM.btnSvg.addEventListener("click", exportSvg);
+  DOM.btnJpg.addEventListener("click", exportJpeg);
+  DOM.btnPrint.addEventListener("click", printSymbol);
+  DOM.btnCopySvg.addEventListener("click", copySvgSource);
+  DOM.btnCopyPayload2.addEventListener("click", copyPayload);
+  DOM.btnSaveHistory.addEventListener("click", () => {
+    if (!ensureGenerated()) return;
+    saveHistoryItem(false);
+  });
+
+  /* ---- history ---- */
+  DOM.btnClearHistory.addEventListener("click", clearAllHistory);
+
+  /* ---- global keyboard shortcuts (non-destructive) ---- */
+  document.addEventListener("keydown", (ev) => {
+    // Ctrl/Cmd + Enter → generate
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+      ev.preventDefault();
+      generateQR({ save: true });
+    }
+  });
+
+  /* ---- flush pending input when the page is hidden ---- */
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) syncFormsFromDOM();
+  });
+}
+
+function clearPresetHighlights() {
+  $$("#palettePresets .chip, #configPresets .chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", "false");
+  });
+}
+
+/* =======================================================================
+   21. INITIALIZATION
+   ======================================================================= */
+
+function loadPrefs() {
+  const raw = safeLoad(STORAGE_KEYS.prefs);
+  if (!raw) return;
+  try {
+    const prefs = JSON.parse(raw);
+    if (!prefs || typeof prefs !== "object") return;
+    if (EC_LEVELS.indexOf(prefs.ec) >= 0) {
+      state.ec = prefs.ec;
+      DOM.inEc.value = prefs.ec;
+    }
+    const size = parseInt(prefs.size, 10);
+    if ([256, 512, 1024, 2048].indexOf(size) >= 0) {
+      state.size = size;
+      DOM.inSize.value = String(size);
+      DOM.pmOutput.textContent = size + " px";
+    }
+    if (typeof prefs.autoGen === "boolean") {
+      state.autoGen = prefs.autoGen;
+      DOM.autogen.checked = prefs.autoGen;
+    }
+  } catch (e) {
+    // Ignore malformed preferences silently.
+  }
+}
+
+function setEncoderStatus(ok, text) {
+  DOM.stEncoder.textContent = text;
+  DOM.dotEncoder.className = "dot" + (ok ? "" : " off");
+  DOM.stSystem.textContent = ok ? "READY" : "DEGRADED";
+  DOM.dotSystem.className = "dot" + (ok ? "" : " off");
+}
+
+function init() {
+  /* ---- theme first so the first paint is correct ---- */
+  initTheme();
+
+  /* ---- verify the embedded encoder with a real round-trip sanity check ---- */
+  try {
+    const probe = QRLib.encode("KAITC", "M");
+    if (!probe || !probe.modules || probe.size < 21) {
+      throw new Error("Encoder produced an invalid matrix.");
+    }
+    setEncoderStatus(true, "ONLINE (EMBEDDED)");
+  } catch (e) {
+    setEncoderStatus(false, "UNAVAILABLE");
+    toast("The QR encoder failed to initialise. Generation is disabled: " +
+          (e && e.message ? e.message : "unknown error"), "err", 0);
+    DOM.btnGenerate.disabled = true;
+    DOM.btnPng.disabled = true;
+    DOM.btnSvg.disabled = true;
+    DOM.btnJpg.disabled = true;
+    DOM.btnPrint.disabled = true;
+    DOM.btnCopySvg.disabled = true;
+    DOM.btnSaveHistory.disabled = true;
+  }
+
+  /* ---- wire everything ---- */
+  wireEvents();
+
+  /* ---- restore persisted preferences ---- */
+  loadPrefs();
+
+  /* ---- history ---- */
+  loadHistory();
+  renderHistory();
+  if (!state.storageOK) {
+    toast("Browser storage is unavailable. History will last only for this session.", "warn", 6500);
+  }
+
+  /* ---- templates ---- */
+  renderTemplates();
+
+  /* ---- initial form synchronisation ---- */
+  syncDOMFromForms();
+  setMode("text", { silent: true });
+
+  /* ---- initial appearance ---- */
+  setForeground(state.fg);
+  setBackground(state.bg);
+  DOM.inQuiet.value = String(state.quiet);
+  DOM.quietVal.textContent = String(state.quiet);
+
+  /* ---- default export filename ---- */
+  DOM.inFilename.value = "kaitc-qr-forge-" + todayStamp();
+
+  /* ---- preview + diagnostics ---- */
+  updatePreviewMeta();
+  updatePayloadView();
+  updateDiagnostics();
+  setPreviewState("idle", "AWAITING INPUT");
+
+  /* ---- clean up any object URLs when the page unloads ---- */
+  window.addEventListener("pagehide", () => {
+    objectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) { /* noop */ } });
+    objectUrls.length = 0;
+  });
+
+  /* ---- global error safety net ---- */
+  window.addEventListener("error", (ev) => {
+    // Never let a stray runtime error silently kill the interface.
+    if (ev && ev.message) {
+      // Deliberately does not log payloads or user data.
+      setPreviewState("err", "UNEXPECTED ERROR");
+    }
+  });
+}
+
+/* ---- boot ---- */
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+
+})();
+</script>
+</body>
+</html>

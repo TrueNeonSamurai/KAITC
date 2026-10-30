@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 014 — SYSTEM DIAGNOSTICS</title>
+<style>
+/* ============================================================
+   KAITC // 014 — SYSTEM DIAGNOSTICS
+   Design tokens
+   ============================================================ */
+:root {
+  --bg:            #050805;
+  --bg-soft:       #020402;
+  --panel:         #0B110B;
+  --panel-2:       #0D160D;
+  --input-bg:      #060B07;
+
+  --border:        rgba(25, 255, 91, 0.15);
+  --border-strong: rgba(25, 255, 91, 0.42);
+
+  --accent:        #19FF5B;
+  --accent-2:      #32ED66;
+  --accent-ink:    #04120A;
+  --glow:          rgba(25, 255, 91, 0.16);
+  --glow-soft:     rgba(25, 255, 91, 0.07);
+
+  --text:          #DCF3E3;
+  --text-dim:      #7C9784;
+  --text-faint:    #55705D;
+
+  --warn:          #FFB000;
+  --warn-soft:     rgba(255, 176, 0, 0.14);
+  --danger:        #FF536B;
+  --danger-soft:   rgba(255, 83, 107, 0.14);
+
+  --grid:          rgba(25, 255, 91, 0.028);
+
+  --radius:        10px;
+  --radius-sm:     7px;
+
+  --font: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:            #EDF3EE;
+  --bg-soft:       #E3EBE5;
+  --panel:         #F8FBF9;
+  --panel-2:       #EDF4EF;
+  --input-bg:      #E6EFE8;
+
+  --border:        rgba(9, 110, 42, 0.18);
+  --border-strong: rgba(9, 110, 42, 0.45);
+
+  --accent:        #0A8A2A;
+  --accent-2:      #12A338;
+  --accent-ink:    #FFFFFF;
+  --glow:          rgba(10, 138, 42, 0.14);
+  --glow-soft:     rgba(10, 138, 42, 0.06);
+
+  --text:          #0B2412;
+  --text-dim:      #4B6B55;
+  --text-faint:    #789183;
+
+  --warn:          #B76E00;
+  --warn-soft:     rgba(183, 110, 0, 0.10);
+  --danger:        #C42A42;
+  --danger-soft:   rgba(196, 42, 66, 0.10);
+
+  --grid:          rgba(10, 138, 42, 0.045);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(900px 480px at 50% -8%, var(--glow-soft), transparent 68%);
+}
+
+button, input, select { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 18px;
+  height: 60px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-id {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease,
+              box-shadow .16s ease, transform .1s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+
+[data-theme="dark"]  .ic-moon { display: none; }
+[data-theme="light"] .ic-sun  { display: none; }
+
+/* ============================================================
+   Page
+   ============================================================ */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lead {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  margin: 0;
+  padding: 0 2px;
+}
+
+.lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Panels grid
+   ============================================================ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-width: 0;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 11px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.panel-head .head-note {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* Live status dot */
+.status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.status-live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 1.8s ease-in-out infinite;
+  flex: 0 0 auto;
+}
+
+.status-live.paused::before {
+  background: var(--text-faint);
+  box-shadow: none;
+  animation: none;
+}
+
+.status-live.warn { color: var(--warn); }
+.status-live.warn::before { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+
+.status-live.offline { color: var(--danger); }
+.status-live.offline::before { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* ============================================================
+   Stat rows
+   ============================================================ */
+.stat-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  min-width: 0;
+}
+
+.stat:last-child { border-bottom: none; }
+
+.stat-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.stat-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  text-align: right;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat-value.dim { color: var(--text-dim); font-weight: 600; }
+.stat-value.accent { color: var(--accent); }
+.stat-value.warn { color: var(--warn); }
+.stat-value.danger { color: var(--danger); }
+
+/* Highlighted primary stat */
+.stat.primary {
+  padding: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.stat.primary .stat-label { font-size: 0.6rem; }
+
+.stat.primary .stat-value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: left;
+  color: var(--accent);
+}
+
+.stat.primary .stat-value .unit {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* FPS progress bar */
+.meter {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  width: 100%;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--glow);
+  border-radius: 999px;
+  transition: width .35s ease, background-color .2s ease;
+}
+
+.meter-fill.warn { background: var(--warn); box-shadow: 0 0 10px var(--warn-soft); }
+.meter-fill.danger { background: var(--danger); box-shadow: 0 0 10px var(--danger-soft); }
+
+/* ============================================================
+   Actions
+   ============================================================ */
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions .btn { flex: 1 1 auto; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease,
+              border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+
+.btn.ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+
+.btn.ghost:hover {
+  background: var(--panel-2);
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn.refreshing {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+/* ============================================================
+   Status bar & footer
+   ============================================================ */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.statusbar b {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.statusbar .live { color: var(--accent); }
+.statusbar .warn { color: var(--warn); }
+.statusbar .offline { color: var(--danger); }
+
+.footnote {
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  margin: 0;
+}
+
+.footnote strong {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+  .status-live::before { animation: none; opacity: 1; }
+}
+
+/* ============================================================
+   Small phones
+   ============================================================ */
+@media (max-width: 420px) {
+  .page { padding: 14px 12px 32px; gap: 13px; }
+  .brand-name { font-size: 0.86rem; letter-spacing: 0.1em; }
+  .brand-id { display: none; }
+  .topbar { padding: 0 12px; height: 56px; }
+  .panel-head { padding: 12px 13px 10px; }
+  .stat { padding: 10px 13px; }
+  .stat.primary { padding: 14px 13px; }
+  .stat.primary .stat-value { font-size: 1.55rem; }
+  .stat-value { font-size: 0.86rem; }
+  .stat-label { font-size: 0.58rem; letter-spacing: 0.1em; }
+  .statusbar { font-size: 0.6rem; gap: 6px 16px; }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-id">KAITC&nbsp;//&nbsp;014</span>
+    <span class="brand-name">SYSTEM DIAGNOSTICS</span>
+  </div>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.1"/>
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8Z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="page">
+
+  <p class="lead">
+    <strong>Live browser diagnostics.</strong>
+    Every value below is read directly from your browser via standard web APIs — nothing is simulated, uploaded, or stored.
+  </p>
+
+  <section class="grid">
+
+    <!-- ============================ HARDWARE ============================ -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>Hardware Profile</span>
+        <span class="status-live paused" id="hw-status">Read only</span>
+      </div>
+      <div class="stat-list">
+        <div class="stat">
+          <span class="stat-label">Platform</span>
+          <span class="stat-value" id="platform">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">CPU threads</span>
+          <span class="stat-value" id="cores">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Device memory</span>
+          <span class="stat-value" id="memory">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Touch points</span>
+          <span class="stat-value" id="touch">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Battery</span>
+          <span class="stat-value" id="battery">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ DISPLAY ============================ -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>Display Telemetry</span>
+        <span class="status-live" id="disp-status">Live</span>
+      </div>
+      <div class="stat-list">
+        <div class="stat">
+          <span class="stat-label">Screen resolution</span>
+          <span class="stat-value" id="screen">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Viewport</span>
+          <span class="stat-value" id="viewport">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Pixel ratio</span>
+          <span class="stat-value" id="dpr">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Colour depth</span>
+          <span class="stat-value" id="depth">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Orientation</span>
+          <span class="stat-value" id="orientation">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ PERFORMANCE ============================ -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>Performance Monitor</span>
+        <span class="status-live" id="perf-status">Live</span>
+      </div>
+      <div class="stat-list">
+        <div class="stat primary">
+          <div class="stat-label">Frames per second</div>
+          <div class="stat-value" id="fps">—<span class="unit">fps</span></div>
+          <div class="meter"><div class="meter-fill" id="fpsBar"></div></div>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Frame time</span>
+          <span class="stat-value" id="frameTime">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Event loop lag</span>
+          <span class="stat-value" id="loop">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Page load time</span>
+          <span class="stat-value" id="loadTime">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ BROWSER ============================ -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>Browser Environment</span>
+        <span class="status-live paused" id="browser-status">Detected</span>
+      </div>
+      <div class="stat-list">
+        <div class="stat">
+          <span class="stat-label">Browser</span>
+          <span class="stat-value" id="browser">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Language</span>
+          <span class="stat-value" id="language">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Timezone</span>
+          <span class="stat-value" id="timezone">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Cookies enabled</span>
+          <span class="stat-value" id="cookies">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Reduced motion</span>
+          <span class="stat-value" id="reducedMotion">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ NETWORK ============================ -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>Network &amp; Connectivity</span>
+        <span class="status-live" id="net-status">Live</span>
+      </div>
+      <div class="stat-list">
+        <div class="stat">
+          <span class="stat-label">Online status</span>
+          <span class="stat-value" id="online">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Effective type</span>
+          <span class="stat-value" id="connType">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Downlink</span>
+          <span class="stat-value" id="downlink">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Round-trip time</span>
+          <span class="stat-value" id="rtt">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Data saver</span>
+          <span class="stat-value" id="saveData">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ STORAGE & APIs ============================ -->
+    <div class="panel">
+      <div class="panel-head">
+        <span>Storage &amp; Capabilities</span>
+        <span class="status-live paused" id="cap-status">Detected</span>
+      </div>
+      <div class="stat-list">
+        <div class="stat">
+          <span class="stat-label">Storage quota</span>
+          <span class="stat-value" id="quota">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Storage used</span>
+          <span class="stat-value" id="usage">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Service workers</span>
+          <span class="stat-value" id="sw">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">WebGL renderer</span>
+          <span class="stat-value" id="gpu">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ ACTIONS ============================ -->
+    <div class="actions">
+      <button class="btn primary" id="btn-scan" type="button">Run full scan</button>
+      <button class="btn ghost" id="btn-reset" type="button">Reset metrics</button>
+    </div>
+
+  </section>
+
+  <!-- ============================ STATUS BAR ============================ -->
+  <div class="statusbar" role="status" aria-live="polite">
+    <span><b>KAITC//014</b></span>
+    <span>Scan engine: <b class="live">ready</b></span>
+    <span>Uptime: <b id="term-uptime">0s</b></span>
+    <span>Last scan: <b id="term-lastscan">—</b></span>
+    <span>Data collection: <b>local only</b></span>
+  </div>
+
+  <p class="footnote">
+    <strong>KAITC // 014 — SYSTEM DIAGNOSTICS</strong>
+    Only information your browser voluntarily exposes is shown. No files are read, no data is uploaded,<br>
+    and no system settings are changed. Values marked "not exposed" are simply unavailable in this browser.
+  </p>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Helpers
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const THEME_KEY = "kaitc014-theme";
+
+  function fmtBytes(bytes) {
+    if (typeof bytes !== "number" || !isFinite(bytes) || bytes < 0) return "—";
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let i = 0;
+    let n = bytes;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return (n < 10 ? n.toFixed(2) : n.toFixed(n < 100 ? 1 : 0)) + " " + units[i];
+  }
+
+  function setValue(id, text, modifier) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = "stat-value" + (modifier ? " " + modifier : "");
+  }
+
+  /* ============================================================
+     Theme
+     ============================================================ */
+  const themeBtn = $("theme-toggle");
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  function initTheme() {
+    let stored = null;
+    try { stored = localStorage.getItem(THEME_KEY); } catch (e) {}
+    applyTheme(stored === "light" || stored === "dark" ? stored : "dark");
+  }
+
+  themeBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  /* ============================================================
+     Browser detection
+     ============================================================ */
+  function detectBrowser() {
+    // Prefer User-Agent Client Hints (Chromium)
+    const uaData = navigator.userAgentData;
+    if (uaData && Array.isArray(uaData.brands)) {
+      // Filter out the noise and pick the most specific brand
+      const brands = uaData.brands
+        .filter((b) => !/Not.?A.?Brand/i.test(b.brand))
+        .sort((a, b) => b.version.localeCompare(a.version));
+      const primary = brands[0];
+      if (primary) {
+        return primary.brand + " " + primary.version;
+      }
+    }
+    // Fall back to UA string parsing
+    const ua = navigator.userAgent;
+    if (/Edg\//.test(ua))       return "Microsoft Edge";
+    if (/OPR\//.test(ua))       return "Opera";
+    if (/Firefox\//.test(ua))   return "Mozilla Firefox";
+    if (/Chrome\//.test(ua))    return "Google Chrome";
+    if (/Safari\//.test(ua))    return "Safari";
+    return "Unknown";
+  }
+
+  /* ============================================================
+     WebGL renderer detection
+     ============================================================ */
+  function detectGPU() {
+    try {
+      const c = document.createElement("canvas");
+      const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+      if (!gl) return "Not available";
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      if (!ext) {
+        // Fall back to a generic GL_RENDERER string
+        return gl.getParameter(gl.RENDERER) || "Unknown";
+      }
+      return gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "Unknown";
+    } catch (e) {
+      return "Not available";
+    }
+  }
+
+  /* ============================================================
+     Sync reads — everything the browser exposes immediately
+     ============================================================ */
+  function readSync() {
+    /* Hardware */
+    setValue("platform", navigator.platform || "Not exposed", "dim");
+
+    setValue(
+      "cores",
+      typeof navigator.hardwareConcurrency === "number"
+        ? navigator.hardwareConcurrency + " threads"
+        : "Not exposed",
+      typeof navigator.hardwareConcurrency === "number" ? "" : "dim"
+    );
+
+    setValue(
+      "memory",
+      typeof navigator.deviceMemory === "number"
+        ? "≈ " + navigator.deviceMemory + " GB"
+        : "Not exposed",
+      typeof navigator.deviceMemory === "number" ? "" : "dim"
+    );
+
+    setValue(
+      "touch",
+      typeof navigator.maxTouchPoints === "number"
+        ? navigator.maxTouchPoints + (navigator.maxTouchPoints === 1 ? " point" : " points")
+        : "Not exposed",
+      "dim"
+    );
+
+    /* Display */
+    setValue("screen", screen.width + " × " + screen.height);
+    setValue("viewport", window.innerWidth + " × " + window.innerHeight);
+    setValue("dpr", (window.devicePixelRatio || 1) + "×");
+    setValue(
+      "depth",
+      (screen.colorDepth || 0) + " bit",
+      screen.colorDepth >= 30 ? "accent" : ""
+    );
+
+    const orient = screen.orientation && screen.orientation.type;
+    setValue("orientation", orient ? orient.replace("-", " ") : "Not exposed", "dim");
+
+    /* Browser */
+    setValue("browser", detectBrowser());
+    setValue("language", navigator.language || "Not exposed", "dim");
+    try {
+      setValue("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone || "Not exposed", "dim");
+    } catch (e) {
+      setValue("timezone", "Not exposed", "dim");
+    }
+
+    setValue(
+      "cookies",
+      navigator.cookieEnabled ? "Enabled" : "Disabled",
+      navigator.cookieEnabled ? "" : "warn"
+    );
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setValue("reducedMotion", reduceMotion ? "Preferred" : "Not preferred", "dim");
+
+    /* Network */
+    const online = navigator.onLine;
+    setValue("online", online ? "Online" : "Offline", online ? "" : "danger");
+
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn) {
+      setValue("connType", conn.effectiveType || "Not reported", "dim");
+      setValue(
+        "downlink",
+        typeof conn.downlink === "number" ? conn.downlink + " Mbps" : "Not reported",
+        "dim"
+      );
+      setValue(
+        "rtt",
+        typeof conn.rtt === "number" ? "~" + conn.rtt + " ms" : "Not reported",
+        "dim"
+      );
+      setValue(
+        "saveData",
+        conn.saveData ? "Active" : "Off",
+        conn.saveData ? "warn" : "dim"
+      );
+    } else {
+      setValue("connType", "Not exposed", "dim");
+      setValue("downlink", "Not exposed", "dim");
+      setValue("rtt", "Not exposed", "dim");
+      setValue("saveData", "Not exposed", "dim");
+    }
+
+    /* Capabilities */
+    setValue(
+      "sw",
+      "serviceWorker" in navigator ? "Supported" : "Not supported",
+      "serviceWorker" in navigator ? "" : "dim"
+    );
+
+    setValue("gpu", detectGPU(), "dim");
+
+    /* Page load time (PerformanceNavigationTiming) */
+    try {
+      const navEntry = performance.getEntriesByType("navigation")[0];
+      if (navEntry && navEntry.loadEventEnd > 0) {
+        const ms = navEntry.loadEventEnd - navEntry.startTime;
+        setValue("loadTime", ms.toFixed(0) + " ms", ms > 2000 ? "warn" : "");
+      } else if (navEntry && navEntry.domContentLoadedEventEnd > 0) {
+        const ms = navEntry.domContentLoadedEventEnd - navEntry.startTime;
+        setValue("loadTime", ms.toFixed(0) + " ms (DOM)", "dim");
+      } else {
+        setValue("loadTime", "Measuring…", "dim");
+      }
+    } catch (e) {
+      setValue("loadTime", "Not exposed", "dim");
+    }
+
+    /* Status indicators based on reality */
+    $("hw-status").textContent = "Read only";
+    $("hw-status").className = "status-live paused";
+
+    $("disp-status").textContent = "Live";
+    $("disp-status").className = "status-live";
+
+    $("browser-status").textContent = "Detected";
+    $("browser-status").className = "status-live paused";
+
+    const netLive = $("net-status");
+    netLive.textContent = online ? "Live" : "Offline";
+    netLive.className = "status-live" + (online ? "" : " offline");
+
+    $("cap-status").textContent = "Detected";
+    $("cap-status").className = "status-live paused";
+  }
+
+  /* ============================================================
+     Async reads — battery, storage estimate
+     ============================================================ */
+  async function readBattery() {
+    if (typeof navigator.getBattery !== "function") {
+      setValue("battery", "Not exposed", "dim");
+      return;
+    }
+    try {
+      const battery = await navigator.getBattery();
+      const render = () => {
+        const level = Math.round(battery.level * 100);
+        const charging = battery.charging;
+        const mod = level <= 15 && !charging ? "danger"
+                   : level <= 30 && !charging ? "warn"
+                   : "";
+        const label = level + "%" + (charging ? " · charging" : "");
+        setValue("battery", label, mod);
+      };
+      render();
+      battery.addEventListener("levelchange", render);
+      battery.addEventListener("chargingchange", render);
+    } catch (e) {
+      setValue("battery", "Not exposed", "dim");
+    }
+  }
+
+  async function readStorage() {
+    if (!navigator.storage || typeof navigator.storage.estimate !== "function") {
+      setValue("quota", "Not exposed", "dim");
+      setValue("usage", "Not exposed", "dim");
+      return;
+    }
+    try {
+      const est = await navigator.storage.estimate();
+      setValue("quota", est.quota ? fmtBytes(est.quota) : "Not exposed");
+      setValue(
+        "usage",
+        est.usage != null && est.quota
+          ? fmtBytes(est.usage) + " (" + ((est.usage / est.quota) * 100).toFixed(1) + "%)"
+          : "Not exposed"
+      );
+    } catch (e) {
+      setValue("quota", "Not exposed", "dim");
+      setValue("usage", "Not exposed", "dim");
+    }
+  }
+
+  /* ============================================================
+     FPS monitor — real, measured with requestAnimationFrame
+     ============================================================ */
+  let fpsFrames = 0;
+  let fpsLastTs = performance.now();
+  let fpsValue = 0;
+  let fpsRunning = true;
+  let rafId = null;
+
+  const PREFERS_REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function fpsLoop(now) {
+    if (!fpsRunning) return;
+    fpsFrames++;
+    const elapsed = now - fpsLastTs;
+
+    if (elapsed >= 1000) {
+      fpsValue = Math.round((fpsFrames * 1000) / elapsed);
+      fpsFrames = 0;
+      fpsLastTs = now;
+
+      // Update UI
+      const fpsEl = $("fps");
+      fpsEl.innerHTML = fpsValue + '<span class="unit">fps</span>';
+      const frameMs = fpsValue > 0 ? (1000 / fpsValue) : 0;
+      setValue("frameTime", frameMs.toFixed(1) + " ms");
+
+      // Meter: 0..144 for a sensible visual scale
+      const pct = Math.max(0, Math.min(100, (fpsValue / 144) * 100));
+      const bar = $("fpsBar");
+      bar.style.width = pct + "%";
+      bar.className = "meter-fill" +
+        (fpsValue < 24 ? " danger" : fpsValue < 50 ? " warn" : "");
+    }
+
+    rafId = requestAnimationFrame(fpsLoop);
+  }
+
+  function startFps() {
+    if (rafId !== null) return;
+    fpsRunning = true;
+    fpsFrames = 0;
+    fpsLastTs = performance.now();
+    rafId = requestAnimationFrame(fpsLoop);
+  }
+
+  function stopFps() {
+    fpsRunning = false;
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopFps();
+      $("perf-status").textContent = "Paused";
+      $("perf-status").className = "status-live paused";
+    } else {
+      startFps();
+      $("perf-status").textContent = "Live";
+      $("perf-status").className = "status-live";
+    }
+  });
+
+  /* ============================================================
+     Event loop lag — real measurement via setInterval drift
+     ============================================================ */
+  const LOOP_INTERVAL_MS = 1000;
+  let loopExpected = performance.now() + LOOP_INTERVAL_MS;
+
+  function loopTick() {
+    const now = performance.now();
+    const lag = Math.max(0, now - loopExpected);
+    loopExpected = now + LOOP_INTERVAL_MS;
+
+    // Only show lag once we're past the initial warm-up
+    if (performance.now() - bootTime > 1500) {
+      const mod = lag > 50 ? "danger" : lag > 15 ? "warn" : "";
+      setValue("loop", lag.toFixed(1) + " ms", mod);
+    }
+  }
+
+  /* ============================================================
+     Uptime counter
+     ============================================================ */
+  const bootTime = performance.now();
+  let lastScanTime = null;
+
+  function fmtDuration(ms) {
+    const s = Math.floor(ms / 1000);
+    if (s < 60) return s + "s";
+    const m = Math.floor(s / 60);
+    const rs = s % 60;
+    if (m < 60) return m + "m " + rs + "s";
+    const h = Math.floor(m / 60);
+    return h + "h " + (m % 60) + "m";
+  }
+
+  function tickUptime() {
+    $("term-uptime").textContent = fmtDuration(performance.now() - bootTime);
+  }
+
+  /* ============================================================
+     Scan / reset
+     ============================================================ */
+  let scanTimeout = null;
+
+  async function runFullScan(showFeedback) {
+    if (showFeedback) {
+      const btn = $("btn-scan");
+      btn.disabled = true;
+      btn.classList.add("refreshing");
+      btn.textContent = "Scanning…";
+    }
+
+    readSync();
+    // Kick off async reads; don't wait on them for UI feedback
+    const pending = Promise.allSettled([readBattery(), readStorage()]);
+
+    lastScanTime = new Date();
+    $("term-lastscan").textContent = lastScanTime.toLocaleTimeString([], {
+      hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+
+    await pending;
+
+    if (showFeedback) {
+      const btn = $("btn-scan");
+      btn.classList.remove("refreshing");
+      btn.textContent = "Scan complete";
+      window.clearTimeout(scanTimeout);
+      scanTimeout = window.setTimeout(() => {
+        btn.textContent = "Run full scan";
+        btn.disabled = false;
+      }, 900);
+    }
+  }
+
+  $("btn-scan").addEventListener("click", () => runFullScan(true));
+
+  $("btn-reset").addEventListener("click", () => {
+    // Genuinely reset the performance sampling window and re-read
+    fpsFrames = 0;
+    fpsLastTs = performance.now();
+    fpsValue = 0;
+    setValue("fps", "—", "");
+    $("fps").innerHTML = '—<span class="unit">fps</span>';
+    $("fpsBar").style.width = "0";
+    $("fpsBar").className = "meter-fill";
+    setValue("frameTime", "—", "dim");
+    setValue("loop", "—", "dim");
+    loopExpected = performance.now() + LOOP_INTERVAL_MS;
+
+    readSync();
+    readBattery();
+    readStorage();
+  });
+
+  /* ============================================================
+     Responsive re-reads (viewport, orientation, DPR)
+     ============================================================ */
+  let resizeDebounce = null;
+  window.addEventListener("resize", () => {
+    if (resizeDebounce) clearTimeout(resizeDebounce);
+    resizeDebounce = window.setTimeout(() => {
+      resizeDebounce = null;
+      readSync();
+    }, 150);
+  });
+
+  screen.orientation && screen.orientation.addEventListener
+    ? screen.orientation.addEventListener("change", readSync)
+    : null;
+
+  window.addEventListener("online", readSync);
+  window.addEventListener("offline", readSync);
+
+  /* Network Information API change events */
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn && conn.addEventListener) {
+    conn.addEventListener("change", readSync);
+  }
+
+  /* Reduced motion preference change */
+  PREFERS_REDUCED.addEventListener
+    ? PREFERS_REDUCED.addEventListener("change", readSync)
+    : null;
+
+  /* ============================================================
+     Init
+     ============================================================ */
+  function init() {
+    initTheme();
+    readSync();
+    readBattery();
+    readStorage();
+
+    startFps();
+    setInterval(loopTick, LOOP_INTERVAL_MS);
+    setInterval(tickUptime, 1000);
+    tickUptime();
+
+    // A second pass a moment later picks up loadEventEnd once it's populated
+    window.setTimeout(() => {
+      try {
+        const navEntry = performance.getEntriesByType("navigation")[0];
+        if (navEntry && navEntry.loadEventEnd > 0) {
+          const ms = navEntry.loadEventEnd - navEntry.startTime;
+          setValue("loadTime", ms.toFixed(0) + " ms", ms > 2000 ? "warn" : "");
+        }
+      } catch (e) {}
+    }, 400);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

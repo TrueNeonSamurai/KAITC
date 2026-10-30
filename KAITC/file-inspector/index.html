@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAITC // 025 — THE FILE INSPECTOR</title>
+<style>
+  /* ============================================================
+     KAITC // 025 — THE FILE INSPECTOR
+     Design tokens
+     ============================================================ */
+  :root {
+    --bg:            #050805;
+    --bg-deep:       #020402;
+    --bar-bg:        rgba(5, 8, 5, 0.84);
+    --panel:         #0b110b;
+    --panel-2:       #0d160d;
+    --panel-hi:      #101a11;
+    --inset:         rgba(0, 0, 0, 0.28);
+
+    --border:        rgba(25, 255, 91, 0.13);
+    --border-hi:     rgba(25, 255, 91, 0.30);
+
+    --accent:        #19ff5b;
+    --accent-2:      #32ed66;
+    --accent-contrast: #04140a;
+    --accent-soft:   rgba(25, 255, 91, 0.09);
+    --glow:          rgba(25, 255, 91, 0.08);
+
+    --text:          #dcf3e5;
+    --text-dim:      #a8c4b3;
+    --text-muted:    #628575;
+
+    --danger:        #ff4d6d;
+    --danger-soft:   rgba(255, 77, 109, 0.12);
+    --warning:       #ffc93c;
+    --warning-soft:  rgba(255, 201, 60, 0.12);
+
+    --grid:          rgba(25, 255, 91, 0.045);
+    --shadow:        0 20px 45px rgba(0, 0, 0, 0.5);
+    --radius:        14px;
+  }
+
+  body.light-theme {
+    --bg:            #eef4f0;
+    --bg-deep:       #e4ece7;
+    --bar-bg:        rgba(238, 244, 240, 0.86);
+    --panel:         #ffffff;
+    --panel-2:       #f5faf7;
+    --panel-hi:      #ffffff;
+    --inset:         rgba(0, 60, 30, 0.045);
+
+    --border:        rgba(0, 120, 55, 0.18);
+    --border-hi:     rgba(0, 120, 55, 0.42);
+
+    --accent:        #008f3c;
+    --accent-2:      #00a846;
+    --accent-contrast: #ffffff;
+    --accent-soft:   rgba(0, 143, 60, 0.08);
+    --glow:          rgba(0, 150, 60, 0.09);
+
+    --text:          #0a1810;
+    --text-dim:      #34523f;
+    --text-muted:    #5b7a67;
+
+    --danger:        #d81e45;
+    --danger-soft:   rgba(216, 30, 69, 0.08);
+    --warning:       #a97400;
+    --warning-soft:  rgba(169, 116, 0, 0.10);
+
+    --grid:          rgba(0, 120, 55, 0.06);
+    --shadow:        0 18px 40px rgba(0, 60, 25, 0.10);
+  }
+
+  /* ============================================================
+     Base
+     ============================================================ */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    background-image:
+      radial-gradient(900px 520px at 50% -8%, var(--glow), transparent 62%),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: auto, 32px 32px, 32px 32px;
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .hidden { display: none !important; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-hi);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  /* ============================================================
+     Top bar
+     ============================================================ */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--bar-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    min-width: 0;
+  }
+
+  .brand-id {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--border-hi);
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: box-shadow 0.25s ease;
+  }
+
+  .brand:hover .brand-id {
+    box-shadow: 0 0 18px var(--glow);
+  }
+
+  .brand-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border-hi);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .secret-badge {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--warning);
+    border: 1px solid var(--warning);
+    background: var(--warning-soft);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .chip {
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text-muted);
+    transition: all 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .chip[data-state="scanning"] {
+    color: var(--warning);
+    border-color: var(--warning);
+    background: var(--warning-soft);
+  }
+
+  .chip[data-state="ready"] {
+    color: var(--accent);
+    border-color: var(--border-hi);
+    background: var(--accent-soft);
+  }
+
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border-hi);
+    background: var(--panel-hi);
+    color: var(--accent);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    box-shadow: 0 0 18px var(--glow);
+    transform: translateY(-1px);
+  }
+
+  .theme-toggle:active { transform: translateY(0) scale(0.96); }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 22px 20px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ============================================================
+     Drop zone / hero
+     ============================================================ */
+  .drop-zone {
+    position: relative;
+    overflow: hidden;
+    border: 1.5px dashed var(--border-hi);
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    padding: 46px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.25s ease, box-shadow 0.3s ease,
+                padding 0.3s ease, transform 0.3s ease;
+  }
+
+  .drop-zone::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: radial-gradient(circle at 50% 45%, var(--glow), transparent 58%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+
+  .drop-zone:hover::before,
+  .drop-zone:focus-visible::before,
+  .drop-zone.dragover::before { opacity: 1; }
+
+  .drop-zone:hover,
+  .drop-zone.dragover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--border), 0 18px 50px -20px var(--glow);
+  }
+
+  .drop-zone.dragover { transform: scale(1.006); }
+
+  .drop-zone.is-loaded {
+    padding: 22px 20px;
+    border-style: solid;
+    border-color: var(--border);
+  }
+
+  .drop-zone.is-loaded .drop-icon,
+  .drop-zone.is-loaded .drop-subtext { display: none; }
+
+  .drop-zone.is-loaded .drop-title {
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+
+  .drop-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .drop-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft);
+    border: 1px solid var(--border-hi);
+    color: var(--accent);
+    margin-bottom: 4px;
+    transition: transform 0.3s ease;
+  }
+
+  .drop-icon svg { width: 26px; height: 26px; }
+
+  .drop-zone:hover .drop-icon { transform: translateY(-3px); }
+
+  .drop-title {
+    font-size: clamp(1.35rem, 4.2vw, 2rem);
+    font-weight: 600;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+
+  .drop-subtext {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    max-width: 460px;
+    line-height: 1.5;
+  }
+
+  .drop-tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .file-input { display: none; }
+
+  /* ============================================================
+     Buttons
+     ============================================================ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-hi);
+    background: var(--panel-hi);
+    color: var(--accent);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.2s ease, box-shadow 0.25s ease,
+                transform 0.15s ease, color 0.2s ease;
+  }
+
+  .btn:hover { box-shadow: 0 0 22px var(--glow); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(0.985); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+    box-shadow: 0 8px 30px -8px var(--accent);
+  }
+
+  /* ============================================================
+     Status banner
+     ============================================================ */
+  .status-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    font-size: 0.8rem;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    flex-shrink: 0;
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .status-msg {
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    overflow-wrap: anywhere;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .status-sub {
+    color: var(--text-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ============================================================
+     Panels
+     ============================================================ */
+  .panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+  }
+
+  .panel {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color 0.25s ease, box-shadow 0.3s ease;
+    animation: panel-in 0.4s ease both;
+  }
+
+  .panel:hover {
+    border-color: var(--border-hi);
+    box-shadow: 0 14px 40px -22px var(--glow);
+  }
+
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-note {
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* ============================================================
+     Key / value rows
+     ============================================================ */
+  .kv-list { display: flex; flex-direction: column; }
+
+  .kv-row {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+
+  .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .kv-row:first-child { padding-top: 0; }
+
+  .kv-key {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .kv-val {
+    font-size: 0.84rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    min-width: 0;
+  }
+
+  /* ============================================================
+     Badges
+     ============================================================ */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .badge-match {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--border-hi);
+  }
+
+  .badge-mismatch {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+  }
+
+  .badge-unknown {
+    color: var(--warning);
+    background: var(--warning-soft);
+    border: 1px solid var(--warning);
+  }
+
+  /* ============================================================
+     Hashes
+     ============================================================ */
+  .hash-row { display: flex; flex-direction: column; gap: 7px; }
+  .hash-row + .hash-row { margin-top: 14px; }
+
+  .hash-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .hash-name {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+  }
+
+  .hash-status {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+    transition: color 0.25s ease;
+  }
+
+  .hash-status.ready { color: var(--accent); }
+  .hash-status.error { color: var(--danger); }
+
+  .hash-val-container {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .hash-val {
+    flex: 1;
+    min-width: 0;
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    color: var(--text-dim);
+    min-height: 46px;
+    max-height: 96px;
+    overflow-y: auto;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .hash-val.filled { color: var(--text); border-color: var(--border-hi); }
+
+  .btn-copy {
+    flex-shrink: 0;
+    align-self: stretch;
+    min-width: 64px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-hi);
+    background: var(--panel-hi);
+    color: var(--accent);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
+  }
+
+  .btn-copy:hover { box-shadow: 0 0 18px var(--glow); }
+  .btn-copy:active { transform: scale(0.97); }
+  .btn-copy.copied {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+  }
+
+  /* ============================================================
+     Media previews
+     ============================================================ */
+  .media-frame {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--inset);
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 90px;
+  }
+
+  .media-preview {
+    max-width: 100%;
+    max-height: 260px;
+    display: block;
+    border-radius: 8px;
+  }
+
+  video.media-preview { width: 100%; }
+  audio { width: 100%; }
+
+  /* ============================================================
+     Text stats
+     ============================================================ */
+  .stats-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 8px;
+  }
+
+  .stat-card {
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .stat-title {
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .stat-num {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ============================================================
+     Preview boxes
+     ============================================================ */
+  .preview-box {
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    max-height: 300px;
+    overflow: auto;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--text-dim);
+  }
+
+  /* ============================================================
+     CSV table
+     ============================================================ */
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .table-preview {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.72rem;
+    min-width: 320px;
+  }
+
+  .table-preview th,
+  .table-preview td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 8px 11px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    white-space: nowrap;
+  }
+
+  .table-preview th:last-child,
+  .table-preview td:last-child { border-right: none; }
+
+  .table-preview tr:last-child td { border-bottom: none; }
+
+  .table-preview th {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    position: sticky;
+    top: 0;
+  }
+
+  /* ============================================================
+     Hex view
+     ============================================================ */
+  .hex-view {
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    max-height: 340px;
+    overflow: auto;
+    font-size: 0.72rem;
+    line-height: 1.75;
+    color: var(--text-dim);
+  }
+
+  .hex-line {
+    display: grid;
+    grid-template-columns: auto minmax(300px, 1fr) auto;
+    gap: 14px;
+    align-items: baseline;
+    min-width: 520px;
+    padding: 1px 0;
+  }
+
+  .hex-line:hover { background: var(--accent-soft); border-radius: 4px; }
+
+  .hex-offset {
+    color: var(--text-muted);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hex-cells {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 2px;
+  }
+
+  .hex-byte {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--text-dim);
+  }
+
+  .hex-byte.is-zero { color: var(--text-muted); opacity: 0.55; }
+
+  .hex-ascii {
+    color: var(--accent);
+    opacity: 0.75;
+    white-space: pre;
+    letter-spacing: 0.05em;
+  }
+
+  .hex-empty {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  /* ============================================================
+     Actions
+     ============================================================ */
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    flex: 1 1 170px;
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hi);
+    background: var(--panel);
+    color: var(--accent);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.25s ease,
+                transform 0.15s ease, color 0.2s ease;
+  }
+
+  .btn-action:hover {
+    background: var(--panel-hi);
+    box-shadow: 0 0 22px var(--glow);
+    transform: translateY(-1px);
+  }
+
+  .btn-action:active { transform: translateY(0) scale(0.99); }
+
+  .btn-danger {
+    color: var(--danger);
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .btn-danger:hover {
+    background: var(--danger);
+    color: #fff;
+    box-shadow: 0 10px 30px -12px var(--danger);
+  }
+
+  /* ============================================================
+     Privacy note
+     ============================================================ */
+  .privacy-panel {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--inset);
+    padding: 16px 18px;
+    font-size: 0.74rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  .privacy-panel strong {
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 720px) {
+    .brand-sep { display: none; }
+    .brand-name { font-size: 0.82rem; }
+    .container { padding: 16px 14px 44px; }
+    .top-bar { padding: 10px 14px; }
+    .status-sub { display: none; }
+    .drop-zone { padding: 34px 18px; border-radius: 18px; }
+    .drop-zone.is-loaded { padding: 18px 16px; }
+    .kv-row { grid-template-columns: 44% 1fr; gap: 10px; }
+    .hex-line { grid-template-columns: auto minmax(280px, 1fr); }
+    .hex-ascii { display: none; }
+    .btn-action { flex: 1 1 100%; }
+  }
+
+  @media (max-width: 420px) {
+    .brand-name { display: none; }
+    .chip { font-size: 0.58rem; padding: 5px 10px; letter-spacing: 0.1em; }
+    .kv-row { grid-template-columns: 1fr; gap: 3px; }
+    .kv-key { line-height: 1.3; }
+    .hash-val-container { flex-direction: column; }
+    .btn-copy { min-height: 40px; width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  /* ============ FREDOKA FONT ============ */
+
+  @font-face {
+    font-family: "Fredoka";
+    src: url("./Fredoka.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  body {
+    font-family: "Fredoka", "Segoe UI", sans-serif;
+  }
+
+  /* Prevent cramped headings */
+  h1 {
+    letter-spacing: -1px;
+    line-height: 0.95;
+  }
+
+  .logo,
+  .section-head h2,
+  .featured-body h3,
+  .card h3,
+  .about h2,
+  .patch-title {
+    letter-spacing: normal;
+  }
+</style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="brand" id="kaitcLogo" title="KAITC // 025">
+      <span class="brand-id">KAITC // 025</span>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <span class="brand-name">THE FILE INSPECTOR</span>
+      <span id="secretBadge" class="secret-badge hidden">SECRET</span>
+    </div>
+    <div class="top-right">
+      <span class="chip" id="topChip" data-state="idle">IDLE</span>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">☾</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="drop-zone" id="dropZone" tabindex="0" role="button"
+             aria-label="Drop a file here or press Enter to choose a file">
+      <div class="drop-inner">
+        <div class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 3v5h5"/>
+            <path d="M9 15h6"/>
+            <path d="M9 11h3"/>
+          </svg>
+        </div>
+        <h1 class="drop-title" id="dropTitle">DROP A FILE TO INSPECT</h1>
+        <p class="drop-subtext">Signatures, hashes, entropy and previews — every byte examined on your own device.</p>
+        <span class="btn btn-primary" id="selectBtn">SELECT A FILE</span>
+        <div class="drop-tag">LOCAL ANALYSIS ONLY · NO UPLOAD</div>
+      </div>
+      <input type="file" id="fileInput" class="file-input">
+    </section>
+
+    <div class="status-banner">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-msg" id="statusMsg">// FILE INSPECTOR READY. NO FILE LOADED.</span>
+      <span class="status-sub">LOCAL PROCESSING</span>
+    </div>
+
+    <div id="inspectorContent" class="hidden inspector">
+
+      <div class="panel-grid">
+
+        <section class="panel">
+          <h2 class="panel-title">FILE OVERVIEW</h2>
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-key">Name</span><span class="kv-val" id="ovName">—</span></div>
+            <div class="kv-row"><span class="kv-key">Size</span><span class="kv-val" id="ovSize">—</span></div>
+            <div class="kv-row"><span class="kv-key">Bytes</span><span class="kv-val" id="ovBytes">—</span></div>
+            <div class="kv-row"><span class="kv-key">MIME Type</span><span class="kv-val" id="ovMime">—</span></div>
+            <div class="kv-row"><span class="kv-key">Extension</span><span class="kv-val" id="ovExt">—</span></div>
+            <div class="kv-row"><span class="kv-key">Last Modified</span><span class="kv-val" id="ovModified">—</span></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">QUICK ANALYSIS</h2>
+          <div class="kv-list">
+            <div class="kv-row"><span class="kv-key">Category</span><span class="kv-val" id="qaCategory">—</span></div>
+            <div class="kv-row"><span class="kv-key">Content Type</span><span class="kv-val" id="qaContentType">—</span></div>
+            <div class="kv-row"><span class="kv-key">Signature</span><span class="kv-val" id="qaSigName">—</span></div>
+            <div class="kv-row"><span class="kv-key">Ext Check</span><span class="kv-val" id="qaExtCheck">—</span></div>
+            <div class="kv-row"><span class="kv-key">Byte Entropy</span><span class="kv-val" id="qaEntropy">—</span></div>
+          </div>
+        </section>
+
+      </div>
+
+      <section class="panel">
+        <h2 class="panel-title">FILE SIGNATURE &amp; DIAGNOSTICS</h2>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">Detected Signature</span><span class="kv-val" id="sigNameDetail">—</span></div>
+          <div class="kv-row"><span class="kv-key">Header Bytes</span><span class="kv-val" id="sigBytesDetail">—</span></div>
+          <div class="kv-row"><span class="kv-key">Extension Check</span><span class="kv-val" id="sigCheckDetail">—</span></div>
+          <div class="kv-row"><span class="kv-key">Entropy Info</span><span class="kv-val" id="entropyInfoDetail">—</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">CRYPTOGRAPHIC HASHES</h2>
+
+        <div class="hash-row">
+          <div class="hash-label">
+            <span class="hash-name">SHA-256</span>
+            <span class="hash-status" id="sha256Status">WAITING</span>
+          </div>
+          <div class="hash-val-container">
+            <div class="hash-val" id="sha256Val">—</div>
+            <button class="btn-copy" type="button" onclick="copyText('sha256Val', this)">COPY</button>
+          </div>
+        </div>
+
+        <div class="hash-row">
+          <div class="hash-label">
+            <span class="hash-name">SHA-384</span>
+            <span class="hash-status" id="sha384Status">WAITING</span>
+          </div>
+          <div class="hash-val-container">
+            <div class="hash-val" id="sha384Val">—</div>
+            <button class="btn-copy" type="button" onclick="copyText('sha384Val', this)">COPY</button>
+          </div>
+        </div>
+
+        <div class="hash-row">
+          <div class="hash-label">
+            <span class="hash-name">SHA-512</span>
+            <span class="hash-status" id="sha512Status">WAITING</span>
+          </div>
+          <div class="hash-val-container">
+            <div class="hash-val" id="sha512Val">—</div>
+            <button class="btn-copy" type="button" onclick="copyText('sha512Val', this)">COPY</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="imagePanel" class="panel hidden">
+        <h2 class="panel-title">IMAGE INSPECTOR</h2>
+        <div class="media-frame">
+          <img id="imgPreview" class="media-preview" alt="Image preview">
+        </div>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">Dimensions</span><span class="kv-val" id="imgDim">—</span></div>
+          <div class="kv-row"><span class="kv-key">Aspect Ratio</span><span class="kv-val" id="imgAspect">—</span></div>
+        </div>
+      </section>
+
+      <section id="videoPanel" class="panel hidden">
+        <h2 class="panel-title">VIDEO INSPECTOR</h2>
+        <div class="media-frame">
+          <video id="videoPreview" class="media-preview" controls></video>
+        </div>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">Resolution</span><span class="kv-val" id="videoDim">—</span></div>
+          <div class="kv-row"><span class="kv-key">Duration</span><span class="kv-val" id="videoDuration">—</span></div>
+        </div>
+      </section>
+
+      <section id="audioPanel" class="panel hidden">
+        <h2 class="panel-title">AUDIO INSPECTOR</h2>
+        <div class="media-frame">
+          <audio id="audioPreview" controls></audio>
+        </div>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">Duration</span><span class="kv-val" id="audioDuration">—</span></div>
+        </div>
+      </section>
+
+      <section id="textPanel" class="panel hidden">
+        <h2 class="panel-title">TEXT / CODE PREVIEW</h2>
+
+        <div class="stats-card-grid">
+          <div class="stat-card">
+            <span class="stat-title">Characters</span>
+            <span class="stat-num" id="txtChars">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">No Whitespace</span>
+            <span class="stat-num" id="txtNoWs">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">Words</span>
+            <span class="stat-num" id="txtWords">—</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-title">Lines</span>
+            <span class="stat-num" id="txtLines">—</span>
+          </div>
+        </div>
+
+        <div class="preview-box" id="textPreview"></div>
+      </section>
+
+      <section id="jsonPanel" class="panel hidden">
+        <h2 class="panel-title">JSON INSPECTOR</h2>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">Validity</span><span class="kv-val" id="jsonValid">—</span></div>
+          <div class="kv-row"><span class="kv-key">Structure Type</span><span class="kv-val" id="jsonType">—</span></div>
+          <div class="kv-row"><span class="kv-key">Root Keys / Elements</span><span class="kv-val" id="jsonKeys">—</span></div>
+        </div>
+        <div class="preview-box" id="jsonPreview"></div>
+      </section>
+
+      <section id="csvPanel" class="panel hidden">
+        <h2 class="panel-title">CSV / TABULAR INSPECTOR</h2>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">Detected Delimiter</span><span class="kv-val" id="csvDelim">—</span></div>
+          <div class="kv-row"><span class="kv-key">Estimated Rows</span><span class="kv-val" id="csvRows">—</span></div>
+          <div class="kv-row"><span class="kv-key">Columns</span><span class="kv-val" id="csvCols">—</span></div>
+        </div>
+        <div class="table-scroll">
+          <table class="table-preview" id="csvTable"></table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">HEX VIEW <span class="panel-note">FIRST 4096 BYTES</span></h2>
+        <div class="hex-view" id="hexPreview"></div>
+      </section>
+
+      <div class="action-bar">
+        <button class="btn-action" type="button" onclick="exportReport('txt')">EXPORT TXT REPORT</button>
+        <button class="btn-action" type="button" onclick="exportReport('json')">EXPORT JSON REPORT</button>
+        <button class="btn-action btn-danger" type="button" onclick="resetInspector()">CLEAR / RESET</button>
+      </div>
+
+      <div class="privacy-panel">
+        <strong>SECURITY &amp; PRIVACY:</strong> All inspection, hashing, magic-byte checks and previews run
+        locally inside your browser using native JavaScript and Web APIs. No file contents are uploaded,
+        transmitted or cached to any external server. High entropy readings or extension mismatches are
+        diagnostic indicators only — they are not a definitive malware verdict.
+      </div>
+
+    </div>
+
+  </main>
+
+<script>
+  /* ============================================================
+     GLOBAL STATE
+     ============================================================ */
+  let currentFile = null;
+  let currentObjectUrl = null;
+  let inspectionData = {};
+  let secretClicks = 0;
+
+  /* ============================================================
+     DOM REFERENCES
+     ============================================================ */
+  const dropZone         = document.getElementById('dropZone');
+  const dropTitle        = document.getElementById('dropTitle');
+  const selectBtn        = document.getElementById('selectBtn');
+  const fileInput        = document.getElementById('fileInput');
+  const statusMsg        = document.getElementById('statusMsg');
+  const inspectorContent = document.getElementById('inspectorContent');
+  const themeToggle      = document.getElementById('themeToggle');
+  const kaitcLogo        = document.getElementById('kaitcLogo');
+  const secretBadge      = document.getElementById('secretBadge');
+  const topChip          = document.getElementById('topChip');
+  const hexPreview       = document.getElementById('hexPreview');
+
+  /* ============================================================
+     INITIALISATION
+     ============================================================ */
+  document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    initSecretSystem();
+    setupEventListeners();
+    hexPreview.innerHTML = '<div class="hex-empty">Generating hex view…</div>';
+  });
+
+  function setupEventListeners() {
+    themeToggle.addEventListener('click', toggleTheme);
+    kaitcLogo.addEventListener('click', handleLogoClick);
+
+    /* Drag & drop */
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+      if (!dropZone.classList.contains('is-loaded')) dropTitle.innerText = 'RELEASE TO INSPECT';
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+      dropTitle.innerText = dropZone.classList.contains('is-loaded')
+        ? 'DROP ANOTHER FILE'
+        : 'DROP A FILE TO INSPECT';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      dropTitle.innerText = 'DROP ANOTHER FILE';
+      if (e.dataTransfer.files.length > 0) {
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+
+    /* Open picker from anywhere inside the drop zone */
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    selectBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handleFileSelect(e.target.files[0]);
+    });
+  }
+
+  /* ============================================================
+     THEME
+     ============================================================ */
+  function initTheme() {
+    const savedTheme = localStorage.getItem('kaitc_theme');
+    if (savedTheme === 'light') document.body.classList.add('light-theme');
+    updateThemeIcon();
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('light-theme');
+    const isLight = document.body.classList.contains('light-theme');
+    localStorage.setItem('kaitc_theme', isLight ? 'light' : 'dark');
+    updateThemeIcon();
+  }
+
+  function updateThemeIcon() {
+    const isLight = document.body.classList.contains('light-theme');
+    themeToggle.textContent = isLight ? '☀' : '☾';
+  }
+
+  /* ============================================================
+     KAITC SECRET SYSTEM (easter egg — real toggle, persisted)
+     ============================================================ */
+  function initSecretSystem() {
+    if (localStorage.getItem('kaitc_secret_unlocked') === 'true') {
+      secretBadge.classList.remove('hidden');
+    }
+  }
+
+  function handleLogoClick() {
+    secretClicks++;
+    if (secretClicks >= 6) {
+      const isUnlocked = localStorage.getItem('kaitc_secret_unlocked') === 'true';
+      localStorage.setItem('kaitc_secret_unlocked', String(!isUnlocked));
+      secretClicks = 0;
+      secretBadge.classList.toggle('hidden', isUnlocked);
+      alert(!isUnlocked ? 'KAITC // SECRET ACCESS UNLOCKED' : 'KAITC // SECRET ACCESS LOCKED');
+    }
+  }
+
+  /* ============================================================
+     STATUS HELPERS
+     ============================================================ */
+  function updateStatus(msg) {
+    statusMsg.innerText = msg;
+  }
+
+  function setChip(text, state) {
+    topChip.textContent = text;
+    topChip.dataset.state = state;
+  }
+
+  /* ============================================================
+     FILE PROCESSING ENTRY POINT
+     ============================================================ */
+  function handleFileSelect(file) {
+    resetInspector();
+    currentFile = file;
+    inspectionData = {};
+
+    dropZone.classList.add('is-loaded');
+    dropTitle.innerText = 'DROP ANOTHER FILE';
+    setChip('SCANNING', 'scanning');
+    updateStatus('// FILE ACQUIRED — RUNNING LOCAL ANALYSIS…');
+    inspectorContent.classList.remove('hidden');
+
+    const ext = extractExtension(file.name);
+    const formattedSize = formatBytes(file.size);
+
+    inspectionData.overview = {
+      name: file.name,
+      size: formattedSize,
+      bytes: file.size.toLocaleString() + ' BYTES',
+      mime: file.type || 'UNKNOWN',
+      extension: ext ? '.' + ext : 'NONE',
+      modified: file.lastModified ? new Date(file.lastModified).toISOString() : 'BROWSER UNAVAILABLE'
+    };
+
+    document.getElementById('ovName').innerText     = inspectionData.overview.name;
+    document.getElementById('ovSize').innerText     = inspectionData.overview.size;
+    document.getElementById('ovBytes').innerText    = inspectionData.overview.bytes;
+    document.getElementById('ovMime').innerText     = inspectionData.overview.mime;
+    document.getElementById('ovExt').innerText      = inspectionData.overview.extension;
+    document.getElementById('ovModified').innerText = inspectionData.overview.modified;
+
+    const category = detectCategory(file.type, ext);
+    inspectionData.category = category;
+    document.getElementById('qaCategory').innerText = category;
+
+    /* Async analysis passes */
+    readHeaderBytes(file);
+    calculateHashes(file);
+    sampleEntropyAndContentType(file);
+
+    /* Category-specific previews */
+    routeCategoryPreviews(file, category, ext);
+  }
+
+  /* ============================================================
+     EXTENSION / CATEGORY HELPERS
+     ============================================================ */
+  function extractExtension(filename) {
+    const idx = filename.lastIndexOf('.');
+    return idx > 0 ? filename.slice(idx + 1).toLowerCase() : '';
+  }
+
+  function detectCategory(mime, ext) {
+    ext = (ext || '').toLowerCase();
+    if (mime.startsWith('image/') || ['png','jpg','jpeg','gif','webp','svg','bmp','ico','avif'].includes(ext)) return 'IMAGE';
+    if (mime.startsWith('video/') || ['mp4','webm','mkv','avi','mov','flv','m4v'].includes(ext)) return 'VIDEO';
+    if (mime.startsWith('audio/') || ['mp3','wav','ogg','flac','m4a','aac','opus'].includes(ext)) return 'AUDIO';
+    if (['zip','tar','gz','7z','rar','bz2','xz','tgz'].includes(ext) || mime.includes('zip') || mime.includes('compressed')) return 'ARCHIVE';
+    if (['pdf','doc','docx','xls','xlsx','ppt','pptx','odt'].includes(ext) || mime.includes('pdf')) return 'DOCUMENT';
+    if (['html','htm','css','js','json','xml','ts','jsx','tsx','py','c','cpp','java','rs','go','php','sh','sql','yml','yaml'].includes(ext)) return 'CODE';
+    if (['txt','md','log','csv','tsv','rtf','ini','env','conf'].includes(ext) || mime.startsWith('text/')) return 'TEXT';
+    if (['ttf','otf','woff','woff2','eot'].includes(ext) || mime.includes('font')) return 'FONT';
+    if (['exe','dll','bin','so','dylib','iso','img','elf','wasm'].includes(ext)) return 'EXECUTABLE';
+    if (['db','sqlite','dat'].includes(ext)) return 'DATA';
+    return 'UNKNOWN';
+  }
+
+  /* ============================================================
+     MAGIC BYTES — signature table
+     ============================================================ */
+  const SIGNATURES = [
+    { name: 'PNG Image', exts: ['png'],
+      test: b => b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47 &&
+                 b[4] === 0x0D && b[5] === 0x0A && b[6] === 0x1A && b[7] === 0x0A },
+    { name: 'JPEG Image', exts: ['jpg', 'jpeg', 'jpe'],
+      test: b => b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF },
+    { name: 'GIF Image', exts: ['gif'],
+      test: b => b.length >= 4 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38 },
+    { name: 'WebP Image', exts: ['webp'],
+      test: b => b.length >= 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+                 b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50 },
+    { name: 'WAV Audio', exts: ['wav'],
+      test: b => b.length >= 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+                 b[8] === 0x57 && b[9] === 0x41 && b[10] === 0x56 && b[11] === 0x45 },
+    { name: 'BMP Image', exts: ['bmp'],
+      test: b => b.length >= 2 && b[0] === 0x42 && b[1] === 0x4D },
+    { name: 'TIFF Image', exts: ['tif', 'tiff'],
+      test: b => b.length >= 4 && ((b[0] === 0x49 && b[1] === 0x49 && b[2] === 0x2A && b[3] === 0x00) ||
+                                   (b[0] === 0x4D && b[1] === 0x4D && b[2] === 0x00 && b[3] === 0x2A)) },
+    { name: 'ICO Icon', exts: ['ico'],
+      test: b => b.length >= 4 && b[0] === 0x00 && b[1] === 0x00 && b[2] === 0x01 && b[3] === 0x00 },
+    { name: 'PDF Document', exts: ['pdf'],
+      test: b => b.length >= 4 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 },
+    { name: 'ZIP / Office Archive', exts: ['zip','docx','xlsx','pptx','jar','apk','odt','epub'],
+      test: b => b.length >= 4 && b[0] === 0x50 && b[1] === 0x4B &&
+                 ((b[2] === 0x03 && b[3] === 0x04) || (b[2] === 0x05 && b[3] === 0x06) || (b[2] === 0x07 && b[3] === 0x08)) },
+    { name: 'GZIP Archive', exts: ['gz', 'tgz'],
+      test: b => b.length >= 2 && b[0] === 0x1F && b[1] === 0x8B },
+    { name: '7-Zip Archive', exts: ['7z'],
+      test: b => b.length >= 6 && b[0] === 0x37 && b[1] === 0x7A && b[2] === 0xBC &&
+                 b[3] === 0xAF && b[4] === 0x27 && b[5] === 0x1C },
+    { name: 'RAR Archive', exts: ['rar'],
+      test: b => b.length >= 7 && b[0] === 0x52 && b[1] === 0x61 && b[2] === 0x72 && b[3] === 0x21 &&
+                 b[4] === 0x1A && b[5] === 0x07 },
+    { name: 'MP3 Audio', exts: ['mp3'],
+      test: b => b.length >= 3 && ((b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) ||
+                                   (b[0] === 0xFF && (b[1] === 0xFB || b[1] === 0xF3 || b[1] === 0xF2))) },
+    { name: 'OGG Audio', exts: ['ogg', 'opus'],
+      test: b => b.length >= 4 && b[0] === 0x4F && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53 },
+    { name: 'FLAC Audio', exts: ['flac'],
+      test: b => b.length >= 4 && b[0] === 0x66 && b[1] === 0x4C && b[2] === 0x61 && b[3] === 0x43 },
+    { name: 'MP4 / ISO Media', exts: ['mp4','m4a','m4v','mov','3gp'],
+      test: b => b.length >= 8 && b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70 },
+    { name: 'ELF Binary', exts: ['elf', 'so', 'bin'],
+      test: b => b.length >= 4 && b[0] === 0x7F && b[1] === 0x45 && b[2] === 0x4C && b[3] === 0x46 },
+    { name: 'Windows Executable', exts: ['exe', 'dll', 'sys'],
+      test: b => b.length >= 2 && b[0] === 0x4D && b[1] === 0x5A },
+    { name: 'WebAssembly Module', exts: ['wasm'],
+      test: b => b.length >= 4 && b[0] === 0x00 && b[1] === 0x61 && b[2] === 0x73 && b[3] === 0x6D },
+    { name: 'SQLite Database', exts: ['db', 'sqlite', 'sqlite3'],
+      test: b => b.length >= 16 && b[0] === 0x53 && b[1] === 0x51 && b[2] === 0x4C && b[3] === 0x69 &&
+                 b[4] === 0x74 && b[5] === 0x65 && b[6] === 0x20 && b[7] === 0x66 },
+    { name: 'TrueType / OpenType Font', exts: ['ttf', 'otf'],
+      test: b => b.length >= 4 && ((b[0] === 0x00 && b[1] === 0x01 && b[2] === 0x00 && b[3] === 0x00) ||
+                                   (b[0] === 0x4F && b[1] === 0x54 && b[2] === 0x54 && b[3] === 0x4F)) },
+    { name: 'WOFF Font', exts: ['woff'],
+      test: b => b.length >= 4 && b[0] === 0x77 && b[1] === 0x4F && b[2] === 0x46 && b[3] === 0x46 },
+    { name: 'WOFF2 Font', exts: ['woff2'],
+      test: b => b.length >= 4 && b[0] === 0x77 && b[1] === 0x4F && b[2] === 0x46 && b[3] === 0x32 }
+  ];
+
+  function readHeaderBytes(file) {
+    const reader = new FileReader();
+    const slice = file.slice(0, 32);
+
+    reader.onload = function (e) {
+      if (!e.target.result) return;
+      const bytes = new Uint8Array(e.target.result);
+      const hexArr = Array.from(bytes.slice(0, 16)).map(b => b.toString(16).padStart(2, '0').toUpperCase());
+      const hexStr = hexArr.join(' ');
+
+      const sigResult = analyzeMagicBytes(bytes, extractExtension(file.name));
+
+      document.getElementById('qaSigName').innerText     = sigResult.name;
+      document.getElementById('sigNameDetail').innerText = sigResult.name;
+      document.getElementById('sigBytesDetail').innerText = hexStr || 'NONE';
+
+      const badgeHtml = `<span class="badge badge-${sigResult.statusClass}">${sigResult.statusText}</span>`;
+      document.getElementById('qaExtCheck').innerHTML   = badgeHtml;
+      document.getElementById('sigCheckDetail').innerHTML = `${badgeHtml}<span>${sigResult.reason}</span>`;
+
+      inspectionData.signature = sigResult;
+    };
+
+    reader.readAsArrayBuffer(slice);
+  }
+
+  function analyzeMagicBytes(bytes, ext) {
+    for (const sig of SIGNATURES) {
+      if (sig.test(bytes)) return validateSig(ext, sig.exts, sig.name);
+    }
+    return {
+      name: 'UNKNOWN SIGNATURE',
+      statusClass: 'unknown',
+      statusText: 'UNKNOWN',
+      reason: 'No match found in the local signature database'
+    };
+  }
+
+  function validateSig(ext, validExts, sigName) {
+    if (validExts.includes(ext)) {
+      return {
+        name: sigName,
+        statusClass: 'match',
+        statusText: 'MATCH',
+        reason: `Extension .${ext} matches the header`
+      };
+    }
+    return {
+      name: sigName,
+      statusClass: 'mismatch',
+      statusText: 'MISMATCH',
+      reason: `Header indicates ${sigName}, but extension is .${ext || 'NONE'}`
+    };
+  }
+
+  /* ============================================================
+     CRYPTOGRAPHIC HASHES
+     ============================================================ */
+  async function calculateHashes(file) {
+    const vals = {
+      'sha256': document.getElementById('sha256Val'),
+      'sha384': document.getElementById('sha384Val'),
+      'sha512': document.getElementById('sha512Val')
+    };
+    const stats = {
+      'sha256': document.getElementById('sha256Status'),
+      'sha384': document.getElementById('sha384Status'),
+      'sha512': document.getElementById('sha512Status')
+    };
+
+    Object.values(vals).forEach(el => { el.classList.remove('filled'); el.innerText = 'CALCULATING…'; });
+    Object.values(stats).forEach(el => { el.className = 'hash-status'; el.innerText = 'CALCULATING…'; });
+
+    if (file.size > 250 * 1024 * 1024) {
+      const msg = 'FILE TOO LARGE FOR IN-MEMORY HASHING';
+      Object.values(vals).forEach(el => el.innerText = msg);
+      Object.values(stats).forEach(el => { el.className = 'hash-status error'; el.innerText = 'SKIPPED'; });
+      return;
+    }
+
+    try {
+      const buffer = await file.arrayBuffer();
+
+      const results = {};
+      for (const [key, algo] of [['sha256', 'SHA-256'], ['sha384', 'SHA-384'], ['sha512', 'SHA-512']]) {
+        const digest = await crypto.subtle.digest(algo, buffer);
+        const hex = bufferToHex(digest);
+        results[key] = hex;
+        vals[key].innerText = hex;
+        vals[key].classList.add('filled');
+        stats[key].className = 'hash-status ready';
+        stats[key].innerText = 'READY';
+      }
+
+      inspectionData.hashes = results;
+    } catch (err) {
+      const msg = 'HASH COMPUTATION ERROR';
+      Object.values(vals).forEach(el => el.innerText = msg);
+      Object.values(stats).forEach(el => { el.className = 'hash-status error'; el.innerText = 'ERROR'; });
+    }
+  }
+
+  function bufferToHex(buffer) {
+    const byteArray = new Uint8Array(buffer);
+    const hexCodes = [];
+    for (let i = 0; i < byteArray.length; i++) {
+      hexCodes.push(byteArray[i].toString(16).padStart(2, '0'));
+    }
+    return hexCodes.join('');
+  }
+
+  /* ============================================================
+     ENTROPY / CONTENT TYPE / HEX VIEW
+     ============================================================ */
+  function sampleEntropyAndContentType(file) {
+    const sampleSize = Math.min(file.size, 1024 * 1024);
+    const reader = new FileReader();
+    const slice = file.slice(0, sampleSize);
+
+    reader.onload = function (e) {
+      if (!e.target.result) return;
+      const bytes = new Uint8Array(e.target.result);
+
+      const entropy = calculateShannonEntropy(bytes);
+      const entropyStr = `${entropy.toFixed(2)} BITS/BYTE`;
+      document.getElementById('qaEntropy').innerText = entropyStr;
+
+      let entropyDesc = 'Normal byte distribution';
+      if (entropy > 7.5) entropyDesc = 'High entropy — likely compressed, encrypted or random binary';
+      else if (entropy < 3.0) entropyDesc = 'Low entropy — highly repetitive structure';
+      document.getElementById('entropyInfoDetail').innerText = `${entropyStr} — ${entropyDesc}`;
+
+      const isBinary = checkProbableBinary(bytes);
+      document.getElementById('qaContentType').innerText = isBinary ? 'PROBABLE BINARY' : 'PROBABLE TEXT';
+
+      generateHexView(bytes);
+
+      setChip('READY', 'ready');
+      updateStatus('// ANALYSIS COMPLETE — ALL CHECKS FINISHED.');
+    };
+
+    reader.readAsArrayBuffer(slice);
+  }
+
+  function calculateShannonEntropy(bytes) {
+    if (bytes.length === 0) return 0;
+    const freq = new Uint32Array(256);
+    for (let i = 0; i < bytes.length; i++) freq[bytes[i]]++;
+
+    let entropy = 0;
+    const len = bytes.length;
+    for (let i = 0; i < 256; i++) {
+      if (freq[i] > 0) {
+        const p = freq[i] / len;
+        entropy -= p * Math.log2(p);
+      }
+    }
+    return entropy;
+  }
+
+  function checkProbableBinary(bytes) {
+    const sample = bytes.subarray(0, Math.min(bytes.length, 4096));
+    if (sample.length === 0) return false;
+    let nonPrintable = 0;
+    for (let i = 0; i < sample.length; i++) {
+      const b = sample[i];
+      if (b === 0 || b === 127 || b < 9 || (b > 13 && b < 32)) nonPrintable++;
+    }
+    return (nonPrintable / sample.length) > 0.02;
+  }
+
+  function escapeHtmlChar(ch) {
+    if (ch === '&') return '&amp;';
+    if (ch === '<') return '&lt;';
+    if (ch === '>') return '&gt;';
+    return ch;
+  }
+
+  function generateHexView(bytes) {
+    const slice = bytes.subarray(0, 4096);
+
+    if (slice.length === 0) {
+      hexPreview.innerHTML = '<div class="hex-empty">NO BYTES TO RENDER</div>';
+      return;
+    }
+
+    const parts = [];
+    for (let i = 0; i < slice.length; i += 16) {
+      const chunk = slice.subarray(i, i + 16);
+      const offset = i.toString(16).padStart(8, '0').toUpperCase();
+      let cells = '';
+      let ascii = '';
+
+      for (let j = 0; j < 16; j++) {
+        if (j < chunk.length) {
+          const b = chunk[j];
+          const cls = b === 0 ? 'hex-byte is-zero' : 'hex-byte';
+          cells += `<span class="${cls}">${b.toString(16).padStart(2, '0').toUpperCase()}</span>`;
+          ascii += (b >= 32 && b <= 126) ? escapeHtmlChar(String.fromCharCode(b)) : '.';
+        } else {
+          cells += '<span class="hex-byte"></span>';
+          ascii += ' ';
+        }
+      }
+
+      parts.push(
+        `<div class="hex-line">` +
+          `<span class="hex-offset">${offset}</span>` +
+          `<span class="hex-cells">${cells}</span>` +
+          `<span class="hex-ascii">${ascii}</span>` +
+        `</div>`
+      );
+    }
+
+    hexPreview.innerHTML = parts.join('');
+  }
+
+  /* ============================================================
+     CATEGORY PREVIEW ROUTING
+     ============================================================ */
+  function routeCategoryPreviews(file, category, ext) {
+    currentObjectUrl = URL.createObjectURL(file);
+
+    if (category === 'IMAGE') {
+      const panel = document.getElementById('imagePanel');
+      const img = document.getElementById('imgPreview');
+      panel.classList.remove('hidden');
+      img.src = currentObjectUrl;
+      img.onload = () => {
+        document.getElementById('imgDim').innerText = `${img.naturalWidth} × ${img.naturalHeight} PX`;
+        document.getElementById('imgAspect').innerText = calculateAspectRatio(img.naturalWidth, img.naturalHeight);
+      };
+      img.onerror = () => {
+        document.getElementById('imgDim').innerText = 'UNABLE TO DECODE';
+        document.getElementById('imgAspect').innerText = '—';
+      };
+    } else if (category === 'VIDEO') {
+      const panel = document.getElementById('videoPanel');
+      const video = document.getElementById('videoPreview');
+      panel.classList.remove('hidden');
+      video.src = currentObjectUrl;
+      video.onloadedmetadata = () => {
+        document.getElementById('videoDim').innerText =
+          `${video.videoWidth} × ${video.videoHeight} PX`;
+        document.getElementById('videoDuration').innerText =
+          `${video.duration.toFixed(2)} SECONDS`;
+      };
+    } else if (category === 'AUDIO') {
+      const panel = document.getElementById('audioPanel');
+      const audio = document.getElementById('audioPreview');
+      panel.classList.remove('hidden');
+      audio.src = currentObjectUrl;
+      audio.onloadedmetadata = () => {
+        document.getElementById('audioDuration').innerText = `${audio.duration.toFixed(2)} SECONDS`;
+      };
+    }
+
+    if (['TEXT', 'CODE'].includes(category) || ext === 'json' || ext === 'csv' || ext === 'tsv') {
+      readTextBasedFile(file, ext);
+    }
+  }
+
+  function readTextBasedFile(file, ext) {
+    if (file.size > 2 * 1024 * 1024) {
+      document.getElementById('textPanel').classList.remove('hidden');
+      document.getElementById('textPreview').innerText =
+        '// FILE TOO LARGE FOR FULL TEXT PREVIEW (EXCEEDS 2 MB)';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const text = e.target.result;
+
+      document.getElementById('textPanel').classList.remove('hidden');
+      document.getElementById('textPreview').innerText = text;
+
+      document.getElementById('txtChars').innerText = text.length.toLocaleString();
+      document.getElementById('txtNoWs').innerText  = text.replace(/\s/g, '').length.toLocaleString();
+      document.getElementById('txtWords').innerText =
+        (text.trim() ? text.trim().split(/\s+/).length : 0).toLocaleString();
+      document.getElementById('txtLines').innerText =
+        (text ? text.split('\n').length : 0).toLocaleString();
+
+      const trimmed = text.trim();
+      if (ext === 'json' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        inspectJSON(text);
+      }
+
+      if (ext === 'csv' || ext === 'tsv') {
+        inspectCSV(text);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function inspectJSON(text) {
+    const panel = document.getElementById('jsonPanel');
+    panel.classList.remove('hidden');
+
+    try {
+      const parsed = JSON.parse(text);
+      document.getElementById('jsonValid').innerHTML = '<span class="badge badge-match">VALID JSON</span>';
+
+      const isArray = Array.isArray(parsed);
+      const isObj = typeof parsed === 'object' && parsed !== null;
+
+      document.getElementById('jsonType').innerText = isArray ? 'ARRAY' : (isObj ? 'OBJECT' : 'PRIMITIVE');
+      document.getElementById('jsonKeys').innerText = isArray
+        ? parsed.length
+        : (isObj ? Object.keys(parsed).length : 'N/A');
+      document.getElementById('jsonPreview').innerText = JSON.stringify(parsed, null, 2);
+    } catch (err) {
+      document.getElementById('jsonValid').innerHTML = '<span class="badge badge-mismatch">INVALID JSON</span>';
+      document.getElementById('jsonType').innerText = 'PARSE ERROR';
+      document.getElementById('jsonKeys').innerText = 'N/A';
+      document.getElementById('jsonPreview').innerText = `ERROR: ${err.message}`;
+    }
+  }
+
+  function inspectCSV(text) {
+    const panel = document.getElementById('csvPanel');
+    panel.classList.remove('hidden');
+
+    const lines = text.split('\n').filter(l => l.trim().length > 0);
+    if (lines.length === 0) return;
+
+    const firstLine = lines[0];
+    let delim = ',';
+    if ((firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length) delim = ';';
+    if ((firstLine.match(/\t/g) || []).length > (firstLine.match(/,/g) || []).length) delim = '\t';
+
+    document.getElementById('csvDelim').innerText = delim === '\t' ? 'TAB' : `'${delim}'`;
+    document.getElementById('csvRows').innerText = lines.length.toLocaleString();
+
+    const table = document.getElementById('csvTable');
+    table.innerHTML = '';
+
+    const previewRows = lines.slice(0, 50);
+    let colCount = 0;
+
+    previewRows.forEach((rowText, idx) => {
+      const cols = rowText.split(delim);
+      if (cols.length > colCount) colCount = cols.length;
+
+      const tr = document.createElement('tr');
+      cols.forEach(colData => {
+        const cell = document.createElement(idx === 0 ? 'th' : 'td');
+        cell.innerText = colData.trim().replace(/^"(.*)"$/, '$1');
+        tr.appendChild(cell);
+      });
+      table.appendChild(tr);
+    });
+
+    document.getElementById('csvCols').innerText = colCount;
+  }
+
+  /* ============================================================
+     UTILITIES
+     ============================================================ */
+  function calculateAspectRatio(width, height) {
+    if (!width || !height) return '—';
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    const divisor = gcd(width, height);
+    return `${width / divisor}:${height / divisor}`;
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`;
+  }
+
+  function copyText(elementId, btn) {
+    const text = document.getElementById(elementId).innerText.trim();
+    if (!text || text === '—' || text.startsWith('CALCULATING') || text.startsWith('HASH COMPUTATION')) return;
+
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.innerText;
+      btn.innerText = 'COPIED';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.innerText = original;
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(() => {
+      btn.innerText = 'FAILED';
+      setTimeout(() => { btn.innerText = 'COPY'; }, 1500);
+    });
+  }
+
+  /* ============================================================
+     RESET
+     ============================================================ */
+  const CLEARABLE_IDS = [
+    'ovName','ovSize','ovBytes','ovMime','ovExt','ovModified',
+    'qaCategory','qaContentType','qaSigName','qaExtCheck','qaEntropy',
+    'sigNameDetail','sigBytesDetail','sigCheckDetail','entropyInfoDetail',
+    'imgDim','imgAspect','videoDim','videoDuration','audioDuration',
+    'txtChars','txtNoWs','txtWords','txtLines',
+    'jsonValid','jsonType','jsonKeys',
+    'csvDelim','csvRows','csvCols'
+  ];
+
+  function resetInspector() {
+    currentFile = null;
+    inspectionData = {};
+
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+
+    fileInput.value = '';
+    inspectorContent.classList.add('hidden');
+
+    ['imagePanel', 'videoPanel', 'audioPanel', 'textPanel', 'jsonPanel', 'csvPanel']
+      .forEach(id => document.getElementById(id).classList.add('hidden'));
+
+    document.getElementById('imgPreview').removeAttribute('src');
+    document.getElementById('videoPreview').removeAttribute('src');
+    document.getElementById('audioPreview').removeAttribute('src');
+
+    CLEARABLE_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '—';
+    });
+
+    ['sha256Val', 'sha384Val', 'sha512Val'].forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = '—';
+      el.classList.remove('filled');
+    });
+
+    ['sha256Status', 'sha384Status', 'sha512Status'].forEach(id => {
+      const el = document.getElementById(id);
+      el.className = 'hash-status';
+      el.textContent = 'WAITING';
+    });
+
+    document.getElementById('textPreview').textContent = '';
+    document.getElementById('jsonPreview').textContent = '';
+    document.getElementById('csvTable').innerHTML = '';
+    hexPreview.innerHTML = '<div class="hex-empty">Generating hex view…</div>';
+
+    dropZone.classList.remove('is-loaded', 'dragover');
+    dropTitle.innerText = 'DROP A FILE TO INSPECT';
+
+    setChip('IDLE', 'idle');
+    updateStatus('// FILE INSPECTOR READY. NO FILE LOADED.');
+  }
+
+  /* ============================================================
+     EXPORT
+     ============================================================ */
+  function exportReport(format) {
+    if (!currentFile || !inspectionData.overview) return;
+
+    let content = '';
+    let mimeType = 'text/plain';
+    let ext = 'txt';
+
+    if (format === 'json') {
+      content = JSON.stringify(inspectionData, null, 2);
+      mimeType = 'application/json';
+      ext = 'json';
+    } else {
+      const ov = inspectionData.overview;
+      const sig = inspectionData.signature;
+      const hashes = inspectionData.hashes;
+
+      content =
+        `==================================================\n` +
+        `KAITC // 025 — FILE INSPECTION REPORT\n` +
+        `==================================================\n\n` +
+        `NAME:          ${ov.name}\n` +
+        `SIZE:          ${ov.size} (${ov.bytes})\n` +
+        `MIME TYPE:     ${ov.mime}\n` +
+        `EXTENSION:     ${ov.extension}\n` +
+        `LAST MODIFIED: ${ov.modified}\n` +
+        `CATEGORY:      ${inspectionData.category}\n\n` +
+        `SIGNATURE:     ${sig ? sig.name : 'UNKNOWN'}\n` +
+        `STATUS:        ${sig ? sig.reason : 'N/A'}\n\n` +
+        `HASHES:\n` +
+        `SHA-256: ${hashes ? hashes.sha256 : 'N/A'}\n` +
+        `SHA-384: ${hashes ? hashes.sha384 : 'N/A'}\n` +
+        `SHA-512: ${hashes ? hashes.sha512 : 'N/A'}\n\n` +
+        `==================================================\n` +
+        `REPORT GENERATED LOCALLY VIA KAITC DESIGN SYSTEM\n`;
+    }
+
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `KAITC_025_REPORT_${currentFile.name}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
