@@ -1,0 +1,20 @@
+
+{
+  "id": "/",
+  "name": "KAITC — Krazy Absurd Insane Technological Chaos",
+  "short_name": "KAITC",
+  "description": "Home for my projects — useful tools to unnecessary experiments.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#020502",
+  "theme_color": "#020502",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

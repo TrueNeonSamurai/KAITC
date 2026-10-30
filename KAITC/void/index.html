@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#020402">
+<title>KAITC // 021 — THE VOID</title>
+<style>
+/* ============================================================
+   KAITC // 021 — THE VOID
+   Design tokens
+   ============================================================ */
+:root{
+  --bg:#050805;
+  --bg-deep:#020402;
+  --surface:#0B110B;
+  --surface-2:#080d08;
+  --surface-3:#0e160e;
+  --surface-4:#111b12;
+  --line:#16241a;
+  --line-strong:#1e3626;
+  --accent:#19FF5B;
+  --accent-2:#32ED66;
+  --on-accent:#04170a;
+  --text:#E0FFE6;
+  --muted:#6d9679;
+  --danger:#ff4d5a;
+  --warn:#ffb020;
+  --grid:rgba(25,255,91,.03);
+  --glow:rgba(25,255,91,.18);
+  --glow-strong:rgba(25,255,91,.32);
+  --shadow:0 20px 50px rgba(0,0,0,.55);
+  --radius:14px;
+  --font-sans:"Segoe UI","Segoe UI Variable Text",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-playful:"Comic Sans MS","Comic Sans",cursive;
+}
+
+body.light{
+  --bg:#eef3ee;
+  --bg-deep:#e2eae3;
+  --surface:#ffffff;
+  --surface-2:#f5f8f5;
+  --surface-3:#eef4ef;
+  --surface-4:#e6efe7;
+  --line:#d3e0d5;
+  --line-strong:#b3cbb9;
+  --accent:#0a8a2c;
+  --accent-2:#0cba3a;
+  --on-accent:#ffffff;
+  --text:#0B110B;
+  --muted:#54705b;
+  --danger:#c62828;
+  --warn:#a86a00;
+  --grid:rgba(10,138,44,.06);
+  --glow:rgba(10,138,44,.20);
+  --glow-strong:rgba(10,138,44,.32);
+  --shadow:0 16px 40px rgba(20,45,28,.13);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;}
+html{background:var(--bg-deep);-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:transparent;
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:16px;
+  line-height:1.55;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  transition:color .3s ease;
+}
+h1,h2,h3,h4,p,ul,li{margin:0;}
+ul{padding:0;list-style:none;}
+button{font-family:inherit;}
+
+/* ============================================================
+   Backdrop
+   ============================================================ */
+.backdrop{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(1100px 720px at 12% -14%, var(--glow), transparent 62%),
+    radial-gradient(900px 640px at 106% 110%, var(--glow), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+}
+.backdrop::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 25%, #000 0%, transparent 76%);
+  mask-image:radial-gradient(ellipse at 50% 25%, #000 0%, transparent 76%);
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar{
+  position:relative;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.85rem 1.25rem;
+  flex-wrap:wrap;
+  padding:.85rem clamp(1rem,3vw,2rem);
+  border-bottom:1px solid var(--line);
+  background:var(--surface-2);
+  transition:opacity .5s ease;
+}
+.topbar-left{
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  min-width:0;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:.55rem;
+  background:none;
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:.3rem .55rem;
+  font-family:inherit;
+  font-size:.82rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  cursor:pointer;
+  transition:border-color .2s ease,background .2s ease;
+  white-space:nowrap;
+}
+.brand:hover,.brand:focus-visible{
+  border-color:var(--line-strong);
+  background:var(--surface);
+  outline:none;
+}
+.brand em{font-style:normal;color:var(--muted);}
+.topbar-sep{
+  width:1px;
+  height:18px;
+  background:var(--line-strong);
+  flex:0 0 auto;
+}
+.project-name{
+  font-size:clamp(.95rem,2.4vw,1.15rem);
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap:.65rem;
+  flex:0 0 auto;
+}
+
+.sys-status{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.3rem .7rem;
+  border:1px solid var(--line-strong);
+  border-radius:999px;
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  white-space:nowrap;
+  transition:color .25s ease,border-color .25s ease;
+}
+.sys-status .pip{
+  width:7px;height:7px;border-radius:50%;
+  background:currentColor;
+  flex:0 0 auto;
+}
+.sys-status[data-state="active"]{color:var(--warn);border-color:var(--warn);}
+.sys-status[data-state="deep"]{color:var(--danger);border-color:var(--danger);}
+.sys-status[data-state="done"]{color:var(--accent);border-color:var(--accent);}
+.sys-status[data-state="active"] .pip{animation:pulse 1.4s ease-in-out infinite;}
+
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:.35;transform:scale(.82);}
+}
+
+.theme-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;height:44px;
+  border-radius:10px;
+  border:1px solid var(--line-strong);
+  background:var(--surface);
+  color:var(--text);
+  cursor:pointer;
+  transition:border-color .2s ease,color .2s ease,transform .12s ease;
+}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent);}
+.theme-btn:active{transform:scale(.94);}
+.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.theme-btn svg{width:18px;height:18px;display:block;}
+
+/* ============================================================
+   Stage
+   ============================================================ */
+.stage{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:1080px;
+  margin:0 auto;
+  padding:clamp(1rem,3vw,2rem);
+  display:flex;
+  flex-direction:column;
+  gap:clamp(.9rem,2vw,1.4rem);
+  flex:1;
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel{
+  position:relative;
+  background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  transition:background .3s ease,border-color .3s ease,box-shadow .3s ease;
+}
+.panel-pad{padding:clamp(1.25rem,3.2vw,2rem);}
+.panel-accent::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  border-radius:var(--radius) var(--radius) 0 0;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:.75;
+}
+
+.panel-eyebrow{
+  display:inline-block;
+  font-size:.66rem;
+  font-weight:700;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:.5rem;
+}
+.panel-title{
+  font-size:clamp(1.35rem,3.4vw,1.85rem);
+  font-weight:700;
+  letter-spacing:-.01em;
+  line-height:1.2;
+  margin-bottom:.4rem;
+}
+.panel-sub{
+  font-size:.9rem;
+  color:var(--muted);
+  max-width:58ch;
+  margin-bottom:1.5rem;
+}
+
+/* ============================================================
+   Meta grid
+   ============================================================ */
+.meta-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:.7rem;
+  margin-bottom:1.6rem;
+}
+.meta{
+  background:var(--surface-3);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:.75rem .9rem;
+}
+.meta-key{
+  font-size:.6rem;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:.25rem;
+}
+.meta-val{
+  font-size:.92rem;
+  font-weight:700;
+  letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;
+}
+.meta-val.accent{color:var(--accent);}
+.meta-val.warn{color:var(--warn);}
+.meta-val.danger{color:var(--danger);}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  min-height:48px;
+  padding:.8rem 1.5rem;
+  border-radius:10px;
+  border:1px solid transparent;
+  font-size:.85rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease,border-color .2s ease,
+             box-shadow .2s ease,transform .12s ease;
+  -webkit-tap-highlight-color:transparent;
+  text-align:center;
+}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+.btn-primary{
+  background:var(--accent);
+  color:var(--on-accent);
+  border-color:var(--accent);
+}
+.btn-primary:hover:not(:disabled){
+  background:var(--accent-2);
+  border-color:var(--accent-2);
+  box-shadow:0 0 26px var(--glow);
+}
+
+.btn-ghost{
+  background:transparent;
+  color:var(--text);
+  border-color:var(--line-strong);
+}
+.btn-ghost:hover:not(:disabled){
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.7rem;
+}
+.btn-row .btn{flex:1 1 auto;}
+
+/* ============================================================
+   Void panel
+   ============================================================ */
+.void-panel{display:none;flex-direction:column;overflow:hidden;}
+.void-panel.is-active{display:flex;animation:rise .45s cubic-bezier(.2,.7,.3,1);}
+@keyframes rise{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.void-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.7rem;
+  flex-wrap:wrap;
+  padding:.8rem 1.1rem;
+  border-bottom:1px solid var(--line);
+  background:var(--surface-3);
+}
+.stage-badge{
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  padding:.28rem .7rem;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  background:color-mix(in srgb,var(--accent) 8%,transparent);
+  white-space:nowrap;
+}
+.state-badge{
+  font-size:.66rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:.28rem .7rem;
+  border-radius:999px;
+  border:1px solid var(--line-strong);
+  white-space:nowrap;
+  transition:color .3s ease,border-color .3s ease;
+}
+.state-badge[data-level="deep"]{color:var(--warn);border-color:var(--warn);}
+.state-badge[data-level="unknown"]{color:var(--danger);border-color:var(--danger);}
+.state-badge[data-level="done"]{color:var(--accent);border-color:var(--accent);}
+
+@supports not (background:color-mix(in srgb,red,blue)){
+  .stage-badge{border-color:var(--accent);background:rgba(25,255,91,.08);}
+}
+
+/* Layout inside void panel */
+.void-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);
+  gap:1.1rem;
+  padding:clamp(1rem,2.6vw,1.4rem);
+}
+@media (max-width:820px){
+  .void-layout{grid-template-columns:minmax(0,1fr);}
+}
+
+/* ============================================================
+   Viewport (main experiment)
+   ============================================================ */
+.viewport-column{
+  display:flex;
+  flex-direction:column;
+  gap:.9rem;
+}
+
+.viewport{
+  position:relative;
+  min-height:clamp(280px,46vh,440px);
+  border-radius:12px;
+  border:1px solid var(--line-strong);
+  overflow:hidden;
+  cursor:crosshair;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 45%, #0a1a0f 0%, #040a06 62%, #010402 100%);
+  transition:border-color .4s ease,box-shadow .4s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.viewport:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.viewport::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(25,255,91,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(25,255,91,.05) 1px,transparent 1px);
+  background-size:38px 38px;
+  -webkit-mask-image:radial-gradient(ellipse at center, #000 0%, transparent 72%);
+  mask-image:radial-gradient(ellipse at center, #000 0%, transparent 72%);
+  pointer-events:none;
+}
+.viewport::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(25,255,91,.02) 2px 3px);
+  pointer-events:none;
+}
+
+body.light .viewport{
+  background:radial-gradient(ellipse 80% 70% at 50% 45%, #e6f0e8 0%, #f3f8f4 62%, #eef3ee 100%);
+  border-color:var(--line-strong);
+}
+body.light .viewport::before{
+  background-image:
+    linear-gradient(rgba(10,138,44,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(10,138,44,.07) 1px,transparent 1px);
+}
+
+.readout{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:1.5rem 1.5rem;
+  text-align:center;
+  pointer-events:none;
+  z-index:2;
+}
+.readout-line{
+  max-width:46ch;
+  font-size:clamp(.95rem,3vw,1.1rem);
+  font-weight:600;
+  letter-spacing:.01em;
+  line-height:1.5;
+  color:var(--text);
+  opacity:0;
+  transform:translateY(6px);
+  transition:opacity .7s ease,transform .7s ease;
+  word-wrap:break-word;
+  overflow-wrap:anywhere;
+}
+.readout-line.show{opacity:1;transform:translateY(0);}
+.readout-line.dim{
+  color:var(--muted);
+  font-weight:500;
+  font-size:.85rem;
+  letter-spacing:.02em;
+}
+.readout-line.accent{color:var(--accent);}
+
+/* Anomalies */
+.anomaly{
+  position:absolute;
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 12px var(--accent),0 0 24px var(--glow);
+  opacity:0;
+  transform:scale(.4);
+  transition:opacity .5s ease,transform .5s ease,left .4s ease,top .4s ease;
+  z-index:3;
+  cursor:pointer;
+  border:none;
+  padding:0;
+}
+.anomaly.show{opacity:.85;transform:scale(1);}
+.anomaly:hover{opacity:1;transform:scale(1.35);}
+.anomaly:focus-visible{outline:2px solid var(--accent);outline-offset:3px;opacity:1;}
+
+.anomaly.significant{
+  width:16px;height:16px;
+  background:transparent;
+  border:1px solid var(--accent);
+  box-shadow:0 0 14px var(--glow-strong);
+}
+.anomaly.significant.show{opacity:.55;}
+.anomaly.significant:hover{opacity:1;}
+
+/* Depth bar */
+.depth-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:.8rem 1rem;
+  background:var(--surface-3);
+  border:1px solid var(--line);
+  border-radius:12px;
+  flex-wrap:wrap;
+}
+.depth-readout{
+  display:flex;
+  align-items:baseline;
+  gap:.6rem;
+  min-width:0;
+}
+.depth-label{
+  font-size:.62rem;
+  font-weight:700;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.depth-value{
+  font-size:clamp(1.3rem,4vw,1.6rem);
+  font-weight:700;
+  letter-spacing:.02em;
+  color:var(--accent);
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+}
+.depth-unit{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* ============================================================
+   Side panels
+   ============================================================ */
+.side-column{
+  display:flex;
+  flex-direction:column;
+  gap:.9rem;
+  min-width:0;
+}
+.side-panel{
+  background:var(--surface-3);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:1rem 1.05rem;
+}
+.side-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem;
+  padding-bottom:.6rem;
+  border-bottom:1px solid var(--line);
+  margin-bottom:.75rem;
+}
+.side-title{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.side-count{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Session stat rows */
+.stat-rows{
+  display:flex;
+  flex-direction:column;
+  gap:.5rem;
+}
+.stat-row{
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  align-items:baseline;
+}
+.stat-key{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.stat-val{
+  font-size:.85rem;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+}
+.stat-val.accent{color:var(--accent);}
+.stat-val.warn{color:var(--warn);}
+.stat-val.danger{color:var(--danger);}
+
+/* Archive */
+.archive-list{
+  display:flex;
+  flex-direction:column;
+  gap:.65rem;
+  max-height:280px;
+  overflow-y:auto;
+  padding-right:.2rem;
+}
+.archive-empty{
+  font-size:.78rem;
+  color:var(--muted);
+  font-style:italic;
+}
+.fragment{
+  padding:.6rem .75rem;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-left:2px solid var(--accent);
+  border-radius:8px;
+  font-size:.78rem;
+  line-height:1.5;
+  color:var(--text);
+  animation:fragmentIn .5s cubic-bezier(.2,.7,.3,1);
+}
+@keyframes fragmentIn{
+  from{opacity:0;transform:translateX(-6px);}
+  to{opacity:1;transform:translateX(0);}
+}
+.fragment-id{
+  display:block;
+  font-size:.6rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:.3rem;
+}
+.fragment-text{
+  color:var(--muted);
+}
+.fragment-text .redacted{
+  display:inline-block;
+  background:var(--line-strong);
+  color:var(--line-strong);
+  border-radius:2px;
+  padding:0 .35rem;
+  user-select:none;
+  transition:color .3s ease,background .3s ease;
+}
+.fragment-text .redacted:hover{
+  color:var(--text);
+  background:var(--line);
+}
+
+/* ============================================================
+   Reveal panel
+   ============================================================ */
+.reveal{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:1.4rem;
+  padding:clamp(1.5rem,4vw,2.5rem) clamp(1.1rem,3vw,2rem);
+  border:2px solid var(--accent);
+  background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+  box-shadow:0 0 40px var(--glow);
+  animation:fadeIn .55s cubic-bezier(.2,.7,.3,1);
+}
+.reveal.is-active{display:flex;}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(12px) scale(.985);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+
+.reveal-eyebrow{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.reveal-title{
+  font-size:clamp(1.1rem,3.6vw,1.55rem);
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--accent);
+  padding:.6rem 0;
+  border-top:1px dashed var(--line-strong);
+  border-bottom:1px dashed var(--line-strong);
+  width:100%;
+  max-width:620px;
+  word-wrap:break-word;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+.reveal-text{
+  font-size:clamp(.92rem,3.2vw,1.02rem);
+  color:var(--muted);
+  max-width:58ch;
+  line-height:1.6;
+}
+.reveal-text strong{color:var(--text);font-weight:700;}
+
+.reveal-stats{
+  width:100%;
+  max-width:440px;
+  background:var(--surface-3);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:1rem 1.15rem;
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  gap:.55rem;
+}
+.reveal-row{
+  display:flex;
+  justify-content:space-between;
+  gap:1rem;
+  align-items:baseline;
+}
+.reveal-key{
+  color:var(--muted);
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.reveal-val{
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  font-size:.88rem;
+}
+.reveal-val.accent{color:var(--accent);}
+.reveal-row.total{
+  margin-top:.4rem;
+  padding-top:.7rem;
+  border-top:1px dashed var(--line-strong);
+}
+.reveal-row.total .reveal-key{color:var(--accent);}
+.reveal-row.total .reveal-val{color:var(--accent);}
+
+.big-message{
+  font-family:var(--font-playful);
+  font-size:clamp(1.15rem,4.4vw,1.55rem);
+  font-weight:700;
+  letter-spacing:.01em;
+  color:var(--text);
+  word-wrap:break-word;
+  overflow-wrap:anywhere;
+  max-width:600px;
+  line-height:1.35;
+}
+
+/* Single-action reveal */
+.reveal-single{
+  width:100%;
+  max-width:320px;
+  margin-top:.2rem;
+}
+.reveal-single .btn{width:100%;}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.page-footer{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:1080px;
+  margin:0 auto;
+  padding:0 clamp(1rem,3vw,2rem) clamp(2rem,4vw,3rem);
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:1.2rem;
+  padding-top:1.4rem;
+  border-top:1px solid var(--line);
+}
+.footer-block h4{
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:.5rem;
+}
+.footer-block p{
+  font-size:.82rem;
+  color:var(--muted);
+  line-height:1.6;
+}
+.legal{
+  margin-top:1.4rem;
+  padding-top:1rem;
+  border-top:1px dashed var(--line);
+  font-size:.74rem;
+  color:var(--muted);
+  letter-spacing:.02em;
+}
+.legal strong{color:var(--danger);}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+.toast{
+  position:fixed;
+  bottom:1.5rem;
+  left:50%;
+  transform:translate(-50%,140%);
+  padding:.7rem 1.2rem;
+  border-radius:10px;
+  border:1px solid var(--accent);
+  background:var(--surface);
+  color:var(--accent);
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 20px var(--glow);
+  z-index:100;
+  opacity:0;
+  transition:transform .35s cubic-bezier(.2,.7,.3,1),opacity .35s ease;
+  pointer-events:none;
+  max-width:calc(100vw - 2rem);
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.toast.is-visible{
+  transform:translate(-50%,0);
+  opacity:1;
+}
+
+/* ============================================================
+   Small screens
+   ============================================================ */
+@media (max-width:600px){
+  .topbar{padding:.75rem 1rem;gap:.6rem;}
+  .topbar-sep{display:none;}
+  .topbar-left{width:100%;justify-content:space-between;}
+  .topbar-right{width:100%;justify-content:space-between;}
+  .depth-bar{flex-direction:column;align-items:stretch;}
+  .depth-bar .btn{width:100%;}
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true"></div>
+
+<!-- ============================================================
+     TOP BAR
+     ============================================================ -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="brand" id="brandBtn" type="button" aria-label="KAITC // 021 — tap six times for a hidden message">
+      KAITC <em>// 021</em>
+    </button>
+    <span class="topbar-sep" aria-hidden="true"></span>
+    <h1 class="project-name">The Void</h1>
+  </div>
+  <div class="topbar-right">
+    <span class="sys-status" id="sysStatus" data-state="idle" role="status" aria-live="polite">
+      <span class="pip" aria-hidden="true"></span>
+      <span id="sysStatusText">Standby</span>
+    </span>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================
+     STAGE
+     ============================================================ -->
+<main class="stage">
+
+  <!-- INTRO PANEL -->
+  <section class="panel panel-pad panel-accent" id="introPanel" aria-labelledby="introTitle">
+    <span class="panel-eyebrow">Experiment 021</span>
+    <h2 class="panel-title" id="introTitle">The Void</h2>
+    <p class="panel-sub">
+      An empty chamber that does not want to be measured. The interface is
+      yours to explore. The instrument is honest about what it records.
+    </p>
+
+    <div class="meta-grid">
+      <div class="meta">
+        <div class="meta-key">Session</div>
+        <div class="meta-val" id="metaVisits">1</div>
+      </div>
+      <div class="meta">
+        <div class="meta-key">Deepest reached</div>
+        <div class="meta-val accent" id="metaMaxDepth">00</div>
+      </div>
+      <div class="meta">
+        <div class="meta-key">Fragments recovered</div>
+        <div class="meta-val" id="metaFragments">0 / 9</div>
+      </div>
+      <div class="meta">
+        <div class="meta-key">Status</div>
+        <div class="meta-val warn">Unprobed</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="enterBtn" type="button">Enter the chamber</button>
+    <p class="panel-sub" style="margin:1rem 0 0;font-size:.78rem;max-width:56ch;">
+      Everything shown here is generated locally in your browser. Nothing is
+      transmitted, uploaded, or stored outside this tab’s localStorage.
+    </p>
+  </section>
+
+  <!-- VOID PANEL -->
+  <section class="panel void-panel" id="voidPanel" aria-labelledby="voidTitle">
+    <div class="void-head">
+      <span class="stage-badge" id="stageBadge">Stage 00 — Entry</span>
+      <span class="state-badge" id="stateBadge" data-level="calm">State: Calm</span>
+    </div>
+
+    <h2 id="voidTitle" style="position:absolute;left:-9999px;">The Void — live chamber</h2>
+
+    <div class="void-layout">
+
+      <!-- MAIN COLUMN -->
+      <div class="viewport-column">
+
+        <div class="viewport" id="viewport" role="button" tabindex="0"
+             aria-label="Void chamber — click to probe the darkness">
+          <div class="readout" id="readout">
+            <div class="readout-line accent" id="readoutMain">The chamber is silent.</div>
+            <div class="readout-line dim" id="readoutSub">Nothing responds. Not yet.</div>
+          </div>
+        </div>
+
+        <div class="depth-bar">
+          <div class="depth-readout">
+            <span class="depth-label">Depth</span>
+            <span class="depth-value" id="depthValue">00</span>
+            <span class="depth-unit" id="depthUnit">level</span>
+          </div>
+          <button class="btn btn-primary" id="deeperBtn" type="button">Go deeper</button>
+        </div>
+
+      </div>
+
+      <!-- SIDE COLUMN -->
+      <aside class="side-column">
+
+        <div class="side-panel">
+          <div class="side-head">
+            <span class="side-title">Session log</span>
+            <span class="side-count" id="logCount">0 events</span>
+          </div>
+          <div class="stat-rows">
+            <div class="stat-row">
+              <span class="stat-key">Chamber probes</span>
+              <span class="stat-val accent" id="statClicks">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key">Anomalies found</span>
+              <span class="stat-val" id="statAnomalies">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key">Fragments recovered</span>
+              <span class="stat-val" id="statFragments">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key">Deepest reached</span>
+              <span class="stat-val warn" id="statMaxDepth">00</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key">Visits</span>
+              <span class="stat-val" id="statVisits">1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <div class="side-head">
+            <span class="side-title">Archive fragments</span>
+            <span class="side-count" id="archiveCount">0 / 9</span>
+          </div>
+          <div class="archive-list" id="archiveList">
+            <div class="archive-empty">No fragments recovered yet.</div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </section>
+
+  <!-- REVEAL PANEL -->
+  <section class="panel reveal" id="revealPanel" aria-labelledby="revealTitle">
+    <span class="reveal-eyebrow">Experiment complete</span>
+    <h2 class="reveal-title" id="revealTitle">You reached the bottom.</h2>
+
+    <p class="reveal-text">
+      The Void was never a simulation of anything. It was an empty chamber with a
+      counter attached — a scripted experience about how far a person will keep
+      going when nothing is waiting for them.
+      <br><br>
+      <strong>You went further than most.</strong>
+    </p>
+
+    <div class="reveal-stats">
+      <div class="reveal-row">
+        <span class="reveal-key">Final depth</span>
+        <span class="reveal-val accent" id="finalDepth">00</span>
+      </div>
+      <div class="reveal-row">
+        <span class="reveal-key">Chamber probes</span>
+        <span class="reveal-val" id="finalClicks">0</span>
+      </div>
+      <div class="reveal-row">
+        <span class="reveal-key">Anomalies found</span>
+        <span class="reveal-val" id="finalAnomalies">0</span>
+      </div>
+      <div class="reveal-row">
+        <span class="reveal-key">Fragments recovered</span>
+        <span class="reveal-val" id="finalFragments">0 / 9</span>
+      </div>
+      <div class="reveal-row total">
+        <span class="reveal-key">Actual harm done</span>
+        <span class="reveal-val">Absolutely none</span>
+      </div>
+    </div>
+
+    <p class="big-message" id="revealMessage">The Void was empty. The looking was the experiment.</p>
+
+    <div class="reveal-single">
+      <button class="btn btn-primary" id="resetBtn" type="button">Enter again</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="page-footer">
+  <div class="footer-grid">
+    <div class="footer-block">
+      <h4>What this is</h4>
+      <p>A scripted atmospheric experience. Every line of text is authored,
+      every counter is real, and every fragment is stored locally in your
+      browser’s localStorage — nothing leaves this tab.</p>
+    </div>
+    <div class="footer-block">
+      <h4>What is actually measured</h4>
+      <p>Depth (a real number incremented by the Go deeper button), chamber
+      probes (real clicks inside the viewport), anomalies found (real clicks on
+      spawned objects), and fragments recovered (real archive unlocks).</p>
+    </div>
+    <div class="footer-block">
+      <h4>What it cannot do</h4>
+      <p>It cannot read your device, your files, or anything outside this page.
+      There is no server, no analytics, no third-party code, and no hidden
+      network activity.</p>
+    </div>
+  </div>
+  <p class="legal"><strong>NOTE:</strong> KAITC // 021 is a work of atmosphere, not a tool. The Void is empty. It was always empty. That was the point.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==========================================================
+     Constants
+     ========================================================== */
+  var STATE_KEY  = "kaitc_021_state";
+  var SECRET_KEY = "kaitc_021_secret";
+  var THEME_KEY  = "kaitc_021_theme";
+
+  var MAX_DEPTH      = 10;   /* last numbered depth */
+  var FRAGMENT_COUNT = 9;    /* archive fragments total */
+  var REVEAL_PRESSES = 3;    /* LOOK CLOSER presses to trigger the final */
+
+  /* ==========================================================
+     Archive fragments (authored, not random)
+     ========================================================== */
+  var FRAGMENTS = [
+    { id: "FRAGMENT // 00", depth: 2,
+      lines: ["The chamber was empty before the first entry.",
+              "No construction record exists."] },
+    { id: "FRAGMENT // 01", depth: 3,
+      lines: ["Purpose: [REDACTED].",
+              "The project was not approved.",
+              "The project proceeded."] },
+    { id: "FRAGMENT // 02", depth: 4,
+      lines: ["First test: 4 minutes.",
+              "Second test: 11 hours.",
+              "There was no third test."] },
+    { id: "FRAGMENT // 03", depth: 5,
+      lines: ["KAITC did not document this.",
+              "Correction: KAITC documented this.",
+              "The record was removed."] },
+    { id: "FRAGMENT // 04", depth: 6,
+      lines: ["The Void does not occupy physical space.",
+              "It occupies whatever space is left behind."] },
+    { id: "FRAGMENT // 05", depth: 7,
+      lines: ["Observers reported hearing nothing.",
+              "They reported the silence was different each time."] },
+    { id: "FRAGMENT // 06", depth: 8,
+      lines: ["The Void was made.",
+              "The Void was found.",
+              "The Void was always here.",
+              "Record conflict."] },
+    { id: "FRAGMENT // 07", depth: 9,
+      lines: ["Subject count: 03.",
+              "Returned: 02.",
+              "Accounted for: 01.",
+              "The missing record is [REDACTED]."] },
+    { id: "FRAGMENT // 08", depth: 10,
+      lines: ["Project status: abandoned.",
+              "Project status: active.",
+              "Project status: unknown.",
+              "Someone changed the status after the project ended."] }
+  ];
+
+  /* Per-depth readouts */
+  var DEPTH_READOUT = [
+    null,
+    { main: "Depth 01 reached.", sub: "Nothing responds. The floor is closer than it was." },
+    { main: "Depth 02 reached.", sub: "A fragment has been recovered. It is unreadable in places." },
+    { main: "Depth 03 reached.", sub: "The chamber has not changed. You have." },
+    { main: "Depth 04 reached.", sub: "This depth is not documented." },
+    { main: "Depth 05 reached.", sub: "You are past the last recorded depth." },
+    { main: "Depth 06 reached.", sub: "The Void does not end. It only gets quieter." },
+    { main: "Depth 07 reached.", sub: "Something is keeping count." },
+    { main: "Depth 08 reached.", sub: "There should not be a depth 08." },
+    { main: "Depth 09 reached.", sub: "Stop." },
+    { main: "Depth 10 reached.", sub: "You have reached the last documented level." }
+  ];
+
+  /* Void probe messages — cycled on viewport clicks */
+  var PROBE_MESSAGES = [
+    "...",
+    "Nothing answers.",
+    "The chamber absorbs the sound.",
+    "You are alone here.",
+    "Something shifted. Probably.",
+    "The floor is cold.",
+    "Do not turn around.",
+    "The walls have not moved.",
+    "You are being counted.",
+    "The silence is not empty."
+  ];
+
+  /* ==========================================================
+     Persisted state
+     ========================================================== */
+  var defaults = {
+    visits: 0,
+    maxDepth: 0,
+    totalClicks: 0,
+    anomaliesFound: 0,
+    fragments: [],       /* array of fragment indices unlocked */
+    finalFound: false,
+    lastVisit: 0
+  };
+
+  var state = Object.assign({}, defaults);
+  try {
+    var raw = localStorage.getItem(STATE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        state = Object.assign(state, parsed);
+        if (!Array.isArray(state.fragments)) state.fragments = [];
+      }
+    }
+  } catch (e) { /* ignore */ }
+
+  function saveState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  /* ==========================================================
+     DOM
+     ========================================================== */
+  var $ = function (id) { return document.getElementById(id); };
+
+  var sysStatus     = $("sysStatus");
+  var sysStatusText = $("sysStatusText");
+  var themeBtn      = $("themeBtn");
+  var brandBtn      = $("brandBtn");
+
+  var introPanel  = $("introPanel");
+  var voidPanel   = $("voidPanel");
+  var revealPanel = $("revealPanel");
+
+  var metaVisits    = $("metaVisits");
+  var metaMaxDepth  = $("metaMaxDepth");
+  var metaFragments = $("metaFragments");
+  var enterBtn      = $("enterBtn");
+
+  var stageBadge  = $("stageBadge");
+  var stateBadge  = $("stateBadge");
+  var viewport    = $("viewport");
+  var readoutMain = $("readoutMain");
+  var readoutSub  = $("readoutSub");
+
+  var depthValue  = $("depthValue");
+  var depthUnit   = $("depthUnit");
+  var deeperBtn   = $("deeperBtn");
+
+  var logCount     = $("logCount");
+  var statClicks   = $("statClicks");
+  var statAnomalies= $("statAnomalies");
+  var statFragments= $("statFragments");
+  var statMaxDepth = $("statMaxDepth");
+  var statVisits   = $("statVisits");
+
+  var archiveCount = $("archiveCount");
+  var archiveList  = $("archiveList");
+
+  var finalDepth    = $("finalDepth");
+  var finalClicks   = $("finalClicks");
+  var finalAnomalies= $("finalAnomalies");
+  var finalFragments= $("finalFragments");
+  var revealMessage = $("revealMessage");
+  var resetBtn      = $("resetBtn");
+
+  var toast = $("toast");
+
+  /* ==========================================================
+     Runtime state
+     ========================================================== */
+  var inside        = false;
+  var depth         = 0;
+  var sessionClicks = 0;
+  var sessionAnoms  = 0;
+  var probeIndex    = 0;
+  var unknownPresses= 0;
+  var busy          = false;
+
+  var readoutTimer  = null;
+  var anomalyTimers = [];
+  var anomalySpawner= null;
+
+  var brandClicks = 0;
+
+  var reducedMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ==========================================================
+     Theme
+     ========================================================== */
+  function applyTheme(theme) {
+    var light = theme === "light";
+    document.body.classList.toggle("light", light);
+    themeBtn.setAttribute(
+      "aria-label",
+      light ? "Switch to dark theme" : "Switch to light theme"
+    );
+  }
+
+  function initTheme() {
+    var stored = null;
+    try { stored = localStorage.getItem(THEME_KEY); } catch (e) { stored = null; }
+    if (stored !== "light" && stored !== "dark") {
+      stored = window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: light)").matches
+        ? "light" : "dark";
+    }
+    applyTheme(stored);
+  }
+
+  themeBtn.addEventListener("click", function () {
+    var next = document.body.classList.contains("light") ? "dark" : "light";
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+  });
+
+  /* ==========================================================
+     Toast
+     ========================================================== */
+  var toastTimer = null;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      toast.classList.remove("is-visible");
+    }, 2400);
+  }
+
+  /* ==========================================================
+     Brand easter egg
+     ========================================================== */
+  brandBtn.addEventListener("click", function () {
+    brandClicks += 1;
+    if (brandClicks < 6) return;
+    brandClicks = 0;
+
+    if (state.finalFound) {
+      showToast("The Void remembers you");
+      return;
+    }
+    try { localStorage.setItem(SECRET_KEY, "true"); } catch (e) { /* ignore */ }
+    showToast("Something recognises you");
+    logConsole();
+    if (inside) {
+      showReadout("The chamber noticed that.", "It did not react. It noticed.", 2400);
+    }
+  });
+
+  function hasBrandSecret() {
+    try { return localStorage.getItem(SECRET_KEY) === "true"; } catch (e) { return false; }
+  }
+
+  /* ==========================================================
+     Console
+     ========================================================== */
+  function logConsole() {
+    var title = "%cKAITC // 021 — THE VOID";
+    var style = "color:#19FF5B;font-weight:700;font-size:13px;font-family:Segoe UI,sans-serif;";
+    console.log(title, style);
+    if (hasBrandSecret() || state.finalFound) {
+      console.log("You already found the interesting part. There is no more.");
+    } else {
+      console.log("The chamber is empty. It is also listening.");
+    }
+  }
+
+  /* ==========================================================
+     Readout
+     ========================================================== */
+  function showReadout(main, sub, duration) {
+    duration = typeof duration === "number" ? duration : 2600;
+
+    readoutMain.classList.remove("show");
+    readoutSub.classList.remove("show");
+
+    if (readoutTimer) window.clearTimeout(readoutTimer);
+
+    window.setTimeout(function () {
+      readoutMain.textContent = main || "";
+      readoutSub.textContent  = sub || "";
+      readoutMain.classList.add("show");
+      if (sub) readoutSub.classList.add("show");
+    }, 60);
+
+    if (duration > 0) {
+      readoutTimer = window.setTimeout(function () {
+        readoutMain.classList.remove("show");
+        readoutSub.classList.remove("show");
+      }, duration);
+    }
+  }
+
+  /* ==========================================================
+     Status / stage / state
+     ========================================================== */
+  function setStatus(label, stateName) {
+    sysStatusText.textContent = label;
+    sysStatus.dataset.state = stateName;
+  }
+
+  function setStage(text) {
+    stageBadge.textContent = text;
+  }
+
+  function setState(text, level) {
+    stateBadge.textContent = text;
+    stateBadge.dataset.level = level || "calm";
+  }
+
+  /* ==========================================================
+     Stats rendering
+     ========================================================== */
+  function renderStats() {
+    metaVisits.textContent    = String(state.visits);
+    metaMaxDepth.textContent  = pad2(state.maxDepth);
+    metaFragments.textContent = state.fragments.length + " / " + FRAGMENT_COUNT;
+
+    statClicks.textContent    = String(sessionClicks);
+    statAnomalies.textContent = String(sessionAnoms);
+    statFragments.textContent = String(state.fragments.length);
+    statMaxDepth.textContent  = pad2(state.maxDepth);
+    statVisits.textContent    = String(state.visits);
+
+    archiveCount.textContent  = state.fragments.length + " / " + FRAGMENT_COUNT;
+    logCount.textContent      = (sessionClicks + sessionAnoms) + " events";
+  }
+
+  function pad2(n) {
+    n = Number(n) || 0;
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  /* ==========================================================
+     Archive rendering
+     ========================================================== */
+  function renderArchive() {
+    archiveList.innerHTML = "";
+
+    if (state.fragments.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "archive-empty";
+      empty.textContent = "No fragments recovered yet.";
+      archiveList.appendChild(empty);
+      return;
+    }
+
+    var sorted = state.fragments.slice().sort(function (a, b) { return a - b; });
+
+    sorted.forEach(function (index) {
+      var fragment = FRAGMENTS[index];
+      if (!fragment) return;
+
+      var el = document.createElement("div");
+      el.className = "fragment";
+
+      var id = document.createElement("span");
+      id.className = "fragment-id";
+      id.textContent = fragment.id;
+      el.appendChild(id);
+
+      var body = document.createElement("div");
+      body.className = "fragment-text";
+
+      fragment.lines.forEach(function (line, i) {
+        if (i > 0) body.appendChild(document.createElement("br"));
+        if (line.indexOf("[REDACTED]") !== -1) {
+          var parts = line.split("[REDACTED]");
+          body.appendChild(document.createTextNode(parts[0]));
+          var red = document.createElement("span");
+          red.className = "redacted";
+          red.textContent = "[REDACTED]";
+          body.appendChild(red);
+          if (parts[1]) body.appendChild(document.createTextNode(parts[1]));
+        } else {
+          body.appendChild(document.createTextNode(line));
+        }
+      });
+
+      el.appendChild(body);
+      archiveList.appendChild(el);
+    });
+  }
+
+  /* ==========================================================
+     Fragment unlocking
+     ========================================================== */
+  function unlockFragmentForDepth(d) {
+    for (var i = 0; i < FRAGMENTS.length; i++) {
+      if (FRAGMENTS[i].depth === d && state.fragments.indexOf(i) === -1) {
+        state.fragments.push(i);
+        saveState();
+        renderArchive();
+        renderStats();
+        return FRAGMENTS[i];
+      }
+    }
+    return null;
+  }
+
+  /* ==========================================================
+     Anomaly spawning
+     ========================================================== */
+  function clearAnomalies() {
+    anomalyTimers.forEach(function (t) { window.clearTimeout(t); });
+    anomalyTimers = [];
+    var existing = viewport.querySelectorAll(".anomaly");
+    existing.forEach(function (a) { a.remove(); });
+  }
+
+  function spawnAnomaly(significant) {
+    if (!inside) return;
+
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = "anomaly" + (significant ? " significant" : "");
+    el.setAttribute("aria-label", significant ? "Significant anomaly — click to inspect" : "Anomaly — click to inspect");
+
+    var leftPct = 8 + Math.random() * 84;
+    var topPct  = 12 + Math.random() * 76;
+    el.style.left = leftPct + "%";
+    el.style.top  = topPct + "%";
+
+    viewport.appendChild(el);
+
+    void el.offsetWidth;
+    window.setTimeout(function () { el.classList.add("show"); }, 20);
+
+    var fadeTimer = window.setTimeout(function () {
+      el.classList.remove("show");
+      var removeTimer = window.setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 600);
+      anomalyTimers.push(removeTimer);
+    }, significant ? 9000 : 4200);
+    anomalyTimers.push(fadeTimer);
+
+    el.addEventListener("click", function (event) {
+      event.stopPropagation();
+      handleAnomalyClick(el, significant);
+    });
+  }
+
+  function handleAnomalyClick(el, significant) {
+    sessionAnoms += 1;
+    state.anomaliesFound = (state.anomaliesFound || 0) + 1;
+    saveState();
+    renderStats();
+
+    el.classList.remove("show");
+    window.setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 500);
+
+    if (significant) {
+      showReadout("Significant contact.", "Something was here. It is not any more.", 2600);
+    } else {
+      showReadout("Contact detected.", "It does not last.", 2000);
+    }
+
+    if (depth >= 11 && significant) {
+      window.setTimeout(triggerFinal, 2200);
+    }
+  }
+
+  function startAnomalyLoop() {
+    stopAnomalyLoop();
+    if (reducedMotion) return;
+
+    anomalySpawner = window.setInterval(function () {
+      if (!inside) return;
+      if (Math.random() < 0.45) {
+        spawnAnomaly(false);
+      }
+      if (depth >= 6 && Math.random() < 0.12) {
+        spawnAnomaly(true);
+      }
+    }, 6500);
+  }
+
+  function stopAnomalyLoop() {
+    if (anomalySpawner) {
+      window.clearInterval(anomalySpawner);
+      anomalySpawner = null;
+    }
+  }
+
+  /* ==========================================================
+     Viewport clicks — real probes
+     ========================================================== */
+  function handleViewportProbe() {
+    if (!inside || busy) return;
+    sessionClicks += 1;
+    state.totalClicks = (state.totalClicks || 0) + 1;
+    saveState();
+    renderStats();
+
+    var message = PROBE_MESSAGES[probeIndex % PROBE_MESSAGES.length];
+    probeIndex += 1;
+    showReadout(message, null, 1800);
+  }
+
+  viewport.addEventListener("click", function (event) {
+    if (event.target.classList && event.target.classList.contains("anomaly")) return;
+    handleViewportProbe();
+  });
+
+  viewport.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleViewportProbe();
+    }
+  });
+
+  /* ==========================================================
+     Depth progression
+     ========================================================== */
+  function updateDepthUI() {
+    if (depth <= MAX_DEPTH) {
+      depthValue.textContent = pad2(depth);
+      depthUnit.textContent  = depth === 1 ? "level" : "levels";
+    } else {
+      depthValue.textContent = "??";
+      depthUnit.textContent  = "unknown";
+    }
+
+    if (depth === 0) {
+      setStage("Stage 00 — Entry");
+      setState("State: Calm", "calm");
+      setStatus("Inside", "active");
+    } else if (depth <= 3) {
+      setStage("Stage " + pad2(depth) + " — Shallow");
+      setState("State: Listening", "calm");
+      setStatus("Inside", "active");
+    } else if (depth <= 6) {
+      setStage("Stage " + pad2(depth) + " — Deep");
+      setState("State: Noticed", "deep");
+      setStatus("Deep", "deep");
+    } else if (depth <= MAX_DEPTH) {
+      setStage("Stage " + pad2(depth) + " — Unlisted");
+      setState("State: Counted", "deep");
+      setStatus("Deep", "deep");
+    } else {
+      setStage("Stage ?? — Undocumented");
+      setState("State: Unknown", "unknown");
+      setStatus("Unknown", "deep");
+    }
+  }
+
+  function goDeeper() {
+    if (busy || !inside) return;
+
+    if (depth >= MAX_DEPTH + 1) {
+      return;
+    }
+
+    if (depth === MAX_DEPTH) {
+      busy = true;
+      deeperBtn.disabled = true;
+
+      depth = MAX_DEPTH + 1;
+      state.maxDepth = Math.max(state.maxDepth, MAX_DEPTH);
+      saveState();
+      updateDepthUI();
+      setStage("Stage ?? — Undocumented");
+      setState("State: Unknown", "unknown");
+      setStatus("Unknown", "deep");
+
+      showReadout("Depth unknown.", "This level does not exist.", 3200);
+
+      window.setTimeout(function () {
+        deeperBtn.textContent = "Look closer";
+        deeperBtn.disabled = false;
+        busy = false;
+        unknownPresses = 0;
+      }, 3400);
+
+      return;
+    }
+
+    depth += 1;
+    state.maxDepth = Math.max(state.maxDepth, depth);
+    saveState();
+    updateDepthUI();
+    renderStats();
+
+    var readout = DEPTH_READOUT[depth];
+    if (readout) {
+      showReadout(readout.main, readout.sub, 3000);
+    } else {
+      showReadout("Depth " + pad2(depth) + " reached.", "The chamber does not acknowledge it.", 2600);
+    }
+
+    var unlocked = unlockFragmentForDepth(depth);
+    if (unlocked) {
+      window.setTimeout(function () {
+        showReadout(unlocked.id + " recovered.", "Scroll the archive to read it.", 2800);
+      }, 3200);
+    }
+  }
+
+  /* ==========================================================
+     LOOK CLOSER (unknown depth)
+     ========================================================== */
+  function lookCloser() {
+    if (busy || !inside) return;
+
+    unknownPresses += 1;
+
+    if (unknownPresses === 1) {
+      showReadout("Looking closer.", "...", 2000);
+    } else if (unknownPresses === 2) {
+      showReadout("There is a door.", "No. There isn’t.", 2600);
+    } else if (unknownPresses >= REVEAL_PRESSES) {
+      triggerFinal();
+    }
+  }
+
+  /* ==========================================================
+     Final reveal
+     ========================================================== */
+  function triggerFinal() {
+    if (busy || !inside) return;
+    busy = true;
+    inside = false;
+    stopAnomalyLoop();
+    clearAnomalies();
+
+    state.finalFound = true;
+    saveState();
+
+    setStatus("Complete", "done");
+    setState("State: Resolved", "done");
+
+    voidPanel.classList.remove("is-active");
+    revealPanel.classList.add("is-active");
+
+    finalDepth.textContent     = pad2(state.maxDepth) === "00" ? "—" : pad2(state.maxDepth);
+    finalClicks.textContent    = String(sessionClicks);
+    finalAnomalies.textContent = String(sessionAnoms);
+    finalFragments.textContent = state.fragments.length + " / " + FRAGMENT_COUNT;
+
+    if (state.fragments.length >= FRAGMENT_COUNT) {
+      revealMessage.textContent = "You found every fragment. The Void has nothing left to hide. It never had anything to hide.";
+    } else if (hasBrandSecret()) {
+      revealMessage.textContent = "You found the brand secret. The Void noticed. The Void does not care. That is the point.";
+    } else {
+      revealMessage.textContent = "The Void was empty. The looking was the experiment.";
+    }
+
+    revealPanel.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  }
+
+  /* ==========================================================
+     Entry
+     ========================================================== */
+  function enterVoid() {
+    if (inside) return;
+    inside = true;
+    busy = false;
+    depth = 0;
+    sessionClicks = 0;
+    sessionAnoms = 0;
+    probeIndex = 0;
+    unknownPresses = 0;
+
+    state.visits += 1;
+    state.lastVisit = Date.now();
+    saveState();
+    renderStats();
+
+    introPanel.style.display = "none";
+    revealPanel.classList.remove("is-active");
+    voidPanel.classList.add("is-active");
+
+    setStatus("Inside", "active");
+    setStage("Stage 00 — Entry");
+    setState("State: Calm", "calm");
+
+    showReadout("The chamber is silent.", "Nothing responds. Not yet.", 2800);
+
+    window.setTimeout(function () {
+      if (!inside) return;
+      var isReturning = state.visits > 1;
+      if (isReturning) {
+        showReadout("You have been here before.", "The chamber remembers the count.", 3200);
+      } else {
+        showReadout("You are inside.", "There is nothing here.", 3200);
+      }
+    }, 3400);
+
+    window.setTimeout(function () {
+      if (!inside) return;
+      showReadout("Try the chamber.", "Click inside the viewport. Or go deeper.", 3200);
+    }, 7200);
+
+    startAnomalyLoop();
+    logConsole();
+  }
+
+  /* ==========================================================
+     Reset
+     ========================================================== */
+  function resetExperiment() {
+    inside = false;
+    busy = false;
+    depth = 0;
+    sessionClicks = 0;
+    sessionAnoms = 0;
+    probeIndex = 0;
+    unknownPresses = 0;
+
+    stopAnomalyLoop();
+    clearAnomalies();
+
+    depthValue.textContent = "00";
+    depthUnit.textContent  = "level";
+    deeperBtn.textContent  = "Go deeper";
+    deeperBtn.disabled     = false;
+
+    readoutMain.textContent = "The chamber is silent.";
+    readoutSub.textContent  = "Nothing responds. Not yet.";
+    readoutMain.classList.remove("show");
+    readoutSub.classList.remove("show");
+
+    revealPanel.classList.remove("is-active");
+    voidPanel.classList.remove("is-active");
+    introPanel.style.display = "";
+
+    setStatus("Standby", "idle");
+    setStage("Stage 00 — Entry");
+    setState("State: Calm", "calm");
+
+    renderStats();
+    renderArchive();
+
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+  }
+
+  /* ==========================================================
+     Wiring
+     ========================================================== */
+  enterBtn.addEventListener("click", enterVoid);
+
+  deeperBtn.addEventListener("click", function () {
+    if (depth >= MAX_DEPTH + 1) {
+      lookCloser();
+    } else {
+      goDeeper();
+    }
+  });
+
+  resetBtn.addEventListener("click", resetExperiment);
+
+  /* Keyboard: Enter when focused on enter button */
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !inside && document.activeElement === enterBtn) {
+      enterVoid();
+    }
+  });
+
+  /* ==========================================================
+     Boot
+     ========================================================== */
+  function boot() {
+    initTheme();
+    renderArchive();
+    renderStats();
+
+    metaVisits.textContent    = String(state.visits);
+    metaMaxDepth.textContent  = pad2(state.maxDepth);
+    metaFragments.textContent = state.fragments.length + " / " + FRAGMENT_COUNT;
+
+    logConsole();
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
