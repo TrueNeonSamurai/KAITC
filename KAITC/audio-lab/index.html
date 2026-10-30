@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAITC // 035 — THE AUDIO LAB</title>
+<script>
+  (function(){
+    try{
+      var t = localStorage.getItem('kaitc035-theme');
+      if(t === 'light' || t === 'dark'){ document.documentElement.setAttribute('data-theme', t); }
+    }catch(e){}
+  })();
+</script>
+<style>
+  :root{
+    --bg:#050805;
+    --bg2:#020402;
+    --card:#0B110B;
+    --card2:#0D160D;
+    --accent:#19FF5B;
+    --accent2:#32ED66;
+    --text:#D6F3DC;
+    --muted:#7E9B86;
+    --border:#1C3020;
+    --track:#132116;
+    --shadow:0 8px 24px rgba(0,0,0,.5);
+    --scope-bg:#060D07;
+    --danger:#FF5C5C;
+    --sel-bg:rgba(25,255,91,.16);
+    --sel-border:rgba(25,255,91,.55);
+    --card-active-shadow:0 0 0 1px rgba(25,255,91,.22), 0 10px 26px rgba(0,0,0,.5);
+    --btn-bg:#101A11;
+    --btn-bg-hi:#162418;
+  }
+  [data-theme="light"]{
+    --bg:#F1F7F1;
+    --bg2:#E4EFE4;
+    --card:#FFFFFF;
+    --card2:#F3F9F3;
+    --accent:#0FA84A;
+    --accent2:#12C255;
+    --text:#0A1A0E;
+    --muted:#4F6B56;
+    --border:#C9DECC;
+    --track:#DCEBDE;
+    --shadow:0 8px 20px rgba(20,60,30,.10);
+    --scope-bg:#F6FBF6;
+    --danger:#D63B3B;
+    --sel-bg:rgba(15,168,74,.14);
+    --sel-border:rgba(15,168,74,.55);
+    --card-active-shadow:0 0 0 1px rgba(15,168,74,.30), 0 10px 22px rgba(20,60,30,.13);
+    --btn-bg:#EFF6EF;
+    --btn-bg-hi:#E2EFE4;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size:15px;
+    line-height:1.4;
+    min-height:100vh;
+    overflow-x:hidden;
+    transition:background .28s ease, color .28s ease;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:
+      radial-gradient(circle at 12% -5%, rgba(25,255,91,.075), transparent 52%),
+      radial-gradient(circle at 92% 105%, rgba(25,255,91,.055), transparent 48%);
+    transition:background .28s ease;
+  }
+  [data-theme="light"] body::before{
+    background:
+      radial-gradient(circle at 12% -5%, rgba(15,168,74,.10), transparent 52%),
+      radial-gradient(circle at 92% 105%, rgba(15,168,74,.08), transparent 48%);
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:1400px;
+    margin:0 auto;
+    padding:16px 14px 60px;
+  }
+
+  /* ---------- HEADER ---------- */
+  .hdr{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px 16px;
+    background:linear-gradient(180deg, var(--card2), var(--card));
+    border:2px solid var(--border);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    margin-bottom:16px;
+  }
+  .hdr-left{display:flex; align-items:center; gap:13px; min-width:0;}
+  .logo{
+    flex:0 0 auto;
+    width:50px;height:50px;
+    display:grid;place-items:center;
+    border-radius:14px;
+    border:2px solid var(--sel-border);
+    background:var(--sel-bg);
+    color:var(--accent);
+  }
+  .logo svg{width:30px;height:30px;display:block;}
+  .hdr-titles{min-width:0;}
+  .kicker{
+    font-size:11px;
+    letter-spacing:2.6px;
+    font-weight:700;
+    color:var(--accent);
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .hdr h1{
+    margin:1px 0 2px;
+    font-size:clamp(19px,4.4vw,29px);
+    letter-spacing:1.6px;
+    font-weight:800;
+    line-height:1.05;
+    white-space:nowrap;
+  }
+  .sub{
+    font-size:11px;
+    letter-spacing:2.2px;
+    color:var(--muted);
+    text-transform:uppercase;
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .theme-btn{
+    flex:0 0 auto;
+    width:46px;height:46px;
+    display:grid;place-items:center;
+    border-radius:13px;
+    border:2px solid var(--border);
+    background:var(--btn-bg);
+    color:var(--accent);
+    cursor:pointer;
+    transition:background .18s ease, border-color .18s ease, transform .12s ease;
+  }
+  .theme-btn:hover{background:var(--btn-bg-hi); border-color:var(--sel-border);}
+  .theme-btn:active{transform:scale(.94);}
+  .theme-btn svg{width:22px;height:22px;}
+  .ic-moon{display:none;}
+  [data-theme="light"] .ic-sun{display:none;}
+  [data-theme="light"] .ic-moon{display:block;}
+
+  /* ---------- GRID ---------- */
+  .lab-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));
+    gap:14px;
+    align-items:start;
+  }
+
+  /* ---------- CARD ---------- */
+  .card{
+    background:linear-gradient(180deg, var(--card), var(--card2));
+    border:2px solid var(--border);
+    border-radius:16px;
+    padding:14px 14px 16px;
+    box-shadow:var(--shadow);
+    transition:border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+  }
+  .card.active{
+    border-color:var(--sel-border);
+    box-shadow:var(--card-active-shadow);
+  }
+  .card-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:12px;
+    padding-bottom:9px;
+    border-bottom:1px dashed var(--border);
+  }
+  .card-head h2{
+    margin:0;
+    font-size:13px;
+    letter-spacing:2.2px;
+    font-weight:800;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+  .badge{
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.2px;
+    padding:4px 9px;
+    border-radius:999px;
+    border:1.5px solid var(--border);
+    background:var(--btn-bg);
+    color:var(--muted);
+    white-space:nowrap;
+    text-transform:uppercase;
+    transition:color .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .badge.on{
+    color:var(--accent);
+    border-color:var(--sel-border);
+    background:var(--sel-bg);
+  }
+
+  .row{margin-bottom:13px;}
+  .row:last-child{margin-bottom:0;}
+
+  .lbl{
+    display:block;
+    font-size:11px;
+    letter-spacing:1.8px;
+    font-weight:700;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:7px;
+  }
+  .lbl-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .lbl-row label{
+    font-size:11px;
+    letter-spacing:1.8px;
+    font-weight:700;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .lbl-row output{
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.6px;
+    color:var(--accent);
+    font-variant-numeric:tabular-nums;
+    transition:color .2s ease;
+  }
+
+  /* ---------- RANGE ---------- */
+  input[type="range"]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:26px;
+    background:transparent;
+    cursor:pointer;
+    display:block;
+    margin:0;
+    padding:0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:8px;
+    border-radius:6px;
+    background:var(--track);
+    border:1px solid var(--border);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:20px;height:20px;
+    margin-top:-7px;
+    border-radius:50%;
+    background:var(--accent);
+    border:2px solid var(--bg);
+    box-shadow:0 0 8px rgba(25,255,91,.42);
+    transition:transform .12s ease;
+  }
+  [data-theme="light"] input[type="range"]::-webkit-slider-thumb{
+    box-shadow:0 1px 5px rgba(20,60,30,.3);
+    border-color:#ffffff;
+  }
+  input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.14);}
+  input[type="range"]::-moz-range-track{
+    height:8px;
+    border-radius:6px;
+    background:var(--track);
+    border:1px solid var(--border);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:18px;height:18px;
+    border-radius:50%;
+    background:var(--accent);
+    border:2px solid var(--bg);
+    box-shadow:0 0 8px rgba(25,255,91,.42);
+  }
+  [data-theme="light"] input[type="range"]::-moz-range-thumb{
+    box-shadow:0 1px 5px rgba(20,60,30,.3);
+    border-color:#ffffff;
+  }
+
+  /* ---------- SEGMENTED BUTTONS ---------- */
+  .seg{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .seg button{
+    flex:1 1 0;
+    min-width:58px;
+    padding:9px 5px;
+    font-family:inherit;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.9px;
+    text-transform:uppercase;
+    color:var(--muted);
+    background:var(--btn-bg);
+    border:2px solid var(--border);
+    border-radius:10px;
+    cursor:pointer;
+    transition:background .16s ease, color .16s ease, border-color .16s ease, transform .1s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .seg button:hover{background:var(--btn-bg-hi); color:var(--text);}
+  .seg button:active{transform:scale(.95);}
+  .seg button.sel{
+    color:var(--accent);
+    border-color:var(--sel-border);
+    background:var(--sel-bg);
+  }
+
+  /* ---------- TOGGLE ---------- */
+  .toggle{
+    font-family:inherit;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1.4px;
+    padding:6px 13px;
+    border-radius:999px;
+    border:2px solid var(--border);
+    background:var(--btn-bg);
+    color:var(--muted);
+    cursor:pointer;
+    transition:all .18s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .toggle:hover{background:var(--btn-bg-hi);}
+  .toggle[aria-pressed="true"]{
+    color:#04140a;
+    background:var(--accent);
+    border-color:var(--accent);
+    box-shadow:0 0 12px rgba(25,255,91,.4);
+  }
+  [data-theme="light"] .toggle[aria-pressed="true"]{
+    color:#ffffff;
+    box-shadow:0 2px 10px rgba(15,168,74,.35);
+  }
+
+  /* ---------- BUTTONS ---------- */
+  .btn-row{display:flex; gap:9px; flex-wrap:wrap;}
+  .big{
+    flex:1 1 130px;
+    padding:13px 12px;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:1.4px;
+    text-transform:uppercase;
+    color:var(--text);
+    background:var(--btn-bg);
+    border:2px solid var(--border);
+    border-radius:12px;
+    cursor:pointer;
+    transition:all .16s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .big:hover{background:var(--btn-bg-hi); border-color:var(--sel-border);}
+  .big:active{transform:scale(.97);}
+  .big.primary{
+    color:#04140a;
+    background:var(--accent);
+    border-color:var(--accent);
+    box-shadow:0 0 16px rgba(25,255,91,.32);
+  }
+  .big.primary:hover{background:var(--accent2); border-color:var(--accent2);}
+  [data-theme="light"] .big.primary{color:#ffffff; box-shadow:0 3px 12px rgba(15,168,74,.3);}
+  .big.accent{
+    color:var(--accent);
+    border-color:var(--sel-border);
+    background:var(--sel-bg);
+  }
+  .big.accent:hover{background:var(--sel-bg); border-color:var(--accent);}
+  .big.danger{
+    color:var(--danger);
+    border-color:rgba(255,92,92,.4);
+    background:rgba(255,92,92,.08);
+  }
+  .big.danger:hover{background:rgba(255,92,92,.16); border-color:var(--danger);}
+  [data-theme="light"] .big.danger{border-color:rgba(214,59,59,.4); background:rgba(214,59,59,.07);}
+  .big.on{
+    color:#04140a;
+    background:var(--accent);
+    border-color:var(--accent);
+  }
+  [data-theme="light"] .big.on{color:#fff;}
+
+  /* ---------- FOCUS ---------- */
+  button:focus-visible,
+  input[type="range"]:focus-visible,
+  .toggle:focus-visible{
+    outline:2px solid var(--accent2);
+    outline-offset:2px;
+    border-radius:10px;
+  }
+
+  /* ---------- PAN SCALE ---------- */
+  .pan-scale{
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    letter-spacing:1.4px;
+    font-weight:700;
+    color:var(--muted);
+    margin-top:-4px;
+  }
+
+  /* ---------- MONITOR ---------- */
+  #scope{
+    width:100%;
+    height:96px;
+    display:block;
+    border-radius:11px;
+    background:var(--scope-bg);
+    border:2px solid var(--border);
+    margin-bottom:12px;
+  }
+  .info-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+  }
+  .info{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:8px 11px;
+    border-radius:10px;
+    background:var(--card2);
+    border:1px solid var(--border);
+  }
+  .info .k{
+    font-size:10px;
+    letter-spacing:1.6px;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    flex:0 0 auto;
+  }
+  .info .v{
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.5px;
+    color:var(--text);
+    text-align:right;
+    word-break:break-word;
+  }
+  .info .v.run{color:var(--accent);}
+
+  /* ---------- PRESETS ---------- */
+  .preset-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(132px, 1fr));
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .preset{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 10px;
+    font-family:inherit;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.9px;
+    text-transform:uppercase;
+    text-align:left;
+    color:var(--text);
+    background:var(--btn-bg);
+    border:2px solid var(--border);
+    border-radius:11px;
+    cursor:pointer;
+    transition:all .16s ease;
+    -webkit-tap-highlight-color:transparent;
+    line-height:1.25;
+  }
+  .preset:hover{background:var(--btn-bg-hi); border-color:var(--sel-border);}
+  .preset:active{transform:scale(.97);}
+  .preset.sel{
+    border-color:var(--accent);
+    background:var(--sel-bg);
+    color:var(--accent);
+    box-shadow:0 0 12px rgba(25,255,91,.16);
+  }
+  .preset .dot{font-size:13px; flex:0 0 auto; line-height:1;}
+
+  .exp-label{
+    margin-top:10px;
+    text-align:center;
+    font-size:11px;
+    letter-spacing:2.4px;
+    font-weight:800;
+    color:var(--muted);
+    text-transform:uppercase;
+  }
+  .exp-label span{color:var(--accent);}
+
+  /* ---------- LOG ---------- */
+  .log{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    max-height:180px;
+    overflow-y:auto;
+  }
+  .log li{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.1px;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:6px 10px;
+    border-radius:8px;
+    background:var(--card2);
+    border:1px solid var(--border);
+  }
+  .log li .ln{
+    color:var(--accent);
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    flex:0 0 auto;
+  }
+  .log .empty{
+    color:var(--muted);
+    opacity:.65;
+    font-style:normal;
+  }
+
+  .hint{
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:.4px;
+    line-height:1.5;
+  }
+
+  .msg{
+    margin-top:10px;
+    padding:10px 12px;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:600;
+    background:rgba(255,92,92,.10);
+    border:1px solid rgba(255,92,92,.4);
+    color:var(--danger);
+    display:none;
+  }
+  .msg.show{display:block;}
+
+  /* ---------- EASTER EGG FONT ---------- */
+  .playful{font-family:"Comic Sans MS","Segoe UI",cursive,sans-serif;}
+
+  /* ---------- WIDE CARD SPAN ---------- */
+  @media (min-width:900px){
+    #c-presets{grid-column:span 2;}
+    #c-monitor{grid-column:span 2;}
+  }
+
+  @media (max-width:520px){
+    .wrap{padding:10px 10px 50px;}
+    .hdr{padding:11px 12px; border-radius:15px; gap:9px;}
+    .logo{width:42px;height:42px;border-radius:12px;}
+    .logo svg{width:25px;height:25px;}
+    .kicker{font-size:10px; letter-spacing:2px;}
+    .sub{font-size:9.5px; letter-spacing:1.5px;}
+    .theme-btn{width:42px;height:42px;border-radius:11px;}
+    .lab-grid{gap:11px; grid-template-columns:1fr;}
+    .card{padding:12px 12px 14px; border-radius:14px;}
+    .seg button{min-width:52px; font-size:10px; padding:9px 4px;}
+    .preset-grid{grid-template-columns:repeat(auto-fit, minmax(118px,1fr));}
+  }
+
+  /* ============ FREDOKA FONT ============ */
+
+  @font-face {
+    font-family: "Fredoka";
+    src: url("./Fredoka.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  body {
+    font-family: "Fredoka", "Segoe UI", sans-serif;
+  }
+
+  /* Prevent cramped headings */
+  h1 {
+    letter-spacing: -1px;
+    line-height: 0.95;
+  }
+
+  .logo,
+  .section-head h2,
+  .featured-body h3,
+  .card h3,
+  .about h2,
+  .patch-title {
+    letter-spacing: normal;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HEADER ================= -->
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 6v13L8 37a3 3 0 0 0 2.6 4.5h26.8A3 3 0 0 0 40 37L29 19V6"/>
+          <path d="M16 6h16"/>
+          <path d="M14 30h5l2.5-6 3 11 2.5-7 2 2h5"/>
+        </svg>
+      </div>
+      <div class="hdr-titles">
+        <div class="kicker">KAITC // 035</div>
+        <h1>THE AUDIO LAB</h1>
+        <div class="sub">CREATE. DISTORT. EXPERIMENT.</div>
+      </div>
+    </div>
+    <button id="themeBtn" class="theme-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>
+      </svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="lab-grid">
+
+    <!-- ================= SOUND SOURCE ================= -->
+    <section class="card" id="c-source" aria-labelledby="h-source">
+      <div class="card-head">
+        <h2 id="h-source">Sound Source</h2>
+        <span class="badge" id="srcBadge">SINE</span>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="lbl-wave">Waveform</span>
+        <div class="seg" role="group" aria-labelledby="lbl-wave">
+          <button type="button" data-wave="sine" aria-pressed="true">Sine</button>
+          <button type="button" data-wave="triangle" aria-pressed="false">Tri</button>
+          <button type="button" data-wave="square" aria-pressed="false">Sqr</button>
+          <button type="button" data-wave="sawtooth" aria-pressed="false">Saw</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="freq">Frequency</label>
+          <output id="freqOut">440 Hz</output>
+        </div>
+        <input type="range" id="freq" min="0" max="1000" step="1" value="671" aria-label="Frequency">
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="detune">Detune</label>
+          <output id="detuneOut">0 ct</output>
+        </div>
+        <input type="range" id="detune" min="-100" max="100" step="1" value="0" aria-label="Detune in cents">
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="level">Source Level</label>
+          <output id="levelOut">70%</output>
+        </div>
+        <input type="range" id="level" min="0" max="100" step="1" value="70" aria-label="Source level">
+      </div>
+    </section>
+
+    <!-- ================= PITCH LAB ================= -->
+    <section class="card" id="c-pitch" aria-labelledby="h-pitch">
+      <div class="card-head">
+        <h2 id="h-pitch">Pitch Lab</h2>
+        <span class="badge" id="pitchBadge">440 Hz</span>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="lbl-oct">Octave Shift</span>
+        <div class="seg" role="group" aria-labelledby="lbl-oct">
+          <button type="button" id="octDown">−1 OCT</button>
+          <button type="button" id="octReset">RESET</button>
+          <button type="button" id="octUp">+1 OCT</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="lbl-qf">Quick Frequencies</span>
+        <div class="seg" role="group" aria-labelledby="lbl-qf">
+          <button type="button" data-qf="110">110</button>
+          <button type="button" data-qf="220">220</button>
+          <button type="button" data-qf="440">440</button>
+          <button type="button" data-qf="880">880</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="pitchDetune">Fine Tune</label>
+          <output id="pitchDetuneOut">0 ct</output>
+        </div>
+        <input type="range" id="pitchDetune" min="-100" max="100" step="1" value="0" aria-label="Fine tune in cents">
+      </div>
+    </section>
+
+    <!-- ================= FILTER LAB ================= -->
+    <section class="card" id="c-filter" aria-labelledby="h-filter">
+      <div class="card-head">
+        <h2 id="h-filter">Filter Lab</h2>
+        <button type="button" class="toggle" id="filterToggle" aria-pressed="false">OFF</button>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="lbl-ftype">Filter Type</span>
+        <div class="seg" role="group" aria-labelledby="lbl-ftype">
+          <button type="button" data-ftype="lowpass">LP</button>
+          <button type="button" data-ftype="highpass">HP</button>
+          <button type="button" data-ftype="bandpass">BP</button>
+          <button type="button" data-ftype="notch">Notch</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="cutoff">Cutoff</label>
+          <output id="cutoffOut">1200 Hz</output>
+        </div>
+        <input type="range" id="cutoff" min="0" max="1000" step="1" value="640" aria-label="Filter cutoff">
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="reso">Resonance</label>
+          <output id="resoOut">1.0 Q</output>
+        </div>
+        <input type="range" id="reso" min="1" max="200" step="1" value="10" aria-label="Filter resonance">
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="lbl-fq">Quick Shapes</span>
+        <div class="seg" role="group" aria-labelledby="lbl-fq">
+          <button type="button" data-fq="muffle">Muffle</button>
+          <button type="button" data-fq="bright">Bright</button>
+          <button type="button" data-fq="telephone">Phone</button>
+          <button type="button" data-fq="resonant">Reso</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DISTORTION LAB ================= -->
+    <section class="card" id="c-dist" aria-labelledby="h-dist">
+      <div class="card-head">
+        <h2 id="h-dist">Distortion Lab</h2>
+        <button type="button" class="toggle" id="distToggle" aria-pressed="false">OFF</button>
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="lbl-dmode">Mode</span>
+        <div class="seg" role="group" aria-labelledby="lbl-dmode">
+          <button type="button" data-dmode="soft">Soft</button>
+          <button type="button" data-dmode="crunch">Crunch</button>
+          <button type="button" data-dmode="hard">Hard</button>
+          <button type="button" data-dmode="extreme">Xtreme</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="distAmt">Amount</label>
+          <output id="distAmtOut">0%</output>
+        </div>
+        <input type="range" id="distAmt" min="0" max="100" step="1" value="0" aria-label="Distortion amount">
+      </div>
+
+      <div class="hint">Waveshaping is applied in parallel — low amounts stay subtle, high amounts bite.</div>
+    </section>
+
+    <!-- ================= ECHO LAB ================= -->
+    <section class="card" id="c-echo" aria-labelledby="h-echo">
+      <div class="card-head">
+        <h2 id="h-echo">Echo Lab</h2>
+        <button type="button" class="toggle" id="delayToggle" aria-pressed="false">OFF</button>
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="dtime">Delay Time</label>
+          <output id="dtimeOut">300 ms</output>
+        </div>
+        <input type="range" id="dtime" min="20" max="1000" step="5" value="300" aria-label="Delay time in milliseconds">
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="dfb">Feedback</label>
+          <output id="dfbOut">35%</output>
+        </div>
+        <input type="range" id="dfb" min="0" max="85" step="1" value="35" aria-label="Delay feedback">
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="dmix">Mix</label>
+          <output id="dmixOut">35%</output>
+        </div>
+        <input type="range" id="dmix" min="0" max="100" step="1" value="35" aria-label="Delay mix">
+      </div>
+
+      <div class="row">
+        <span class="lbl" id="lbl-echo">Quick Spaces</span>
+        <div class="seg" role="group" aria-labelledby="lbl-echo">
+          <button type="button" data-echo="short">Short</button>
+          <button type="button" data-echo="long">Long</button>
+          <button type="button" data-echo="cave">Cave</button>
+          <button type="button" data-echo="space">Space</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODULATION LAB ================= -->
+    <section class="card" id="c-mod" aria-labelledby="h-mod">
+      <div class="card-head">
+        <h2 id="h-mod">Modulation Lab</h2>
+        <button type="button" class="toggle" id="tremToggle" aria-pressed="false">OFF</button>
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="trate">Tremolo Rate</label>
+          <output id="trateOut">5.0 Hz</output>
+        </div>
+        <input type="range" id="trate" min="1" max="200" step="1" value="50" aria-label="Tremolo rate">
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="tdepth">Depth</label>
+          <output id="tdepthOut">50%</output>
+        </div>
+        <input type="range" id="tdepth" min="0" max="100" step="1" value="50" aria-label="Tremolo depth">
+      </div>
+
+      <div class="hint">A low-frequency oscillator rides the gain — slow pulses or fast flutter.</div>
+    </section>
+
+    <!-- ================= SPACE ================= -->
+    <section class="card" id="c-space" aria-labelledby="h-space">
+      <div class="card-head">
+        <h2 id="h-space">Space</h2>
+        <span class="badge" id="panBadge">CENTER</span>
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="pan">Stereo Position</label>
+          <output id="panOut">C</output>
+        </div>
+        <input type="range" id="pan" min="-100" max="100" step="1" value="0" aria-label="Stereo pan">
+        <div class="pan-scale" aria-hidden="true"><span>LEFT</span><span>CENTER</span><span>RIGHT</span></div>
+      </div>
+
+      <div class="row">
+        <div class="seg" role="group" aria-label="Pan presets">
+          <button type="button" data-pan="-1">Left</button>
+          <button type="button" data-pan="0">Center</button>
+          <button type="button" data-pan="1">Right</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MASTER ================= -->
+    <section class="card" id="c-master" aria-labelledby="h-master">
+      <div class="card-head">
+        <h2 id="h-master">Master</h2>
+        <span class="badge" id="statusBadge">STANDBY</span>
+      </div>
+
+      <div class="row">
+        <div class="lbl-row">
+          <label for="vol">Master Volume</label>
+          <output id="volOut">40%</output>
+        </div>
+        <input type="range" id="vol" min="0" max="100" step="1" value="40" aria-label="Master volume">
+      </div>
+
+      <div class="row btn-row">
+        <button type="button" class="big" id="muteBtn" aria-pressed="false">Mute</button>
+        <button type="button" class="big primary" id="powerBtn" aria-pressed="false">▶ Start Audio</button>
+      </div>
+
+      <div class="msg" id="audioMsg" role="status"></div>
+    </section>
+
+    <!-- ================= SIGNAL MONITOR ================= -->
+    <section class="card" id="c-monitor" aria-labelledby="h-monitor">
+      <div class="card-head">
+        <h2 id="h-monitor">Signal Monitor</h2>
+        <span class="badge" id="monBadge">IDLE</span>
+      </div>
+
+      <canvas id="scope" aria-label="Live waveform monitor"></canvas>
+
+      <div class="info-grid">
+        <div class="info"><span class="k">Signal</span><span class="v" id="infoSignal">440 Hz SINE</span></div>
+        <div class="info"><span class="k">Effects</span><span class="v" id="infoFx">NONE</span></div>
+        <div class="info"><span class="k">Status</span><span class="v" id="infoStatus">● STOPPED</span></div>
+      </div>
+    </section>
+
+    <!-- ================= EXPERIMENTS ================= -->
+    <section class="card" id="c-presets" aria-labelledby="h-presets">
+      <div class="card-head">
+        <h2 id="h-presets">Experiments</h2>
+        <span class="badge" id="presetBadge">—</span>
+      </div>
+
+      <div class="preset-grid" id="presetGrid"></div>
+
+      <div class="row btn-row">
+        <button type="button" class="big accent" id="randomBtn">🎲 Random Experiment</button>
+        <button type="button" class="big danger" id="resetBtn">⟲ Reset Lab</button>
+      </div>
+
+      <div class="exp-label" id="expLabel">Experiment <span>#000</span></div>
+
+      <div class="row" style="margin-top:14px;">
+        <span class="lbl">Last Experiments</span>
+        <ol class="log" id="logList"></ol>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =====================================================
+     1. DOM REFERENCES
+     ===================================================== */
+  const $  = (id) => document.getElementById(id);
+  const qsa = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel));
+
+  const el = {
+    themeBtn:     $('themeBtn'),
+    srcBadge:     $('srcBadge'),
+    freq:         $('freq'),
+    freqOut:      $('freqOut'),
+    detune:       $('detune'),
+    detuneOut:    $('detuneOut'),
+    level:        $('level'),
+    levelOut:     $('levelOut'),
+    pitchBadge:   $('pitchBadge'),
+    octDown:      $('octDown'),
+    octUp:        $('octUp'),
+    octReset:     $('octReset'),
+    pitchDetune:  $('pitchDetune'),
+    pitchDetuneOut: $('pitchDetuneOut'),
+    filterToggle: $('filterToggle'),
+    cFilter:      $('c-filter'),
+    cutoff:       $('cutoff'),
+    cutoffOut:    $('cutoffOut'),
+    reso:         $('reso'),
+    resoOut:      $('resoOut'),
+    distToggle:   $('distToggle'),
+    cDist:        $('c-dist'),
+    distAmt:      $('distAmt'),
+    distAmtOut:   $('distAmtOut'),
+    delayToggle:  $('delayToggle'),
+    cEcho:        $('c-echo'),
+    dtime:        $('dtime'),
+    dtimeOut:     $('dtimeOut'),
+    dfb:          $('dfb'),
+    dfbOut:       $('dfbOut'),
+    dmix:         $('dmix'),
+    dmixOut:      $('dmixOut'),
+    tremToggle:   $('tremToggle'),
+    cMod:         $('c-mod'),
+    trate:        $('trate'),
+    trateOut:     $('trateOut'),
+    tdepth:       $('tdepth'),
+    tdepthOut:    $('tdepthOut'),
+    pan:          $('pan'),
+    panOut:       $('panOut'),
+    panBadge:     $('panBadge'),
+    vol:          $('vol'),
+    volOut:       $('volOut'),
+    muteBtn:      $('muteBtn'),
+    powerBtn:     $('powerBtn'),
+    statusBadge:  $('statusBadge'),
+    audioMsg:     $('audioMsg'),
+    scope:        $('scope'),
+    monBadge:     $('monBadge'),
+    infoSignal:   $('infoSignal'),
+    infoFx:       $('infoFx'),
+    infoStatus:   $('infoStatus'),
+    presetGrid:   $('presetGrid'),
+    presetBadge:  $('presetBadge'),
+    randomBtn:    $('randomBtn'),
+    resetBtn:     $('resetBtn'),
+    expLabel:     $('expLabel'),
+    logList:      $('logList')
+  };
+
+  const sctx = el.scope.getContext('2d');
+
+  /* =====================================================
+     2. STATE
+     ===================================================== */
+  const DEFAULTS = {
+    waveform: 'sine',
+    frequency: 440,
+    detune: 0,
+    level: 0.7,
+
+    filterEnabled: false,
+    filterType: 'lowpass',
+    cutoff: 1200,
+    resonance: 1,
+
+    distortionEnabled: false,
+    distortionAmount: 0,
+    distortionMode: 'soft',
+
+    delayEnabled: false,
+    delayTime: 300,
+    feedback: 0.35,
+    delayMix: 0.35,
+
+    tremoloEnabled: false,
+    tremoloRate: 5,
+    tremoloDepth: 0.5,
+
+    pan: 0,
+
+    masterVolume: 0.4,
+    muted: false
+  };
+
+  const state = Object.assign({}, DEFAULTS);
+
+  let ctx = null;
+  let nodes = {};
+  let osc = null;
+  let powered = false;
+  let scopeRaf = null;
+  let scopeData = null;
+  let themeAccent = '#19FF5B';
+  let themeGrid = 'rgba(120,160,130,.25)';
+  let experimentCounter = 0;
+  let logEntries = [];
+  let logCounter = 0;
+  let currentPresetIndex = -1;
+
+  /* =====================================================
+     3. MAPPING HELPERS
+     ===================================================== */
+  function sliderToFreq(v){ return 20 * Math.pow(100, v / 1000); }
+  function freqToSlider(f){
+    f = Math.max(20, Math.min(2000, f));
+    return 1000 * Math.log(f / 20) / Math.log(100);
+  }
+  function sliderToCut(v){ return 20 * Math.pow(600, v / 1000); }
+  function cutToSlider(c){
+    c = Math.max(20, Math.min(12000, c));
+    return 1000 * Math.log(c / 20) / Math.log(600);
+  }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  function fmtFreq(f){
+    if (f >= 1000) return (f / 1000).toFixed(2) + ' kHz';
+    if (f < 100) return f.toFixed(1) + ' Hz';
+    return Math.round(f) + ' Hz';
+  }
+  function fmtHz(f){
+    if (f >= 1000) return (f / 1000).toFixed(2) + ' kHz';
+    return Math.round(f) + ' Hz';
+  }
+
+  const WAVE_LABEL = { sine:'SINE', triangle:'TRIANGLE', square:'SQUARE', sawtooth:'SAWTOOTH' };
+
+  /* =====================================================
+     4. AUDIO CONTEXT + GRAPH
+     ===================================================== */
+  const CURVE_N = 1024;
+  const IDENTITY_CURVE = new Float32Array(CURVE_N);
+  for (let i = 0; i < CURVE_N; i++) {
+    IDENTITY_CURVE[i] = (i / (CURVE_N - 1)) * 2 - 1;
+  }
+
+  function makeCurve(amount, mode){
+    const c = new Float32Array(CURVE_N);
+    const modeMax = { soft: 12, crunch: 35, hard: 80, extreme: 180 }[mode] || 35;
+    const k = 1 + Math.pow(amount, 2) * modeMax;
+    const nk = Math.tanh(k) || 1;
+
+    for (let i = 0; i < CURVE_N; i++){
+      const x = (i / (CURVE_N - 1)) * 2 - 1;
+      let y;
+
+      if (mode === 'soft'){
+        y = Math.tanh(x * k) / nk;
+      } else if (mode === 'crunch'){
+        const t = Math.tanh(x * k * 1.3);
+        const denom = Math.pow(Math.tanh(k * 1.3), 0.75) || 1;
+        y = (Math.sign(t) * Math.pow(Math.abs(t), 0.75)) / denom;
+      } else if (mode === 'hard'){
+        y = Math.max(-1, Math.min(1, x * k * 0.45));
+      } else {
+        y = Math.sin(x * k * 0.22);
+      }
+
+      c[i] = Math.max(-1, Math.min(1, y));
+    }
+    return c;
+  }
+
+  function showMessage(text){
+    if (!text){ el.audioMsg.classList.remove('show'); el.audioMsg.textContent = ''; return; }
+    el.audioMsg.textContent = text;
+    el.audioMsg.classList.add('show');
+  }
+
+  function buildGraph(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC){
+      showMessage('Web Audio API is not available in this browser. The lab cannot run.');
+      return false;
+    }
+
+    try {
+      ctx = new AC();
+    } catch (e){
+      showMessage('Could not start the audio engine in this browser.');
+      return false;
+    }
+
+    /* ---- master chain ---- */
+    nodes.master = ctx.createGain();
+    nodes.master.gain.value = state.muted ? 0 : state.masterVolume;
+
+    nodes.comp = ctx.createDynamicsCompressor();
+    nodes.comp.threshold.value = -8;
+    nodes.comp.knee.value = 8;
+    nodes.comp.ratio.value = 12;
+    nodes.comp.attack.value = 0.003;
+    nodes.comp.release.value = 0.25;
+
+    nodes.analyser = ctx.createAnalyser();
+    nodes.analyser.fftSize = 1024;
+    nodes.analyser.smoothingTimeConstant = 0.6;
+    scopeData = new Uint8Array(nodes.analyser.fftSize);
+
+    /* ---- pan ---- */
+    if (typeof ctx.createStereoPanner === 'function'){
+      nodes.panner = ctx.createStereoPanner();
+      nodes.panner.pan.value = state.pan;
+      nodes.hasPanner = true;
+    } else {
+      nodes.panner = ctx.createGain();
+      nodes.hasPanner = false;
+    }
+
+    /* ---- tremolo ---- */
+    nodes.trem = ctx.createGain();
+    nodes.trem.gain.value = 1;
+
+    nodes.tremLfo = ctx.createOscillator();
+    nodes.tremLfo.type = 'sine';
+    nodes.tremLfo.frequency.value = state.tremoloRate;
+
+    nodes.tremDepth = ctx.createGain();
+    nodes.tremDepth.gain.value = 0;
+
+    nodes.tremLfo.connect(nodes.tremDepth);
+    nodes.tremDepth.connect(nodes.trem.gain);
+    nodes.tremLfo.start();
+
+    /* ---- delay ---- */
+    nodes.delay = ctx.createDelay(2.0);
+    nodes.delay.delayTime.value = state.delayTime / 1000;
+
+    nodes.fb = ctx.createGain();
+    nodes.fb.gain.value = 0;
+
+    nodes.delayDry = ctx.createGain();
+    nodes.delayDry.gain.value = 1;
+
+    nodes.delayWet = ctx.createGain();
+    nodes.delayWet.gain.value = 0;
+
+    /* ---- distortion (parallel dry/wet) ---- */
+    nodes.distIn  = ctx.createGain();
+    nodes.distIn.gain.value = 1;
+
+    nodes.shaper = ctx.createWaveShaper();
+    nodes.shaper.oversample = '4x';
+    nodes.shaper.curve = IDENTITY_CURVE;
+
+    nodes.distWet = ctx.createGain();
+    nodes.distWet.gain.value = 0;
+
+    nodes.distDry = ctx.createGain();
+    nodes.distDry.gain.value = 1;
+
+    nodes.distOut = ctx.createGain();
+    nodes.distOut.gain.value = 1;
+
+    /* ---- filter ---- */
+    nodes.filter = ctx.createBiquadFilter();
+    nodes.filter.type = 'allpass';
+    nodes.filter.frequency.value = 20000;
+    nodes.filter.Q.value = 0.0001;
+
+    /* ---- source ---- */
+    nodes.level = ctx.createGain();
+    nodes.level.gain.value = state.level;
+
+    nodes.env = ctx.createGain();
+    nodes.env.gain.value = 0;
+
+    /* ---- wiring ---- */
+    /* source chain: osc → level → env → filter → distIn */
+    nodes.level.connect(nodes.env);
+    nodes.env.connect(nodes.filter);
+    nodes.filter.connect(nodes.distIn);
+
+    /* distortion: parallel dry + waveshaped wet, summed at distOut */
+    nodes.distIn.connect(nodes.shaper);
+    nodes.shaper.connect(nodes.distWet);
+    nodes.distWet.connect(nodes.distOut);
+    nodes.distIn.connect(nodes.distDry);
+    nodes.distDry.connect(nodes.distOut);
+
+    /* delay: dry passthrough + wet tap with feedback loop */
+    nodes.distOut.connect(nodes.delayDry);
+    nodes.distOut.connect(nodes.delay);
+    nodes.delay.connect(nodes.fb);
+    nodes.fb.connect(nodes.delay);
+    nodes.delay.connect(nodes.delayWet);
+
+    /* tremolo → pan → master → analyser → compressor → output */
+    nodes.delayDry.connect(nodes.trem);
+    nodes.delayWet.connect(nodes.trem);
+    nodes.trem.connect(nodes.panner);
+    nodes.panner.connect(nodes.master);
+    nodes.master.connect(nodes.analyser);
+    nodes.analyser.connect(nodes.comp);
+    nodes.comp.connect(ctx.destination);
+
+    return true;
+  }
+
+  function startOsc(){
+    if (!ctx || osc) return;
+    osc = ctx.createOscillator();
+    osc.type = state.waveform;
+    osc.frequency.value = state.frequency;
+    osc.detune.value = state.detune;
+    osc.connect(nodes.level);
+    osc.start();
+
+    const t = ctx.currentTime;
+    const g = nodes.env.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(g.value, 0.0001), t);
+    g.linearRampToValueAtTime(1, t + 0.09);
+  }
+
+  function stopOsc(){
+    if (!osc) return;
+    const dead = osc;
+    osc = null;
+
+    const t = ctx.currentTime;
+    const g = nodes.env.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0, t + 0.07);
+
+    setTimeout(function(){
+      try { dead.stop(); } catch (e){}
+      try { dead.disconnect(); } catch (e){}
+    }, 160);
+  }
+
+  /* =====================================================
+     5. PARAMETER APPLIERS
+     ===================================================== */
+  function applyOsc(){
+    if (!ctx || !osc) return;
+    const t = ctx.currentTime;
+    if (osc.type !== state.waveform) osc.type = state.waveform;
+    osc.frequency.setTargetAtTime(state.frequency, t, 0.015);
+    osc.detune.setTargetAtTime(state.detune, t, 0.015);
+  }
+
+  function applyLevel(){
+    if (!ctx) return;
+    nodes.level.gain.setTargetAtTime(state.level, ctx.currentTime, 0.02);
+  }
+
+  function applyFilter(){
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const on = state.filterEnabled;
+
+    nodes.filter.type = on ? state.filterType : 'allpass';
+    nodes.filter.frequency.setTargetAtTime(on ? state.cutoff : 20000, t, 0.02);
+    nodes.filter.Q.setTargetAtTime(on ? state.resonance : 0.0001, t, 0.02);
+  }
+
+  function applyDistortion(){
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const amt = state.distortionEnabled ? state.distortionAmount : 0;
+
+    if (amt > 0.001){
+      nodes.shaper.curve = makeCurve(amt, state.distortionMode);
+    } else {
+      nodes.shaper.curve = IDENTITY_CURVE;
+    }
+
+    nodes.distWet.gain.setTargetAtTime(amt, t, 0.03);
+    nodes.distDry.gain.setTargetAtTime(1 - amt * 0.9, t, 0.03);
+    nodes.distOut.gain.setTargetAtTime(1 / (1 + amt * 0.9), t, 0.03);
+  }
+
+  function applyDelay(){
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const on = state.delayEnabled;
+    const mix = on ? state.delayMix : 0;
+
+    nodes.delay.delayTime.setTargetAtTime(on ? state.delayTime / 1000 : 0.3, t, 0.05);
+    nodes.fb.gain.setTargetAtTime(on ? state.feedback : 0, t, 0.05);
+    nodes.delayDry.gain.setTargetAtTime(1 - mix * 0.5, t, 0.05);
+    nodes.delayWet.gain.setTargetAtTime(mix, t, 0.05);
+  }
+
+  function applyTremolo(){
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const d = state.tremoloEnabled ? state.tremoloDepth : 0;
+
+    nodes.trem.gain.setTargetAtTime(1 - d * 0.5, t, 0.03);
+    nodes.tremDepth.gain.setTargetAtTime(d * 0.5, t, 0.03);
+    nodes.tremLfo.frequency.setTargetAtTime(state.tremoloRate, t, 0.03);
+  }
+
+  function applyPan(){
+    if (!ctx || !nodes.hasPanner) return;
+    nodes.panner.pan.setTargetAtTime(state.pan, ctx.currentTime, 0.03);
+  }
+
+  function applyMaster(){
+    if (!ctx) return;
+    const v = state.muted ? 0 : state.masterVolume;
+    nodes.master.gain.setTargetAtTime(v, ctx.currentTime, 0.03);
+  }
+
+  function applyAll(){
+    if (!ctx) return;
+    applyOsc();
+    applyLevel();
+    applyFilter();
+    applyDistortion();
+    applyDelay();
+    applyTremolo();
+    applyPan();
+    applyMaster();
+  }
+
+  /* =====================================================
+     6. UI SYNC
+     ===================================================== */
+  function setToggle(btn, card, on){
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? 'ON' : 'OFF';
+    if (card) card.classList.toggle('active', on);
+  }
+
+  function syncUI(){
+    /* waveform */
+    qsa('[data-wave]').forEach(function(b){
+      const on = b.dataset.wave === state.waveform;
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    el.srcBadge.textContent = WAVE_LABEL[state.waveform] || 'SINE';
+
+    /* frequency */
+    el.freq.value = String(Math.round(freqToSlider(state.frequency)));
+    el.freqOut.textContent = fmtFreq(state.frequency);
+
+    /* detune (both sliders) */
+    el.detune.value = String(Math.round(state.detune));
+    el.pitchDetune.value = String(Math.round(state.detune));
+    const dTxt = (state.detune > 0 ? '+' : '') + Math.round(state.detune) + ' ct';
+    el.detuneOut.textContent = dTxt;
+    el.pitchDetuneOut.textContent = dTxt;
+
+    /* level */
+    el.level.value = String(Math.round(state.level * 100));
+    el.levelOut.textContent = Math.round(state.level * 100) + '%';
+
+    /* pitch badge */
+    el.pitchBadge.textContent = fmtFreq(state.frequency);
+
+    /* filter */
+    setToggle(el.filterToggle, el.cFilter, state.filterEnabled);
+    qsa('[data-ftype]').forEach(function(b){
+      const on = b.dataset.ftype === state.filterType;
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    el.cutoff.value = String(Math.round(cutToSlider(state.cutoff)));
+    el.cutoffOut.textContent = fmtHz(state.cutoff);
+    el.reso.value = String(Math.round(state.resonance * 10));
+    el.resoOut.textContent = state.resonance.toFixed(1) + ' Q';
+
+    /* distortion */
+    setToggle(el.distToggle, el.cDist, state.distortionEnabled);
+    qsa('[data-dmode]').forEach(function(b){
+      const on = b.dataset.dmode === state.distortionMode;
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    el.distAmt.value = String(Math.round(state.distortionAmount * 100));
+    el.distAmtOut.textContent = Math.round(state.distortionAmount * 100) + '%';
+
+    /* delay */
+    setToggle(el.delayToggle, el.cEcho, state.delayEnabled);
+    el.dtime.value = String(Math.round(state.delayTime));
+    el.dtimeOut.textContent = Math.round(state.delayTime) + ' ms';
+    el.dfb.value = String(Math.round(state.feedback * 100));
+    el.dfbOut.textContent = Math.round(state.feedback * 100) + '%';
+    el.dmix.value = String(Math.round(state.delayMix * 100));
+    el.dmixOut.textContent = Math.round(state.delayMix * 100) + '%';
+
+    /* tremolo */
+    setToggle(el.tremToggle, el.cMod, state.tremoloEnabled);
+    el.trate.value = String(Math.round(state.tremoloRate * 10));
+    el.trateOut.textContent = state.tremoloRate.toFixed(1) + ' Hz';
+    el.tdepth.value = String(Math.round(state.tremoloDepth * 100));
+    el.tdepthOut.textContent = Math.round(state.tremoloDepth * 100) + '%';
+
+    /* pan */
+    el.pan.value = String(Math.round(state.pan * 100));
+    el.panOut.textContent = panText(state.pan);
+    el.panBadge.textContent = panLabel(state.pan);
+    qsa('[data-pan]').forEach(function(b){
+      const target = parseFloat(b.dataset.pan);
+      const on = Math.abs(state.pan - target) < 0.02;
+      b.classList.toggle('sel', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    /* master */
+    el.vol.value = String(Math.round(state.masterVolume * 100));
+    el.volOut.textContent = Math.round(state.masterVolume * 100) + '%';
+    el.muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+    el.muteBtn.textContent = state.muted ? 'Unmute' : 'Mute';
+    el.muteBtn.classList.toggle('on', state.muted);
+
+    /* power */
+    el.powerBtn.setAttribute('aria-pressed', powered ? 'true' : 'false');
+    el.powerBtn.textContent = powered ? '■ Stop Audio' : '▶ Start Audio';
+    el.powerBtn.classList.toggle('on', powered);
+
+    el.statusBadge.textContent = powered ? (state.muted ? 'MUTED' : 'RUNNING') : 'STANDBY';
+    el.statusBadge.classList.toggle('on', powered && !state.muted);
+    el.monBadge.textContent = powered ? (state.muted ? 'MUTED' : 'LIVE') : 'IDLE';
+    el.monBadge.classList.toggle('on', powered && !state.muted);
+
+    updateInfo();
+    updatePresetSelection();
+  }
+
+  function panText(p){
+    if (Math.abs(p) < 0.02) return 'C';
+    const side = p < 0 ? 'L' : 'R';
+    return side + Math.round(Math.abs(p) * 100);
+  }
+  function panLabel(p){
+    if (Math.abs(p) < 0.02) return 'CENTER';
+    if (Math.abs(p) > 0.96) return p < 0 ? 'HARD LEFT' : 'HARD RIGHT';
+    return p < 0 ? 'LEFT ' + Math.round(Math.abs(p) * 100) + '%' : 'RIGHT ' + Math.round(Math.abs(p) * 100) + '%';
+  }
+
+  function updateInfo(){
+    el.infoSignal.textContent = fmtFreq(state.frequency) + ' ' + (WAVE_LABEL[state.waveform] || '');
+
+    const fx = [];
+    if (state.filterEnabled) fx.push('FILTER');
+    if (state.distortionEnabled && state.distortionAmount > 0.001) fx.push('DISTORTION');
+    if (state.delayEnabled && state.delayMix > 0.001) fx.push('DELAY');
+    if (state.tremoloEnabled && state.tremoloDepth > 0.001) fx.push('TREMOLO');
+    if (Math.abs(state.pan) > 0.02) fx.push('PAN');
+    el.infoFx.textContent = fx.length ? fx.join(' • ') : 'NONE';
+
+    const st = el.infoStatus;
+    if (!powered){
+      st.textContent = '● STOPPED';
+      st.classList.remove('run');
+    } else if (state.muted){
+      st.textContent = '● MUTED';
+      st.classList.remove('run');
+    } else {
+      st.textContent = '● RUNNING';
+      st.classList.add('run');
+    }
+  }
+
+  /* =====================================================
+     7. VISUALIZER (SECONDARY)
+     ===================================================== */
+  function sizeCanvas(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(el.scope.clientWidth * dpr));
+    const h = Math.max(1, Math.round(el.scope.clientHeight * dpr));
+    if (el.scope.width !== w || el.scope.height !== h){
+      el.scope.width = w;
+      el.scope.height = h;
+    }
+  }
+
+  function readThemeColors(){
+    const cs = getComputedStyle(document.documentElement);
+    themeAccent = (cs.getPropertyValue('--accent') || '#19FF5B').trim();
+    themeGrid = document.documentElement.getAttribute('data-theme') === 'light'
+      ? 'rgba(80,120,90,.22)'
+      : 'rgba(120,170,130,.20)';
+  }
+
+  function drawScope(){
+    if (!powered || !nodes.analyser){
+      scopeRaf = null;
+      return;
+    }
+    scopeRaf = requestAnimationFrame(drawScope);
+
+    sizeCanvas();
+    const w = el.scope.width;
+    const h = el.scope.height;
+
+    nodes.analyser.getByteTimeDomainData(scopeData);
+
+    sctx.clearRect(0, 0, w, h);
+
+    /* baseline */
+    sctx.strokeStyle = themeGrid;
+    sctx.lineWidth = Math.max(1, h / 90);
+    sctx.beginPath();
+    sctx.moveTo(0, h / 2);
+    sctx.lineTo(w, h / 2);
+    sctx.stroke();
+
+    /* waveform */
+    sctx.strokeStyle = themeAccent;
+    sctx.lineWidth = Math.max(1.4, h / 48);
+    sctx.lineJoin = 'round';
+    sctx.beginPath();
+
+    const len = scopeData.length;
+    const step = w / (len - 1);
+    const amp = (h / 2) - (h * 0.06);
+
+    for (let i = 0; i < len; i++){
+      const v = (scopeData[i] - 128) / 128;
+      const x = i * step;
+      const y = (h / 2) + v * amp;
+      if (i === 0) sctx.moveTo(x, y);
+      else sctx.lineTo(x, y);
+    }
+    sctx.stroke();
+  }
+
+  function startScope(){
+    if (scopeRaf !== null) return;
+    readThemeColors();
+    sizeCanvas();
+    scopeRaf = requestAnimationFrame(drawScope);
+  }
+
+  function stopScope(){
+    if (scopeRaf !== null){
+      cancelAnimationFrame(scopeRaf);
+      scopeRaf = null;
+    }
+    sizeCanvas();
+    sctx.clearRect(0, 0, el.scope.width, el.scope.height);
+    const w = el.scope.width, h = el.scope.height;
+    sctx.strokeStyle = themeGrid;
+    sctx.lineWidth = Math.max(1, h / 90);
+    sctx.beginPath();
+    sctx.moveTo(0, h / 2);
+    sctx.lineTo(w, h / 2);
+    sctx.stroke();
+  }
+
+  /* =====================================================
+     8. POWER
+     ===================================================== */
+  function togglePower(){
+    if (!ctx){
+      if (!buildGraph()) return;
+    }
+
+    const proceed = function(){
+      if (!powered){
+        startOsc();
+        applyAll();
+        powered = true;
+        showMessage('');
+      } else {
+        stopOsc();
+        powered = false;
+      }
+      syncUI();
+      if (powered) startScope(); else stopScope();
+    };
+
+    if (ctx.state === 'suspended'){
+      ctx.resume().then(proceed).catch(function(){
+        showMessage('The browser blocked audio. Tap the button again to allow sound.');
+      });
+    } else {
+      proceed();
+    }
+  }
+
+  /* =====================================================
+     9. PRESETS
+     ===================================================== */
+  const PRESETS = [
+    {
+      name: 'PURE TONE', dot: '🟢',
+      s: {
+        waveform:'sine', frequency:440, detune:0, level:0.7,
+        filterEnabled:false, filterType:'lowpass', cutoff:1200, resonance:1,
+        distortionEnabled:false, distortionAmount:0, distortionMode:'soft',
+        delayEnabled:false, delayTime:300, feedback:0.3, delayMix:0.3,
+        tremoloEnabled:false, tremoloRate:5, tremoloDepth:0.5, pan:0
+      }
+    },
+    {
+      name: 'DEEP SPACE', dot: '🔵',
+      s: {
+        waveform:'sine', frequency:82, detune:-12, level:0.78,
+        filterEnabled:true, filterType:'lowpass', cutoff:420, resonance:3,
+        distortionEnabled:false, distortionAmount:0, distortionMode:'soft',
+        delayEnabled:true, delayTime:560, feedback:0.55, delayMix:0.45,
+        tremoloEnabled:true, tremoloRate:0.6, tremoloDepth:0.35, pan:-0.25
+      }
+    },
+    {
+      name: 'ROBOT', dot: '🟣',
+      s: {
+        waveform:'square', frequency:150, detune:0, level:0.6,
+        filterEnabled:true, filterType:'lowpass', cutoff:900, resonance:8,
+        distortionEnabled:true, distortionAmount:0.45, distortionMode:'crunch',
+        delayEnabled:false, delayTime:250, feedback:0.3, delayMix:0.3,
+        tremoloEnabled:true, tremoloRate:9, tremoloDepth:0.7, pan:0
+      }
+    },
+    {
+      name: 'BROKEN RADIO', dot: '🟠',
+      s: {
+        waveform:'triangle', frequency:320, detune:18, level:0.7,
+        filterEnabled:true, filterType:'bandpass', cutoff:1500, resonance:9,
+        distortionEnabled:true, distortionAmount:0.6, distortionMode:'hard',
+        delayEnabled:true, delayTime:90, feedback:0.3, delayMix:0.3,
+        tremoloEnabled:false, tremoloRate:6, tremoloDepth:0.5, pan:0.15
+      }
+    },
+    {
+      name: 'GLITCH', dot: '🔴',
+      s: {
+        waveform:'sawtooth', frequency:640, detune:-40, level:0.55,
+        filterEnabled:true, filterType:'highpass', cutoff:700, resonance:5,
+        distortionEnabled:true, distortionAmount:0.7, distortionMode:'extreme',
+        delayEnabled:true, delayTime:70, feedback:0.6, delayMix:0.45,
+        tremoloEnabled:true, tremoloRate:16, tremoloDepth:0.85, pan:0
+      }
+    },
+    {
+      name: 'LASER', dot: '🟡',
+      s: {
+        waveform:'sawtooth', frequency:1600, detune:45, level:0.5,
+        filterEnabled:true, filterType:'bandpass', cutoff:3200, resonance:12,
+        distortionEnabled:false, distortionAmount:0, distortionMode:'soft',
+        delayEnabled:true, delayTime:140, feedback:0.55, delayMix:0.4,
+        tremoloEnabled:false, tremoloRate:5, tremoloDepth:0.5, pan:0
+      }
+    },
+    {
+      name: 'CAVE', dot: '⚪',
+      s: {
+        waveform:'triangle', frequency:220, detune:0, level:0.7,
+        filterEnabled:true, filterType:'lowpass', cutoff:800, resonance:2,
+        distortionEnabled:false, distortionAmount:0, distortionMode:'soft',
+        delayEnabled:true, delayTime:820, feedback:0.72, delayMix:0.6,
+        tremoloEnabled:false, tremoloRate:5, tremoloDepth:0.5, pan:0
+      }
+    },
+    {
+      name: 'OLD MACHINE', dot: '🟤',
+      s: {
+        waveform:'square', frequency:110, detune:-8, level:0.6,
+        filterEnabled:true, filterType:'lowpass', cutoff:600, resonance:4,
+        distortionEnabled:true, distortionAmount:0.5, distortionMode:'soft',
+        delayEnabled:false, delayTime:300, feedback:0.3, delayMix:0.3,
+        tremoloEnabled:true, tremoloRate:3.4, tremoloDepth:0.6, pan:-0.4
+      }
+    }
+  ];
+
+  function buildPresetGrid(){
+    let html = '';
+    for (let i = 0; i < PRESETS.length; i++){
+      html += '<button type="button" class="preset" data-preset="' + i + '">' +
+                '<span class="dot" aria-hidden="true">' + PRESETS[i].dot + '</span>' +
+                '<span>' + PRESETS[i].name + '</span>' +
+              '</button>';
+    }
+    el.presetGrid.innerHTML = html;
+  }
+
+  function updatePresetSelection(){
+    qsa('[data-preset]').forEach(function(b){
+      b.classList.toggle('sel', parseInt(b.dataset.preset, 10) === currentPresetIndex);
+    });
+    el.presetBadge.textContent = currentPresetIndex >= 0 ? PRESETS[currentPresetIndex].name : '—';
+    el.presetBadge.classList.toggle('on', currentPresetIndex >= 0);
+  }
+
+  function applyPreset(index){
+    const p = PRESETS[index];
+    if (!p) return;
+
+    Object.assign(state, p.s);
+    state.distortionAmount = clamp(state.distortionAmount, 0, 1);
+    state.feedback = clamp(state.feedback, 0, 0.85);
+    state.delayMix = clamp(state.delayMix, 0, 1);
+    state.delayTime = clamp(state.delayTime, 20, 1000);
+    state.tremoloRate = clamp(state.tremoloRate, 0.1, 20);
+    state.tremoloDepth = clamp(state.tremoloDepth, 0, 1);
+    state.pan = clamp(state.pan, -1, 1);
+
+    currentPresetIndex = index;
+    applyAll();
+    syncUI();
+    pushLog(p.name);
+  }
+
+  /* =====================================================
+     10. RANDOM EXPERIMENT
+     ===================================================== */
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function randomExperiment(){
+    const waves = ['sine', 'triangle', 'square', 'sawtooth'];
+    const ftypes = ['lowpass', 'highpass', 'bandpass', 'notch'];
+    const dmodes = ['soft', 'crunch', 'hard', 'extreme'];
+
+    state.waveform = pick(waves);
+    state.frequency = Math.round(rnd(70, 1100));
+    state.detune = Math.round(rnd(-45, 45));
+    state.level = rnd(0.55, 0.8);
+
+    /* filter */
+    const filterOn = Math.random() < 0.78;
+    state.filterEnabled = filterOn;
+    state.filterType = pick(ftypes);
+    state.cutoff = Math.round(rnd(200, 8500));
+    state.resonance = rnd(0.8, 11);
+
+    /* distortion */
+    const distOn = Math.random() < 0.55;
+    state.distortionEnabled = distOn;
+    state.distortionMode = pick(dmodes);
+    state.distortionAmount = distOn ? rnd(0.18, 0.72) : 0;
+
+    /* delay */
+    const delOn = Math.random() < 0.62;
+    state.delayEnabled = delOn;
+    state.delayTime = Math.round(rnd(60, 720));
+    state.feedback = rnd(0.18, 0.58);
+    state.delayMix = rnd(0.18, 0.5);
+
+    /* tremolo */
+    const tremOn = Math.random() < 0.5;
+    state.tremoloEnabled = tremOn;
+    state.tremoloRate = rnd(0.8, 12);
+    state.tremoloDepth = rnd(0.25, 0.8);
+
+    /* pan */
+    state.pan = Math.random() < 0.45 ? 0 : rnd(-0.75, 0.75);
+
+    experimentCounter++;
+    currentPresetIndex = -1;
+    applyAll();
+    syncUI();
+
+    const label = 'EXPERIMENT #' + String(experimentCounter).padStart(3, '0');
+    el.expLabel.innerHTML = 'Experiment <span>#' + String(experimentCounter).padStart(3, '0') + '</span>';
+    pushLog(label);
+  }
+
+  /* =====================================================
+     11. RESET
+     ===================================================== */
+  function resetLab(){
+    Object.assign(state, DEFAULTS);
+    currentPresetIndex = -1;
+    applyAll();
+    syncUI();
+    pushLog('RESET LAB');
+  }
+
+  /* =====================================================
+     12. EXPERIMENT LOG
+     ===================================================== */
+  function pushLog(name){
+    logCounter++;
+    logEntries.unshift({ n: logCounter, name: name });
+    if (logEntries.length > 8) logEntries.pop();
+    renderLog();
+  }
+
+  function renderLog(){
+    if (!logEntries.length){
+      el.logList.innerHTML = '<li class="empty">No experiments yet — try a preset.</li>';
+      return;
+    }
+    let html = '';
+    for (let i = 0; i < logEntries.length; i++){
+      html += '<li><span class="ln">' + String(logEntries[i].n).padStart(2, '0') + '</span>' +
+              '<span>' + logEntries[i].name + '</span></li>';
+    }
+    el.logList.innerHTML = html;
+  }
+
+  /* =====================================================
+     13. FILTER / ECHO QUICK SHAPES
+     ===================================================== */
+  const FILTER_SHAPES = {
+    muffle:    { type:'lowpass',  cutoff:400,  resonance:0.9 },
+    bright:    { type:'highpass', cutoff:1800, resonance:0.9 },
+    telephone: { type:'bandpass', cutoff:1400, resonance:6 },
+    resonant:  { type:'lowpass',  cutoff:700,  resonance:14 }
+  };
+
+  const ECHO_SPACES = {
+    short: { time:120, fb:0.25, mix:0.35 },
+    long:  { time:650, fb:0.5,  mix:0.42 },
+    cave:  { time:900, fb:0.72, mix:0.58 },
+    space: { time:420, fb:0.62, mix:0.5 }
+  };
+
+  /* =====================================================
+     14. EVENT LISTENERS
+     ===================================================== */
+
+  /* theme */
+  function setTheme(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('kaitc035-theme', theme); } catch (e){}
+    readThemeColors();
+    if (!powered) stopScope();
+  }
+
+  el.themeBtn.addEventListener('click', function(){
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    setTheme(cur === 'light' ? 'dark' : 'light');
+    el.themeBtn.blur();
+  });
+
+  /* waveform */
+  qsa('[data-wave]').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.waveform = b.dataset.wave;
+      currentPresetIndex = -1;
+      applyOsc();
+      syncUI();
+    });
+  });
+
+  /* frequency */
+  el.freq.addEventListener('input', function(){
+    state.frequency = sliderToFreq(parseFloat(el.freq.value));
+    currentPresetIndex = -1;
+    applyOsc();
+    syncUI();
+  });
+
+  /* detune (source) */
+  el.detune.addEventListener('input', function(){
+    state.detune = parseFloat(el.detune.value);
+    currentPresetIndex = -1;
+    applyOsc();
+    syncUI();
+  });
+
+  /* detune (pitch lab) */
+  el.pitchDetune.addEventListener('input', function(){
+    state.detune = parseFloat(el.pitchDetune.value);
+    currentPresetIndex = -1;
+    applyOsc();
+    syncUI();
+  });
+
+  /* source level */
+  el.level.addEventListener('input', function(){
+    state.level = parseFloat(el.level.value) / 100;
+    applyLevel();
+    syncUI();
+  });
+
+  /* octave */
+  el.octUp.addEventListener('click', function(){
+    state.frequency = clamp(state.frequency * 2, 20, 2000);
+    currentPresetIndex = -1;
+    applyOsc(); syncUI();
+  });
+  el.octDown.addEventListener('click', function(){
+    state.frequency = clamp(state.frequency / 2, 20, 2000);
+    currentPresetIndex = -1;
+    applyOsc(); syncUI();
+  });
+  el.octReset.addEventListener('click', function(){
+    state.frequency = 440;
+    state.detune = 0;
+    currentPresetIndex = -1;
+    applyOsc(); syncUI();
+  });
+
+  /* quick frequencies */
+  qsa('[data-qf]').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.frequency = clamp(parseFloat(b.dataset.qf), 20, 2000);
+      currentPresetIndex = -1;
+      applyOsc(); syncUI();
+    });
+  });
+
+  /* filter toggle */
+  el.filterToggle.addEventListener('click', function(){
+    state.filterEnabled = !state.filterEnabled;
+    applyFilter(); syncUI();
+  });
+
+  /* filter type */
+  qsa('[data-ftype]').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.filterType = b.dataset.ftype;
+      state.filterEnabled = true;
+      currentPresetIndex = -1;
+      applyFilter(); syncUI();
+    });
+  });
+
+  /* cutoff */
+  el.cutoff.addEventListener('input', function(){
+    state.cutoff = sliderToCut(parseFloat(el.cutoff.value));
+    currentPresetIndex = -1;
+    applyFilter(); syncUI();
+  });
+
+  /* resonance */
+  el.reso.addEventListener('input', function(){
+    state.resonance = parseFloat(el.reso.value) / 10;
+    currentPresetIndex = -1;
+    applyFilter(); syncUI();
+  });
+
+  /* filter quick shapes */
+  qsa('[data-fq]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const s = FILTER_SHAPES[b.dataset.fq];
+      if (!s) return;
+      state.filterEnabled = true;
+      state.filterType = s.type;
+      state.cutoff = s.cutoff;
+      state.resonance = s.resonance;
+      currentPresetIndex = -1;
+      applyFilter(); syncUI();
+    });
+  });
+
+  /* distortion toggle */
+  el.distToggle.addEventListener('click', function(){
+    state.distortionEnabled = !state.distortionEnabled;
+    if (state.distortionEnabled && state.distortionAmount < 0.05){
+      state.distortionAmount = 0.45;
+    }
+    applyDistortion(); syncUI();
+  });
+
+  /* distortion mode */
+  qsa('[data-dmode]').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.distortionMode = b.dataset.dmode;
+      state.distortionEnabled = true;
+      if (state.distortionAmount < 0.05) state.distortionAmount = 0.45;
+      currentPresetIndex = -1;
+      applyDistortion(); syncUI();
+    });
+  });
+
+  /* distortion amount */
+  el.distAmt.addEventListener('input', function(){
+    state.distortionAmount = parseFloat(el.distAmt.value) / 100;
+    currentPresetIndex = -1;
+    applyDistortion(); syncUI();
+  });
+
+  /* delay toggle */
+  el.delayToggle.addEventListener('click', function(){
+    state.delayEnabled = !state.delayEnabled;
+    if (state.delayEnabled && state.delayMix < 0.05){
+      state.delayMix = 0.35;
+    }
+    applyDelay(); syncUI();
+  });
+
+  /* delay time */
+  el.dtime.addEventListener('input', function(){
+    state.delayTime = parseFloat(el.dtime.value);
+    currentPresetIndex = -1;
+    applyDelay(); syncUI();
+  });
+
+  /* feedback */
+  el.dfb.addEventListener('input', function(){
+    state.feedback = parseFloat(el.dfb.value) / 100;
+    currentPresetIndex = -1;
+    applyDelay(); syncUI();
+  });
+
+  /* delay mix */
+  el.dmix.addEventListener('input', function(){
+    state.delayMix = parseFloat(el.dmix.value) / 100;
+    currentPresetIndex = -1;
+    applyDelay(); syncUI();
+  });
+
+  /* echo quick spaces */
+  qsa('[data-echo]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const s = ECHO_SPACES[b.dataset.echo];
+      if (!s) return;
+      state.delayEnabled = true;
+      state.delayTime = s.time;
+      state.feedback = s.fb;
+      state.delayMix = s.mix;
+      currentPresetIndex = -1;
+      applyDelay(); syncUI();
+    });
+  });
+
+  /* tremolo toggle */
+  el.tremToggle.addEventListener('click', function(){
+    state.tremoloEnabled = !state.tremoloEnabled;
+    applyTremolo(); syncUI();
+  });
+
+  /* tremolo rate */
+  el.trate.addEventListener('input', function(){
+    state.tremoloRate = parseFloat(el.trate.value) / 10;
+    currentPresetIndex = -1;
+    applyTremolo(); syncUI();
+  });
+
+  /* tremolo depth */
+  el.tdepth.addEventListener('input', function(){
+    state.tremoloDepth = parseFloat(el.tdepth.value) / 100;
+    currentPresetIndex = -1;
+    applyTremolo(); syncUI();
+  });
+
+  /* pan slider */
+  el.pan.addEventListener('input', function(){
+    state.pan = parseFloat(el.pan.value) / 100;
+    currentPresetIndex = -1;
+    applyPan(); syncUI();
+  });
+
+  /* pan quick buttons */
+  qsa('[data-pan]').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.pan = parseFloat(b.dataset.pan);
+      currentPresetIndex = -1;
+      applyPan(); syncUI();
+    });
+  });
+
+  /* master volume */
+  el.vol.addEventListener('input', function(){
+    state.masterVolume = parseFloat(el.vol.value) / 100;
+    applyMaster(); syncUI();
+  });
+
+  /* mute */
+  el.muteBtn.addEventListener('click', function(){
+    state.muted = !state.muted;
+    applyMaster(); syncUI();
+  });
+
+  /* power */
+  el.powerBtn.addEventListener('click', togglePower);
+
+  /* presets */
+  el.presetGrid.addEventListener('click', function(ev){
+    const btn = ev.target.closest('[data-preset]');
+    if (!btn) return;
+    applyPreset(parseInt(btn.dataset.preset, 10));
+  });
+
+  /* random */
+  el.randomBtn.addEventListener('click', randomExperiment);
+
+  /* reset */
+  el.resetBtn.addEventListener('click', resetLab);
+
+  /* resize */
+  let resizeTimer = null;
+  window.addEventListener('resize', function(){
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      sizeCanvas();
+      if (!powered) stopScope();
+    }, 90);
+  });
+
+  /* =====================================================
+     15. INIT
+     ===================================================== */
+  function init(){
+    readThemeColors();
+    buildPresetGrid();
+    renderLog();
+    syncUI();
+    sizeCanvas();
+    stopScope();
+
+    el.expLabel.innerHTML = 'Experiment <span>#000</span>';
+
+    if (!(window.AudioContext || window.webkitAudioContext)){
+      showMessage('Web Audio API is not supported in this browser. The lab cannot produce sound.');
+      el.powerBtn.disabled = true;
+      el.powerBtn.style.opacity = '0.5';
+      el.powerBtn.style.cursor = 'not-allowed';
+    }
+
+    if (typeof document.documentElement.hasAttribute === 'function'){
+      if (!document.documentElement.getAttribute('data-theme')){
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    }
+  }
+
+  init();
+
+})();
+</script>
+</body>
+</html>

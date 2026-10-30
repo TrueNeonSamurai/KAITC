@@ -1,0 +1,3513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KAITC // 044 — THE ARCHIVE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox=%220%200%20256%20256%22%20xmlns=%22http://www.w3.org/2000/svg%22%20aria-hidden=%22true%22%3E%3Cdefs%3E%3Cfilter%20id=%22archGlow%22%20x=%22-50%25%22%20y=%22-50%25%22%20width=%22200%25%22%20height=%22200%25%22%3E%3CfeGaussianBlur%20stdDeviation=%224%22%20result=%22blur%22/%3E%3CfeMerge%3E%3CfeMergeNode%20in=%22blur%22/%3E%3CfeMergeNode%20in=%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg%20fill=%22none%22%20stroke=%22%2319ff5b%22%20stroke-width=%2210%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20filter=%22url(%23archGlow)%22%3E%3Cpath%20d=%22M52%2082h152l-10%20112H62L52%2082z%22/%3E%3Cpath%20d=%22M44%2082h168l-14-30H58L44%2082z%22/%3E%3Cpath%20d=%22M92%20126h72%22/%3E%3Cpath%20d=%22M128%20126v32%22/%3E%3Cpath%20d=%22M92%20166h72%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="description" content="KAITC // 044 — THE ARCHIVE. Local index instance.">
+<style>
+/* ============================================================
+   KAITC // 044 — THE ARCHIVE
+   Stylesheet
+   ============================================================ */
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#050805;
+  --bg2:#020402;
+  --card:#0B110B;
+  --deep:#0D160D;
+  --deep2:#0A120A;
+  --green:#19FF5B;
+  --green2:#32ED66;
+  --green-dim:#12A63B;
+  --text:#E6F3EA;
+  --text-strong:#F4FFF7;
+  --muted:#6F8A78;
+  --muted2:#4C6354;
+  --border:#16261A;
+  --border2:#1E3624;
+  --border3:#2A4C33;
+  --glow:0 0 0 1px rgba(25,255,91,.12), 0 0 24px -8px rgba(25,255,91,.35);
+  --shadow:0 8px 32px -12px rgba(0,0,0,.9);
+  --radius:10px;
+  --radius-sm:7px;
+  --hdr-h:58px;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --sans:"Segoe UI",Arial,sans-serif;
+  --dur:.18s;
+}
+
+html[data-theme="light"]{
+  --bg:#EEF3EF;
+  --bg2:#E2EAE4;
+  --card:#FFFFFF;
+  --deep:#E7EFE9;
+  --deep2:#DFE9E1;
+  --green:#0C8A38;
+  --green2:#0A6E2D;
+  --green-dim:#0A6E2D;
+  --text:#0D1A11;
+  --text-strong:#050D08;
+  --muted:#5B7364;
+  --muted2:#7C9086;
+  --border:#CFDCD2;
+  --border2:#B6C9BC;
+  --border3:#9DB4A4;
+  --glow:0 0 0 1px rgba(12,138,56,.10), 0 6px 20px -10px rgba(12,138,56,.28);
+  --shadow:0 8px 28px -16px rgba(20,50,30,.35);
+}
+
+html,body{height:100%}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(25,255,91,.055), transparent 70%),
+    radial-gradient(900px 500px at 100% 110%, rgba(25,255,91,.03), transparent 70%);
+}
+html[data-theme="light"] body::before{
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(12,138,56,.06), transparent 70%);
+}
+
+::selection{background:rgba(25,255,91,.24);color:var(--text-strong)}
+
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+:focus-visible{
+  outline:2px solid var(--green);
+  outline-offset:2px;
+  border-radius:4px;
+}
+
+/* ---------- Scrollbars ---------- */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--border2);border-radius:20px;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:var(--border3);background-clip:padding-box}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.hdr{
+  position:sticky;
+  top:0;
+  z-index:60;
+  height:var(--hdr-h);
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:0 16px;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+
+.hdr-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  flex-shrink:0;
+}
+
+.hdr-mark{
+  width:28px;height:28px;
+  display:grid;place-items:center;
+  border:1px solid var(--border2);
+  border-radius:7px;
+  background:var(--deep);
+  color:var(--green);
+  flex-shrink:0;
+}
+.hdr-mark svg{width:15px;height:15px}
+
+.hdr-id{
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.13em;
+  color:var(--green);
+  white-space:nowrap;
+}
+.hdr-title{
+  font-size:12.5px;
+  font-weight:600;
+  letter-spacing:.13em;
+  color:var(--muted);
+  white-space:nowrap;
+}
+
+.hdr-sep{
+  width:1px;height:20px;background:var(--border2);flex-shrink:0;
+}
+
+.hdr-status{
+  display:flex;align-items:center;gap:7px;
+  font-size:10.5px;letter-spacing:.14em;color:var(--muted);
+  white-space:nowrap;
+}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  flex-shrink:0;
+  animation:pulse 3.4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.hdr-right{
+  margin-left:auto;
+  display:flex;align-items:center;gap:6px;
+}
+
+.icon-btn{
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  border:1px solid transparent;
+  border-radius:8px;
+  color:var(--muted);
+  transition:color var(--dur),background var(--dur),border-color var(--dur);
+  flex-shrink:0;
+}
+.icon-btn svg{width:16px;height:16px}
+.icon-btn:hover{color:var(--green);background:var(--deep);border-color:var(--border)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.on{color:var(--green);border-color:var(--border2);background:var(--deep)}
+
+.mobile-only{display:none}
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+.shell{
+  position:relative;
+  z-index:1;
+  max-width:1680px;
+  margin:0 auto;
+  padding:20px 16px 80px;
+  display:grid;
+  grid-template-columns:246px minmax(0,1fr);
+  gap:22px;
+  align-items:start;
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar{
+  position:sticky;
+  top:calc(var(--hdr-h) + 20px);
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  max-height:calc(100vh - var(--hdr-h) - 40px);
+  overflow-y:auto;
+  padding-right:2px;
+}
+
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+
+.panel-hd{
+  display:flex;align-items:center;gap:8px;
+  padding:11px 13px;
+  border-bottom:1px solid var(--border);
+  font-size:10px;
+  letter-spacing:.18em;
+  font-weight:700;
+  color:var(--muted);
+}
+.panel-hd svg{width:12px;height:12px;color:var(--green);opacity:.8}
+.panel-hd .hd-count{
+  margin-left:auto;
+  font-size:10px;
+  color:var(--muted2);
+  letter-spacing:.08em;
+}
+
+.filter-list{padding:6px}
+
+.filter-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 9px;
+  border-radius:var(--radius-sm);
+  font-size:11.5px;
+  letter-spacing:.09em;
+  font-weight:600;
+  color:var(--muted);
+  text-align:left;
+  transition:background var(--dur),color var(--dur);
+  min-height:36px;
+}
+.filter-btn:hover{background:var(--deep);color:var(--text)}
+.filter-btn .fdot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--muted2);
+  flex-shrink:0;
+  transition:background var(--dur),box-shadow var(--dur);
+}
+.filter-btn .fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-btn .fcount{
+  font-size:10px;
+  color:var(--muted2);
+  letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+.filter-btn.active{
+  background:var(--deep);
+  color:var(--green);
+  box-shadow:inset 0 0 0 1px var(--border2);
+}
+.filter-btn.active .fdot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.filter-btn.active .fcount{color:var(--green);opacity:.75}
+
+.filter-divider{height:1px;background:var(--border);margin:6px 9px}
+
+/* Stats */
+.stats-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:var(--border);
+}
+.stat{
+  background:var(--card);
+  padding:11px 12px;
+}
+.stat-v{
+  font-size:19px;
+  font-weight:700;
+  color:var(--text-strong);
+  letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+  line-height:1.15;
+}
+.stat-v.accent{color:var(--green)}
+.stat-k{
+  font-size:9.5px;
+  letter-spacing:.15em;
+  color:var(--muted2);
+  margin-top:3px;
+  font-weight:600;
+}
+
+/* Recent list */
+.recent-list{padding:5px 6px 8px;display:flex;flex-direction:column;gap:1px}
+.recent-item{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 8px;
+  border-radius:var(--radius-sm);
+  font-size:11.5px;
+  color:var(--muted);
+  text-align:left;
+  width:100%;
+  transition:background var(--dur),color var(--dur);
+  min-height:32px;
+}
+.recent-item:hover{background:var(--deep);color:var(--text)}
+.recent-item .rid{color:var(--green);opacity:.65;font-size:10px;letter-spacing:.06em;flex-shrink:0}
+.recent-item .rtitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.04em}
+.recent-empty{
+  padding:10px 13px 14px;
+  font-size:11px;
+  color:var(--muted2);
+  letter-spacing:.04em;
+  line-height:1.6;
+}
+.panel-foot{
+  padding:8px 10px;
+  border-top:1px solid var(--border);
+  display:flex;
+  gap:6px;
+}
+.mini-btn{
+  flex:1;
+  padding:7px 8px;
+  font-size:9.5px;
+  letter-spacing:.14em;
+  font-weight:700;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:6px;
+  transition:color var(--dur),border-color var(--dur),background var(--dur);
+  min-height:32px;
+}
+.mini-btn:hover{color:var(--green);border-color:var(--border2);background:var(--deep)}
+.mini-btn.danger:hover{color:#ff5b5b;border-color:rgba(255,91,91,.3)}
+
+/* ============================================================
+   CONTENT / SEARCH
+   ============================================================ */
+.content{min-width:0;display:flex;flex-direction:column;gap:16px}
+
+.search-wrap{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  transition:border-color var(--dur),box-shadow var(--dur);
+}
+.search-wrap:focus-within{
+  border-color:var(--border3);
+  box-shadow:var(--glow);
+}
+.search-bar{
+  display:flex;align-items:center;gap:11px;
+  padding:0 14px;
+  height:52px;
+}
+.search-bar > svg{width:17px;height:17px;color:var(--green);flex-shrink:0;opacity:.85}
+#searchInput{
+  flex:1;
+  min-width:0;
+  background:none;
+  border:none;
+  outline:none;
+  font-size:15px;
+  letter-spacing:.04em;
+  color:var(--text-strong);
+  height:100%;
+}
+#searchInput::placeholder{color:var(--muted2);letter-spacing:.1em;font-size:13px}
+.search-clear{
+  width:28px;height:28px;
+  display:none;
+  place-items:center;
+  border-radius:6px;
+  color:var(--muted2);
+  flex-shrink:0;
+}
+.search-clear svg{width:13px;height:13px}
+.search-clear:hover{color:var(--green);background:var(--deep)}
+.search-clear.show{display:grid}
+.kbd{
+  display:inline-grid;place-items:center;
+  min-width:20px;height:20px;padding:0 5px;
+  border:1px solid var(--border2);
+  border-radius:4px;
+  font-size:10px;
+  color:var(--muted2);
+  font-family:var(--mono);
+  flex-shrink:0;
+}
+
+.search-hint{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:0 14px 12px;
+  font-size:11px;
+  color:var(--muted2);
+  letter-spacing:.05em;
+}
+.hint-chip{
+  padding:4px 9px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  color:var(--muted);
+  font-size:10.5px;
+  letter-spacing:.1em;
+  transition:color var(--dur),border-color var(--dur),background var(--dur);
+  min-height:26px;
+  display:inline-flex;align-items:center;
+}
+.hint-chip:hover{color:var(--green);border-color:var(--border2);background:var(--deep)}
+
+/* Toolbar */
+.toolbar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:0 2px;
+}
+.result-count{
+  font-size:11px;
+  letter-spacing:.16em;
+  color:var(--muted);
+  font-weight:600;
+}
+.result-count b{color:var(--green);font-weight:700}
+.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sort-wrap{
+  position:relative;
+  display:flex;align-items:center;
+}
+.sort-wrap svg{
+  position:absolute;left:9px;width:12px;height:12px;color:var(--muted2);pointer-events:none;
+}
+#sortSelect{
+  appearance:none;
+  -webkit-appearance:none;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:7px 26px 7px 26px;
+  font-size:10.5px;
+  letter-spacing:.12em;
+  font-weight:600;
+  color:var(--muted);
+  cursor:pointer;
+  min-height:34px;
+  transition:border-color var(--dur),color var(--dur);
+}
+#sortSelect:hover{border-color:var(--border2);color:var(--text)}
+.sort-wrap::after{
+  content:"";
+  position:absolute;right:10px;
+  width:0;height:0;
+  border-left:3.5px solid transparent;
+  border-right:3.5px solid transparent;
+  border-top:4px solid var(--muted2);
+  pointer-events:none;
+}
+#sortSelect option{background:var(--bg2);color:var(--text)}
+
+/* ============================================================
+   INDEX NOTE (special search banner)
+   ============================================================ */
+.index-note{
+  border:1px solid var(--border2);
+  border-left:2px solid var(--green);
+  background:linear-gradient(90deg, rgba(25,255,91,.05), transparent 60%), var(--card);
+  border-radius:var(--radius);
+  padding:15px 17px;
+  display:flex;
+  gap:13px;
+  align-items:flex-start;
+  animation:fadeUp .3s ease both;
+}
+.index-note svg{width:15px;height:15px;color:var(--green);flex-shrink:0;margin-top:2px}
+.index-note-body{min-width:0}
+.index-note-k{
+  font-size:9.5px;letter-spacing:.2em;font-weight:700;color:var(--green);margin-bottom:5px;
+}
+.index-note-t{
+  font-size:13.5px;
+  color:var(--text);
+  line-height:1.62;
+  letter-spacing:.015em;
+}
+.index-note-meta{
+  margin-top:7px;
+  font-size:10.5px;
+  letter-spacing:.1em;
+  color:var(--muted2);
+  font-family:var(--mono);
+}
+
+/* ============================================================
+   RESULTS GRID
+   ============================================================ */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(292px,1fr));
+  gap:12px;
+}
+
+.card{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 15px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  cursor:pointer;
+  transition:border-color var(--dur),background var(--dur),transform var(--dur);
+  animation:fadeUp .26s ease both;
+  overflow:hidden;
+}
+.card::after{
+  content:"";
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:2px;
+  background:var(--green);
+  opacity:0;
+  transition:opacity var(--dur);
+}
+.card:hover{
+  border-color:var(--border2);
+  background:var(--deep);
+}
+.card:hover::after{opacity:.85}
+.card:active{transform:scale(.995)}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:none}
+}
+
+.card-top{
+  display:flex;align-items:center;gap:8px;
+  min-height:22px;
+}
+.card-id{
+  font-size:10px;
+  letter-spacing:.16em;
+  font-weight:700;
+  color:var(--green);
+  opacity:.9;
+  white-space:nowrap;
+}
+.card-id .pre{color:var(--muted2);font-weight:600}
+.card-spacer{flex:1}
+.bm-btn{
+  width:26px;height:26px;
+  display:grid;place-items:center;
+  border-radius:6px;
+  color:var(--muted2);
+  transition:color var(--dur),background var(--dur);
+  flex-shrink:0;
+  margin:-3px -4px -3px 0;
+}
+.bm-btn svg{width:13px;height:13px;transition:transform var(--dur)}
+.bm-btn:hover{color:var(--green);background:rgba(25,255,91,.08)}
+.bm-btn.on{color:var(--green)}
+.bm-btn.on svg{fill:currentColor}
+
+.card-title{
+  font-size:14.5px;
+  font-weight:700;
+  letter-spacing:.055em;
+  color:var(--text-strong);
+  line-height:1.3;
+  word-break:break-word;
+}
+.card-title .untitled{color:var(--muted);font-weight:600;font-style:italic;letter-spacing:.04em}
+
+.card-meta{
+  display:flex;flex-wrap:wrap;gap:5px;
+}
+.pill{
+  font-size:9px;
+  letter-spacing:.14em;
+  font-weight:700;
+  padding:3px 7px;
+  border-radius:4px;
+  border:1px solid var(--border2);
+  color:var(--muted);
+  white-space:nowrap;
+}
+.pill.cls{color:var(--green);border-color:rgba(25,255,91,.22);background:rgba(25,255,91,.05)}
+html[data-theme="light"] .pill.cls{border-color:rgba(12,138,56,.25);background:rgba(12,138,56,.06)}
+.pill.st-active{color:var(--green2);border-color:var(--border3)}
+.pill.st-unresolved{color:#e8c34a;border-color:rgba(232,195,74,.25)}
+html[data-theme="light"] .pill.st-unresolved{color:#8a6a00;border-color:rgba(138,106,0,.3)}
+.pill.st-incomplete{color:#e8934a;border-color:rgba(232,147,74,.25)}
+html[data-theme="light"] .pill.st-incomplete{color:#8a4a00;border-color:rgba(138,74,0,.3)}
+.pill.st-unknown{color:var(--muted2);border-style:dashed}
+
+.card-summary{
+  font-size:12.5px;
+  line-height:1.58;
+  color:var(--muted);
+  letter-spacing:.012em;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+.card-tags{
+  display:flex;flex-wrap:wrap;gap:5px;
+  margin-top:auto;
+  padding-top:4px;
+}
+.tag{
+  font-size:9.5px;
+  letter-spacing:.11em;
+  font-weight:600;
+  color:var(--muted2);
+  padding:3px 7px;
+  border-radius:4px;
+  background:var(--deep);
+  border:1px solid transparent;
+  transition:color var(--dur),border-color var(--dur);
+  min-height:22px;
+  display:inline-flex;align-items:center;
+}
+.tag:hover{color:var(--green);border-color:var(--border2)}
+
+.card-rel{
+  font-size:9.5px;
+  letter-spacing:.13em;
+  color:var(--muted2);
+  display:flex;align-items:center;gap:5px;
+  padding-top:2px;
+}
+.card-rel svg{width:10px;height:10px;opacity:.7}
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+.empty{
+  grid-column:1/-1;
+  border:1px dashed var(--border2);
+  border-radius:var(--radius);
+  padding:60px 24px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  animation:fadeUp .3s ease both;
+}
+.empty svg{width:30px;height:30px;color:var(--muted2);opacity:.6}
+.empty-k{
+  font-size:12px;letter-spacing:.24em;font-weight:700;color:var(--muted);
+}
+.empty-t{
+  font-size:13.5px;
+  color:var(--muted);
+  max-width:420px;
+  line-height:1.65;
+  letter-spacing:.02em;
+}
+.empty-q{
+  font-size:11px;
+  letter-spacing:.12em;
+  color:var(--muted2);
+  font-family:var(--mono);
+  word-break:break-all;
+  max-width:420px;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;
+  border:1px solid var(--border2);
+  border-radius:7px;
+  font-size:10.5px;
+  letter-spacing:.16em;
+  font-weight:700;
+  color:var(--muted);
+  background:var(--card);
+  transition:color var(--dur),border-color var(--dur),background var(--dur);
+  min-height:38px;
+}
+.btn svg{width:13px;height:13px}
+.btn:hover{color:var(--green);border-color:var(--green-dim);background:var(--deep)}
+.btn.primary{color:var(--green);border-color:var(--border3)}
+.btn.ghost{background:transparent}
+
+/* ============================================================
+   RECORD PANEL (modal)
+   ============================================================ */
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:flex;
+  justify-content:flex-end;
+  background:rgba(2,4,2,.62);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s ease;
+}
+html[data-theme="light"] .overlay{background:rgba(20,40,28,.36)}
+.overlay.open{opacity:1;pointer-events:auto}
+
+.record-panel{
+  width:min(760px,100%);
+  height:100%;
+  background:var(--bg);
+  border-left:1px solid var(--border2);
+  display:flex;
+  flex-direction:column;
+  transform:translateX(24px);
+  opacity:.6;
+  transition:transform .24s cubic-bezier(.22,.7,.3,1),opacity .24s ease;
+  box-shadow:-30px 0 70px -30px rgba(0,0,0,.9);
+}
+.overlay.open .record-panel{transform:none;opacity:1}
+
+.rp-hd{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  border-bottom:1px solid var(--border);
+  background:var(--card);
+  flex-shrink:0;
+  min-height:56px;
+}
+.rp-hd-id{
+  font-size:10.5px;
+  letter-spacing:.18em;
+  font-weight:700;
+  color:var(--green);
+  white-space:nowrap;
+}
+.rp-hd-spacer{flex:1}
+.rp-actions{display:flex;gap:5px;align-items:center}
+
+.rp-body{
+  flex:1;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:26px 26px 60px;
+}
+
+.rp-eyebrow{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.rp-num{
+  font-size:11px;
+  letter-spacing:.2em;
+  font-weight:700;
+  color:var(--green);
+}
+
+.rp-title{
+  font-size:clamp(22px,4vw,34px);
+  font-weight:700;
+  letter-spacing:.02em;
+  line-height:1.16;
+  color:var(--text-strong);
+  margin-bottom:16px;
+  word-break:break-word;
+}
+.rp-title .untitled{color:var(--muted);font-style:italic;font-weight:600}
+
+.rp-sub{
+  font-size:11.5px;
+  letter-spacing:.1em;
+  color:var(--muted2);
+  font-family:var(--mono);
+  margin-bottom:20px;
+  word-break:break-all;
+}
+
+.rp-meta{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin-bottom:24px;
+}
+.meta-cell{background:var(--card);padding:11px 13px}
+.meta-k{
+  font-size:9px;letter-spacing:.17em;font-weight:700;color:var(--muted2);margin-bottom:4px;
+}
+.meta-v{
+  font-size:12.5px;
+  color:var(--text);
+  letter-spacing:.03em;
+  word-break:break-word;
+}
+.meta-v.accent{color:var(--green)}
+.meta-v.dim{color:var(--muted);font-style:italic}
+.meta-v.na{color:var(--muted2);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em}
+
+.sec{margin-bottom:24px}
+.sec-hd{
+  display:flex;align-items:center;gap:8px;
+  font-size:9.5px;
+  letter-spacing:.2em;
+  font-weight:700;
+  color:var(--muted2);
+  margin-bottom:11px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+.sec-hd svg{width:12px;height:12px;color:var(--green);opacity:.75}
+.sec-hd .sec-n{margin-left:auto;color:var(--muted2);letter-spacing:.08em}
+
+.rp-summary{
+  font-size:15px;
+  line-height:1.66;
+  color:var(--text);
+  letter-spacing:.014em;
+  padding-left:13px;
+  border-left:2px solid var(--border2);
+}
+
+.rp-details p{
+  font-size:13.5px;
+  line-height:1.78;
+  color:var(--muted);
+  margin-bottom:12px;
+  letter-spacing:.012em;
+}
+.rp-details p:last-child{margin-bottom:0}
+
+.rp-tags{display:flex;flex-wrap:wrap;gap:6px}
+.rp-tags .tag{font-size:10px;padding:5px 9px;background:var(--deep);min-height:26px}
+.rp-tags .tag:hover{color:var(--green);border-color:var(--border2);cursor:pointer}
+
+.ref-list{display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.ref-row{
+  background:var(--card);
+  display:flex;align-items:center;gap:12px;
+  padding:11px 13px;
+  width:100%;
+  text-align:left;
+  transition:background var(--dur);
+  min-height:44px;
+}
+.ref-row:hover{background:var(--deep)}
+.ref-row svg{width:13px;height:13px;color:var(--green);opacity:.7;flex-shrink:0}
+.ref-id{
+  font-size:10px;letter-spacing:.14em;font-weight:700;color:var(--green);flex-shrink:0;min-width:52px;
+}
+.ref-title{
+  font-size:12.5px;
+  color:var(--text);
+  letter-spacing:.03em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  flex:1;
+}
+.ref-cls{
+  font-size:9px;letter-spacing:.12em;color:var(--muted2);flex-shrink:0;
+}
+.ref-go{opacity:.4;flex-shrink:0}
+.ref-go svg{width:12px;height:12px;color:var(--muted2)}
+
+.rp-note{
+  background:var(--deep);
+  border:1px solid var(--border);
+  border-left:2px solid var(--green-dim);
+  border-radius:var(--radius-sm);
+  padding:13px 15px;
+  font-size:12.5px;
+  line-height:1.68;
+  color:var(--muted);
+  letter-spacing:.02em;
+  white-space:pre-line;
+}
+.rp-note.comic{font-family:"Comic Sans MS","Comic Sans",cursive;font-size:13px}
+
+.rp-indexnote{
+  margin-top:6px;
+  padding:14px 16px;
+  border:1px dashed var(--border2);
+  border-radius:var(--radius-sm);
+  font-size:12.5px;
+  line-height:1.7;
+  color:var(--muted);
+  letter-spacing:.02em;
+}
+.rp-indexnote b{color:var(--green);font-weight:700;letter-spacing:.1em;font-size:10px;display:block;margin-bottom:6px}
+
+.subject-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:22px;
+}
+.subject-grid .meta-cell{background:var(--card)}
+
+.subject-line{
+  margin:24px 0 0;
+  padding:18px 20px;
+  border:1px solid var(--border2);
+  border-radius:var(--radius);
+  background:linear-gradient(180deg, rgba(25,255,91,.045), transparent);
+  font-size:14px;
+  line-height:1.7;
+  letter-spacing:.03em;
+  color:var(--text);
+  text-align:center;
+  font-style:italic;
+}
+
+/* Toast */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:26px;
+  transform:translate(-50%,14px);
+  z-index:200;
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:9px 16px;
+  font-size:10.5px;
+  letter-spacing:.18em;
+  font-weight:700;
+  color:var(--green);
+  box-shadow:var(--shadow);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Settings sheet */
+.sheet-back{
+  position:fixed;inset:0;z-index:120;
+  background:rgba(2,4,2,.6);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  display:grid;place-items:center;
+  padding:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s ease;
+}
+html[data-theme="light"] .sheet-back{background:rgba(20,40,28,.35)}
+.sheet-back.open{opacity:1;pointer-events:auto}
+.sheet{
+  width:min(420px,100%);
+  background:var(--bg);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  transform:scale(.97);
+  transition:transform .2s cubic-bezier(.22,.7,.3,1);
+}
+.sheet-back.open .sheet{transform:none}
+.sheet-hd{
+  display:flex;align-items:center;gap:9px;
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--muted);
+}
+.sheet-hd svg{width:13px;height:13px;color:var(--green)}
+.sheet-body{padding:6px 0 10px}
+.set-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;
+  width:100%;
+  text-align:left;
+  min-height:48px;
+  transition:background var(--dur);
+}
+.set-row:hover{background:var(--deep)}
+.set-row .set-txt{flex:1;min-width:0}
+.set-name{font-size:12.5px;color:var(--text);letter-spacing:.04em}
+.set-desc{font-size:10.5px;color:var(--muted2);letter-spacing:.03em;margin-top:2px;line-height:1.5}
+.switch{
+  width:38px;height:22px;border-radius:20px;
+  background:var(--border2);
+  position:relative;flex-shrink:0;
+  transition:background var(--dur);
+}
+.switch::after{
+  content:"";position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--muted);
+  transition:transform var(--dur),background var(--dur);
+}
+.switch.on{background:rgba(25,255,91,.22)}
+.switch.on::after{transform:translateX(16px);background:var(--green)}
+html[data-theme="light"] .switch.on{background:rgba(12,138,56,.25)}
+html[data-theme="light"] .switch.on::after{background:var(--green)}
+.sheet-div{height:1px;background:var(--border);margin:6px 0}
+.sheet-foot{
+  padding:12px 16px 16px;
+  display:flex;gap:8px;
+}
+
+/* Mobile drawer backdrop */
+.drawer-back{
+  position:fixed;inset:0;z-index:70;
+  background:rgba(2,4,2,.55);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;
+  transition:opacity .2s ease;
+}
+html[data-theme="light"] .drawer-back{background:rgba(20,40,28,.3)}
+.drawer-back.open{opacity:1;pointer-events:auto}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1080px){
+  .shell{grid-template-columns:220px minmax(0,1fr);gap:18px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(266px,1fr))}
+}
+
+@media (max-width:900px){
+  .shell{
+    grid-template-columns:minmax(0,1fr);
+    padding:16px 13px 70px;
+    gap:0;
+  }
+  .mobile-only{display:grid}
+  .sidebar{
+    position:fixed;
+    top:var(--hdr-h);
+    left:0;
+    height:calc(100vh - var(--hdr-h));
+    width:min(300px,84vw);
+    z-index:80;
+    background:var(--bg);
+    border-right:1px solid var(--border2);
+    padding:16px 14px 40px;
+    max-height:none;
+    overflow-y:auto;
+    transform:translateX(-102%);
+    transition:transform .24s cubic-bezier(.22,.7,.3,1);
+    box-shadow:30px 0 70px -30px rgba(0,0,0,.9);
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .sidebar.open{transform:none}
+  .panel{flex-shrink:0}
+  .sidebar-hd{
+    display:flex;align-items:center;gap:9px;
+    padding:0 2px 14px;
+    margin-bottom:4px;
+    border-bottom:1px solid var(--border);
+  }
+  .sidebar-hd span{
+    font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--muted);
+  }
+  .sidebar-hd .icon-btn{margin-left:auto}
+  .content{padding-top:0}
+  .hdr{padding:0 12px;gap:10px}
+  .hdr-status{display:none}
+  .hdr-sep{display:none}
+  .record-panel{
+    width:100%;
+    border-left:none;
+    transform:translateY(16px);
+  }
+  .overlay{justify-content:center;align-items:stretch}
+  .rp-body{padding:20px 17px 70px}
+  .rp-hd{padding:10px 12px}
+  .search-bar{height:50px;padding:0 12px}
+  #searchInput{font-size:16px}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .card{padding:13px 14px}
+}
+
+@media (min-width:901px){
+  .sidebar-hd{display:none}
+}
+
+@media (max-width:520px){
+  .hdr-title{display:none}
+  .rp-title{font-size:24px}
+  .rp-meta{grid-template-columns:1fr 1fr}
+  .subject-grid{grid-template-columns:1fr 1fr}
+  .toolbar{gap:8px}
+  .result-count{font-size:10px;letter-spacing:.12em}
+  .search-hint{padding:0 12px 11px;gap:7px}
+  .hint-chip{font-size:9.5px;padding:4px 8px}
+  .kbd{display:none}
+  .empty{padding:44px 18px}
+}
+
+@media (max-width:380px){
+  .hdr-id{font-size:11px;letter-spacing:.1em}
+  .grid{grid-template-columns:1fr}
+  .rp-meta{grid-template-columns:1fr}
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .dot{animation:none}
+}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{
+  animation-duration:.001ms !important;
+  animation-iteration-count:1 !important;
+  transition-duration:.001ms !important;
+}
+html[data-motion="off"] .dot{animation:none}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header class="hdr">
+  <button class="icon-btn mobile-only" id="drawerOpen" aria-label="Open filters" title="Filters">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M3 6h18M3 12h18M3 18h18"/>
+    </svg>
+  </button>
+
+  <div class="hdr-brand">
+    <div class="hdr-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="4" rx="1"/>
+        <rect x="3" y="10" width="18" height="4" rx="1"/>
+        <rect x="3" y="16" width="18" height="4" rx="1"/>
+        <path d="M7 6h.01M7 12h.01M7 18h.01"/>
+      </svg>
+    </div>
+    <span class="hdr-id">KAITC // 044</span>
+  </div>
+
+  <div class="hdr-sep" aria-hidden="true"></div>
+
+  <span class="hdr-title">THE ARCHIVE</span>
+
+  <div class="hdr-sep" aria-hidden="true"></div>
+
+  <div class="hdr-status">
+    <span class="dot" aria-hidden="true"></span>
+    <span>ARCHIVE ONLINE</span>
+  </div>
+
+  <div class="hdr-right">
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════ SHELL ══════════════ -->
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" aria-label="Archive filters">
+    <div class="sidebar-hd">
+      <span>INDEX CONTROL</span>
+      <button class="icon-btn" id="drawerClose" aria-label="Close filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-hd">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+        <span>CLASSIFICATION</span>
+      </div>
+      <div class="filter-list" id="filterList"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-hd">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>INDEX STATUS</span>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-hd">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>RECENT</span>
+        <span class="hd-count" id="recentCount"></span>
+      </div>
+      <div class="recent-list" id="recentList"></div>
+      <div class="panel-foot" id="recentFoot" style="display:none">
+        <button class="mini-btn danger" id="clearRecent">CLEAR RECENT</button>
+      </div>
+    </section>
+  </aside>
+
+  <div class="drawer-back" id="drawerBack"></div>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <div class="search-wrap">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="searchInput" type="text" placeholder="SEARCH THE ARCHIVE..." autocomplete="off" spellcheck="false" aria-label="Search the archive">
+        <button class="search-clear" id="searchClear" aria-label="Clear search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <span class="kbd" aria-hidden="true">/</span>
+      </div>
+      <div class="search-hint" id="searchHint">
+        <span>SUGGESTED:</span>
+        <button class="hint-chip" data-q="042">042</button>
+        <button class="hint-chip" data-q="ORACLE">ORACLE</button>
+        <button class="hint-chip" data-q="ARCHIVE">ARCHIVE</button>
+        <button class="hint-chip" data-q="SIGNAL">SIGNAL</button>
+        <button class="hint-chip" data-q="UNKNOWN">UNKNOWN</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="result-count" id="resultCount">—</div>
+      <div class="toolbar-right">
+        <div class="sort-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 12h9M3 18h5M17 8l3-3 3 3" opacity=".01"/><path d="M7 4v16M4 17l3 3 3-3"/></svg>
+          <select id="sortSelect" aria-label="Sort records">
+            <option value="id">RECORD ID</option>
+            <option value="newest">NEWEST</option>
+            <option value="oldest">OLDEST</option>
+            <option value="alpha">ALPHABETICAL</option>
+            <option value="recent">RECENTLY VIEWED</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="noteSlot"></div>
+
+    <div class="grid" id="grid" role="list"></div>
+
+  </main>
+</div>
+
+<!-- ══════════════ RECORD PANEL ══════════════ -->
+<div class="overlay" id="overlay" role="presentation">
+  <div class="record-panel" id="recordPanel" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <div class="rp-hd">
+      <span class="rp-hd-id" id="rpHeadId">RECORD</span>
+      <span class="rp-hd-spacer"></span>
+      <div class="rp-actions">
+        <button class="icon-btn" id="rpBookmark" aria-label="Bookmark record" title="Bookmark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="rpCopy" aria-label="Copy record" title="Copy record">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="12" height="12" rx="2"/>
+            <path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="rpClose" aria-label="Close record" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rp-body" id="rpBody"></div>
+  </div>
+</div>
+
+<!-- ══════════════ SETTINGS ══════════════ -->
+<div class="sheet-back" id="sheetBack" role="presentation">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Archive settings">
+    <div class="sheet-hd">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>ARCHIVE SETTINGS</span>
+    </div>
+    <div class="sheet-body">
+      <button class="set-row" id="setTheme">
+        <div class="set-txt">
+          <div class="set-name">Appearance</div>
+          <div class="set-desc" id="setThemeDesc">Dark</div>
+        </div>
+        <div class="switch" id="setThemeSwitch"></div>
+      </button>
+      <button class="set-row" id="setMotion">
+        <div class="set-txt">
+          <div class="set-name">Reduce motion</div>
+          <div class="set-desc">Minimise transitions and animation</div>
+        </div>
+        <div class="switch" id="setMotionSwitch"></div>
+      </button>
+      <div class="sheet-div"></div>
+      <button class="set-row" id="setClearSaved">
+        <div class="set-txt">
+          <div class="set-name">Clear saved records</div>
+          <div class="set-desc" id="savedDesc">0 bookmarks held locally</div>
+        </div>
+      </button>
+      <button class="set-row" id="setClearRecent">
+        <div class="set-txt">
+          <div class="set-name">Clear recent history</div>
+          <div class="set-desc" id="recentDesc">0 records viewed</div>
+        </div>
+      </button>
+      <div class="sheet-div"></div>
+      <button class="set-row" id="setReset">
+        <div class="set-txt">
+          <div class="set-name" style="color:#e8934a">Reset local preferences</div>
+          <div class="set-desc">Restores theme, motion and index history to default</div>
+        </div>
+      </button>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn ghost" id="sheetClose" style="flex:1;justify-content:center">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">COPIED</div>
+
+<script>
+"use strict";
+/* ============================================================
+   KAITC // 044 — THE ARCHIVE
+   Application
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   01 — DATASET
+   ------------------------------------------------------------ */
+
+const RECORDS = [
+{
+  id:"001", num:"001", title:"ORIGIN POINT", cls:"DOCUMENT", status:"ARCHIVED", date:"2009-04-11",
+  tags:["ORIGIN","INDEX","EARLY"], aliases:["ORIGIN POINT","ORIGIN"],
+  summary:"The first entry entered into the index. Contents: a single line and a date.",
+  details:[
+    "The record was created before the indexing standard existed. It has been retrofitted rather than rewritten.",
+    "Contents: \u201CWe begin counting from here.\u201D",
+    "The date field is the only field in this record that has never been amended."
+  ],
+  refs:["INDEX STANDARD, v0.1 (unlocated)"], related:["002","013"]
+},
+{
+  id:"002", num:"002", title:"FIRST SIGNAL", cls:"SIGNAL", status:"ARCHIVED", date:"2009-06-02",
+  tags:["SIGNAL","AUDIO","SOURCE UNKNOWN"], aliases:["FIRST SIGNAL"],
+  summary:"A repeating tone recorded on equipment that was not powered at the time.",
+  details:[
+    "Duration: 4 minutes 12 seconds. The tone repeats at intervals of 7.3 seconds.",
+    "Playback from the original medium produces the same result as playback from a copy.",
+    "The signal has no identified source and no identified recipient."
+  ],
+  refs:["MEDIUM 01-A"], related:["009","019"]
+},
+{
+  id:"003", num:"003", title:"THE QUIET ROOM", cls:"LOCATION", status:"ARCHIVED", date:"2010-01-19",
+  tags:["LOCATION","ACOUSTIC","CLOSED"], aliases:["QUIET ROOM"],
+  summary:"A room measured at below the threshold of its own background noise.",
+  details:[
+    "Measurements were taken across eleven sessions. No session produced a consistent reading.",
+    "Personnel reported no discomfort. Two personnel reported the opposite.",
+    "The room is not currently in use."
+  ],
+  refs:["ACOUSTIC SURVEY 003"], related:["021","048"]
+},
+{
+  id:"004", num:"004", title:"HARMONIC LENS", cls:"DEVICE", status:"ARCHIVED", date:"2010-03-08",
+  tags:["OPTICS","DEVICE","SECONDARY OUTPUT"], aliases:["HARMONIC LENS"],
+  summary:"An optical assembly intended to isolate a single frequency of visible light. It isolates something else.",
+  details:[
+    "Design specification called for a narrow-band filter in the green range.",
+    "The device functions as specified. It also produces a secondary output that is not optical.",
+    "The secondary output was never formally characterised."
+  ],
+  refs:["SPEC HL-4"], related:["015","036"]
+},
+{
+  id:"005", num:"005", title:"PAPER PROTOCOL", cls:"DOCUMENT", status:"ARCHIVED", date:"2010-07-30",
+  tags:["PROTOCOL","INCOMPLETE","PAPER"], aliases:["PAPER PROTOCOL"],
+  summary:"A twelve-page procedure for a task that is not described.",
+  details:[
+    "Every step is written clearly. No step states what the procedure accomplishes.",
+    "Page 7 is missing from all known copies.",
+    "The procedure has been followed at least once."
+  ],
+  refs:["COPY A (complete minus 7)","COPY B (complete minus 7)"], related:["012","016"]
+},
+{
+  id:"006", num:"006", title:"THE LONG COUNT", cls:"EXPERIMENT", status:"ARCHIVED", date:"2011-02-14",
+  tags:["COUNTING","HALTED","ADMINISTRATIVE"], aliases:["LONG COUNT"],
+  summary:"An attempt to count to a number that had not yet been decided.",
+  details:[
+    "The experiment ran for 41 days before being halted for administrative reasons.",
+    "The final count was not recorded. The halt order was not recorded either.",
+    "No conclusions were drawn."
+  ],
+  refs:["HALT ORDER (missing)"], related:["020","025"]
+},
+{
+  id:"007", num:"007", title:"GLASS BIRD", cls:"ENTITY", status:"UNRESOLVED", date:"2011-05-22",
+  tags:["ENTITY","OBSERVED","PHOTOGRAPHIC"], aliases:["GLASS BIRD"],
+  summary:"An object observed on three separate occasions. It has the silhouette of a bird and the consistency of glass.",
+  details:[
+    "It does not move while observed.",
+    "It is not present in any photograph taken of the location where it was observed.",
+    "Personnel who reported the object were not disciplined. This is unusual."
+  ],
+  refs:["OBSERVATION 007-A","OBSERVATION 007-B","OBSERVATION 007-C"], related:["023","024"]
+},
+{
+  id:"008", num:"008", title:"STATIC GARDEN", cls:"OBSERVATION", status:"ARCHIVED", date:"2011-09-03",
+  tags:["GROUND","SEASONAL","CLOSED"], aliases:["STATIC GARDEN"],
+  summary:"A patch of ground where nothing grows, in the shape of something that did.",
+  details:[
+    "The shape is stable across seasons.",
+    "Soil composition is unremarkable.",
+    "The observation was closed after four years with no change."
+  ],
+  refs:["SOIL REPORT 008"], related:["003","024"]
+},
+{
+  id:"009", num:"009", title:"LOW HUM", cls:"SIGNAL", status:"ACTIVE", date:"2012-01-11",
+  tags:["SIGNAL","FACILITY","CONTINUOUS"], aliases:["LOW HUM","THE HUM"],
+  summary:"A continuous low-frequency tone present in the archive facility. Source not localised.",
+  details:[
+    "Present since at least 2012. Possibly earlier.",
+    "It is audible only in rooms containing an active index.",
+    "It stops when the index is offline. This has been confirmed twice."
+  ],
+  refs:["FACILITY NOTE 009"], related:["002","038"]
+},
+{
+  id:"010", num:"010", title:"THE UNDERSTUDY", cls:"ENTITY", status:"UNKNOWN", date:"2012-04-04",
+  tags:["ENTITY","PERSONNEL","PARTIAL"], aliases:["UNDERSTUDY"],
+  summary:"A person who appears in staff records but has no corresponding hire date.",
+  details:[
+    "Name redacted at the request of the record itself.",
+    "Appears in eleven photographs. In each one, they are partly out of frame.",
+    "No further information is available. This is not a redaction."
+  ],
+  refs:["ROSTER ANOMALY 010"], related:["023","051"]
+},
+{
+  id:"011", num:"011", title:"CARBON MIRROR", cls:"EXPERIMENT", status:"INACTIVE", date:"2012-08-17",
+  tags:["REFLECTION","DELAY","DISCONTINUED"], aliases:["CARBON MIRROR"],
+  summary:"A surface prepared to reflect a copy of whatever is placed in front of it.",
+  details:[
+    "The reflection is accurate but delayed by roughly nine seconds.",
+    "The delay is consistent regardless of distance.",
+    "The experiment was discontinued after the delay began to shorten."
+  ],
+  refs:["SESSION LOG 011"], related:["025","014"]
+},
+{
+  id:"012", num:"012", title:"NIGHT SHIFT", cls:"DOCUMENT", status:"ARCHIVED", date:"2013-02-09",
+  tags:["LOG","OPERATOR","FOURTEEN NIGHTS"], aliases:["NIGHT SHIFT"],
+  summary:"A log kept by a single operator over fourteen consecutive nights.",
+  details:[
+    "Entries are consistent in tone and handwriting.",
+    "The operator is not listed in any roster.",
+    "The final entry reads: \u201CNothing tonight. Same as always.\u201D"
+  ],
+  refs:["LOG BOOK 012"], related:["005","051"]
+},
+{
+  id:"013", num:"013", title:"SALT INDEX", cls:"DOCUMENT", status:"ARCHIVED", date:"2013-06-21",
+  tags:["INDEX","REJECTED","MAINTAINED"], aliases:["SALT INDEX"],
+  summary:"An index of terms that were considered and rejected for inclusion.",
+  details:[
+    "Contains 402 entries. Each is a word that was never used.",
+    "The document is maintained. New entries appear without a recorded author.",
+    "It is not searchable from the main archive."
+  ],
+  refs:["SALT INDEX (offline)"], related:["001","026"]
+},
+{
+  id:"014", num:"014", title:"THE SECOND DOOR", cls:"ANOMALY", status:"UNRESOLVED", date:"2013-10-05",
+  tags:["ARCHITECTURE","PHOTOGRAPHIC","SEALED"], aliases:["SECOND DOOR"],
+  summary:"A doorway in a structure that has only ever had one.",
+  details:[
+    "Photographs taken from inside show one door. Photographs taken from outside show two.",
+    "The second door opens onto the same room.",
+    "It has been sealed. Photographs still show two."
+  ],
+  refs:["PHOTO SET 014"], related:["011","025"]
+},
+{
+  id:"015", num:"015", title:"MERIDIAN CLOCK", cls:"DEVICE", status:"ACTIVE", date:"2014-01-30",
+  tags:["TIMEKEEPING","DEVICE","DRIFT"], aliases:["MERIDIAN CLOCK"],
+  summary:"A clock that keeps accurate time. It does not keep the same time as any other clock.",
+  details:[
+    "It has never required adjustment.",
+    "It disagrees with every reference standard by a fixed, non-constant amount.",
+    "The disagreement is small enough to be mistaken for drift."
+  ],
+  refs:["CALIBRATION 015"], related:["004","018"]
+},
+{
+  id:"016", num:"016", title:"BLUE LEDGER", cls:"DOCUMENT", status:"INCOMPLETE", date:"2014-05-12",
+  tags:["ACCOUNTING","DEBITS","ILLEGIBLE"], aliases:["BLUE LEDGER"],
+  summary:"An accounting document for a project with no budget line.",
+  details:[
+    "All entries are debits. There are no credits.",
+    "The totals balance.",
+    "The project name is present but illegible in every scan."
+  ],
+  refs:["SCAN SET 016 (4 of 4 illegible)"], related:["005","013"]
+},
+{
+  id:"017", num:"017", title:"FEEDBACK LOOP", cls:"EXPERIMENT", status:"ARCHIVED", date:"2014-09-08",
+  tags:["SELF-REFERENCE","ITERATION","ARCHIVED"], aliases:["FEEDBACK LOOP"],
+  summary:"A system arranged to observe itself and report what it observed.",
+  details:[
+    "The first report was accurate. The second was shorter. The third was shorter still.",
+    "By the ninth iteration the report consisted of a single character.",
+    "The system was left running for a further three weeks. Nothing changed."
+  ],
+  refs:["ITERATION LOG 017"], related:["032","040"]
+},
+{
+  id:"018", num:"018", title:"THE PATIENT MACHINE", cls:"DEVICE", status:"INACTIVE", date:"2015-02-02",
+  tags:["DEVICE","WAITING","POWERED"], aliases:["PATIENT MACHINE"],
+  summary:"A device built to wait for a condition that has not occurred.",
+  details:[
+    "The condition was defined loosely at the time of construction.",
+    "The device has not triggered. It has not failed either.",
+    "It draws power. This is the only indication that it is running."
+  ],
+  refs:["CONDITION SPEC (loose)"], related:["015","038"]
+},
+{
+  id:"019", num:"019", title:"SEVEN NOTES", cls:"SIGNAL", status:"ARCHIVED", date:"2015-06-14",
+  tags:["AUDIO","SEQUENCE","EXTRA"], aliases:["SEVEN NOTES"],
+  summary:"A sequence of seven tones recovered from a medium that could hold four.",
+  details:[
+    "The extra three tones are quieter than the others.",
+    "They are not artefacts. They repeat across every copy.",
+    "The sequence has been notated but never performed."
+  ],
+  refs:["NOTATION 019"], related:["002","034"]
+},
+{
+  id:"020", num:"020", title:"DRIFTWOOD", cls:"OBSERVATION", status:"ARCHIVED", date:"2015-11-27",
+  tags:["OBJECTS","SEALED ROOM","LOW PRIORITY"], aliases:["DRIFTWOOD"],
+  summary:"Objects found in a location with no water and no upstream.",
+  details:[
+    "Twelve objects recovered over six years. All are wood. All are worn as if by tide.",
+    "The location is a sealed room.",
+    "The observation continues at a low priority."
+  ],
+  refs:["OBJECT SET 020"], related:["006","003"]
+},
+{
+  id:"021", num:"021", title:"COLD STORAGE", cls:"LOCATION", status:"ACTIVE", date:"2016-03-19",
+  tags:["FACILITY","UNINDEXED","CLIMATE"], aliases:["COLD STORAGE"],
+  summary:"A climate-controlled facility used to hold records that are not ready to be indexed.",
+  details:[
+    "Current occupancy: 1,140 items. None are catalogued.",
+    "The facility has never lost power.",
+    "Requests to index the contents have been deferred eleven times."
+  ],
+  refs:["DEFERRAL RECORD (11 entries)"], related:["003","055"]
+},
+{
+  id:"022", num:"022", title:"THE UNDERTOW", cls:"INCIDENT", status:"UNRESOLVED", date:"2016-07-07",
+  tags:["INCIDENT","DURATION","CLOCKS"], aliases:["UNDERTOW"],
+  summary:"An incident in which a room became briefly inaccessible from the inside.",
+  details:[
+    "Duration: approximately forty minutes by external clocks.",
+    "By internal clocks: none.",
+    "Personnel inside reported no elapsed time and no concern."
+  ],
+  refs:["INCIDENT REPORT 022"], related:["014","025"]
+},
+{
+  id:"023", num:"023", title:"PAPER TIGER", cls:"ENTITY", status:"UNKNOWN", date:"2016-10-31",
+  tags:["ENTITY","DOCUMENTS","ASSEMBLED"], aliases:["PAPER TIGER"],
+  summary:"A figure assembled from archived documents. It is not a metaphor.",
+  details:[
+    "The figure was discovered during an inventory. No one assembled it.",
+    "It is composed entirely of records that reference each other.",
+    "When a referenced record is removed, the figure loses a corresponding part."
+  ],
+  refs:["INVENTORY ANOMALY 023"], related:["010","007"]
+},
+{
+  id:"024", num:"024", title:"HALF-LIGHT", cls:"OBSERVATION", status:"ARCHIVED", date:"2017-02-16",
+  tags:["LIGHT","INSTALLED","NO VALUE"], aliases:["HALF-LIGHT"],
+  summary:"A light source that illuminates only the objects that are already lit.",
+  details:[
+    "Shadow is unaffected. Contrast is unaffected.",
+    "The observation was closed as \u2018no operational value\u2019.",
+    "It is still installed."
+  ],
+  refs:["FIXTURE 024"], related:["008","007"]
+},
+{
+  id:"025", num:"025", title:"THE REPEAT", cls:"ANOMALY", status:"UNRESOLVED", date:"2017-06-03",
+  tags:["REPETITION","LOGGED","INTERVAL"], aliases:["THE REPEAT"],
+  summary:"A recorded event that occurs again, identically, at intervals that are not regular.",
+  details:[
+    "Seven occurrences to date. Interval varies between nine days and four years.",
+    "The event itself is unremarkable. It is the repetition that was flagged.",
+    "Each occurrence is logged. The log is complete."
+  ],
+  refs:["REPEAT LOG 025"], related:["011","014"]
+},
+{
+  id:"026", num:"026", title:"INDEX OF MINOR FAILURES", cls:"DOCUMENT", status:"ACTIVE", date:"2017-09-29",
+  tags:["FAILURE","RUNNING LIST","MAINTAINED"], aliases:["MINOR FAILURES"],
+  summary:"A running list of things that did not work, kept because they might later.",
+  details:[
+    "Currently 388 entries. Additions average one per week.",
+    "Roughly 6% of entries have been retroactively marked as successful.",
+    "No entry has ever been removed."
+  ],
+  refs:["LIST 026 (active)"], related:["013","017"]
+},
+{
+  id:"027", num:"027", title:"THE ASTRAL OBSERVATORY", cls:"EXPERIMENT", status:"ACTIVE", date:"2018-01-08",
+  tags:["KAITC","OBSERVATION","BROWSER"], aliases:["ASTRAL OBSERVATORY"],
+  summary:"A browser-based instrument for observing objects that are not present in the sky.",
+  details:[
+    "Constructed as a fixed-view observation tool with user-adjusted coordinates.",
+    "The catalogue it draws from was not authored by the project.",
+    "Objects remain visible after the observatory is closed, which is expected behaviour for a record."
+  ],
+  refs:["KAITC // 027"], related:["028","036"]
+},
+{
+  id:"028", num:"028", title:"THE SINGULARITY RESEARCH", cls:"EXPERIMENT", status:"ACTIVE", date:"2018-03-22",
+  tags:["KAITC","SINGULARITY","SELF-DESCRIPTION"], aliases:["SINGULARITY RESEARCH"],
+  summary:"A study of points at which a system's behaviour stops being predictable from its own rules.",
+  details:[
+    "Findings were consistent across three implementations.",
+    "The research notes that the singularity is not a failure state.",
+    "It is the point at which the system begins to describe itself."
+  ],
+  refs:["KAITC // 028"], related:["027","032"]
+},
+{
+  id:"029", num:"029", title:"FIRELINE", cls:"EXPERIMENT", status:"ACTIVE", date:"2018-05-30",
+  tags:["KAITC","PERIMETER","DECORATIVE"], aliases:["FIRELINE"],
+  summary:"A defensive perimeter rendered as a line of continuous light.",
+  details:[
+    "The line is decorative. It has never been crossed.",
+    "It has also never been tested.",
+    "Both statements are considered correct."
+  ],
+  refs:["KAITC // 029"], related:["038","033"]
+},
+{
+  id:"030", num:"030", title:"THE MAGIC 8 BALL", cls:"DEVICE", status:"ACTIVE", date:"2018-07-14",
+  tags:["KAITC","ORACLE","TOY"], aliases:["MAGIC 8 BALL","8 BALL"],
+  summary:"An oracle in the shape of a toy. It answers questions with twenty fixed responses.",
+  details:[
+    "Response distribution is not uniform. \u2018Ask again later\u2019 appears far more often than its assigned weight.",
+    "The bias has been measured. It has not been explained.",
+    "It is not connected to anything."
+  ],
+  refs:["KAITC // 030"], related:["043","031"],
+  notes:"The ball was asked whether it should be indexed.\nIt said: ASK AGAIN LATER.\nIt has been asked 214 times.",
+  notesComic:true
+},
+{
+  id:"031", num:"031", title:"THE AUDIO VISUALIZER", cls:"EXPERIMENT", status:"ACTIVE", date:"2018-09-02",
+  tags:["KAITC","AUDIO","GEOMETRY"], aliases:["AUDIO VISUALIZER"],
+  summary:"A tool for rendering sound as geometry.",
+  details:[
+    "Output is deterministic given identical input.",
+    "Two identical inputs have never produced identical output.",
+    "Both statements have been verified independently."
+  ],
+  refs:["KAITC // 031"], related:["034","019"]
+},
+{
+  id:"032", num:"032", title:"THE NEURAL NETWORK", cls:"EXPERIMENT", status:"ACTIVE", date:"2018-11-11",
+  tags:["KAITC","NEURAL","LEARNING","EXPERIMENT"], aliases:["NEURAL NETWORK"],
+  summary:"A local implementation of forward propagation, loss calculation, and gradient descent.",
+  details:[
+    "Trained on a small corpus. Converged quickly.",
+    "The network was not modified to produce its most notable output.",
+    "It was not asked the question that produced it."
+  ],
+  refs:["KAITC // 032"], related:["028","040"]
+},
+{
+  id:"033", num:"033", title:"THE NETWORK", cls:"EXPERIMENT", status:"ACTIVE", date:"2019-02-20",
+  tags:["KAITC","GRAPH","NODES"], aliases:["THE NETWORK"],
+  summary:"An interconnected set of nodes rendered as a living diagram.",
+  details:[
+    "The graph is generated, not authored.",
+    "Nodes that should have been removed during pruning remain, unconnected but present.",
+    "They are the only part of the display that does not change."
+  ],
+  refs:["KAITC // 033"], related:["029","038"]
+},
+{
+  id:"034", num:"034", title:"THE AUDIO LAB", cls:"EXPERIMENT", status:"ACTIVE", date:"2019-05-06",
+  tags:["KAITC","AUDIO","INSTRUMENTS"], aliases:["AUDIO LAB"],
+  summary:"A workspace for generating and inspecting synthetic sound.",
+  details:[
+    "The lab contains 14 instruments. Twelve are accounted for.",
+    "The two remaining instruments produce identical output.",
+    "This was discovered before the lab was built."
+  ],
+  refs:["KAITC // 034"], related:["031","019"]
+},
+{
+  id:"035", num:"035", title:"QUIET PROTOCOL", cls:"DOCUMENT", status:"INCOMPLETE", date:"2019-08-15",
+  tags:["PROTOCOL","EMPTY SECTION","INVOKED"], aliases:["QUIET PROTOCOL"],
+  summary:"A protocol for the handling of records that should not be read aloud.",
+  details:[
+    "The protocol has three sections. The second is empty.",
+    "The first and third refer to the second.",
+    "The protocol has been invoked twice."
+  ],
+  refs:["INVOCATION 1","INVOCATION 2"], related:["005","016"]
+},
+{
+  id:"036", num:"036", title:"THE MICROSCOPE", cls:"DEVICE", status:"ACTIVE", date:"2019-10-29",
+  tags:["KAITC","OPTICS","SCALE"], aliases:["THE MICROSCOPE"],
+  summary:"A magnifying instrument with no fixed maximum magnification.",
+  details:[
+    "Each increase reveals structure at the next scale down.",
+    "At the current ceiling, the structure resembles the structure at the first scale.",
+    "This is being investigated."
+  ],
+  refs:["KAITC // 036"], related:["004","027"]
+},
+{
+  id:"037", num:"037", title:"THE ADS", cls:"DOCUMENT", status:"INCOMPLETE", date:"2020-01-17",
+  tags:["KAITC","FRAGMENTS","UNSOLD"], aliases:["THE ADS"],
+  summary:"A collection of promotional fragments for products that were never sold.",
+  details:[
+    "Copy is polished and consistent in tone across all fragments.",
+    "No fragment names a product.",
+    "Three fragments contain the phrase \u2018you already have this\u2019."
+  ],
+  refs:["KAITC // 037"], related:["016","055"]
+},
+{
+  id:"038", num:"038", title:"THE TERMINAL", cls:"DEVICE", status:"ACTIVE", date:"2020-04-01",
+  tags:["KAITC","COMMAND","FIXED SET"], aliases:["THE TERMINAL"],
+  summary:"A command interface that responds to a fixed set of instructions.",
+  details:[
+    "The instruction set is documented. It is short.",
+    "Commands outside the set return a response. The response is not an error.",
+    "The response is the same for every unrecognised command."
+  ],
+  refs:["KAITC // 038"], related:["009","029"]
+},
+{
+  id:"039", num:"039", title:"", cls:"UNKNOWN", status:"UNKNOWN", date:"",
+  tags:["UNTITLED","EMPTY"], aliases:["039"],
+  summary:"Record created. No content was entered.",
+  details:[
+    "The record exists. Fields are present and empty.",
+    "The creation timestamp is later than the modification timestamp.",
+    "No editor is listed."
+  ],
+  refs:[], related:["041","044"]
+},
+{
+  id:"040", num:"040", title:"THE SEARCH ENGINE", cls:"EXPERIMENT", status:"ACTIVE", date:"2020-07-19",
+  tags:["KAITC","INDEX","RANKING"], aliases:["SEARCH ENGINE"],
+  summary:"An internal indexer for locating records by content, metadata, and reference.",
+  details:[
+    "Ranking weights were tuned by hand over several months.",
+    "The engine returns results for terms that do not appear in any record.",
+    "These results are not empty."
+  ],
+  refs:["KAITC // 040"], related:["032","044"]
+},
+{
+  id:"041", num:"041", title:"", cls:"UNKNOWN", status:"UNKNOWN", date:"",
+  tags:["UNTITLED","WITHHELD"], aliases:["041"],
+  summary:"Record created. Contents withheld pending review.",
+  details:[
+    "Review status: pending since creation.",
+    "The withholding party is not listed.",
+    "The record is not locked. It is simply empty."
+  ],
+  refs:[], related:["039","044"]
+},
+{
+  id:"042", num:"042", title:"THE DEEP EQUATION", cls:"EXPERIMENT", status:"ARCHIVED", date:"2020-12-21",
+  tags:["KAITC","EQUATION","PRECURSOR","042"], aliases:["DEEP EQUATION","EQUATION"],
+  summary:"An equation that produced a stable solution and an unstable observer.",
+  details:[
+    "Record references indicate that this experiment preceded the establishment of the current archive interface.",
+    "The equation was solved once. The solution is on file under a separate designation.",
+    "Two subsequent attempts to solve it returned the same values but different notation.",
+    "The third attempt was not completed. The notes end mid-line.",
+    "Cross-reference to 043 and 044 is present in the record's original metadata. The nature of the relationship is not stated."
+  ],
+  refs:["KAITC // 043","KAITC // 044"], related:["043","044"]
+},
+{
+  id:"043", num:"043", title:"THE ORACLE", cls:"EXPERIMENT", status:"ACTIVE", date:"2021-04-08",
+  tags:["KAITC","ORACLE","QUERY","043"], aliases:["ORACLE","THE ORACLE"],
+  summary:"A query system that answers only questions that have not yet been asked.",
+  details:[
+    "Built on a framework inherited from 042.",
+    "Answers are short. Accuracy is high. Usefulness is disputed.",
+    "The oracle does not accept questions about itself.",
+    "On two occasions it has answered a question that had been asked by no one present. Both answers were logged and both were correct.",
+    "Continues to operate. Reference to 044 is present in its configuration block."
+  ],
+  refs:["KAITC // 042","KAITC // 044"], related:["042","044"]
+},
+{
+  id:"044", num:"044", title:"THE ARCHIVE", cls:"ARCHIVE", status:"ACTIVE", date:"UNKNOWN",
+  tags:["KAITC","ARCHIVE","SELF","044"], aliases:["THE ARCHIVE","ARCHIVE"],
+  summary:"The current index. Self-referencing by design.",
+  details:[
+    "The archive indexes records. One of the records it indexes is itself.",
+    "Creation date unavailable. Last modification date unavailable.",
+    "Index completeness is estimated rather than measured.",
+    "Reference to NS-001 is present but not resolvable from this record.",
+    "The archive does not contain an entry describing why it was built."
+  ],
+  refs:["KAITC // 042","KAITC // 043","NS-001"],
+  related:["042","043","040","NS-001"],
+  metaOverride:[
+    ["RECORD","044"],
+    ["CLASSIFICATION","ARCHIVE"],
+    ["STATUS","ACTIVE"],
+    ["CREATED","UNKNOWN"],
+    ["ARCHIVED","NO"],
+    ["LAST MODIFIED","[INDEX UNAVAILABLE]"]
+  ]
+},
+{
+  id:"045", num:"045", title:"THE TRANSCRIPT", cls:"DOCUMENT", status:"INCOMPLETE", date:"2021-08-11",
+  tags:["TRANSCRIPT","SPEAKERS","NO ADJOURNMENT"], aliases:["THE TRANSCRIPT"],
+  summary:"A verbatim transcript of a meeting with no attendees listed.",
+  details:[
+    "Speakers are labelled A through F. Six labels. Five voices are described in the room notes.",
+    "The sixth speaker's lines are the only ones that appear in every copy.",
+    "The transcript ends without adjournment."
+  ],
+  refs:["TRANSCRIPT 045"], related:["010","012"]
+},
+{
+  id:"046", num:"046", title:"NINE MILLIMETRES", cls:"ANOMALY", status:"UNRESOLVED", date:"2022-01-26",
+  tags:["MEASUREMENT","INSTRUMENTS","DISTANCE"], aliases:["NINE MILLIMETRES"],
+  summary:"A measurement that has been taken eleven times and returned eleven different instruments.",
+  details:[
+    "The value is consistent. The instruments are not.",
+    "Instrument calibration is not in question.",
+    "The measurement is of a distance that has no endpoints."
+  ],
+  refs:["MEASUREMENT SET 046"], related:["025","014"]
+},
+{
+  id:"047", num:"047", title:"THE SLOW MESSAGE", cls:"SIGNAL", status:"ACTIVE", date:"2022-05-03",
+  tags:["SIGNAL","DECODING","ADMINISTRATIVE"], aliases:["SLOW MESSAGE"],
+  summary:"A transmission that has been arriving continuously since before it was sent.",
+  details:[
+    "Content is structured. Decoding is approximately 40% complete.",
+    "Decoded fragments are consistent with administrative language.",
+    "Estimated remaining decode time: 260 years."
+  ],
+  refs:["DECODE LOG 047"], related:["002","009"]
+},
+{
+  id:"048", num:"048", title:"ROOM TONE", cls:"OBSERVATION", status:"ARCHIVED", date:"2022-09-14",
+  tags:["ACOUSTIC","PLAYBACK","SUBTRACTION"], aliases:["ROOM TONE"],
+  summary:"The ambient sound of a space, recorded and then found to be absent from the space itself.",
+  details:[
+    "Recorded tone matches the room's measured tone.",
+    "Playback of the recording in the room produces no change.",
+    "The room is quieter during playback by an amount equal to the recording."
+  ],
+  refs:["RECORDING 048"], related:["003","009"]
+},
+{
+  id:"049", num:"049", title:"THE UNDERLINE", cls:"DOCUMENT", status:"ARCHIVED", date:"2023-01-05",
+  tags:["PAGE","HANDWRITING","DATED"], aliases:["THE UNDERLINE"],
+  summary:"A single sentence, underlined, on an otherwise blank page.",
+  details:[
+    "The sentence reads: \u2018This was already indexed.\u2019",
+    "The page is dated three years before the index existed.",
+    "The underline is in a different hand."
+  ],
+  refs:["PAGE 049"], related:["001","026"]
+},
+{
+  id:"050", num:"050", title:"SECOND ARCHIVE", cls:"ANOMALY", status:"UNRESOLVED", date:"2023-05-19",
+  tags:["EXTERNAL","DESCRIPTIVE","SMALL"], aliases:["SECOND ARCHIVE"],
+  summary:"A set of records describing the archive, apparently written from outside it.",
+  details:[
+    "Tone is descriptive rather than internal.",
+    "The records describe the archive as \u2018small\u2019 and \u2018recent\u2019.",
+    "No record in the set is indexed in the archive it describes."
+  ],
+  refs:["SET 050 (unindexed)"], related:["044","040"]
+},
+{
+  id:"051", num:"051", title:"THE VISITOR LOG", cls:"DOCUMENT", status:"ACTIVE", date:"2023-09-08",
+  tags:["ACCESS","LOG","UNMATCHED"], aliases:["VISITOR LOG"],
+  summary:"A log of access events. Entries do not correspond to any known personnel.",
+  details:[
+    "Entries are timestamped and consistent in format.",
+    "Roughly 3% of entries have no associated action.",
+    "The log has never been cleared."
+  ],
+  refs:["LOG 051 (active)"], related:["010","012"]
+},
+{
+  id:"052", num:"052", title:"BLACK GLASS", cls:"DEVICE", status:"INACTIVE", date:"2024-01-22",
+  tags:["OPTICS","UNPOWERED","STORED"], aliases:["BLACK GLASS"],
+  summary:"A viewing pane that renders everything behind it uniformly dark.",
+  details:[
+    "The pane is transparent. The darkness originates at the surface.",
+    "It has no power source and no coating.",
+    "It was stored, not studied."
+  ],
+  refs:["SHELF ITEM 052"], related:["024","036"]
+},
+{
+  id:"053", num:"053", title:"THE MARGIN", cls:"LOCATION", status:"UNKNOWN", date:"2024-06-11",
+  tags:["LOCATION","BETWEEN","UNDOCUMENTED"], aliases:["THE MARGIN"],
+  summary:"A space between two indexed locations that is itself indexed.",
+  details:[
+    "Access requires two adjacent records to be open simultaneously.",
+    "This is possible. It has been done twice.",
+    "Neither visit produced documentation."
+  ],
+  refs:[], related:["003","021"]
+},
+{
+  id:"054", num:"054", title:"ORPHAN INDEX", cls:"DOCUMENT", status:"INCOMPLETE", date:"2024-10-30",
+  tags:["INDEX","MISSING TARGETS","UPDATING"], aliases:["ORPHAN INDEX"],
+  summary:"An index of records that reference records that do not exist.",
+  details:[
+    "Currently 61 entries.",
+    "The targets of these references have never existed in any version of the archive.",
+    "The entries update."
+  ],
+  refs:["ORPHAN LIST (live)"], related:["023","026"]
+},
+{
+  id:"055", num:"055", title:"THE LAST RECORD", cls:"UNKNOWN", status:"ACTIVE", date:"2025-02-14",
+  tags:["RESERVED","FINAL","UNMODIFIED"], aliases:["LAST RECORD"],
+  summary:"Reserved.",
+  details:[
+    "This record was created before the archive reached its current size.",
+    "It has been modified 0 times.",
+    "It will remain the last record."
+  ],
+  refs:[], related:["021","044"]
+},
+{
+  id:"ARC-017", num:"ARC-017", title:"THE SHELF", cls:"LOCATION", status:"ARCHIVED", date:"2016-08-04",
+  tags:["STORAGE","CONSTANT","SLOT"], aliases:["THE SHELF"],
+  summary:"A storage structure with one more slot than it has objects, at all times.",
+  details:[
+    "The count of empty slots is constant at one.",
+    "Adding an object creates another empty slot.",
+    "Removing an object does the same."
+  ],
+  refs:["SHELF SURVEY"], related:["013","021"]
+},
+{
+  id:"OBS-009", num:"OBS-009", title:"STANDING WATER", cls:"OBSERVATION", status:"ARCHIVED", date:"2017-11-12",
+  tags:["WATER","CLOSED TWICE","COMPOSITION"], aliases:["STANDING WATER"],
+  summary:"Water observed in a location with no source and no drain.",
+  details:[
+    "Level is constant.",
+    "Composition matches local rainfall from 40 years prior.",
+    "The observation has been closed twice."
+  ],
+  refs:["SAMPLE SET OBS-009"], related:["020","003"]
+},
+{
+  id:"SIG-004", num:"SIG-004", title:"THE CARRIER", cls:"SIGNAL", status:"ACTIVE", date:"2019-03-27",
+  tags:["SIGNAL","SUBTRACTION","BENEATH"], aliases:["THE CARRIER"],
+  summary:"A tone present beneath every other recorded tone in the archive.",
+  details:[
+    "Detected by subtraction, not by direct measurement.",
+    "Amplitude is below the noise floor of every instrument used to find it.",
+    "It is present in the recordings. It is not present in the room."
+  ],
+  refs:["CARRIER ANALYSIS SIG-004"], related:["002","009"]
+},
+{
+  id:"NS-001", num:"NS-001", title:"NEONSAMURAI", cls:"SUBJECT", status:"ACTIVE", date:"UNKNOWN",
+  tags:["SUBJECT","SIGNATURE","NEON","KAITC"], aliases:["NEONSAMURAI","NEON SAMURAI","NS-001"],
+  summary:"An indexed subject. References exist. Identification does not.",
+  details:[
+    "Signature detected across multiple unrelated records. No record contains a description.",
+    "Affiliation with KAITC is consistent across all references.",
+    "Identity unresolved. This is not a redaction. There is simply no data.",
+    "Queries regarding this subject are interpreted as queries about the index, not about a person.",
+    "The archive contains references to the name. It does not contain the person."
+  ],
+  refs:["REFERENCE (CROSS-INDEXED)","REFERENCE (UNVERIFIED)"],
+  related:["044","043"],
+  subject:{
+    rows:[
+      ["CLASSIFICATION","SUBJECT",""],
+      ["STATUS","ACTIVE","accent"],
+      ["IDENTITY","UNKNOWN","na"],
+      ["SIGNATURE","NEON","accent"],
+      ["AFFILIATION","KAITC",""],
+      ["ORIGIN","NOT INDEXED","na"],
+      ["FIRST APPEARANCE","UNRESOLVED","na"],
+      ["LOCATION","NO RECORD","na"],
+      ["CONFIDENCE","INSUFFICIENT DATA","na"]
+    ],
+    line:"The archive contains references to the name.\nIt does not contain the person."
+  }
+}
+];
+
+/* ------------------------------------------------------------
+   02 — CONSTANTS
+   ------------------------------------------------------------ */
+
+const FILTERS = [
+  {key:"ALL",          label:"ALL RECORDS"},
+  {key:"EXPERIMENT",   label:"EXPERIMENTS"},
+  {key:"OBSERVATION",  label:"OBSERVATIONS"},
+  {key:"ENTITY",       label:"ENTITIES"},
+  {key:"INCIDENT",     label:"INCIDENTS"},
+  {key:"DEVICE",       label:"DEVICES"},
+  {key:"SIGNAL",       label:"SIGNALS"},
+  {key:"DOCUMENT",     label:"DOCUMENTS"},
+  {key:"LOCATION",     label:"LOCATIONS"},
+  {key:"ANOMALY",      label:"ANOMALIES"},
+  {key:"SUBJECT",      label:"SUBJECTS"},
+  {key:"ARCHIVE",      label:"ARCHIVE"},
+  {key:"UNKNOWN",      label:"UNKNOWN"},
+  {key:"__SAVED",      label:"SAVED"},
+  {key:"__RECENT",     label:"RECENT"}
+];
+
+const STORE = {
+  theme:"kaitc044.theme",
+  bookmarks:"kaitc044.bookmarks",
+  recent:"kaitc044.recent",
+  motion:"kaitc044.motion"
+};
+
+const RECENT_LIMIT = 14;
+
+/* ------------------------------------------------------------
+   03 — STATE
+   ------------------------------------------------------------ */
+
+const state = {
+  query:"",
+  filter:"ALL",
+  sort:"id",
+  bookmarks:new Set(),
+  recent:[],
+  theme:"dark",
+  motion:"on",
+  special:null,
+  sessionVisited:new Set()
+};
+
+const RECORD_MAP = new Map(RECORDS.map(r => [r.id, r]));
+
+/* ------------------------------------------------------------
+   04 — UTILITIES
+   ------------------------------------------------------------ */
+
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+function esc(str){
+  return String(str == null ? "" : str)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+
+function normalize(str){
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[\u2018\u2019\u201C\u201D]/g,"'")
+    .replace(/[^a-z0-9\s\-]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function compact(str){
+  return normalize(str).replace(/[^a-z0-9]/g,"");
+}
+
+function displayTitle(rec){
+  return rec.title && rec.title.trim() ? rec.title : "[UNTITLED]";
+}
+
+function safeStorageGet(key){
+  try{ return localStorage.getItem(key); }catch(e){ return null; }
+}
+function safeStorageSet(key,val){
+  try{ localStorage.setItem(key,val); return true; }catch(e){ return false; }
+}
+function safeStorageRemove(key){
+  try{ localStorage.removeItem(key); }catch(e){}
+}
+
+let toastTimer = null;
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"), 1500);
+}
+
+/* ------------------------------------------------------------
+   05 — PREFERENCES
+   ------------------------------------------------------------ */
+
+function loadPreferences(){
+  const t = safeStorageGet(STORE.theme);
+  state.theme = (t === "light") ? "light" : "dark";
+
+  const m = safeStorageGet(STORE.motion);
+  state.motion = (m === "off") ? "off" : "on";
+
+  try{
+    const b = JSON.parse(safeStorageGet(STORE.bookmarks) || "[]");
+    if(Array.isArray(b)){
+      state.bookmarks = new Set(b.filter(id => RECORD_MAP.has(id)));
+    }
+  }catch(e){ state.bookmarks = new Set(); }
+
+  try{
+    const r = JSON.parse(safeStorageGet(STORE.recent) || "[]");
+    if(Array.isArray(r)){
+      state.recent = r.filter(id => RECORD_MAP.has(id)).slice(0, RECENT_LIMIT);
+    }
+  }catch(e){ state.recent = []; }
+}
+
+function saveBookmarks(){
+  safeStorageSet(STORE.bookmarks, JSON.stringify(Array.from(state.bookmarks)));
+}
+function saveRecent(){
+  safeStorageSet(STORE.recent, JSON.stringify(state.recent));
+}
+
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", state.theme);
+  const icon = $("#themeIcon");
+  if(icon){
+    icon.innerHTML = state.theme === "dark"
+      ? '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+      : '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/>';
+  }
+  const desc = $("#setThemeDesc");
+  if(desc) desc.textContent = state.theme === "dark" ? "Dark" : "Light";
+  const sw = $("#setThemeSwitch");
+  if(sw) sw.classList.toggle("on", state.theme === "dark");
+}
+
+function applyMotion(){
+  document.documentElement.setAttribute("data-motion", state.motion === "off" ? "off" : "on");
+  const sw = $("#setMotionSwitch");
+  if(sw) sw.classList.toggle("on", state.motion === "off");
+}
+
+function toggleTheme(){
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  safeStorageSet(STORE.theme, state.theme);
+  applyTheme();
+}
+
+/* ------------------------------------------------------------
+   06 — SEARCH
+   ------------------------------------------------------------ */
+
+const SPECIAL_NS_TOKENS = ["neonsamurai","neonsamuri","ns001","ns1","neon"];
+
+function isNeonSamuraiQuery(raw){
+  const c = compact(raw);
+  if(!c) return false;
+  if(c.includes("neonsamurai")) return true;
+  if(c.includes("ns001")) return true;
+  if(c === "neon") return false;
+  if(c.includes("neonsamuri")) return true;
+  return false;
+}
+
+function searchTokens(raw){
+  const n = normalize(raw);
+  if(!n) return [];
+  return n.split(" ").filter(Boolean);
+}
+
+function scoreRecord(rec, tokens){
+  if(!tokens.length) return 0;
+  const hay = {
+    id: rec.id.toLowerCase(),
+    num: String(rec.num||"").toLowerCase(),
+    title: displayTitle(rec).toLowerCase(),
+    cls: rec.cls.toLowerCase(),
+    status: rec.status.toLowerCase(),
+    tags: rec.tags.map(t=>t.toLowerCase()),
+    aliases: (rec.aliases||[]).map(a=>a.toLowerCase()),
+    summary: rec.summary.toLowerCase(),
+    details: rec.details.join(" ").toLowerCase(),
+    refs: (rec.refs||[]).join(" ").toLowerCase(),
+    notes: (rec.notes||"").toLowerCase(),
+    related: (rec.related||[]).join(" ").toLowerCase()
+  };
+
+  let total = 0;
+
+  for(const tok of tokens){
+    let s = 0;
+    const full = tokens.join(" ");
+
+    if(hay.id === tok || hay.num === tok) s += 100;
+    if(hay.title === full) s += 92;
+    else if(hay.title === tok) s += 90;
+    else if(hay.title.includes(tok)) s += 60;
+
+    if(hay.aliases.some(a => a === tok)) s += 72;
+    else if(hay.aliases.some(a => a.includes(tok))) s += 55;
+
+    if(hay.tags.some(t => t === tok)) s += 50;
+    else if(hay.tags.some(t => t.includes(tok))) s += 30;
+
+    if(hay.cls === tok) s += 35;
+    else if(hay.cls.includes(tok)) s += 24;
+
+    if(hay.status === tok) s += 30;
+    else if(hay.status.includes(tok)) s += 18;
+
+    if(hay.refs.includes(tok)) s += 22;
+    if(hay.summary.includes(tok)) s += 20;
+    if(hay.notes.includes(tok)) s += 15;
+    if(hay.related.includes(tok)) s += 14;
+    if(hay.details.includes(tok)) s += 10;
+
+    total += s;
+  }
+
+  return total;
+}
+
+/* ------------------------------------------------------------
+   07 — SPECIAL SEARCH HANDLING
+   ------------------------------------------------------------ */
+
+function handleSpecialSearch(rawQuery, matched){
+  const c = compact(rawQuery);
+  state.special = null;
+
+  if(isNeonSamuraiQuery(rawQuery)){
+    const ns = RECORD_MAP.get("NS-001");
+    state.special = {
+      type:"subject",
+      record:ns,
+      note:{
+        k:"INDEX NOTE",
+        t:"References exist. Identification does not.",
+        meta:"QUERY INTERPRETED AS: NS-001 \u00B7 SUBJECT INDEX"
+      }
+    };
+    return [ns];
+  }
+
+  if(c === "044" && state.sessionVisited.has("042") && state.sessionVisited.has("043")){
+    state.special = {
+      type:"note",
+      note:{
+        k:"CROSS-REFERENCE",
+        t:"Records 042 and 043 have both been opened in this session. The reference chain terminates at 044 and does not continue.",
+        meta:"LOOP: 042 \u2192 043 \u2192 044"
+      }
+    };
+    return matched;
+  }
+
+  if(c === "silence" || c === "quiet" || c === "silent"){
+    state.special = {
+      type:"note",
+      note:{
+        k:"INDEX NOTE",
+        t:"Three records describe this condition without using the term.",
+        meta:"SEE: 003 \u00B7 035 \u00B7 048"
+      }
+    };
+    return matched;
+  }
+
+  if(c === "unknown"){
+    state.special = {
+      type:"note",
+      note:{
+        k:"INDEX NOTE",
+        t:"Some records are classified as unknown because the classification was never assigned. Others are unknown because no classification fits.",
+        meta:"THE DIFFERENCE IS NOT RECORDED"
+      }
+    };
+    return matched;
+  }
+
+  if(c === "kaitc"){
+    state.special = {
+      type:"note",
+      note:{
+        k:"INDEX NOTE",
+        t:"This prefix denotes a numbered project. Not all numbered projects produced a record. Not all records correspond to a numbered project.",
+        meta:"PREFIX: KAITC"
+      }
+    };
+    return matched;
+  }
+
+  return matched;
+}
+
+/* ------------------------------------------------------------
+   08 — FILTER / SORT / LIST
+   ------------------------------------------------------------ */
+
+function passesFilter(rec, filter){
+  if(filter === "ALL") return true;
+  if(filter === "__SAVED") return state.bookmarks.has(rec.id);
+  if(filter === "__RECENT") return state.recent.includes(rec.id);
+  return rec.cls === filter;
+}
+
+function sortList(list, sortKey, queryActive){
+  const out = list.slice();
+  switch(sortKey){
+    case "newest":
+      out.sort((a,b)=>{
+        const da = a.date && a.date.length === 10 ? a.date : "";
+        const db = b.date && b.date.length === 10 ? b.date : "";
+        if(!da && !db) return a.id.localeCompare(b.id);
+        if(!da) return 1;
+        if(!db) return -1;
+        return db.localeCompare(da);
+      });
+      break;
+    case "oldest":
+      out.sort((a,b)=>{
+        const da = a.date && a.date.length === 10 ? a.date : "";
+        const db = b.date && b.date.length === 10 ? b.date : "";
+        if(!da && !db) return a.id.localeCompare(b.id);
+        if(!da) return 1;
+        if(!db) return -1;
+        return da.localeCompare(db);
+      });
+      break;
+    case "alpha":
+      out.sort((a,b)=> displayTitle(a).localeCompare(displayTitle(b)));
+      break;
+    case "recent":
+      out.sort((a,b)=>{
+        const ia = state.recent.indexOf(a.id);
+        const ib = state.recent.indexOf(b.id);
+        if(ia === -1 && ib === -1) return a.id.localeCompare(b.id);
+        if(ia === -1) return 1;
+        if(ib === -1) return -1;
+        return ia - ib;
+      });
+      break;
+    case "relevance":
+      if(queryActive){
+        out.sort((a,b)=>{
+          if(b.__score !== a.__score) return b.__score - a.__score;
+          return a.id.localeCompare(b.id);
+        });
+      } else {
+        out.sort((a,b)=> a.id.localeCompare(b.id));
+      }
+      break;
+    default:
+      out.sort((a,b)=>{
+        const na = parseInt(a.num.replace(/\D/g,""),10);
+        const nb = parseInt(b.num.replace(/\D/g,""),10);
+        const va = isNaN(na) ? Infinity : na;
+        const vb = isNaN(nb) ? Infinity : nb;
+        if(va !== vb) return va - vb;
+        return a.id.localeCompare(b.id);
+      });
+  }
+  return out;
+}
+
+function computeList(){
+  const tokens = searchTokens(state.query);
+  const queryActive = tokens.length > 0;
+
+  let matched = RECORDS.slice();
+
+  if(queryActive){
+    matched = matched
+      .map(r => Object.assign({}, r, {__score: scoreRecord(r, tokens)}))
+      .filter(r => r.__score > 0);
+  }
+
+  matched = handleSpecialSearch(state.query, matched);
+
+  if(state.special && state.special.type === "subject"){
+    return {
+      list: matched,
+      queryActive,
+      total: RECORDS.length
+    };
+  }
+
+  let filtered = matched.filter(r => passesFilter(r, state.filter));
+
+  let sortKey = state.sort;
+  if(sortKey === "relevance" && !queryActive) sortKey = "id";
+
+  const list = sortList(filtered, sortKey, queryActive);
+
+  return { list, queryActive, total: filtered.length };
+}
+
+/* ------------------------------------------------------------
+   09 — RENDERING: FILTERS
+   ------------------------------------------------------------ */
+
+function countForFilter(key){
+  if(key === "ALL") return RECORDS.length;
+  if(key === "__SAVED") return RECORDS.filter(r => state.bookmarks.has(r.id)).length;
+  if(key === "__RECENT") return state.recent.length;
+  return RECORDS.filter(r => r.cls === key).length;
+}
+
+function renderFilters(){
+  const host = $("#filterList");
+  const frag = document.createDocumentFragment();
+
+  FILTERS.forEach((f, i) => {
+    if(f.key === "__SAVED" || f.key === "__RECENT"){
+      const div = document.createElement("div");
+      div.className = "filter-divider";
+      frag.appendChild(div);
+    }
+    const btn = document.createElement("button");
+    btn.className = "filter-btn" + (state.filter === f.key ? " active" : "");
+    btn.type = "button";
+    btn.setAttribute("data-filter", f.key);
+    btn.setAttribute("aria-pressed", state.filter === f.key ? "true" : "false");
+    btn.innerHTML =
+      '<span class="fdot" aria-hidden="true"></span>' +
+      '<span class="fname">' + esc(f.label) + '</span>' +
+      '<span class="fcount">' + countForFilter(f.key) + '</span>';
+    btn.addEventListener("click", () => {
+      state.filter = f.key;
+      closeDrawer();
+      renderFilters();
+      renderResults();
+      updateHash();
+      $("#grid").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+    frag.appendChild(btn);
+  });
+
+  host.innerHTML = "";
+  host.appendChild(frag);
+}
+
+/* ------------------------------------------------------------
+   10 — RENDERING: STATS
+   ------------------------------------------------------------ */
+
+function renderStats(){
+  const total = RECORDS.length;
+  const active = RECORDS.filter(r=>r.status === "ACTIVE").length;
+  const archived = RECORDS.filter(r=>r.status === "ARCHIVED").length;
+  const unresolved = RECORDS.filter(r=>r.status === "UNRESOLVED").length;
+  const incomplete = RECORDS.filter(r=>r.status === "INCOMPLETE").length;
+  const unknown = RECORDS.filter(r=>r.status === "UNKNOWN").length;
+
+  const cells = [
+    {v:total, k:"TOTAL RECORDS", a:true},
+    {v:active, k:"ACTIVE"},
+    {v:archived, k:"ARCHIVED"},
+    {v:unresolved, k:"UNRESOLVED"},
+    {v:incomplete, k:"INCOMPLETE"},
+    {v:unknown, k:"UNKNOWN"}
+  ];
+
+  $("#statsGrid").innerHTML = cells.map(c =>
+    '<div class="stat"><div class="stat-v' + (c.a ? " accent" : "") + '">' + c.v + '</div>' +
+    '<div class="stat-k">' + esc(c.k) + '</div></div>'
+  ).join("");
+}
+
+/* ------------------------------------------------------------
+   11 — RENDERING: RECENT
+   ------------------------------------------------------------ */
+
+function renderRecent(){
+  const host = $("#recentList");
+  const foot = $("#recentFoot");
+  const countEl = $("#recentCount");
+
+  const ids = state.recent.filter(id => RECORD_MAP.has(id));
+  countEl.textContent = ids.length ? String(ids.length).padStart(2,"0") : "";
+
+  if(!ids.length){
+    host.innerHTML = '<div class="recent-empty">No records have been opened in this instance.</div>';
+    foot.style.display = "none";
+    return;
+  }
+
+  foot.style.display = "flex";
+  host.innerHTML = ids.map(id => {
+    const r = RECORD_MAP.get(id);
+    return '<button class="recent-item" type="button" data-open="' + esc(id) + '">' +
+      '<span class="rid">' + esc(r.num) + '</span>' +
+      '<span class="rtitle">' + esc(displayTitle(r)) + '</span>' +
+    '</button>';
+  }).join("");
+
+  host.querySelectorAll("[data-open]").forEach(btn => {
+    btn.addEventListener("click", () => openRecord(btn.getAttribute("data-open")));
+  });
+}
+
+function pushRecent(id){
+  if(!RECORD_MAP.has(id)) return;
+  state.recent = state.recent.filter(x => x !== id);
+  state.recent.unshift(id);
+  if(state.recent.length > RECENT_LIMIT) state.recent.length = RECENT_LIMIT;
+  saveRecent();
+  renderRecent();
+}
+
+function clearRecent(){
+  state.recent = [];
+  saveRecent();
+  renderRecent();
+  if(state.filter === "__RECENT") renderResults();
+  renderFilters();
+}
+
+/* ------------------------------------------------------------
+   12 — RENDERING: RESULTS
+   ------------------------------------------------------------ */
+
+function statusClass(status){
+  const s = status.toLowerCase();
+  if(s === "active") return "st-active";
+  if(s === "unresolved") return "st-unresolved";
+  if(s === "incomplete") return "st-incomplete";
+  if(s === "unknown") return "st-unknown";
+  return "";
+}
+
+function relatedCount(rec){
+  return (rec.related || []).filter(id => RECORD_MAP.has(id)).length;
+}
+
+function renderResults(){
+  const {list, queryActive} = computeList();
+  const grid = $("#grid");
+
+  /* Result count */
+  const rc = $("#resultCount");
+  if(queryActive){
+    rc.innerHTML = '<b>' + list.length + '</b> ' + (list.length === 1 ? "MATCH" : "MATCHES") + ' FOR QUERY';
+  } else {
+    const label = state.filter === "ALL" ? "INDEXED RECORDS"
+      : state.filter === "__SAVED" ? "SAVED RECORDS"
+      : state.filter === "__RECENT" ? "RECENT RECORDS"
+      : (FILTERS.find(f=>f.key===state.filter) || {label:"RECORDS"}).label;
+    rc.innerHTML = '<b>' + list.length + '</b> ' + esc(label);
+  }
+
+  /* Special note */
+  const noteSlot = $("#noteSlot");
+  if(state.special && state.special.note){
+    const n = state.special.note;
+    noteSlot.innerHTML =
+      '<div class="index-note" role="note">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>' +
+        '<div class="index-note-body">' +
+          '<div class="index-note-k">' + esc(n.k) + '</div>' +
+          '<div class="index-note-t">' + esc(n.t) + '</div>' +
+          (n.meta ? '<div class="index-note-meta">' + esc(n.meta) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  } else {
+    noteSlot.innerHTML = "";
+  }
+
+  /* Empty state */
+  if(!list.length){
+    grid.innerHTML = renderEmpty(queryActive);
+    const clearBtn = grid.querySelector("#emptyClear");
+    if(clearBtn) clearBtn.addEventListener("click", resetView);
+    return;
+  }
+
+  /* Cards */
+  grid.innerHTML = list.map((rec, i) => renderCard(rec, i)).join("");
+
+  grid.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", ev => {
+      if(ev.target.closest(".bm-btn")) return;
+      if(ev.target.closest(".tag")) return;
+      openRecord(card.getAttribute("data-id"));
+    });
+    card.addEventListener("keydown", ev => {
+      if(ev.key === "Enter" || ev.key === " "){
+        ev.preventDefault();
+        openRecord(card.getAttribute("data-id"));
+      }
+    });
+  });
+
+  grid.querySelectorAll(".bm-btn").forEach(btn => {
+    btn.addEventListener("click", ev => {
+      ev.stopPropagation();
+      toggleBookmark(btn.getAttribute("data-id"), btn);
+    });
+  });
+
+  grid.querySelectorAll(".tag").forEach(tag => {
+    tag.addEventListener("click", ev => {
+      ev.stopPropagation();
+      setQuery(tag.getAttribute("data-tag"));
+    });
+  });
+}
+
+function renderEmpty(queryActive){
+  const q = state.query.trim();
+  let title = "NO INDEXED RECORDS";
+  let msg = "Nothing matching this query is currently indexed.";
+  let meta = "";
+
+  if(queryActive){
+    meta = "QUERY: " + q.toUpperCase();
+  } else if(state.filter === "__SAVED"){
+    title = "NO SAVED RECORDS";
+    msg = "No records have been marked for retention in this instance.";
+  } else if(state.filter === "__RECENT"){
+    title = "NO RECENT ACTIVITY";
+    msg = "No records have been opened in this session.";
+  } else {
+    title = "NO RECORDS IN THIS CLASSIFICATION";
+    msg = "This classification currently holds no entries.";
+  }
+
+  return '<div class="empty">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/><path d="M8.5 11h5"/></svg>' +
+    '<div class="empty-k">' + esc(title) + '</div>' +
+    '<div class="empty-t">' + esc(msg) + '</div>' +
+    (meta ? '<div class="empty-q">' + esc(meta) + '</div>' : '') +
+    '<button class="btn" id="emptyClear" type="button">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
+      'CLEAR FILTERS' +
+    '</button>' +
+  '</div>';
+}
+
+function renderCard(rec, index){
+  const saved = state.bookmarks.has(rec.id);
+  const rel = relatedCount(rec);
+  const isUntitled = !rec.title || !rec.title.trim();
+
+  const tags = (rec.tags || []).slice(0,4).map(t =>
+    '<button class="tag" type="button" data-tag="' + esc(t) + '" title="Search this term">' + esc(t) + '</button>'
+  ).join("");
+
+  return '<article class="card" role="listitem" tabindex="0" data-id="' + esc(rec.id) + '" ' +
+      'style="animation-delay:' + Math.min(index * 12, 180) + 'ms">' +
+    '<div class="card-top">' +
+      '<span class="card-id"><span class="pre">RECORD // </span>' + esc(rec.num) + '</span>' +
+      '<span class="card-spacer"></span>' +
+      '<button class="bm-btn' + (saved ? " on" : "") + '" type="button" data-id="' + esc(rec.id) + '" ' +
+        'aria-label="' + (saved ? "Remove bookmark" : "Bookmark record") + '" title="' + (saved ? "Remove bookmark" : "Bookmark") + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>' +
+        '</svg>' +
+      '</button>' +
+    '</div>' +
+    '<h3 class="card-title">' + (isUntitled
+      ? '<span class="untitled">[UNTITLED]</span>'
+      : esc(rec.title)) + '</h3>' +
+    '<div class="card-meta">' +
+      '<span class="pill cls">' + esc(rec.cls) + '</span>' +
+      '<span class="pill ' + statusClass(rec.status) + '">' + esc(rec.status) + '</span>' +
+    '</div>' +
+    '<p class="card-summary">' + esc(rec.summary) + '</p>' +
+    '<div class="card-tags">' + tags + '</div>' +
+    (rel ? '<div class="card-rel">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/>' +
+        '<path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>' +
+      '</svg>' + rel + ' RELATED RECORD' + (rel === 1 ? "" : "S") + '</div>' : '') +
+  '</article>';
+}
+
+/* ------------------------------------------------------------
+   13 — RECORD PANEL
+   ------------------------------------------------------------ */
+
+let currentRecordId = null;
+let lastFocused = null;
+
+function openRecord(id){
+  const rec = RECORD_MAP.get(id);
+  if(!rec) return;
+
+  currentRecordId = id;
+  state.sessionVisited.add(id);
+
+  lastFocused = document.activeElement;
+
+  renderRecordPanel(rec);
+
+  const overlay = $("#overlay");
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+
+  pushRecent(id);
+  if(state.filter === "__RECENT") renderFilters();
+
+  $("#rpBody").scrollTop = 0;
+  setTimeout(()=>{ $("#rpClose").focus(); }, 30);
+
+  updateHash();
+}
+
+function closeRecord(){
+  if(!currentRecordId) return;
+  const overlay = $("#overlay");
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+  currentRecordId = null;
+
+  if(lastFocused && typeof lastFocused.focus === "function"){
+    try{ lastFocused.focus(); }catch(e){}
+  }
+  updateHash();
+}
+
+function renderRecordPanel(rec){
+  $("#rpHeadId").textContent = "RECORD // " + rec.num;
+
+  const saved = state.bookmarks.has(rec.id);
+  const bm = $("#rpBookmark");
+  bm.classList.toggle("on", saved);
+  bm.setAttribute("aria-label", saved ? "Remove bookmark" : "Bookmark record");
+
+  const isUntitled = !rec.title || !rec.title.trim();
+
+  let html = "";
+
+  html += '<div class="rp-eyebrow">' +
+      '<span class="rp-num">RECORD // ' + esc(rec.num) + '</span>' +
+      '<span class="pill cls">' + esc(rec.cls) + '</span>' +
+      '<span class="pill ' + statusClass(rec.status) + '">' + esc(rec.status) + '</span>' +
+    '</div>';
+
+  html += '<h1 class="rp-title" id="rpTitle">' + (isUntitled
+      ? '<span class="untitled">[UNTITLED]</span>'
+      : esc(rec.title)) + '</h1>';
+
+  html += '<div class="rp-sub">archive.kaitc \u203A record \u203A ' + esc(rec.id.toLowerCase()) + '</div>';
+
+  /* Subject block (NS-001 special) */
+  if(rec.subject){
+    html += '<div class="subject-grid">';
+    rec.subject.rows.forEach(([k,v,cls]) => {
+      html += '<div class="meta-cell">' +
+        '<div class="meta-k">' + esc(k) + '</div>' +
+        '<div class="meta-v' + (cls ? " " + cls : "") + '">' + esc(v) + '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+  } else if(rec.metaOverride){
+    html += '<div class="rp-meta">';
+    rec.metaOverride.forEach(([k,v]) => {
+      const isNa = /unknown|unavailable|not indexed|no record|unresolved/i.test(v);
+      html += '<div class="meta-cell">' +
+        '<div class="meta-k">' + esc(k) + '</div>' +
+        '<div class="meta-v' + (isNa ? " na" : "") + '">' + esc(v) + '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+  } else {
+    html += '<div class="rp-meta">' +
+      '<div class="meta-cell"><div class="meta-k">CLASSIFICATION</div><div class="meta-v accent">' + esc(rec.cls) + '</div></div>' +
+      '<div class="meta-cell"><div class="meta-k">STATUS</div><div class="meta-v">' + esc(rec.status) + '</div></div>' +
+      '<div class="meta-cell"><div class="meta-k">INDEXED</div><div class="meta-v' + (rec.date && rec.date.length === 10 ? "" : " na") + '">' +
+        esc(rec.date && rec.date.length === 10 ? rec.date : "NOT RECORDED") + '</div></div>' +
+      '<div class="meta-cell"><div class="meta-k">RECORD ID</div><div class="meta-v na">' + esc(rec.id) + '</div></div>' +
+    '</div>';
+  }
+
+  /* Summary */
+  html += '<div class="sec">' +
+    '<div class="sec-hd">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>' +
+      '<span>SUMMARY</span>' +
+    '</div>' +
+    '<div class="rp-summary">' + esc(rec.summary) + '</div>' +
+  '</div>';
+
+  /* Details */
+  if(rec.details && rec.details.length){
+    html += '<div class="sec">' +
+      '<div class="sec-hd">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>' +
+        '<span>DETAILS</span>' +
+        '<span class="sec-n">' + rec.details.length + ' ENTRIES</span>' +
+      '</div>' +
+      '<div class="rp-details">' +
+        rec.details.map(p => '<p>' + esc(p) + '</p>').join("") +
+      '</div>' +
+    '</div>';
+  }
+
+  /* Subject line */
+  if(rec.subject && rec.subject.line){
+    html += '<div class="subject-line">' +
+      esc(rec.subject.line).replace(/\n/g,"<br>") +
+    '</div>';
+  }
+
+  /* Tags */
+  if(rec.tags && rec.tags.length){
+    html += '<div class="sec" style="margin-top:24px">' +
+      '<div class="sec-hd">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0l-7-7A2 2 0 0 1 3 12.2V5a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6l7 7a2 2 0 0 1 0 2.8z"/><path d="M7.5 7.5h.01"/></svg>' +
+        '<span>INDEX TERMS</span>' +
+      '</div>' +
+      '<div class="rp-tags">' +
+        rec.tags.map(t => '<button class="tag" type="button" data-tag="' + esc(t) + '">' + esc(t) + '</button>').join("") +
+      '</div>' +
+    '</div>';
+  }
+
+  /* References */
+  if(rec.refs && rec.refs.length){
+    html += '<div class="sec">' +
+      '<div class="sec-hd">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' +
+        '<span>REFERENCES</span>' +
+      '</div>' +
+      '<div class="rp-note">' + rec.refs.map(r => esc(r)).join("\n") + '</div>' +
+    '</div>';
+  }
+
+  /* Notes */
+  if(rec.notes){
+    html += '<div class="sec">' +
+      '<div class="sec-hd">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>' +
+        '<span>ARCHIVIST NOTE</span>' +
+      '</div>' +
+      '<div class="rp-note' + (rec.notesComic ? " comic" : "") + '">' + esc(rec.notes) + '</div>' +
+    '</div>';
+  }
+
+  /* Extra index note for 044 loop */
+  if(rec.id === "044" && state.sessionVisited.has("042") && state.sessionVisited.has("043")){
+    html += '<div class="rp-indexnote">' +
+      '<b>CROSS-REFERENCE</b>' +
+      'Records 042 and 043 were opened before this record in the current session. The reference chain returns here and does not continue. No further record describes the relationship.' +
+    '</div>';
+  }
+
+  if(rec.id === "NS-001"){
+    html += '<div class="rp-indexnote">' +
+      '<b>INDEX NOTE</b>' +
+      'This record is indexed. It is not annotated. No field has been withheld and no field has been lost. The archive holds the name and nothing attached to it.' +
+    '</div>';
+  }
+
+  /* Related */
+  const related = (rec.related || []).filter(id => RECORD_MAP.has(id));
+  if(related.length){
+    html += '<div class="sec" style="margin-top:24px">' +
+      '<div class="sec-hd">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8.4 6H15a3 3 0 0 1 3 3v6.6"/></svg>' +
+        '<span>RELATED RECORDS</span>' +
+        '<span class="sec-n">' + related.length + '</span>' +
+      '</div>' +
+      '<div class="ref-list">' +
+        related.map(rid => {
+          const r = RECORD_MAP.get(rid);
+          const unt = !r.title || !r.title.trim();
+          return '<button class="ref-row" type="button" data-open="' + esc(rid) + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>' +
+            '<span class="ref-id">' + esc(r.num) + '</span>' +
+            '<span class="ref-title">' + (unt ? '<span style="color:var(--muted);font-style:italic">[UNTITLED]</span>' : esc(r.title)) + '</span>' +
+            '<span class="ref-cls">' + esc(r.cls) + '</span>' +
+            '<span class="ref-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>' +
+          '</button>';
+        }).join("") +
+      '</div>' +
+    '</div>';
+  }
+
+  $("#rpBody").innerHTML = html;
+
+  /* Wire up */
+  $("#rpBody").querySelectorAll("[data-open]").forEach(btn => {
+    btn.addEventListener("click", () => openRecord(btn.getAttribute("data-open")));
+  });
+  $("#rpBody").querySelectorAll(".tag").forEach(tag => {
+    tag.addEventListener("click", () => {
+      const q = tag.getAttribute("data-tag");
+      closeRecord();
+      setQuery(q);
+    });
+  });
+}
+
+/* ------------------------------------------------------------
+   14 — BOOKMARKS
+   ------------------------------------------------------------ */
+
+function toggleBookmark(id, btnEl){
+  if(!RECORD_MAP.has(id)) return;
+  const wasSaved = state.bookmarks.has(id);
+
+  if(wasSaved) state.bookmarks.delete(id);
+  else state.bookmarks.add(id);
+
+  saveBookmarks();
+
+  if(btnEl){
+    btnEl.classList.toggle("on", !wasSaved);
+    btnEl.setAttribute("aria-label", !wasSaved ? "Remove bookmark" : "Bookmark record");
+    btnEl.setAttribute("title", !wasSaved ? "Remove bookmark" : "Bookmark");
+  }
+
+  if(currentRecordId === id){
+    const bm = $("#rpBookmark");
+    bm.classList.toggle("on", !wasSaved);
+    bm.setAttribute("aria-label", !wasSaved ? "Remove bookmark" : "Bookmark record");
+  }
+
+  renderFilters();
+  if(state.filter === "__SAVED") renderResults();
+  updateSettingsDescriptions();
+  toast(wasSaved ? "REMOVED FROM SAVED" : "SAVED TO INDEX");
+}
+
+/* ------------------------------------------------------------
+   15 — COPY RECORD
+   ------------------------------------------------------------ */
+
+function buildCopyText(rec){
+  const lines = [];
+  lines.push("KAITC // " + rec.num);
+  lines.push(displayTitle(rec));
+  lines.push("");
+  lines.push("CLASSIFICATION: " + rec.cls);
+  lines.push("STATUS: " + rec.status);
+  if(rec.date && rec.date.length === 10) lines.push("INDEXED: " + rec.date);
+  lines.push("RECORD ID: " + rec.id);
+  lines.push("");
+  lines.push("SUMMARY:");
+  lines.push(rec.summary);
+
+  if(rec.details && rec.details.length){
+    lines.push("");
+    lines.push("DETAILS:");
+    rec.details.forEach(d => lines.push("- " + d));
+  }
+
+  if(rec.tags && rec.tags.length){
+    lines.push("");
+    lines.push("INDEX TERMS: " + rec.tags.join(", "));
+  }
+
+  if(rec.refs && rec.refs.length){
+    lines.push("");
+    lines.push("REFERENCES:");
+    rec.refs.forEach(r => lines.push("- " + r));
+  }
+
+  if(rec.notes){
+    lines.push("");
+    lines.push("ARCHIVIST NOTE:");
+    lines.push(rec.notes);
+  }
+
+  const related = (rec.related || []).filter(id => RECORD_MAP.has(id));
+  if(related.length){
+    lines.push("");
+    lines.push("RELATED RECORDS: " + related.join(", "));
+  }
+
+  return lines.join("\n");
+}
+
+function copyRecord(rec){
+  const text = buildCopyText(rec);
+
+  const fallback = () => {
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly","");
+      ta.style.position = "fixed";
+      ta.style.top = "-2000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast(ok ? "COPIED" : "COPY UNAVAILABLE");
+    }catch(e){
+      toast("COPY UNAVAILABLE");
+    }
+  };
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      () => toast("COPIED"),
+      () => fallback()
+    );
+  } else {
+    fallback();
+  }
+}
+
+/* ------------------------------------------------------------
+   16 — QUERY / FILTER CONTROL
+   ------------------------------------------------------------ */
+
+function setQuery(q){
+  state.query = q;
+  const input = $("#searchInput");
+  input.value = q;
+  $("#searchClear").classList.toggle("show", q.length > 0);
+  updateSortOptions();
+  renderResults();
+  updateHash();
+}
+
+function resetView(){
+  state.query = "";
+  state.filter = "ALL";
+  state.sort = "id";
+  state.special = null;
+  $("#searchInput").value = "";
+  $("#searchClear").classList.remove("show");
+  $("#sortSelect").value = "id";
+  updateSortOptions();
+  renderFilters();
+  renderResults();
+  updateHash();
+}
+
+function updateSortOptions(){
+  const sel = $("#sortSelect");
+  const queryActive = searchTokens(state.query).length > 0;
+  const hasRelevance = !!sel.querySelector('option[value="relevance"]');
+
+  if(queryActive && !hasRelevance){
+    const opt = document.createElement("option");
+    opt.value = "relevance";
+    opt.textContent = "RELEVANCE";
+    sel.insertBefore(opt, sel.firstChild);
+  } else if(!queryActive && hasReluanceSafe(sel)){
+    const opt = sel.querySelector('option[value="relevance"]');
+    if(opt) opt.remove();
+    if(sel.value === "relevance"){
+      sel.value = "id";
+      state.sort = "id";
+    }
+  }
+}
+function hasReluanceSafe(sel){ return !!sel.querySelector('option[value="relevance"]'); }
+
+/* ------------------------------------------------------------
+   17 — DRAWER (mobile)
+   ------------------------------------------------------------ */
+
+function openDrawer(){
+  $("#sidebar").classList.add("open");
+  $("#drawerBack").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeDrawer(){
+  $("#sidebar").classList.remove("open");
+  $("#drawerBack").classList.remove("open");
+  if(!currentRecordId) document.body.style.overflow = "";
+}
+
+/* ------------------------------------------------------------
+   18 — SETTINGS SHEET
+   ------------------------------------------------------------ */
+
+function openSheet(){
+  updateSettingsDescriptions();
+  $("#sheetBack").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){
+  $("#sheetBack").classList.remove("open");
+  if(!currentRecordId) document.body.style.overflow = "";
+}
+
+function updateSettingsDescriptions(){
+  const s = $("#savedDesc");
+  if(s) s.textContent = state.bookmarks.size + " bookmark" + (state.bookmarks.size === 1 ? "" : "s") + " held locally";
+  const r = $("#recentDesc");
+  if(r) r.textContent = state.recent.length + " record" + (state.recent.length === 1 ? "" : "s") + " viewed";
+}
+
+function resetPreferences(){
+  const ok = window.confirm(
+    "Reset local preferences?\n\nThis will clear the saved theme, motion setting, bookmarks and recent history held in this browser. The archive itself is unaffected."
+  );
+  if(!ok) return;
+
+  safeStorageRemove(STORE.theme);
+  safeStorageRemove(STORE.motion);
+  safeStorageRemove(STORE.bookmarks);
+  safeStorageRemove(STORE.recent);
+
+  state.theme = "dark";
+  state.motion = "on";
+  state.bookmarks = new Set();
+  state.recent = [];
+  state.filter = "ALL";
+  state.sort = "id";
+  state.query = "";
+  state.special = null;
+
+  $("#searchInput").value = "";
+  $("#searchClear").classList.remove("show");
+  $("#sortSelect").value = "id";
+
+  applyTheme();
+  applyMotion();
+  renderFilters();
+  renderStats();
+  renderRecent();
+  renderResults();
+  updateSettingsDescriptions();
+  toast("PREFERENCES RESET");
+}
+
+/* ------------------------------------------------------------
+   19 — URL HASH
+   ------------------------------------------------------------ */
+
+let hashLock = false;
+
+function updateHash(){
+  if(hashLock) return;
+  try{
+    let hash = "";
+    if(currentRecordId){
+      hash = "#record-" + currentRecordId.toLowerCase();
+    } else if(state.query.trim()){
+      hash = "#search-" + encodeURIComponent(state.query.trim().toLowerCase());
+    } else if(state.filter !== "ALL"){
+      hash = "#filter-" + state.filter.toLowerCase();
+    }
+    const url = window.location.pathname + window.location.search + hash;
+    history.replaceState(null, "", url);
+  }catch(e){}
+}
+
+function readHash(){
+  let h = window.location.hash.replace(/^#/,"");
+  if(!h) return;
+
+  if(h.startsWith("record-")){
+    const id = h.slice(7);
+    const rec = RECORDS.find(r =>
+      r.id.toLowerCase() === id ||
+      String(r.num).toLowerCase() === id
+    );
+    if(rec){
+      hashLock = true;
+      setTimeout(()=>{
+        openRecord(rec.id);
+        hashLock = false;
+      }, 120);
+    }
+    return;
+  }
+
+  if(h.startsWith("search-")){
+    let q = "";
+    try{ q = decodeURIComponent(h.slice(7)); }catch(e){ q = h.slice(7); }
+    if(q){
+      hashLock = true;
+      state.query = q;
+      $("#searchInput").value = q;
+      $("#searchClear").classList.add("show");
+      updateSortOptions();
+      hashLock = false;
+    }
+    return;
+  }
+
+  if(h.startsWith("filter-")){
+    const f = h.slice(7).toUpperCase();
+    const found = FILTERS.find(x => x.key.toLowerCase() === h.slice(7).toLowerCase() || x.key === f);
+    if(found) state.filter = found.key;
+  }
+}
+
+/* ------------------------------------------------------------
+   20 — EVENT WIRING
+   ------------------------------------------------------------ */
+
+function wireEvents(){
+  /* Search input */
+  const input = $("#searchInput");
+  let debounce = null;
+
+  input.addEventListener("input", () => {
+    $("#searchClear").classList.toggle("show", input.value.length > 0);
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      state.query = input.value;
+      updateSortOptions();
+      renderResults();
+      updateHash();
+    }, 90);
+  });
+
+  input.addEventListener("keydown", ev => {
+    if(ev.key === "Enter"){
+      ev.preventDefault();
+      state.query = input.value;
+      renderResults();
+      const first = $("#grid").querySelector(".card");
+      if(first) first.focus();
+    }
+    if(ev.key === "Escape"){
+      if(input.value){
+        input.value = "";
+        state.query = "";
+        $("#searchClear").classList.remove("show");
+        renderResults();
+        updateHash();
+      }
+    }
+  });
+
+  $("#searchClear").addEventListener("click", () => {
+    input.value = "";
+    state.query = "";
+    state.special = null;
+    $("#searchClear").classList.remove("show");
+    updateSortOptions();
+    renderResults();
+    updateHash();
+    input.focus();
+  });
+
+  /* Hint chips */
+  $$("#searchHint .hint-chip").forEach(chip => {
+    chip.addEventListener("click", () => setQuery(chip.getAttribute("data-q")));
+  });
+
+  /* Sort */
+  $("#sortSelect").addEventListener("change", ev => {
+    state.sort = ev.target.value;
+    renderResults();
+  });
+
+  /* Theme */
+  $("#themeBtn").addEventListener("click", toggleTheme);
+
+  /* Settings */
+  $("#settingsBtn").addEventListener("click", openSheet);
+  $("#sheetClose").addEventListener("click", closeSheet);
+  $("#sheetBack").addEventListener("click", ev => {
+    if(ev.target === $("#sheetBack")) closeSheet();
+  });
+
+  $("#setTheme").addEventListener("click", () => {
+    toggleTheme();
+    applyTheme();
+  });
+  $("#setMotion").addEventListener("click", () => {
+    state.motion = state.motion === "off" ? "on" : "off";
+    safeStorageSet(STORE.motion, state.motion);
+    applyMotion();
+  });
+  $("#setClearSaved").addEventListener("click", () => {
+    if(!state.bookmarks.size){ toast("NO SAVED RECORDS"); return; }
+    state.bookmarks = new Set();
+    saveBookmarks();
+    renderFilters();
+    renderRecent();
+    renderResults();
+    updateSettingsDescriptions();
+    if(currentRecordId){
+      $("#rpBookmark").classList.remove("on");
+    }
+    toast("SAVED RECORDS CLEARED");
+  });
+  $("#setClearRecent").addEventListener("click", () => {
+    if(!state.recent.length){ toast("NO RECENT HISTORY"); return; }
+    clearRecent();
+    updateSettingsDescriptions();
+    renderFilters();
+    toast("RECENT HISTORY CLEARED");
+  });
+  $("#setReset").addEventListener("click", resetPreferences);
+
+  /* Recent clear */
+  $("#clearRecent").addEventListener("click", () => {
+    clearRecent();
+    updateSettingsDescriptions();
+    toast("RECENT HISTORY CLEARED");
+  });
+
+  /* Drawer */
+  $("#drawerOpen").addEventListener("click", openDrawer);
+  $("#drawerClose").addEventListener("click", closeDrawer);
+  $("#drawerBack").addEventListener("click", closeDrawer);
+
+  /* Record panel */
+  $("#rpClose").addEventListener("click", closeRecord);
+  $("#overlay").addEventListener("click", ev => {
+    if(ev.target === $("#overlay")) closeRecord();
+  });
+  $("#rpBookmark").addEventListener("click", () => {
+    if(currentRecordId) toggleBookmark(currentRecordId, null);
+  });
+  $("#rpCopy").addEventListener("click", () => {
+    if(currentRecordId){
+      const rec = RECORD_MAP.get(currentRecordId);
+      if(rec) copyRecord(rec);
+    }
+  });
+
+  /* Global keys */
+  document.addEventListener("keydown", ev => {
+    const tag = (ev.target.tagName || "").toLowerCase();
+    const typing = tag === "input" || tag === "textarea" || tag === "select";
+
+    if(ev.key === "/" && !typing){
+      ev.preventDefault();
+      $("#searchInput").focus();
+      return;
+    }
+
+    if(ev.key === "Escape"){
+      if($("#sheetBack").classList.contains("open")){
+        closeSheet();
+        return;
+      }
+      if($("#sidebar").classList.contains("open")){
+        closeDrawer();
+        return;
+      }
+      if(currentRecordId){
+        closeRecord();
+        return;
+      }
+      if(document.activeElement === $("#searchInput") && $("#searchInput").value){
+        $("#searchInput").value = "";
+        state.query = "";
+        $("#searchClear").classList.remove("show");
+        renderResults();
+        updateHash();
+      }
+    }
+  });
+
+  /* Hash changes */
+  window.addEventListener("hashchange", () => {
+    if(hashLock) return;
+    readHash();
+    renderFilters();
+    renderResults();
+  });
+}
+
+/* ------------------------------------------------------------
+   21 — INITIALISE
+   ------------------------------------------------------------ */
+
+function initializeApp(){
+  loadPreferences();
+  applyTheme();
+  applyMotion();
+
+  wireEvents();
+
+  renderFilters();
+  renderStats();
+  renderRecent();
+  updateSortOptions();
+  renderResults();
+  updateSettingsDescriptions();
+
+  readHash();
+  if(state.query){
+    $("#searchInput").value = state.query;
+    $("#searchClear").classList.add("show");
+    updateSortOptions();
+  }
+  renderFilters();
+  renderResults();
+
+  try{
+    const seen = safeStorageGet("kaitc044.seen");
+    if(!seen){
+      safeStorageSet("kaitc044.seen","1");
+    }
+  }catch(e){}
+}
+
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", initializeApp);
+} else {
+  initializeApp();
+}
+</script>
+</body>
+</html>

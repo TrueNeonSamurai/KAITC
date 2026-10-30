@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050705">
+<title>KAITC // Is This Thing a Chair?</title>
+<style>
+:root{
+  --bg:#050705; --panel:#0b0f0b; --panel2:#101610; --text:#f2f7f1;
+  --muted:#8d9b8d; --line:#243024; --green:#8cff4f; --green2:#c4ff9e;
+  --danger:#ff6b6b; --shadow:0 18px 60px rgba(0,0,0,.42);
+}
+[data-theme="light"]{
+  --bg:#eef2ed; --panel:#fff; --panel2:#f3f7f1; --text:#101510;
+  --muted:#5c695c; --line:#d4ddd1; --green:#38a900; --green2:#1f7200;
+  --shadow:0 18px 50px rgba(30,50,30,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; background:
+  radial-gradient(circle at 80% 5%,rgba(140,255,79,.08),transparent 28rem),
+  radial-gradient(circle at 10% 45%,rgba(140,255,79,.045),transparent 25rem),var(--bg);
+  color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{width:min(1120px,calc(100% - 32px));margin:auto}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-weight:850;letter-spacing:.12em;font-size:.86rem}
+.theme{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 13px;border-radius:999px;font-size:.75rem;font-weight:750}
+.hero{text-align:center;padding:42px 0 26px}
+.kicker{color:var(--green);font-size:.75rem;font-weight:900;letter-spacing:.22em;margin-bottom:15px}
+h1{font-size:clamp(2.7rem,8vw,6.7rem);line-height:.88;letter-spacing:-.065em;margin:0;font-weight:950}
+h1 span{color:var(--green);text-shadow:0 0 25px color-mix(in srgb,var(--green) 30%,transparent)}
+.sub{max-width:720px;margin:22px auto 0;color:var(--muted);font-size:clamp(.92rem,2vw,1.05rem);line-height:1.55}
+.lab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,.7fr);gap:18px;align-items:stretch;padding-bottom:25px}
+.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.upload{min-height:470px;padding:18px;display:flex;flex-direction:column}
+.drop{
+  flex:1;border:1px dashed #3d533c;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  text-align:center;position:relative;overflow:hidden;transition:.2s;background:rgba(140,255,79,.015)
+}
+.drop.drag{border-color:var(--green);box-shadow:inset 0 0 40px rgba(140,255,79,.06)}
+.drop input{display:none}
+.drop-inner{padding:28px}
+.chair-icon{font-size:4rem;filter:drop-shadow(0 0 15px rgba(140,255,79,.25));margin-bottom:10px}
+.drop-title{font-size:1rem;font-weight:900;letter-spacing:.12em}
+.drop-hint{color:var(--muted);font-size:.82rem;margin-top:8px}
+.preview{display:none;position:absolute;inset:0;padding:12px}
+.preview img{width:100%;height:100%;object-fit:contain;border-radius:14px;background:#050705}
+.controls{display:flex;gap:9px;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:12px 14px;font-size:.78rem;font-weight:900;letter-spacing:.05em;transition:.18s}
+.btn:hover{transform:translateY(-1px);border-color:var(--green)}
+.btn.primary{background:var(--green);color:#061004;border-color:var(--green);box-shadow:0 0 25px rgba(140,255,79,.12)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.reset{display:none}
+.status{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);font-size:.7rem;min-height:18px;padding-top:9px}
+.result{padding:25px;display:flex;flex-direction:column;justify-content:center;min-height:470px}
+.result-empty{text-align:center;color:var(--muted)}
+.result-empty b{display:block;color:var(--text);font-size:1rem;margin-bottom:8px}
+.result-main{display:none}
+.score{font-size:clamp(4.5rem,11vw,7rem);font-weight:950;letter-spacing:-.08em;line-height:.9}
+.label{color:var(--muted);font-size:.68rem;letter-spacing:.16em;font-weight:850;margin-top:10px}
+.verdict{font-size:1.5rem;font-weight:900;margin-top:5px}
+.meter{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin:17px 0}
+.meter i{display:block;height:100%;width:0;background:var(--green);box-shadow:0 0 15px rgba(140,255,79,.55);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.explain{color:var(--muted);line-height:1.5;font-size:.86rem;min-height:52px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.stat{border:1px solid var(--line);border-radius:13px;padding:11px}
+.stat-name{font-size:.65rem;color:var(--muted);font-weight:750}
+.stat-val{font-family:ui-monospace,monospace;font-size:.9rem;margin-top:4px}
+.argue{display:none;margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}
+.argue h3{font-size:.75rem;letter-spacing:.13em;margin:0 0 9px}
+.argue-row{display:flex;gap:8px}
+.argue input{min-width:0;flex:1;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:11px;padding:11px 12px;outline:none}
+.argue input:focus{border-color:var(--green)}
+.reply{font-size:.76rem;color:var(--green2);margin-top:9px;min-height:20px}
+.scan{display:none;text-align:left;width:100%}
+.scan-title{font-family:ui-monospace,monospace;font-size:.72rem;color:var(--green);letter-spacing:.08em;margin-bottom:12px}
+.scan-line{font-family:ui-monospace,monospace;font-size:.73rem;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line);animation:blink .8s infinite alternate}
+@keyframes blink{from{opacity:.45}to{opacity:1}}
+footer{border-top:1px solid var(--line);padding:20px 0 28px;color:var(--muted);font-size:.68rem;text-align:center}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:7px;box-shadow:0 0 8px var(--green)}
+@media(max-width:800px){
+  .lab{grid-template-columns:1fr}
+  .upload,.result{min-height:400px}
+}
+@media(max-width:520px){
+  .shell{width:min(100% - 20px,1120px)}
+  header{height:60px}
+  .hero{padding:32px 0 22px}
+  .upload{min-height:350px;padding:12px}
+  .result{min-height:390px;padding:20px}
+  .controls{flex-wrap:wrap}
+  .controls .btn{flex:1;min-width:110px}
+  .argue-row{flex-direction:column}
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand">KAITC // VISUAL LAB</div>
+  <button class="theme" id="themeBtn">🌙 DARK</button>
+</header>
+
+<section class="hero">
+  <div class="kicker">KAITC // 004</div>
+  <h1>IS THIS THING<br>A <span>CHAIR?</span></h1>
+  <p class="sub">The world's least necessary object-classification system. Upload a picture and receive a completely scientific chairness assessment.</p>
+</section>
+
+<main class="lab">
+  <section class="card upload">
+    <div class="drop" id="drop">
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+      <div class="drop-inner" id="dropInner">
+        <div class="chair-icon">🪑</div>
+        <div class="drop-title">DROP AN IMAGE HERE</div>
+        <div class="drop-hint">or tap to choose a photo</div>
+      </div>
+      <div class="preview" id="preview"><img id="previewImg" alt="Selected image"></div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="choose">CHOOSE IMAGE</button>
+      <button class="btn primary" id="analyze" disabled>ANALYZE CHAIRNESS</button>
+      <button class="btn reset" id="reset">RESET</button>
+    </div>
+    <div class="status" id="status"><span class="dot"></span>LOCAL SYSTEM READY // NO IMAGE LEAVES THIS DEVICE</div>
+  </section>
+
+  <section class="card result">
+    <div class="result-empty" id="empty"><b>AWAITING SPECIMEN</b>Upload an image to begin the highly unnecessary investigation.</div>
+    <div class="scan" id="scan">
+      <div class="scan-title">KAITC // CLASSIFICATION SEQUENCE ACTIVE</div>
+      <div id="scanLines"></div>
+    </div>
+    <div class="result-main" id="result">
+      <div class="label">CHAIRNESS INDEX</div>
+      <div class="score" id="score">0%</div>
+      <div class="verdict" id="verdict">—</div>
+      <div class="meter"><i id="meter"></i></div>
+      <div class="explain" id="explain"></div>
+      <div class="stats" id="stats"></div>
+      <div class="argue" id="argue">
+        <h3>ARGUE WITH THE AI</h3>
+        <div class="argue-row">
+          <input id="argument" maxlength="180" placeholder="«Tell the AI why it's wrong...»">
+          <button class="btn primary" id="argueBtn">ARGUE WITH THE AI</button>
+        </div>
+        <div class="reply" id="reply"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>KAITC // This is a fictional demo. No image is uploaded anywhere; the analysis is randomly generated.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const file=$('file'),drop=$('drop'),preview=$('preview'),previewImg=$('previewImg');
+const choose=$('choose'),analyze=$('analyze'),reset=$('reset'),status=$('status');
+const empty=$('empty'),scan=$('scan'),result=$('result'),meter=$('meter');
+let objectURL=null, selected=false, analyzing=false;
+
+const scanMessages=[
+ 'Checking legs...','Measuring sitting potential...','Analyzing suspicious furniture behavior...',
+ 'Consulting the International Chair Database...','Comparing chair vibes...','Asking several highly qualified chairs...',
+ 'Calculating chair energy...','Reviewing evidence...'
+];
+const verdicts=['Chair','Probably Chair',"Chairn't",'Table','Legally Questionable Chair','Definitely Not a Chair','Chair-Like Object','Chair? 🤨'];
+const explanations=[
+ "That's unmistakably chair-shaped. Science is satisfied.",
+ "It has strong chair energy, although something feels suspicious.",
+ "Four legs do not automatically make something a chair. Nice try.",
+ "The object possesses several chair-adjacent characteristics.",
+ "The AI has stared at this image for too long and is no longer certain.",
+ "Evidence is inconclusive, but the vibes are compelling.",
+ "Our instruments detected an alarming quantity of furniture.",
+ "The International Chair Council has been notified."
+];
+const rare=[
+ [73,'Suspiciously Stool'],[4,'Emotionally Chair'],[100,'Too Chair'],[61,'Chair Adjacent'],[88,'Chair With Questions']
+];
+const arguments=[
+ "That's exactly what a table would say.","Interesting argument. Unfortunately: chair.",
+ "The AI has considered your statement and chosen to ignore it.","Counterpoint: legs.",
+ "Your evidence has been rejected by the International Chair Council.","Bold claim. Still chair.",
+ "I have reviewed the evidence. The chair remains undefeated.","That's not how chairs work.",
+ "Your argument has been forwarded to the furniture department."
+];
+
+function rand(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rand(a.length)]}
+function setTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ localStorage.setItem('kaitc-theme',theme);
+ $('themeBtn').textContent=theme==='dark'?'☀️ LIGHT':'🌙 DARK';
+}
+setTheme(localStorage.getItem('kaitc-theme')||'dark');
+$('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+function chooseFile(){file.click()}
+choose.onclick=chooseFile;
+drop.onclick=e=>{if(e.target===drop||e.target.closest('.drop-inner')) chooseFile()}
+file.onchange=()=>{if(file.files[0]) loadImage(file.files[0])};
+
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>{
+ const f=e.dataTransfer.files[0];
+ if(f && f.type.startsWith('image/')) loadImage(f);
+});
+
+function loadImage(f){
+ if(!/^image\/(jpeg|png|webp)$/.test(f.type)){
+   status.innerHTML='<span class="dot"></span>UNSUPPORTED IMAGE // USE JPG, JPEG, PNG OR WEBP'; return;
+ }
+ if(objectURL) URL.revokeObjectURL(objectURL);
+ objectURL=URL.createObjectURL(f);
+ previewImg.src=objectURL; preview.style.display='block'; $('dropInner').style.display='none';
+ selected=true; analyze.disabled=false; reset.style.display='block';
+ status.innerHTML='<span class="dot"></span>SPECIMEN LOADED LOCALLY // READY FOR ANALYSIS';
+ clearResult();
+}
+function clearResult(){
+ empty.style.display='block'; scan.style.display='none'; result.style.display='none'; $('argue').style.display='none';
+ meter.style.width='0%'; $('reply').textContent=''; $('argument').value='';
+}
+function analyzeImage(){
+ if(!selected||analyzing)return;
+ analyzing=true; analyze.disabled=true; empty.style.display='none'; result.style.display='none'; scan.style.display='block';
+ const lines=$('scanLines'); lines.innerHTML='';
+ let i=0;
+ const timer=setInterval(()=>{
+   if(i<scanMessages.length){
+     const row=document.createElement('div'); row.className='scan-line'; row.textContent='» '+scanMessages[i++];
+     lines.appendChild(row);
+   } else {
+     clearInterval(timer); finishAnalysis();
+   }
+ },430);
+}
+analyze.onclick=analyzeImage;
+
+function finishAnalysis(){
+ analyzing=false; scan.style.display='none'; result.style.display='block'; $('argue').style.display='block';
+ let score=rand(101), verdict=pick(verdicts);
+ if(Math.random()<.12){const r=pick(rare);score=r[0];verdict=r[1]}
+ $('score').textContent=score+'%'; $('verdict').textContent=verdict; $('explain').textContent=pick(explanations);
+ meter.style.width=score+'%';
+ const names=['Leg Count Confidence','Sitting Potential','Furniture Vibes','Chair Suspicion'];
+ $('stats').innerHTML='';
+ names.forEach(n=>{
+   const v=rand(101), el=document.createElement('div'); el.className='stat';
+   el.innerHTML='<div class="stat-name">'+n+'</div><div class="stat-val">'+v+'%</div>';
+   $('stats').appendChild(el);
+ });
+ status.innerHTML='<span class="dot"></span>ANALYSIS COMPLETE // SCIENTIFICALLY QUESTIONABLE';
+}
+
+$('argueBtn').onclick=()=>{
+ const text=$('argument').value.trim();
+ if(!text){$('reply').textContent='Please provide evidence. Or at least a bold accusation.';return}
+ $('reply').textContent='» '+pick(arguments);
+};
+$('argument').addEventListener('keydown',e=>{if(e.key==='Enter')$('argueBtn').click()});
+
+reset.onclick=()=>{
+ if(objectURL)URL.revokeObjectURL(objectURL); objectURL=null; selected=false; file.value='';
+ previewImg.removeAttribute('src'); preview.style.display='none'; $('dropInner').style.display='block';
+ analyze.disabled=true; reset.style.display='none'; analyzing=false;
+ status.innerHTML='<span class="dot"></span>LOCAL SYSTEM READY // NO IMAGE LEAVES THIS DEVICE';
+ clearResult();
+};
+</script>
+</body>
+</html>

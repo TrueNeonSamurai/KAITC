@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 013 — AURA CALCULATOR</title>
+<style>
+/* ============================================================
+   KAITC // 013 — AURA CALCULATOR
+   Design tokens
+   ============================================================ */
+:root {
+  --bg:            #050805;
+  --bg-soft:       #020402;
+  --panel:         #0B110B;
+  --panel-2:       #0D160D;
+  --input:         #060C07;
+  --track:         rgba(255, 255, 255, 0.09);
+
+  --border:        rgba(25, 255, 91, 0.16);
+  --border-strong: rgba(25, 255, 91, 0.45);
+
+  --accent:        #19FF5B;
+  --accent-2:      #32ED66;
+  --accent-ink:    #04120A;      /* text colour on accent fills */
+  --glow:          rgba(25, 255, 91, 0.16);
+  --glow-soft:     rgba(25, 255, 91, 0.09);
+
+  --text:          #DCF3E3;
+  --text-dim:      #7C9784;
+  --text-faint:    #55705D;
+
+  --danger:        #FF536B;
+  --danger-soft:   rgba(255, 83, 107, 0.14);
+
+  --grid:          rgba(25, 255, 91, 0.035);
+  --viz-1:         #08130A;
+  --viz-2:         #040806;
+
+  --radius:        10px;
+  --radius-sm:     7px;
+
+  --font: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:            #EDF3EE;
+  --bg-soft:       #E3EBE5;
+  --panel:         #F8FBF9;
+  --panel-2:       #EDF4EF;
+  --input:         #E6EFE8;
+  --track:         rgba(0, 40, 15, 0.12);
+
+  --border:        rgba(9, 110, 42, 0.20);
+  --border-strong: rgba(9, 110, 42, 0.48);
+
+  --accent:        #0A8A2A;
+  --accent-2:      #12A338;
+  --accent-ink:    #FFFFFF;
+  --glow:          rgba(10, 138, 42, 0.14);
+  --glow-soft:     rgba(10, 138, 42, 0.07);
+
+  --text:          #0B2412;
+  --text-dim:      #4B6B55;
+  --text-faint:    #789183;
+
+  --danger:        #C42A42;
+  --danger-soft:   rgba(196, 42, 66, 0.10);
+
+  --grid:          rgba(10, 138, 42, 0.05);
+  --viz-1:         #F2F8F3;
+  --viz-2:         #E7F0E9;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+/* Ambient top lighting (fixed, cheap, non-scrolling) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(900px 480px at 50% -8%, var(--glow-soft), transparent 68%);
+}
+
+button, input { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 18px;
+  height: 60px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-id {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .1s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+
+/* Which icon shows depends on the active theme */
+[data-theme="dark"] .ic-moon { display: none; }
+[data-theme="light"] .ic-sun { display: none; }
+
+/* ============================================================
+   Layout
+   ============================================================ */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.panel-head .head-note {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease,
+              border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+
+.btn.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.btn.small {
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 0.63rem;
+  letter-spacing: 0.08em;
+}
+
+.btn.wide { width: 100%; }
+
+.btn.copied {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+/* Presets */
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ============================================================
+   Visualizer
+   ============================================================ */
+.viz {
+  position: relative;
+  height: clamp(200px, 27vw, 268px);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background:
+    radial-gradient(circle at 50% 50%, var(--viz-1), var(--viz-2) 72%);
+  overflow: hidden;
+  margin-bottom: 14px;
+  transition: border-color .25s ease;
+}
+
+#aura-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.viz-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 12px;
+}
+
+.viz-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.viz-score {
+  font-size: clamp(2.3rem, 7vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 24px var(--glow);
+  transition: color .2s ease;
+}
+
+.viz-rank {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  max-width: 92%;
+}
+
+/* Verdict */
+.verdict {
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.45;
+  margin-bottom: 14px;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+/* Stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-faint);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-value {
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Breakdown */
+.breakdown {
+  display: none;
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input);
+  font-size: 0.75rem;
+  transition: background-color .25s ease;
+}
+
+.breakdown.open { display: block; }
+
+.bd-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.bd-row:last-child { border-bottom: none; }
+
+.bd-label {
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bd-in {
+  color: var(--text-faint);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.bd-row.total {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: none;
+}
+
+.bd-row.total .bd-label { color: var(--text); font-weight: 700; }
+.bd-row.total .bd-val   { color: var(--accent); font-size: 0.92rem; }
+
+.val-pos { color: var(--accent); }
+.val-neg { color: var(--danger); }
+.val-zero { color: var(--text-faint); }
+
+/* ============================================================
+   Controls
+   ============================================================ */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ctl { display: flex; flex-direction: column; gap: 5px; }
+
+.ctl-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ctl-head .ctl-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ctl-head .ctl-read {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.ctl-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+}
+
+/* Range inputs */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0 calc(var(--p, 50) * 1%),
+    var(--track) calc(var(--p, 50) * 1%) 100%
+  );
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 3px var(--glow);
+  transition: box-shadow .15s ease, transform .1s ease;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px var(--glow);
+}
+
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.08); }
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--track);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+
+/* Cooking selector */
+.cooking-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+@media (max-width: 560px) {
+  .cooking-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.cook-btn {
+  min-height: 42px;
+  padding: 7px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--input);
+  color: var(--text-dim);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease,
+              border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+}
+
+.cook-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.cook-btn:active { transform: translateY(1px); }
+
+.cook-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.cook-btn.active[data-val="COOKED"] {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+/* Modifiers */
+.mod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 9px;
+}
+
+.chk-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font-size: 0.78rem;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.chk-label:hover { border-color: var(--border-strong); }
+
+.chk-label:has(input:checked) {
+  border-color: var(--border-strong);
+  background: var(--input);
+}
+
+.chk {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--input);
+  position: relative;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+.chk:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.chk:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.chk-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.chk-val {
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.chk-val.pos { color: var(--accent); }
+.chk-val.neg { color: var(--danger); }
+
+/* Actions */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.actions .btn { flex: 1 1 auto; }
+
+/* History */
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  font-size: 0.76rem;
+}
+
+.history-item .h-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+.history-item .h-rank {
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-note {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  letter-spacing: 0.06em;
+}
+
+/* Status terminal */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.statusbar b {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.statusbar .live { color: var(--accent); }
+
+/* Footer */
+.footnote {
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.footnote strong {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   Small phones
+   ============================================================ */
+@media (max-width: 400px) {
+  .page { padding: 14px 12px 32px; gap: 13px; }
+  .panel { padding: 13px; }
+  .brand-name { font-size: 0.86rem; letter-spacing: 0.1em; }
+  .brand-id { display: none; }
+  .topbar { padding: 0 12px; height: 56px; }
+  .btn { padding: 8px 12px; font-size: 0.72rem; }
+  .preset-row .btn { flex: 1 1 calc(50% - 8px); }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-id">KAITC&nbsp;//&nbsp;013</span>
+    <span class="brand-name">AURA CALCULATOR</span>
+  </div>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light theme">
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.1"/>
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8Z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="page">
+
+  <!-- ============================ PRESETS ============================ -->
+  <section class="panel" aria-labelledby="presets-title">
+    <div class="panel-head">
+      <span id="presets-title">Preset Profiles</span>
+      <span class="head-note">One-click load</span>
+    </div>
+    <div class="preset-row">
+      <button class="btn" type="button" data-preset="npc">NPC</button>
+      <button class="btn" type="button" data-preset="gamer">Gamer</button>
+      <button class="btn" type="button" data-preset="grass">Grass Toucher</button>
+      <button class="btn" type="button" data-preset="sigma">Sigma</button>
+      <button class="btn" type="button" data-preset="nerd">Nerd</button>
+      <button class="btn" type="button" data-preset="boss">Final Boss</button>
+      <button class="btn danger" type="button" data-preset="cooked">Absolutely Cooked</button>
+    </div>
+  </section>
+
+  <!-- ============================ MAIN GRID ============================ -->
+  <div class="cols">
+
+    <!-- ---------- LEFT : ANALYSIS TERMINAL ---------- -->
+    <section class="panel" aria-labelledby="analysis-title">
+      <div class="panel-head">
+        <span id="analysis-title">Aura Analysis Terminal</span>
+        <span class="head-note">Live diagnostic</span>
+      </div>
+
+      <div class="viz">
+        <canvas id="aura-canvas" aria-hidden="true"></canvas>
+        <div class="viz-overlay">
+          <div class="viz-label">AURA SCORE</div>
+          <div class="viz-score" id="disp-score">+0</div>
+          <div class="viz-rank" id="disp-rank">NPC Energy</div>
+        </div>
+      </div>
+
+      <p class="verdict" id="disp-verdict">KAITC analysis: socially functional.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Rizz</div>
+          <div class="stat-value" id="stat-rizz">50 / 100</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Drip</div>
+          <div class="stat-value" id="stat-drip">50 / 100</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Social Credit</div>
+          <div class="stat-value" id="stat-credit">+0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Cooking</div>
+          <div class="stat-value" id="stat-cooking">MID</div>
+        </div>
+      </div>
+
+      <button class="btn wide" type="button" id="btn-toggle-calc"
+              aria-expanded="false" aria-controls="breakdown-box">
+        Show calculation breakdown
+      </button>
+
+      <div class="breakdown" id="breakdown-box">
+        <div class="bd-row">
+          <span class="bd-label">Neutral baseline</span>
+          <span class="bd-val val-zero">0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Rizz <span class="bd-in" id="bd-in-rizz">50</span></span>
+          <span class="bd-val" id="bd-rizz">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Drip <span class="bd-in" id="bd-in-drip">50</span></span>
+          <span class="bd-val" id="bd-drip">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Social skill <span class="bd-in" id="bd-in-social">50</span></span>
+          <span class="bd-val" id="bd-social">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Gaming skill <span class="bd-in" id="bd-in-gaming">50</span></span>
+          <span class="bd-val" id="bd-gaming">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Confidence <span class="bd-in" id="bd-in-conf">50</span></span>
+          <span class="bd-val" id="bd-conf">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Nerd power <span class="bd-in" id="bd-in-nerd">50</span></span>
+          <span class="bd-val" id="bd-nerd">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Grass touching <span class="bd-in" id="bd-in-grass">50</span></span>
+          <span class="bd-val" id="bd-grass">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Sleep quality <span class="bd-in" id="bd-in-sleep">50</span></span>
+          <span class="bd-val" id="bd-sleep">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Screen time <span class="bd-in" id="bd-in-screen">6 h</span></span>
+          <span class="bd-val" id="bd-screen">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Cooking modifier <span class="bd-in" id="bd-in-cooking">MID</span></span>
+          <span class="bd-val" id="bd-cooking">+0</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Trait modifiers <span class="bd-in" id="bd-in-mods">0 active</span></span>
+          <span class="bd-val" id="bd-mods">+0</span>
+        </div>
+        <div class="bd-row total">
+          <span class="bd-label">Final aura</span>
+          <span class="bd-val" id="bd-final">+0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- RIGHT : INPUT PARAMETERS ---------- -->
+    <section class="panel" aria-labelledby="inputs-title">
+      <div class="panel-head">
+        <span id="inputs-title">Input Parameters</span>
+        <span class="head-note">Adjust variables</span>
+      </div>
+
+      <div class="controls">
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-rizz">
+            <span class="ctl-name">Rizz level <span class="ctl-tag" id="tag-rizz">DECENT</span></span>
+            <span class="ctl-read" id="val-rizz">50</span>
+          </label>
+          <input type="range" id="sld-rizz" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-drip">
+            <span class="ctl-name">Drip level</span>
+            <span class="ctl-read" id="val-drip">50</span>
+          </label>
+          <input type="range" id="sld-drip" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-social">
+            <span class="ctl-name">Social skill</span>
+            <span class="ctl-read" id="val-social">50</span>
+          </label>
+          <input type="range" id="sld-social" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-gaming">
+            <span class="ctl-name">Gaming skill</span>
+            <span class="ctl-read" id="val-gaming">50</span>
+          </label>
+          <input type="range" id="sld-gaming" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-conf">
+            <span class="ctl-name">Confidence</span>
+            <span class="ctl-read" id="val-conf">50</span>
+          </label>
+          <input type="range" id="sld-conf" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-nerd">
+            <span class="ctl-name">Nerd power</span>
+            <span class="ctl-read" id="val-nerd">50</span>
+          </label>
+          <input type="range" id="sld-nerd" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-grass">
+            <span class="ctl-name">Grass touching</span>
+            <span class="ctl-read" id="val-grass">50</span>
+          </label>
+          <input type="range" id="sld-grass" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-sleep">
+            <span class="ctl-name">Sleep quality</span>
+            <span class="ctl-read" id="val-sleep">50</span>
+          </label>
+          <input type="range" id="sld-sleep" min="0" max="100" step="1" value="50">
+        </div>
+
+        <div class="ctl">
+          <label class="ctl-head" for="sld-screen">
+            <span class="ctl-name">Screen time</span>
+            <span class="ctl-read" id="val-screen">6 h</span>
+          </label>
+          <input type="range" id="sld-screen" min="0" max="24" step="1" value="6">
+        </div>
+
+        <div class="ctl">
+          <div class="ctl-head" style="cursor:default;">
+            <span class="ctl-name">Cooking status</span>
+          </div>
+          <div class="cooking-grid" id="cooking-grid" role="group" aria-label="Cooking status">
+            <button class="cook-btn" type="button" data-val="COOKING">Cooking</button>
+            <button class="cook-btn active" type="button" data-val="MID">Mid</button>
+            <button class="cook-btn" type="button" data-val="BURNT">Burnt</button>
+            <button class="cook-btn" type="button" data-val="COOKED">Absolutely Cooked</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================ MODIFIERS ============================ -->
+  <section class="panel" aria-labelledby="mods-title">
+    <div class="panel-head">
+      <span id="mods-title">Special Traits &amp; Modifiers</span>
+      <span class="head-note">Toggles</span>
+    </div>
+    <div class="mod-grid" id="mod-grid"></div>
+  </section>
+
+  <!-- ============================ ACTIONS ============================ -->
+  <section class="actions" aria-label="Global actions">
+    <button class="btn" type="button" id="btn-copy">Copy aura report</button>
+    <button class="btn" type="button" id="btn-random">Generate random aura</button>
+    <button class="btn danger" type="button" id="btn-reset">Reset aura</button>
+  </section>
+
+  <!-- ============================ HISTORY ============================ -->
+  <section class="panel" aria-labelledby="history-title">
+    <div class="panel-head">
+      <span id="history-title">Session History · Last 5</span>
+      <button class="btn small" type="button" id="btn-clear-history">Clear</button>
+    </div>
+    <div class="history" id="history-list">
+      <span class="empty-note">No recent calculations.</span>
+    </div>
+  </section>
+
+  <!-- ============================ STATUS ============================ -->
+  <div class="statusbar" role="status" aria-live="polite">
+    <span><b>KAITC//013</b></span>
+    <span>Aura engine: <b class="live">online</b></span>
+    <span>Scoring: <b>deterministic</b></span>
+    <span>Scientific validity: <b>0%</b></span>
+    <span>Persistence: <b>theme only</b></span>
+    <span>Status: <b class="live" id="term-status">NPC Energy</b></span>
+  </div>
+
+  <p class="footnote">
+    <strong>KAITC // 013 — AURA CALCULATOR</strong>
+    Aura scores are fictional and completely meaningless.<br>
+    Please do not make life decisions based on this tool.
+  </p>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Constants & helpers
+     ============================================================ */
+  const TAU = Math.PI * 2;
+  const $  = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const signed = (n) => (n > 0 ? "+" : "") + n;
+
+  const COOKING_VALUES = { COOKING: 150, MID: 0, BURNT: -100, COOKED: -250 };
+
+  const SLIDERS = [
+    { key: "rizz",   el: "sld-rizz",   out: "val-rizz"   },
+    { key: "drip",   el: "sld-drip",   out: "val-drip"   },
+    { key: "social", el: "sld-social", out: "val-social" },
+    { key: "gaming", el: "sld-gaming", out: "val-gaming" },
+    { key: "conf",   el: "sld-conf",   out: "val-conf"   },
+    { key: "nerd",   el: "sld-nerd",   out: "val-nerd"   },
+    { key: "grass",  el: "sld-grass",  out: "val-grass"  },
+    { key: "sleep",  el: "sld-sleep",  out: "val-sleep"  },
+    { key: "screen", el: "sld-screen", out: "val-screen" }
+  ];
+
+  const MODIFIERS = [
+    { id: "chk-mech",       text: "Mechanical keyboard",       val: 15  },
+    { id: "chk-dark",       text: "Uses dark mode",            val: 25  },
+    { id: "chk-mouse",      text: "Owns a gaming mouse",       val: 10  },
+    { id: "chk-rgb",        text: "Has RGB lighting",          val: 15  },
+    { id: "chk-bro",        text: 'Says "bro" excessively',    val: -20 },
+    { id: "chk-tabs",       text: "Has 100+ browser tabs",     val: -45 },
+    { id: "chk-touchgrass", text: "Touches grass",             val: 50  },
+    { id: "chk-sociallife", text: "Has a social life",         val: 110 }
+  ];
+
+  const DEFAULTS = {
+    rizz: 50, drip: 50, social: 50, gaming: 50, conf: 50,
+    nerd: 50, grass: 50, sleep: 50, screen: 6
+  };
+
+  /* ============================================================
+     State
+     ============================================================ */
+  let cookingStatus = "MID";
+  let history = [];
+  let currentScore = 0;
+  let isDark = true;
+
+  /* ============================================================
+     DOM references
+     ============================================================ */
+  const dispScore   = $("disp-score");
+  const dispRank    = $("disp-rank");
+  const dispVerdict = $("disp-verdict");
+  const statRizz    = $("stat-rizz");
+  const statDrip    = $("stat-drip");
+  const statCredit  = $("stat-credit");
+  const statCook    = $("stat-cooking");
+  const termStatus  = $("term-status");
+
+  const btnToggleCalc = $("btn-toggle-calc");
+  const breakdownBox  = $("breakdown-box");
+
+  const cookingGrid = $("cooking-grid");
+  const modGrid     = $("mod-grid");
+  const historyList = $("history-list");
+
+  const btnCopy   = $("btn-copy");
+  const btnRandom = $("btn-random");
+  const btnReset  = $("btn-reset");
+
+  /* ============================================================
+     Theme
+     ============================================================ */
+  const themeBtn = $("theme-toggle");
+
+  function applyTheme(theme) {
+    isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.setAttribute(
+      "aria-label",
+      isDark ? "Switch to light theme" : "Switch to dark theme"
+    );
+    try { localStorage.setItem("kaitc013-theme", theme); } catch (e) {}
+    if (prefersReducedMotion.matches) drawFrame();
+  }
+
+  function initTheme() {
+    let stored = null;
+    try { stored = localStorage.getItem("kaitc013-theme"); } catch (e) {}
+    applyTheme(stored === "light" || stored === "dark" ? stored : "dark");
+  }
+
+  themeBtn.addEventListener("click", () => applyTheme(isDark ? "light" : "dark"));
+
+  /* ============================================================
+     Scoring
+     ============================================================ */
+  function readInputs() {
+    const v = {};
+    SLIDERS.forEach((s) => { v[s.key] = parseInt($(s.el).value, 10); });
+    return v;
+  }
+
+  function modifierTotal() {
+    let sum = 0;
+    let active = 0;
+    MODIFIERS.forEach((m) => {
+      const el = $(m.id);
+      if (el && el.checked) { sum += m.val; active++; }
+    });
+    return { sum: sum, active: active };
+  }
+
+  function computeAura() {
+    const v = readInputs();
+
+    const cRizz   = Math.round((v.rizz   - 50) * 2.4);
+    const cDrip   = Math.round((v.drip   - 50) * 2.0);
+    const cSocial = Math.round((v.social - 50) * 2.2);
+    const cGaming = Math.round((v.gaming - 50) * 1.2);
+    const cConf   = Math.round((v.conf   - 50) * 2.2);
+    const cNerd   = Math.round((v.nerd   - 50) * 1.0);
+    const cGrass  = Math.round((v.grass  - 50) * 2.6);
+    const cSleep  = Math.round((v.sleep  - 50) * 1.6);
+    const cScreen = Math.round((8 - v.screen) * 12);
+    const cCook   = COOKING_VALUES[cookingStatus] || 0;
+    const mods    = modifierTotal();
+
+    const raw = cRizz + cDrip + cSocial + cGaming + cConf + cNerd +
+                cGrass + cSleep + cScreen + cCook + mods.sum;
+
+    return {
+      v: v,
+      cRizz: cRizz, cDrip: cDrip, cSocial: cSocial, cGaming: cGaming,
+      cConf: cConf, cNerd: cNerd, cGrass: cGrass, cSleep: cSleep,
+      cScreen: cScreen, cCook: cCook, cMods: mods.sum, modCount: mods.active,
+      raw: raw,
+      score: clamp(raw, -1000, 1000)
+    };
+  }
+
+  /* ============================================================
+     Labels
+     ============================================================ */
+  function rankFor(score) {
+    if (score <= -800) return "Absolutely Auraless";
+    if (score <= -500) return "Negative Aura";
+    if (score <= -200) return "Severely Cooked";
+    if (score <= -1)   return "Questionable";
+    if (score <= 99)   return "NPC Energy";
+    if (score <= 249)  return "Decent Aura";
+    if (score <= 399)  return "Noticeable Aura";
+    if (score <= 599)  return "Powerful Aura";
+    if (score <= 799)  return "Unreasonable Aura";
+    if (score <= 949)  return "Final Boss Aura";
+    return "The Aura Is Illegal";
+  }
+
+  function verdictFor(score) {
+    if (score <= -600) return "KAITC analysis: touch grass immediately.";
+    if (score <= -300) return "KAITC analysis: absolutely unhinged.";
+    if (score <= -1)   return "KAITC analysis: this is concerning.";
+    if (score <= 150)  return "KAITC analysis: socially functional.";
+    if (score <= 450)  return "KAITC analysis: you are cooking.";
+    if (score <= 750)  return "KAITC analysis: respectable frequency detected.";
+    return "KAITC analysis: the aura is detectable from orbit.";
+  }
+
+  function rizzTag(v) {
+    if (v <= 10) return "NPC";
+    if (v <= 35) return "QUESTIONABLE";
+    if (v <= 65) return "DECENT";
+    if (v <= 85) return "DANGEROUS";
+    return "UNSTOPPABLE";
+  }
+
+  /* ============================================================
+     UI update
+     ============================================================ */
+  function setSigned(el, value) {
+    el.textContent = signed(value);
+    el.className =
+      "bd-val " + (value > 0 ? "val-pos" : value < 0 ? "val-neg" : "val-zero");
+  }
+
+  function updateUI(record) {
+    const r = computeAura();
+    currentScore = r.score;
+
+    /* --- Hero readout --- */
+    dispScore.textContent = signed(r.score);
+    const rank = rankFor(r.score);
+    dispRank.textContent = rank;
+    dispVerdict.textContent = verdictFor(r.score);
+    termStatus.textContent = rank;
+
+    /* --- Stats --- */
+    statRizz.textContent = r.v.rizz + " / 100";
+    statDrip.textContent = r.v.drip + " / 100";
+    statCredit.textContent = signed(Math.round(r.score * 1.25));
+    statCook.textContent = cookingStatus;
+
+    /* --- Breakdown --- */
+    $("bd-in-rizz").textContent   = r.v.rizz;
+    $("bd-in-drip").textContent   = r.v.drip;
+    $("bd-in-social").textContent = r.v.social;
+    $("bd-in-gaming").textContent = r.v.gaming;
+    $("bd-in-conf").textContent   = r.v.conf;
+    $("bd-in-nerd").textContent   = r.v.nerd;
+    $("bd-in-grass").textContent  = r.v.grass;
+    $("bd-in-sleep").textContent  = r.v.sleep;
+    $("bd-in-screen").textContent = r.v.screen + " h";
+    $("bd-in-cooking").textContent = cookingStatus;
+    $("bd-in-mods").textContent = r.modCount + (r.modCount === 1 ? " active" : " active");
+
+    setSigned($("bd-rizz"),   r.cRizz);
+    setSigned($("bd-drip"),   r.cDrip);
+    setSigned($("bd-social"), r.cSocial);
+    setSigned($("bd-gaming"), r.cGaming);
+    setSigned($("bd-conf"),   r.cConf);
+    setSigned($("bd-nerd"),   r.cNerd);
+    setSigned($("bd-grass"),  r.cGrass);
+    setSigned($("bd-sleep"),  r.cSleep);
+    setSigned($("bd-screen"), r.cScreen);
+    setSigned($("bd-cooking"), r.cCook);
+    setSigned($("bd-mods"),   r.cMods);
+
+    $("bd-final").textContent = signed(r.score);
+    $("bd-final").className =
+      "bd-val " + (r.score > 0 ? "val-pos" : r.score < 0 ? "val-neg" : "val-zero");
+
+    if (record) addHistory(r.score, rank);
+
+    if (prefersReducedMotion.matches) drawFrame();
+  }
+
+  /* ============================================================
+     History
+     ============================================================ */
+  function addHistory(score, rank) {
+    if (history.length && history[0].score === score) return;
+    history.unshift({ score: score, rank: rank });
+    if (history.length > 5) history.length = 5;
+    renderHistory();
+  }
+
+  function renderHistory() {
+    historyList.innerHTML = "";
+    if (!history.length) {
+      const span = document.createElement("span");
+      span.className = "empty-note";
+      span.textContent = "No recent calculations.";
+      historyList.appendChild(span);
+      return;
+    }
+    history.forEach((entry) => {
+      const row = document.createElement("div");
+      row.className = "history-item";
+
+      const s = document.createElement("span");
+      s.className = "h-score " + (entry.score > 0 ? "val-pos" : entry.score < 0 ? "val-neg" : "val-zero");
+      s.textContent = signed(entry.score);
+
+      const rk = document.createElement("span");
+      rk.className = "h-rank";
+      rk.textContent = entry.rank;
+
+      row.appendChild(s);
+      row.appendChild(rk);
+      historyList.appendChild(row);
+    });
+  }
+
+  /* ============================================================
+     Slider plumbing
+     ============================================================ */
+  function paintSlider(el) {
+    const min = parseFloat(el.min) || 0;
+    const max = parseFloat(el.max) || 100;
+    const val = parseFloat(el.value);
+    const pct = ((val - min) / (max - min)) * 100;
+    el.style.setProperty("--p", pct.toFixed(2));
+  }
+
+  function syncSliderLabels() {
+    SLIDERS.forEach((s) => {
+      const el = $(s.el);
+      const out = $(s.out);
+      out.textContent = s.key === "screen" ? el.value + " h" : el.value;
+    });
+    $("tag-rizz").textContent = rizzTag(parseInt($("sld-rizz").value, 10));
+  }
+
+  /* ============================================================
+     Modifier construction
+     ============================================================ */
+  function buildModifiers() {
+    const frag = document.createDocumentFragment();
+
+    MODIFIERS.forEach((m) => {
+      const label = document.createElement("label");
+      label.className = "chk-label";
+
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.className = "chk";
+      input.id = m.id;
+      input.checked = m.id === "chk-dark";
+
+      const text = document.createElement("span");
+      text.className = "chk-text";
+      text.textContent = m.text;
+
+      const value = document.createElement("span");
+      value.className = "chk-val " + (m.val < 0 ? "neg" : "pos");
+      value.textContent = (m.val > 0 ? "+" : "") + m.val;
+
+      label.appendChild(input);
+      label.appendChild(text);
+      label.appendChild(value);
+      frag.appendChild(label);
+    });
+
+    modGrid.appendChild(frag);
+
+    MODIFIERS.forEach((m) => {
+      $(m.id).addEventListener("change", () => updateUI(true));
+    });
+  }
+
+  function setModifiers(activeIds) {
+    MODIFIERS.forEach((m) => {
+      $(m.id).checked = activeIds.indexOf(m.id) !== -1;
+    });
+  }
+
+  /* ============================================================
+     Cooking selector
+     ============================================================ */
+  function setCooking(value) {
+    cookingStatus = value;
+    Array.prototype.forEach.call(
+      cookingGrid.querySelectorAll(".cook-btn"),
+      (btn) => {
+        const on = btn.getAttribute("data-val") === value;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    );
+  }
+
+  cookingGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".cook-btn");
+    if (!btn) return;
+    setCooking(btn.getAttribute("data-val"));
+    updateUI(true);
+  });
+
+  /* ============================================================
+     Presets
+     ============================================================ */
+  const PRESETS = {
+    npc: {
+      v: { rizz: 30, drip: 25, social: 40, gaming: 30, conf: 30, nerd: 20, grass: 50, sleep: 50, screen: 6 },
+      cooking: "MID",
+      mods: ["chk-dark"]
+    },
+    gamer: {
+      v: { rizz: 20, drip: 40, social: 20, gaming: 95, conf: 50, nerd: 85, grass: 10, sleep: 30, screen: 14 },
+      cooking: "MID",
+      mods: ["chk-mech", "chk-dark", "chk-mouse", "chk-rgb", "chk-tabs"]
+    },
+    grass: {
+      v: { rizz: 70, drip: 60, social: 90, gaming: 20, conf: 80, nerd: 10, grass: 100, sleep: 85, screen: 2 },
+      cooking: "COOKING",
+      mods: ["chk-dark", "chk-touchgrass", "chk-sociallife"]
+    },
+    sigma: {
+      v: { rizz: 95, drip: 90, social: 60, gaming: 50, conf: 100, nerd: 40, grass: 60, sleep: 90, screen: 4 },
+      cooking: "COOKING",
+      mods: ["chk-dark", "chk-touchgrass"]
+    },
+    nerd: {
+      v: { rizz: 35, drip: 30, social: 40, gaming: 70, conf: 50, nerd: 100, grass: 30, sleep: 60, screen: 10 },
+      cooking: "MID",
+      mods: ["chk-mech", "chk-dark", "chk-tabs"]
+    },
+    boss: {
+      v: { rizz: 100, drip: 100, social: 100, gaming: 100, conf: 100, nerd: 100, grass: 100, sleep: 100, screen: 1 },
+      cooking: "COOKING",
+      mods: ["chk-mech", "chk-dark", "chk-mouse", "chk-rgb", "chk-touchgrass", "chk-sociallife"]
+    },
+    cooked: {
+      v: { rizz: 0, drip: 0, social: 0, gaming: 10, conf: 0, nerd: 90, grass: 0, sleep: 10, screen: 22 },
+      cooking: "COOKED",
+      mods: ["chk-bro", "chk-tabs"]
+    }
+  };
+
+  function applyPreset(name) {
+    const p = PRESETS[name];
+    if (!p) return;
+
+    SLIDERS.forEach((s) => {
+      const el = $(s.el);
+      el.value = p.v[s.key];
+      paintSlider(el);
+    });
+
+    setCooking(p.cooking);
+    setModifiers(p.mods);
+    syncSliderLabels();
+    updateUI(true);
+  }
+
+  /* ============================================================
+     Random / Reset
+     ============================================================ */
+  const rand = (n) => Math.floor(Math.random() * n);
+
+  function randomize() {
+    SLIDERS.forEach((s) => {
+      const el = $(s.el);
+      const max = parseFloat(el.max);
+      el.value = s.key === "screen" ? rand(max + 1) : rand(101);
+      paintSlider(el);
+    });
+
+    const options = ["COOKING", "MID", "BURNT", "COOKED"];
+    setCooking(options[rand(options.length)]);
+
+    MODIFIERS.forEach((m) => {
+      $(m.id).checked = Math.random() > 0.5;
+    });
+
+    syncSliderLabels();
+    updateUI(true);
+  }
+
+  function resetAll() {
+    SLIDERS.forEach((s) => {
+      const el = $(s.el);
+      el.value = DEFAULTS[s.key];
+      paintSlider(el);
+    });
+
+    setCooking("MID");
+    setModifiers(["chk-dark"]);
+    syncSliderLabels();
+    updateUI(false);
+  }
+
+  /* ============================================================
+     Report
+     ============================================================ */
+  function buildReport() {
+    const r = computeAura();
+    const modsActive = MODIFIERS
+      .filter((m) => $(m.id).checked)
+      .map((m) => "  - " + m.text + " (" + (m.val > 0 ? "+" : "") + m.val + ")");
+
+    return [
+      "KAITC // 013 — AURA REPORT",
+      "================================",
+      "",
+      "AURA SCORE : " + signed(r.score),
+      "RANK       : " + rankFor(r.score),
+      "",
+      "-- INPUTS --",
+      "Rizz level      : " + r.v.rizz,
+      "Drip level      : " + r.v.drip,
+      "Social skill    : " + r.v.social,
+      "Gaming skill    : " + r.v.gaming,
+      "Confidence      : " + r.v.conf,
+      "Nerd power      : " + r.v.nerd,
+      "Grass touching  : " + r.v.grass,
+      "Sleep quality   : " + r.v.sleep,
+      "Screen time     : " + r.v.screen + " h/day",
+      "Cooking status  : " + cookingStatus,
+      "",
+      "-- TRAIT MODIFIERS --",
+      modsActive.length ? modsActive.join("\n") : "  (none active)",
+      "",
+      "-- BREAKDOWN --",
+      "Rizz        " + signed(r.cRizz),
+      "Drip        " + signed(r.cDrip),
+      "Social      " + signed(r.cSocial),
+      "Gaming      " + signed(r.cGaming),
+      "Confidence  " + signed(r.cConf),
+      "Nerd        " + signed(r.cNerd),
+      "Grass       " + signed(r.cGrass),
+      "Sleep       " + signed(r.cSleep),
+      "Screen      " + signed(r.cScreen),
+      "Cooking     " + signed(r.cCook),
+      "Modifiers   " + signed(r.cMods),
+      "------------------------------",
+      "FINAL AURA  " + signed(r.score),
+      "",
+      "Fictional social credit: " + signed(Math.round(r.score * 1.25)),
+      "",
+      "VERDICT:",
+      verdictFor(r.score),
+      "",
+      "Scientific validity: 0%. This is a toy."
+    ].join("\n");
+  }
+
+  function flashCopied() {
+    const original = btnCopy.textContent;
+    btnCopy.textContent = "Copied";
+    btnCopy.classList.add("copied");
+    window.setTimeout(() => {
+      btnCopy.textContent = original;
+      btnCopy.classList.remove("copied");
+    }, 1400);
+  }
+
+  function legacyCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) flashCopied();
+  }
+
+  function copyReport() {
+    const text = buildReport();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(flashCopied, () => legacyCopy(text));
+    } else {
+      legacyCopy(text);
+    }
+  }
+
+  /* ============================================================
+     Canvas — Aura visualizer
+     ============================================================ */
+  const canvas = $("aura-canvas");
+  const ctx = canvas.getContext("2d");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let cw = 0;
+  let ch = 0;
+  let dpr = 1;
+  let t = 0;
+  let lastTs = 0;
+  let rafId = null;
+  let looping = false;
+
+  const PARTICLES = [];
+  for (let i = 0; i < 60; i++) {
+    PARTICLES.push({
+      a: Math.random() * TAU,
+      r: 0.34 + Math.random() * 0.92,        // multiplier of base radius
+      spd: (0.14 + Math.random() * 0.5) * (Math.random() < 0.5 ? -1 : 1),
+      size: 0.7 + Math.random() * 1.7,
+      ph: Math.random() * TAU
+    });
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = Math.max(1, Math.round(rect.width));
+    ch = Math.max(1, Math.round(rect.height));
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* Colour derived from the score. Negative auras run hot red/magenta,
+     positive auras run green and cool toward cyan-gold at the top end. */
+  function auraRGB(score) {
+    if (score < 0) {
+      const k = Math.min(1, Math.abs(score) / 1000);
+      return [255, Math.round(96 - 62 * k), Math.round(84 + 58 * k)];
+    }
+    const k = Math.min(1, score / 1000);
+    return [Math.round(25 + 130 * k), 255, Math.round(91 + 96 * k)];
+  }
+
+  function drawFrame() {
+    if (!cw || !ch) return;
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    const cx = cw / 2;
+    const cy = ch / 2;
+    const score = currentScore;
+    const mag = Math.min(1, Math.abs(score) / 1000);
+    const norm = (clamp(score, -1000, 1000) + 1000) / 2000;
+    const dim = isDark ? 1 : 0.78;
+
+    const rgb = auraRGB(score);
+    const col = (a) => "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a + ")";
+
+    const base = Math.min(cw, ch) * 0.25;
+    const pulse = Math.sin(t * 1.5) * (2 + mag * 8);
+    const R = Math.max(6, base + pulse);
+
+    /* --- Ambient glow --- */
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 2.15);
+    glow.addColorStop(0, col(0.30 * dim));
+    glow.addColorStop(0.45, col(0.09 * dim));
+    glow.addColorStop(1, col(0));
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 2.15, 0, TAU);
+    ctx.fill();
+
+    /* --- Concentric rings --- */
+    const ringCount = 3 + Math.round(mag * 3);
+    for (let i = 0; i < ringCount; i++) {
+      const rr = R * (0.52 + i * 0.24) + Math.sin(t * 1.1 + i * 0.9) * 4;
+      if (rr <= 1) continue;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, 0, TAU);
+      ctx.strokeStyle = col(Math.max(0.05, (0.40 - i * 0.055) * dim));
+      ctx.lineWidth = i === 0 ? 1.7 : 1;
+      ctx.stroke();
+    }
+
+    /* --- Rotating scan arc --- */
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.44, t * 0.85, t * 0.85 + 0.95);
+    ctx.strokeStyle = col(0.75 * dim);
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    /* --- Orbiting particles --- */
+    const count = 18 + Math.round(norm * 34);
+    for (let i = 0; i < count; i++) {
+      const p = PARTICLES[i];
+      const ang = p.a + t * p.spd;
+      const rad = R * p.r;
+      const x = cx + Math.cos(ang) * rad;
+      const y = cy + Math.sin(ang) * rad * 0.7;
+      const alpha = (0.30 + 0.45 * Math.sin(t * 2 + p.ph)) * dim;
+      if (alpha <= 0.02) continue;
+      ctx.beginPath();
+      ctx.arc(x, y, p.size, 0, TAU);
+      ctx.fillStyle = col(Math.min(0.85, alpha));
+      ctx.fill();
+    }
+
+    /* --- Core --- */
+    const coreR = 2.6 + mag * 5.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR, 0, TAU);
+    ctx.fillStyle = col(0.9 * dim);
+    ctx.fill();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    t += dt;
+    drawFrame();
+    rafId = window.requestAnimationFrame(loop);
+  }
+
+  function startLoop() {
+    if (looping || prefersReducedMotion.matches) return;
+    looping = true;
+    lastTs = 0;
+    rafId = window.requestAnimationFrame(loop);
+  }
+
+  function stopLoop() {
+    looping = false;
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  });
+
+  prefersReducedMotion.addEventListener("change", () => {
+    if (prefersReducedMotion.matches) {
+      stopLoop();
+      drawFrame();
+    } else {
+      startLoop();
+    }
+  });
+
+  /* ============================================================
+     Wiring
+     ============================================================ */
+  function init() {
+    initTheme();
+    buildModifiers();
+    resetAll();
+    renderHistory();
+
+    /* Sliders */
+    SLIDERS.forEach((s) => {
+      const el = $(s.el);
+      paintSlider(el);
+
+      el.addEventListener("input", () => {
+        $(s.out).textContent = s.key === "screen" ? el.value + " h" : el.value;
+        if (s.key === "rizz") $("tag-rizz").textContent = rizzTag(parseInt(el.value, 10));
+        paintSlider(el);
+        updateUI(false);
+      });
+
+      el.addEventListener("change", () => updateUI(true));
+    });
+
+    /* Breakdown toggle */
+    btnToggleCalc.addEventListener("click", () => {
+      const open = breakdownBox.classList.toggle("open");
+      btnToggleCalc.setAttribute("aria-expanded", open ? "true" : "false");
+      btnToggleCalc.textContent = open
+        ? "Hide calculation breakdown"
+        : "Show calculation breakdown";
+    });
+
+    /* Presets */
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-preset]"),
+      (btn) => btn.addEventListener("click", () => applyPreset(btn.getAttribute("data-preset")))
+    );
+
+    /* Actions */
+    btnCopy.addEventListener("click", copyReport);
+    btnRandom.addEventListener("click", randomize);
+    btnReset.addEventListener("click", resetAll);
+    $("btn-clear-history").addEventListener("click", () => {
+      history = [];
+      renderHistory();
+    });
+
+    /* Canvas sizing */
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(() => {
+        resizeCanvas();
+        if (prefersReducedMotion.matches) drawFrame();
+      }).observe(canvas.parentElement);
+    } else {
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        if (prefersReducedMotion.matches) drawFrame();
+      });
+    }
+
+    resizeCanvas();
+    updateUI(false);
+    drawFrame();
+    startLoop();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

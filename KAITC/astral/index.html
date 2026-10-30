@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>KAITC // 027 — THE ASTRAL OBSERVATORY</title>
+    <style>
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-space: #03050a;
+            --bg-panel: #0a0e1a;
+            --bg-card: #101628;
+            --bg-card-hover: #161e36;
+            --bg-input: #080c16;
+            --border-color: #1e2942;
+            --border-focus: #3b82f6;
+
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+
+            --accent-cyan: #38bdf8;
+            --accent-indigo: #818cf8;
+            --accent-violet: #c084fc;
+            --accent-gold: #fbbf24;
+            --accent-rose: #f43f5e;
+            --accent-green: #34d399;
+
+            --glow-cyan: rgba(56, 189, 248, 0.35);
+
+            --font-code: 'Courier New', Courier, monospace;
+            --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--bg-space);
+            color: var(--text-main);
+            font-family: var(--font-code);
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-space);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        /* ============================================================
+           TOP BAR
+           ============================================================ */
+        .topbar {
+            height: 54px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .topbar-brand {
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--accent-cyan);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .topbar-brand:hover {
+            text-shadow: 0 0 12px var(--glow-cyan);
+        }
+
+        .topbar-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 5px 16px;
+            border-radius: 24px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .topbar-pill .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.4;
+                transform: scale(0.8);
+            }
+        }
+
+        /* ============================================================
+           MAIN LAYOUT
+           ============================================================ */
+        .app {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* -------- TAB BAR (mobile & desktop) -------- */
+        .tab-bar {
+            display: flex;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            z-index: 10;
+        }
+        .tab-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            flex: 1 0 auto;
+            min-width: 70px;
+            padding: 10px 12px;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+            font-family: var(--font-code);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tab-btn .tab-icon {
+            font-size: 16px;
+        }
+        .tab-btn .tab-label {
+            font-size: 9px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+        .tab-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--glow-cyan);
+        }
+
+        /* -------- CONTENT AREA -------- */
+        .content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* -------- PANELS (desktop columns) -------- */
+        .panel {
+            display: none;
+            flex-direction: column;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .panel:last-child {
+            border-right: none;
+        }
+
+        .panel-header {
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            min-height: 38px;
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 10px;
+        }
+
+        /* -------- VIEWPORT (canvas) -------- */
+        .viewport-panel {
+            flex: 1;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+            min-height: 200px;
+        }
+
+        .viewport-panel canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        /* Viewport HUD overlay */
+        .viewport-hud {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+        }
+
+        .hud-top,
+        .hud-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+
+        .hud-bottom {
+            align-items: flex-end;
+        }
+
+        .hud-readout {
+            background: rgba(10, 14, 26, 0.85);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 6px 12px;
+            font-size: 10px;
+            line-height: 1.6;
+            color: var(--accent-cyan);
+            pointer-events: auto;
+            font-family: var(--font-code);
+        }
+
+        .hud-controls {
+            pointer-events: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: flex-end;
+        }
+
+        .hud-controls .layer-btn {
+            background: rgba(10, 14, 26, 0.85);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 9px;
+            cursor: pointer;
+            font-family: var(--font-code);
+            transition: all 0.15s;
+            pointer-events: auto;
+            white-space: nowrap;
+        }
+
+        .hud-controls .layer-btn.active {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        .hud-cam-btns {
+            pointer-events: auto;
+            display: flex;
+            gap: 6px;
+        }
+
+        .hud-cam-btns button {
+            width: 32px;
+            height: 32px;
+            background: rgba(10, 14, 26, 0.85);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: var(--font-code);
+            transition: all 0.2s;
+        }
+
+        .hud-cam-btns button:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .viewport-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85);
+            border-radius: 0;
+        }
+
+        /* -------- CATALOGUE PANEL -------- */
+        .catalogue-panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-panel);
+        }
+
+        .catalogue-panel .search-row {
+            display: flex;
+            gap: 6px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .catalogue-panel .search-row input {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px 12px;
+            color: var(--text-main);
+            font-family: var(--font-code);
+            font-size: 12px;
+            outline: none;
+            min-width: 0;
+        }
+
+        .catalogue-panel .search-row input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .catalogue-panel .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+
+        .catalogue-panel .filter-row .tag {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 9px;
+            padding: 3px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: var(--font-code);
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .catalogue-panel .filter-row .tag:hover,
+        .catalogue-panel .filter-row .tag.active {
+            border-color: var(--accent-indigo);
+            color: var(--accent-indigo);
+            background: var(--bg-card-hover);
+        }
+
+        .catalogue-panel .object-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .catalogue-panel .object-list .obj-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.12s;
+            min-height: 44px;
+        }
+
+        .catalogue-panel .object-list .obj-card:hover {
+            border-color: var(--accent-cyan);
+            background: var(--bg-card-hover);
+        }
+
+        .catalogue-panel .object-list .obj-card.active {
+            border-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.08);
+            box-shadow: 0 0 10px var(--glow-cyan);
+        }
+
+        .obj-card .info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .obj-card .info .name {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .obj-card .info .name .badge {
+            background: var(--accent-violet);
+            color: #fff;
+            font-size: 8px;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .obj-card .info .meta {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        .obj-card .fav-star {
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.2s;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .obj-card .fav-star.active,
+        .obj-card .fav-star:hover {
+            color: var(--accent-gold);
+        }
+
+        .catalogue-panel .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 8px 10px;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .catalogue-panel .quick-actions .q-btn {
+            background: var(--accent-cyan);
+            color: #0a0e1a;
+            border: none;
+            padding: 8px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-family: var(--font-code);
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+        }
+
+        .catalogue-panel .quick-actions .q-btn:hover {
+            opacity: 0.85;
+            box-shadow: 0 0 16px var(--glow-cyan);
+        }
+
+        /* -------- DETAILS PANEL -------- */
+        .details-panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-panel);
+        }
+
+        .details-panel .detail-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .detail-header .title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .detail-header .type-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: var(--bg-card-hover);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 10px;
+            color: var(--accent-indigo);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .detail-header .fav-star {
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 24px;
+            transition: color 0.2s;
+            flex-shrink: 0;
+        }
+        .detail-header .fav-star.active {
+            color: var(--accent-gold);
+        }
+
+        .detail-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--bg-card);
+            padding: 10px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .detail-stats .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-stats .stat .label {
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .detail-stats .stat .value {
+            font-size: 14px;
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+
+        .detail-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-section .s-title {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .detail-section .s-body {
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .detail-section .s-body .diagram {
+            height: 70px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .detail-section .s-body .diagram svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ---------- ACTION BUTTONS (global) ---------- */
+        .action-btn {
+            background: var(--accent-cyan);
+            color: #0a0e1a;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-family: var(--font-code);
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .action-btn:hover {
+            opacity: 0.85;
+            box-shadow: 0 0 16px var(--glow-cyan);
+        }
+
+        /* -------- CONSOLE / AUX PANELS -------- */
+        .aux-panel {
+            display: none;
+            flex-direction: column;
+            background: var(--bg-panel);
+        }
+
+        .aux-panel .aux-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .aux-panel .aux-scroll .section-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .clue-box {
+            font-size: 12px;
+            color: var(--accent-gold);
+            background: var(--bg-input);
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 4px solid var(--accent-gold);
+            line-height: 1.6;
+        }
+
+        .discovery-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .discovery-actions button {
+            flex: 1;
+            background: var(--accent-cyan);
+            color: #0a0e1a;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-family: var(--font-code);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 0 6px rgba(56, 189, 248, 0.3);
+        }
+        .discovery-actions button:hover {
+            opacity: 0.85;
+            box-shadow: 0 0 12px var(--glow-cyan);
+        }
+
+        .log-item {
+            font-size: 10px;
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-main);
+        }
+        .log-item .log-time {
+            color: var(--text-muted);
+        }
+
+        .achievement-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+
+        .achievement-card.unlocked {
+            border-color: var(--accent-gold);
+            background: rgba(251, 191, 36, 0.05);
+        }
+
+        .achievement-card .ach-icon {
+            font-size: 20px;
+            opacity: 0.3;
+        }
+        .achievement-card.unlocked .ach-icon {
+            opacity: 1;
+        }
+
+        .achievement-card .ach-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .achievement-card .ach-text .ach-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+        .achievement-card .ach-text .ach-desc {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        .fact-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .fact-box .fact-category {
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .toast {
+            position: fixed;
+            bottom: calc(80px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: var(--bg-card);
+            border: 1px solid var(--accent-cyan);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 6px;
+            box-shadow: 0 0 24px var(--glow-cyan);
+            font-size: 12px;
+            z-index: 999;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+            max-width: 90%;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ============================================================
+           RESPONSIVE — TABLET & DESKTOP
+           ============================================================ */
+        @media (min-width: 769px) {
+            .content {
+                flex-direction: row;
+            }
+
+            .panel {
+                display: flex !important;
+            }
+
+            .catalogue-panel {
+                width: 300px;
+                flex-shrink: 0;
+                border-right: 1px solid var(--border-color);
+            }
+
+            .viewport-panel {
+                flex: 1;
+                min-height: 0;
+            }
+
+            .details-panel {
+                width: 360px;
+                flex-shrink: 0;
+                border-left: 1px solid var(--border-color);
+            }
+
+            .aux-panel {
+                display: none !important;
+            }
+
+            .tab-bar {
+                display: none;
+            }
+
+            .details-panel .aux-tabs {
+                display: flex;
+                gap: 6px;
+                padding: 6px 12px;
+                border-bottom: 1px solid var(--border-color);
+                flex-shrink: 0;
+                flex-wrap: wrap;
+            }
+
+            .details-panel .aux-tabs .aux-tab {
+                background: transparent;
+                border: 1px solid transparent;
+                color: var(--text-muted);
+                padding: 5px 12px;
+                border-radius: 4px;
+                font-size: 9px;
+                font-family: var(--font-code);
+                cursor: pointer;
+                transition: all 0.15s;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .details-panel .aux-tabs .aux-tab:hover {
+                color: var(--text-main);
+                background: var(--bg-card-hover);
+            }
+
+            .details-panel .aux-tabs .aux-tab.active {
+                border-color: var(--accent-cyan);
+                color: var(--accent-cyan);
+            }
+
+            .details-panel .aux-content {
+                flex: 1;
+                overflow-y: auto;
+                padding: 12px 16px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .details-panel .aux-content .aux-panel-desktop {
+                display: none;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .details-panel .aux-content .aux-panel-desktop.active {
+                display: flex;
+            }
+
+            .topbar-pill .pill-text {
+                display: inline;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .topbar-pill .pill-text {
+                display: none;
+            }
+
+            .tab-bar {
+                display: flex;
+            }
+
+            .panel {
+                display: none !important;
+            }
+
+            .panel.active-mobile {
+                display: flex !important;
+            }
+
+            .viewport-panel {
+                flex: 1;
+                min-height: 200px;
+            }
+
+            .content .panel.active-mobile {
+                position: absolute;
+                inset: 0;
+                z-index: 5;
+                background: var(--bg-panel);
+                border: none;
+                border-radius: 0;
+            }
+
+            .content .panel.active-mobile .panel-header {
+                background: var(--bg-card);
+                border-bottom: 1px solid var(--border-color);
+                padding: 10px 14px;
+                font-size: 10px;
+                min-height: 40px;
+            }
+
+            .content .panel.active-mobile .panel-body {
+                padding: 10px 12px;
+            }
+
+            .viewport-panel {
+                z-index: 1;
+            }
+
+            .viewport-panel .hud-readout {
+                font-size: 9px;
+                padding: 4px 8px;
+            }
+
+            .viewport-panel .hud-controls .layer-btn {
+                font-size: 8px;
+                padding: 3px 8px;
+            }
+
+            .viewport-panel .hud-cam-btns button {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+
+            .detail-header .title {
+                font-size: 18px;
+            }
+
+            .detail-stats .stat .value {
+                font-size: 12px;
+            }
+
+            .tab-bar {
+                order: 2;
+                border-top: 1px solid var(--border-color);
+                border-bottom: none;
+                background: var(--bg-panel);
+                padding-bottom: var(--safe-bottom);
+            }
+
+            .app {
+                flex-direction: column;
+            }
+
+            .content {
+                flex: 1;
+                order: 1;
+                position: relative;
+            }
+
+            .tab-btn .tab-label {
+                display: none;
+            }
+            .tab-btn {
+                min-width: 52px;
+                padding: 8px 4px;
+                font-size: 12px;
+            }
+            .tab-btn .tab-icon {
+                font-size: 20px;
+            }
+
+            .panel.active-mobile~.viewport-panel {
+                opacity: 0.3;
+                pointer-events: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar-brand {
+                font-size: 14px;
+            }
+            .topbar-pill {
+                font-size: 10px;
+                padding: 3px 10px;
+            }
+            .topbar {
+                height: 46px;
+                padding: 0 10px;
+            }
+            .viewport-panel {
+                min-height: 160px;
+            }
+            .catalogue-panel .object-list .obj-card {
+                padding: 6px 8px;
+                min-height: 36px;
+            }
+            .obj-card .info .name {
+                font-size: 12px;
+            }
+            .obj-card .info .meta {
+                font-size: 8px;
+            }
+            .detail-header .title {
+                font-size: 16px;
+            }
+            .detail-stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 4px;
+                padding: 6px 8px;
+            }
+            .detail-stats .stat .value {
+                font-size: 11px;
+            }
+            .detail-section .s-body {
+                font-size: 11px;
+            }
+            .tab-btn {
+                min-width: 44px;
+                padding: 6px 2px;
+                font-size: 10px;
+            }
+            .tab-btn .tab-icon {
+                font-size: 18px;
+            }
+            .hud-readout {
+                font-size: 8px;
+                padding: 3px 6px;
+            }
+            .viewport-panel .hud-controls .layer-btn {
+                font-size: 7px;
+                padding: 2px 6px;
+            }
+            .viewport-panel .hud-cam-btns button {
+                width: 24px;
+                height: 24px;
+                font-size: 12px;
+            }
+            .action-btn {
+                font-size: 10px;
+                padding: 8px 12px;
+            }
+        }
+
+        /* ============================================================
+           UTILITY
+           ============================================================ */
+        .hidden {
+            display: none !important;
+        }
+        .flex-1 {
+            flex: 1;
+        }
+        .gap-1 {
+            gap: 4px;
+        }
+        .gap-2 {
+            gap: 8px;
+        }
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .text-center {
+            text-align: center;
+        }
+        .w-full {
+            width: 100%;
+        }
+
+        /* ============ FREDOKA FONT ============ */
+
+        @font-face {
+          font-family: "Fredoka";
+          src: url("./Fredoka.ttf") format("truetype");
+          font-style: normal;
+          font-weight: 300 700;
+          font-display: swap;
+        }
+
+        body {
+          font-family: "Fredoka", "Segoe UI", sans-serif;
+        }
+
+        /* Prevent cramped headings */
+        h1 {
+          letter-spacing: -1px;
+          line-height: 0.95;
+        }
+
+        .logo,
+        .section-head h2,
+        .featured-body h3,
+        .card h3,
+        .about h2,
+        .patch-title {
+          letter-spacing: normal;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    TOP BAR
+    ============================================================ -->
+    <header class="topbar">
+        <div class="topbar-brand" id="kaitcBrand">
+            <span>KAITC // 027</span>
+        </div>
+        <div class="topbar-pill">
+            <span class="dot"></span>
+            <span class="pill-text">THE ASTRAL OBSERVATORY</span>
+            <span style="font-size:9px;color:var(--text-muted);">v2</span>
+        </div>
+    </header>
+
+    <!-- ============================================================
+    APP
+    ============================================================ -->
+    <div class="app">
+
+        <!-- CONTENT -->
+        <div class="content" id="appContent">
+
+            <!-- ========== CATALOGUE PANEL ========== -->
+            <aside class="panel catalogue-panel" id="cataloguePanel" data-panel="catalogue">
+                <div class="panel-header">
+                    <span>📋 CATALOGUE</span>
+                    <span style="font-size:9px;color:var(--text-dim);" id="catalogueCount">0</span>
+                </div>
+                <div class="panel-body" style="padding:0;display:flex;flex-direction:column;gap:0;">
+                    <div class="search-row">
+                        <input type="text" id="searchInput" placeholder="Search name, M-number, type..." autocomplete="off" />
+                    </div>
+                    <div class="filter-row" id="filterTags"></div>
+                    <div class="object-list" id="objectList"></div>
+                    <div class="quick-actions">
+                        <button class="q-btn" id="btnRandom">✦ RANDOM</button>
+                        <button class="q-btn" id="btnResetCam">⟲ RESET</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ========== VIEWPORT PANEL ========== -->
+            <section class="viewport-panel" id="viewportPanel">
+                <canvas id="telescopeCanvas"></canvas>
+                <div class="viewport-vignette"></div>
+
+                <!-- HUD -->
+                <div class="viewport-hud">
+                    <div class="hud-top">
+                        <div class="hud-readout" id="hudReadout">
+                            FOV: 2.50° | ZOOM: 1.00×<br />
+                            RA: 00h 00m | DEC: +00° 00'<br />
+                            VIS: <span id="visibleCount">0</span>
+                        </div>
+                        <div class="hud-controls">
+                            <button class="layer-btn active" data-layer="grid">GRID</button>
+                            <button class="layer-btn active" data-layer="labels">LABELS</button>
+                            <button class="layer-btn active" data-layer="constellations">CONST</button>
+                            <button class="layer-btn active" data-layer="objects">OBJ</button>
+                        </div>
+                    </div>
+                    <div class="hud-bottom">
+                        <div class="hud-readout" id="hudTime">
+                            LST: 00:00:00 | UTC: 00:00:00
+                        </div>
+                        <div class="hud-cam-btns">
+                            <button id="btnZoomIn" title="Zoom In">+</button>
+                            <button id="btnZoomOut" title="Zoom Out">−</button>
+                            <button id="btnCenterObj" title="Center Target">◎</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========== DETAILS PANEL ========== -->
+            <aside class="panel details-panel" id="detailsPanel" data-panel="details">
+                <div class="panel-header">
+                    <span>🔭 DETAILS</span>
+                    <span style="font-size:9px;color:var(--text-dim);" id="detailModeLabel">OBJECT</span>
+                </div>
+
+                <!-- Desktop aux tabs -->
+                <div class="aux-tabs" id="desktopAuxTabs" style="display:none;">
+                    <button class="aux-tab active" data-aux="info">INFO</button>
+                    <button class="aux-tab" data-aux="facts">FACTS</button>
+                    <button class="aux-tab" data-aux="log">LOG</button>
+                    <button class="aux-tab" data-aux="achievements">ACHIEVEMENTS</button>
+                    <button class="aux-tab" data-aux="discovery">DISCOVERY</button>
+                </div>
+
+                <div class="detail-scroll" id="detailScroll">
+                    <!-- Dynamic content -->
+                    <div id="detailContent">
+                        <!-- populated by JS -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ========== AUX PANELS (mobile only) ========== -->
+            <div class="panel aux-panel" id="auxPanel" data-panel="aux">
+                <div class="panel-header">
+                    <span id="auxPanelTitle">📊 CONSOLE</span>
+                    <button style="background:transparent;border:none;color:var(--text-muted);font-size:18px;cursor:pointer;" id="auxCloseBtn">✕</button>
+                </div>
+                <div class="aux-scroll" id="auxScroll">
+                    <!-- populated by JS -->
+                </div>
+            </div>
+
+        </div><!-- /content -->
+
+        <!-- ========== TAB BAR (mobile) ========== -->
+        <nav class="tab-bar" id="tabBar">
+            <button class="tab-btn active" data-tab="viewport" title="Viewport">
+                <span class="tab-icon">🔭</span>
+                <span class="tab-label">VIEW</span>
+            </button>
+            <button class="tab-btn" data-tab="catalogue" title="Catalogue">
+                <span class="tab-icon">📋</span>
+                <span class="tab-label">CATALOGUE</span>
+            </button>
+            <button class="tab-btn" data-tab="details" title="Details">
+                <span class="tab-icon">🔍</span>
+                <span class="tab-label">DETAILS</span>
+            </button>
+            <button class="tab-btn" data-tab="aux" title="Console">
+                <span class="tab-icon">📊</span>
+                <span class="tab-label">CONSOLE</span>
+            </button>
+        </nav>
+
+    </div><!-- /app -->
+
+    <!-- ============================================================
+    TOAST
+    ============================================================ -->
+    <div id="toast" class="toast">✨ Ready</div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        /* ================================================================
+           KAITC // 027 — ASTRAL OBSERVATORY ENGINE
+           ================================================================ */
+
+        // ─── DATA ──────────────────────────────────────────────────────────
+        const ASTRONOMY_DATA = [
+            { id: 'sun', name: 'Sun', type: 'STARS', subcategory: 'G-Type Main Sequence', constellation: 'N/A',
+                distance: '1.0', distanceUnit: 'AU', magnitude: '-26.74', ra: '00h 00m', dec: '+00° 00\'',
+                visualType: 'star', color: '#fff5f0', radius: 18,
+                desc: 'The star at the center of the Solar System. A nearly perfect ball of hot plasma.',
+                obsNote: 'EXTREME CAUTION: Filter required. Extremely bright white-yellow disk.',
+                fact: 'The Sun contains 99.86% of all mass in the Solar System.', x: 0, y: 0 },
+            { id: 'sirius', name: 'Sirius', type: 'STARS', subcategory: 'Binary Star System', constellation: 'Canis Major',
+                distance: '8.6', distanceUnit: 'ly', magnitude: '-1.46', ra: '06h 45m', dec: '-16° 42\'',
+                visualType: 'star', color: '#aabfff', radius: 7,
+                desc: 'The brightest star in the night sky. Also known as the Dog Star.',
+                obsNote: 'Intense blue-white dazzling point source with bright diffraction spikes.',
+                fact: 'Sirius is gradually moving closer to the Solar System.', x: 220, y: -140 },
+            { id: 'vega', name: 'Vega', type: 'STARS', subcategory: 'A-Type Main Sequence', constellation: 'Lyra',
+                distance: '25.0', distanceUnit: 'ly', magnitude: '0.03', ra: '18h 36m', dec: '+38° 47\'',
+                visualType: 'star', color: '#c7d8ff', radius: 6,
+                desc: 'The fifth-brightest star in the night sky and baseline zero magnitude reference star.',
+                obsNote: 'Brilliant sapphire-white point in wide field eyepiece.',
+                fact: 'Vega was the first star other than the Sun to be photographed.', x: -350, y: 280 },
+            { id: 'polaris', name: 'Polaris', type: 'STARS', subcategory: 'Multiple Star System',
+                constellation: 'Ursa Minor', distance: '433', distanceUnit: 'ly', magnitude: '1.98', ra: '02h 31m',
+                dec: '+89° 15\'', visualType: 'star', color: '#fff4ea', radius: 5,
+                desc: 'The North Star, located very close to the north celestial pole.',
+                obsNote: 'Steady pale yellow star, anchor point of northern navigation charts.',
+                fact: 'Polaris is actually a triple star system.', x: 40, y: 480 },
+            { id: 'betelgeuse', name: 'Betelgeuse', type: 'STARS', subcategory: 'Red Supergiant', constellation: 'Orion',
+                distance: '642', distanceUnit: 'ly', magnitude: '0.50', ra: '05h 55m', dec: '+07° 24\'',
+                visualType: 'star', color: '#ffaa66', radius: 9,
+                desc: 'A massive semiregular variable red supergiant marking Orion\'s right shoulder.',
+                obsNote: 'Distinct deep reddish-orange hue, noticeably warm glow.',
+                fact: 'If Betelgeuse replaced our Sun, its surface would extend beyond Jupiter.', x: 180, y: 120 },
+            { id: 'rigel', name: 'Rigel', type: 'STARS', subcategory: 'Blue Supergiant', constellation: 'Orion',
+                distance: '860', distanceUnit: 'ly', magnitude: '0.13', ra: '05h 14m', dec: '-08° 12\'',
+                visualType: 'star', color: '#88bbff', radius: 8,
+                desc: 'The brightest star in Orion, a luminous blue supergiant.',
+                obsNote: 'Piercing blue-white brightness near Orion\'s left foot.',
+                fact: 'Rigel shines with approximately 120,000 times the luminosity of the Sun.', x: 140, y: 220 },
+            { id: 'antares', name: 'Antares', type: 'STARS', subcategory: 'Red Supergiant', constellation: 'Scorpius',
+                distance: '550', distanceUnit: 'ly', magnitude: '1.06', ra: '16h 29m', dec: '-26° 25\'',
+                visualType: 'star', color: '#ff7744', radius: 8,
+                desc: 'Heart of the Scorpion, a red supergiant nearing the end of its life.',
+                obsNote: 'Deep ruby-red star surrounded by warm stellar neighborhood.',
+                fact: 'Antares means "Rival of Mars" due to its reddish color.', x: -280, y: -310 },
+            { id: 'procyon', name: 'Procyon', type: 'STARS', subcategory: 'F-Type Main Sequence',
+                constellation: 'Canis Minor', distance: '11.46', distanceUnit: 'ly', magnitude: '0.34', ra: '07h 39m',
+                dec: '+05° 13\'', visualType: 'star', color: '#fff9e6', radius: 6,
+                desc: 'Brightest star in Canis Minor, forms Winter Triangle with Sirius and Betelgeuse.',
+                obsNote: 'Yellowish-white bright point star.',
+                fact: 'Procyon has a faint white dwarf companion named Procyon B.', x: 260, y: -60 },
+            { id: 'arcturus', name: 'Arcturus', type: 'STARS', subcategory: 'Red Giant', constellation: 'Boötes',
+                distance: '36.7', distanceUnit: 'ly', magnitude: '-0.05', ra: '14h 15m', dec: '+19° 10\'',
+                visualType: 'star', color: '#ffcc77', radius: 7,
+                desc: 'The fourth-brightest star in the night sky and brightest in northern hemisphere.',
+                obsNote: 'Vibrant golden-orange star easily found by arc-ing from Big Dipper handle.',
+                fact: 'Arcturus is moving at high speed relative to the Sun.', x: -180, y: 320 },
+            { id: 'aldebaran', name: 'Aldebaran', type: 'STARS', subcategory: 'Red Giant', constellation: 'Taurus',
+                distance: '65.3', distanceUnit: 'ly', magnitude: '0.85', ra: '04h 35m', dec: '+16° 30\'',
+                visualType: 'star', color: '#ff9944', radius: 7,
+                desc: 'The Eye of Taurus, an orange giant star lying in front of the Hyades cluster.',
+                obsNote: 'Warm orange star glowing ominously in Taurus constellation field.',
+                fact: 'Pioneer 10 spacecraft is traveling in the general direction of Aldebaran.', x: 100, y: 250 },
+            { id: 'spica', name: 'Spica', type: 'STARS', subcategory: 'Spectroscopic Binary', constellation: 'Virgo',
+                distance: '250', distanceUnit: 'ly', magnitude: '0.98', ra: '13h 25m', dec: '-11° 09\'',
+                visualType: 'star', color: '#aaccff', radius: 6,
+                desc: 'Brightest star in Virgo, a tight binary star whose components distort each other.',
+                obsNote: 'Cool blue-white point star in southern sky expanse.',
+                fact: 'Spica\'s two main stars orbit each other in just 4 days.', x: -220, y: -180 },
+            { id: 'mercury', name: 'Mercury', type: 'PLANETS', subcategory: 'Terrestrial Planet',
+                constellation: 'Solar System', distance: '0.39', distanceUnit: 'AU', magnitude: '-0.4', ra: '02h 10m',
+                dec: '+12° 00\'', visualType: 'planet', color: '#a8a8a8', radius: 4,
+                desc: 'The smallest planet in the Solar System and closest to the Sun.',
+                obsNote: 'Small cratered greyish disk, best observed near horizon twilight.',
+                fact: 'Mercury has no atmosphere to trap heat, causing extreme temperature shifts.', x: 25, y: -15 },
+            { id: 'venus', name: 'Venus', type: 'PLANETS', subcategory: 'Terrestrial Planet', constellation: 'Solar System',
+                distance: '0.72', distanceUnit: 'AU', magnitude: '-4.4', ra: '03h 45m', dec: '+18° 30\'',
+                visualType: 'planet', color: '#fff0cc', radius: 6,
+                desc: 'Second planet from Sun, shrouded in thick reflective clouds of sulfuric acid.',
+                obsNote: 'Extremely bright yellowish featureless disk showing crescent phases.',
+                fact: 'Venus spins in the opposite direction to most other planets.', x: -40, y: 35 },
+            { id: 'earth', name: 'Earth', type: 'PLANETS', subcategory: 'Terrestrial Planet', constellation: 'Solar System',
+                distance: '0.0', distanceUnit: 'AU', magnitude: '-3.8', ra: '00h 00m', dec: '00° 00\'',
+                visualType: 'planet', color: '#44aaff', radius: 7,
+                desc: 'Our home planet, the third planet from Sun and only known harbor for life.',
+                obsNote: 'Vibrant blue marble with white cloud swirls and brown-green landmasses.',
+                fact: 'Earth is the only planet not named after a Greek/Roman god.', x: 0, y: 60 },
+            { id: 'mars', name: 'Mars', type: 'PLANETS', subcategory: 'Terrestrial Planet', constellation: 'Solar System',
+                distance: '1.52', distanceUnit: 'AU', magnitude: '-1.5', ra: '05h 12m', dec: '+22° 10\'',
+                visualType: 'planet', color: '#ff5533', radius: 5,
+                desc: 'The Red Planet, fourth from the Sun, featuring Olympus Mons and polar caps.',
+                obsNote: 'Distinct rust-red disk; ice caps visible at high telescopic magnification.',
+                fact: 'Mars hosts the largest volcano in the Solar System, Olympus Mons.', x: 90, y: -45 },
+            { id: 'jupiter', name: 'Jupiter', type: 'PLANETS', subcategory: 'Gas Giant', constellation: 'Solar System',
+                distance: '5.20', distanceUnit: 'AU', magnitude: '-2.7', ra: '08h 20m', dec: '+18° 40\'',
+                visualType: 'planet', color: '#e6ba8e', radius: 14,
+                desc: 'Largest planet in Solar System, featuring Great Red Spot and 4 Galilean moons.',
+                obsNote: 'Banded cloud stripes with visible Great Red Spot and attendant moons.',
+                fact: 'Jupiter\'s magnetic field is 14 times stronger than Earth\'s.', x: -160, y: -90 },
+            { id: 'saturn', name: 'Saturn', type: 'PLANETS', subcategory: 'Gas Giant', constellation: 'Solar System',
+                distance: '9.58', distanceUnit: 'AU', magnitude: '0.2', ra: '21h 30m', dec: '-15° 10\'',
+                visualType: 'planet', color: '#eedd82', radius: 12, hasRings: true,
+                desc: 'Sixth planet from Sun, famous for its magnificent and extensive ring system.',
+                obsNote: 'Iconic ring system clearly separated from pale golden gas disk.',
+                fact: 'Saturn is the only planet in our solar system that is less dense than water.', x: 230, y: 150 },
+            { id: 'uranus', name: 'Uranus', type: 'PLANETS', subcategory: 'Ice Giant', constellation: 'Solar System',
+                distance: '19.2', distanceUnit: 'AU', magnitude: '5.7', ra: '03h 00m', dec: '+16° 00\'',
+                visualType: 'planet', color: '#77eedd', radius: 8,
+                desc: 'Ice giant planet with extreme axial tilt, orbiting on its side.',
+                obsNote: 'Tiny pale turquoise cyan disk in dark starry background.',
+                fact: 'Uranus rotates almost completely on its side with an 98-degree tilt.', x: -310, y: 210 },
+            { id: 'neptune', name: 'Neptune', type: 'PLANETS', subcategory: 'Ice Giant', constellation: 'Solar System',
+                distance: '30.0', distanceUnit: 'AU', magnitude: '7.8', ra: '23h 40m', dec: '-03° 20\'',
+                visualType: 'planet', color: '#3366ff', radius: 8,
+                desc: 'Most distant major planet in Solar System, deep blue ice giant with fast winds.',
+                obsNote: 'Small deep azure blue disk requiring good magnification.',
+                fact: 'Neptune has the fastest recorded winds in the solar system, up to 2,100 km/h.', x: 380, y: -260 },
+            { id: 'moon', name: 'Moon', type: 'MOONS', subcategory: 'Natural Satellite', constellation: 'Solar System',
+                distance: '384,400', distanceUnit: 'km', magnitude: '-12.74', ra: 'Variable', dec: 'Variable',
+                visualType: 'planet', color: '#dddddd', radius: 4,
+                desc: 'Earth\'s only natural satellite, covered in maria and impact craters.',
+                obsNote: 'Detailed surface features, lunar maria, and rayed craters clearly resolvable.',
+                fact: 'The Moon is in synchronous rotation with Earth, always showing the same side.', x: 15, y: 75 },
+            { id: 'io', name: 'Io', type: 'MOONS', subcategory: 'Galilean Moon', constellation: 'Solar System',
+                distance: '421,700', distanceUnit: 'km', magnitude: '5.0', ra: 'Near Jupiter', dec: 'Near Jupiter',
+                visualType: 'planet', color: '#ffdd33', radius: 3,
+                desc: 'Innermost Galilean moon of Jupiter, most volcanically active body in Solar System.',
+                obsNote: 'Sulfurous yellow point orbiting near Jupiter.',
+                fact: 'Io has over 400 active volcanoes driven by tidal heating.', x: -140, y: -80 },
+            { id: 'europa', name: 'Europa', type: 'MOONS', subcategory: 'Galilean Moon', constellation: 'Solar System',
+                distance: '670,900', distanceUnit: 'km', magnitude: '5.3', ra: 'Near Jupiter', dec: 'Near Jupiter',
+                visualType: 'planet', color: '#cceeff', radius: 3,
+                desc: 'Smooth ice-covered moon hiding a subsurface liquid water ocean.',
+                obsNote: 'Bright pale bluish-white speck near Jupiter.',
+                fact: 'Europa\'s ocean may contain twice as much water as all Earth\'s oceans combined.', x: -180, y: -95 },
+            { id: 'ganymede', name: 'Ganymede', type: 'MOONS', subcategory: 'Galilean Moon', constellation: 'Solar System',
+                distance: '1,070,400', distanceUnit: 'km', magnitude: '4.6', ra: 'Near Jupiter', dec: 'Near Jupiter',
+                visualType: 'planet', color: '#bbbbcc', radius: 4,
+                desc: 'Largest moon in the Solar System, bigger than Mercury.',
+                obsNote: 'Brightest Galilean moon accompanying Jupiter.',
+                fact: 'Ganymede is the only moon known to possess its own magnetic field.', x: -130, y: -110 },
+            { id: 'titan', name: 'Titan', type: 'MOONS', subcategory: 'Saturnian Moon', constellation: 'Solar System',
+                distance: '1,221,870', distanceUnit: 'km', magnitude: '8.4', ra: 'Near Saturn', dec: 'Near Saturn',
+                visualType: 'planet', color: '#ffaa44', radius: 4,
+                desc: 'Saturn\'s largest moon, with dense atmosphere and methane lakes.',
+                obsNote: 'Orange point star orbiting outside Saturn\'s ring system.',
+                fact: 'Titan is the only body in the Solar System besides Earth with liquid rivers & lakes.', x: 250,
+                y: 170 },
+            { id: 'milkyway', name: 'Milky Way', type: 'GALAXIES', subcategory: 'Barred Spiral Galaxy',
+                constellation: 'Sagittarius (Core)', distance: '100,000', distanceUnit: 'ly diameter', magnitude: 'N/A',
+                ra: '17h 45m', dec: '-29° 00\'', visualType: 'galaxy', color: '#ccccff', radius: 45,
+                desc: 'Our home galaxy containing hundreds of billions of stars and our Solar System.',
+                obsNote: 'Diffuse glowing band spanning celestial sphere with dark dust rifts.',
+                fact: 'The Milky Way and Andromeda galaxies are on a collision course in ~4.5B years.', x: -50, y: -200 },
+            { id: 'm31', name: 'Andromeda Galaxy / M31', type: 'GALAXIES', subcategory: 'Spiral Galaxy',
+                constellation: 'Andromeda', distance: '2.5M', distanceUnit: 'ly', magnitude: '3.44', ra: '00h 42m',
+                dec: '+41° 16\'', messier: 'M31', visualType: 'galaxy', color: '#bbddee', radius: 30,
+                desc: 'Nearest major spiral galaxy to the Milky Way, visible to naked eye under dark skies.',
+                obsNote: 'Elongated oval glow fading toward bright central core nucleus.',
+                fact: 'Andromeda contains an estimated one trillion stars.', x: 320, y: 350 },
+            { id: 'm33', name: 'Triangulum Galaxy / M33', type: 'GALAXIES', subcategory: 'Spiral Galaxy',
+                constellation: 'Triangulum', distance: '2.73M', distanceUnit: 'ly', magnitude: '5.72', ra: '01h 33m',
+                dec: '+30° 39\'', messier: 'M33', visualType: 'galaxy', color: '#aaccdd', radius: 22,
+                desc: 'Third-largest member of the Local Group of galaxies after Andromeda and Milky Way.',
+                obsNote: 'Faint broad face-on spiral haze in small optics.',
+                fact: 'M33 is one of the most distant permanent objects visible without telescopes.', x: 410, y: 220 },
+            { id: 'm51', name: 'Whirlpool Galaxy / M51', type: 'GALAXIES', subcategory: 'Grand Design Spiral',
+                constellation: 'Canes Venatici', distance: '23M', distanceUnit: 'ly', magnitude: '8.4', ra: '13h 29m',
+                dec: '+47° 11\'', messier: 'M51', visualType: 'galaxy', color: '#ccbbee', radius: 20,
+                desc: 'Classic spiral galaxy interacting with smaller companion galaxy NGC 5195.',
+                obsNote: 'Stunning spiral arm structure visible in larger telescope aperture.',
+                fact: 'M51 was the first galaxy classified as a spiral.', x: -390, y: 380 },
+            { id: 'm104', name: 'Sombrero Galaxy / M104', type: 'GALAXIES', subcategory: 'Unbarred Spiral',
+                constellation: 'Virgo', distance: '31M', distanceUnit: 'ly', magnitude: '8.0', ra: '12h 40m',
+                dec: '-11° 37\'', messier: 'M104', visualType: 'galaxy', color: '#eebd99', radius: 18,
+                desc: 'Unusual galaxy with prominent dust lane and massive central bulge resembling a sombrero.',
+                obsNote: 'Edge-on disk split cleanly by a dark absorption dust belt.',
+                fact: 'M104 has an exceptionally ultra-rich system of globular clusters.', x: -290, y: -220 },
+            { id: 'lmc', name: 'Large Magellanic Cloud', type: 'GALAXIES', subcategory: 'Magellanic Spiral',
+                constellation: 'Dorado / Mensa', distance: '163,000', distanceUnit: 'ly', magnitude: '0.9',
+                ra: '05h 23m', dec: '-69° 45\'', visualType: 'galaxy', color: '#d0d8ff', radius: 35,
+                desc: 'Satellite dwarf galaxy of the Milky Way rich in star-forming nebulae.',
+                obsNote: 'Large bright irregular cloud with Tarantula Nebula embedded inside.',
+                fact: 'Home to Supernova 1987A, the closest observed supernova in modern times.', x: 190, y: -450 },
+            { id: 'm42', name: 'Orion Nebula / M42', type: 'NEBULAE', subcategory: 'Emission / Reflection Nebula',
+                constellation: 'Orion', distance: '1,344', distanceUnit: 'ly', magnitude: '4.0', ra: '05h 35m',
+                dec: '-05° 23\'', messier: 'M42', visualType: 'nebula', color: '#ff66aa', radius: 28,
+                desc: 'Bright stellar nursery in Orion\'s Sword, closest region of massive star formation.',
+                obsNote: 'Glowing veil with embedded Trapezium star cluster at core.',
+                fact: 'The Orion Nebula is visible to the naked eye as a fuzzy star in Orion\'s sword.', x: 160, y: 170 },
+            { id: 'm57', name: 'Ring Nebula / M57', type: 'NEBULAE', subcategory: 'Planetary Nebula',
+                constellation: 'Lyra', distance: '2,570', distanceUnit: 'ly', magnitude: '8.8', ra: '18h 53m',
+                dec: '+33° 01\'', messier: 'M57', visualType: 'nebula', color: '#33ffcc', radius: 14,
+                desc: 'Gaseous shell ionized by a dying central white dwarf star.',
+                obsNote: 'Distinct oval ring shape resembling a cosmic smoke ring.',
+                fact: 'The ring expansion rate indicates it was created roughly 4,000 years ago.', x: -320, y: 260 },
+            { id: 'm1', name: 'Crab Nebula / M1', type: 'NEBULAE', subcategory: 'Supernova Remnant',
+                constellation: 'Taurus', distance: '6,500', distanceUnit: 'ly', magnitude: '8.4', ra: '05h 34m',
+                dec: '+22° 00\'', messier: 'M1', visualType: 'nebula', color: '#ff9988', radius: 16,
+                desc: 'Expanding remnant of supernova SN 1054 recorded by Chinese astronomers.',
+                obsNote: 'Faint filamentary cloud with central pulsing neutron star.',
+                fact: 'The Crab Pulsar spins 30 times per second.', x: 110, y: 290 },
+            { id: 'm16', name: 'Eagle Nebula / M16', type: 'NEBULAE', subcategory: 'Emission Nebula',
+                constellation: 'Serpens', distance: '7,000', distanceUnit: 'ly', magnitude: '6.0', ra: '18h 18m',
+                dec: '-13° 47\'', messier: 'M16', visualType: 'nebula', color: '#ff5577', radius: 22,
+                desc: 'Active star-forming region famous for the "Pillars of Creation" structures.',
+                obsNote: 'Glowing clouds intertwined with dark interstellar dust columns.',
+                fact: 'The Pillars of Creation span roughly 4 to 5 light-years in height.', x: -240, y: -150 },
+            { id: 'm8', name: 'Lagoon Nebula / M8', type: 'NEBULAE', subcategory: 'Emission Nebula',
+                constellation: 'Sagittarius', distance: '4,100', distanceUnit: 'ly', magnitude: '6.0', ra: '18h 03m',
+                dec: '-24° 23\'', messier: 'M8', visualType: 'nebula', color: '#ff77aa', radius: 24,
+                desc: 'Giant interstellar cloud in Sagittarius bisected by a dark dust lane.',
+                obsNote: 'Bright cloud with open star cluster NGC 6530 embedded.',
+                fact: 'The central funnel shape is driven by radiation from massive young stars.', x: -120, y: -340 },
+            { id: 'sgta', name: 'Sagittarius A*', type: 'BLACK HOLES', subcategory: 'Supermassive Black Hole',
+                constellation: 'Sagittarius', distance: '26,680', distanceUnit: 'ly', magnitude: 'N/A', ra: '17h 45m',
+                dec: '-29° 00\'', visualType: 'blackhole', color: '#ffaa22', radius: 20,
+                desc: 'The supermassive black hole at the dynamical center of the Milky Way galaxy.',
+                obsNote: 'Gravitational dark center surrounded by luminous swirling accretion disk.',
+                fact: 'Sagittarius A* has a mass equal to 4.1 million Suns.', x: -50, y: -205 },
+            { id: 'm87star', name: 'M87*', type: 'BLACK HOLES', subcategory: 'Supermassive Black Hole',
+                constellation: 'Virgo', distance: '53.5M', distanceUnit: 'ly', magnitude: 'N/A', ra: '12h 30m',
+                dec: '+12° 23\'', visualType: 'blackhole', color: '#ff7700', radius: 22,
+                desc: 'First black hole ever directly imaged by the Event Horizon Telescope team in 2019.',
+                obsNote: 'Glowing orange shadow ring encircling massive event horizon.',
+                fact: 'M87* contains 6.5 billion solar masses inside its event horizon.', x: -310, y: 150 },
+            { id: 'cygnusx1', name: 'Cygnus X-1', type: 'BLACK HOLES', subcategory: 'Stellar-Mass Black Hole',
+                constellation: 'Cygnus', distance: '6,070', distanceUnit: 'ly', magnitude: '8.9 (system)',
+                ra: '19h 58m', dec: '+35° 12\'', visualType: 'blackhole', color: '#33ffff', radius: 15,
+                desc: 'Famous galactic X-ray binary source, one of the first strong black hole candidates.',
+                obsNote: 'Sucking gas from companion blue supergiant star HDE 226868.',
+                fact: 'Cygnus X-1 was the subject of a famous scientific bet between Stephen Hawking and Kip Thorne.',
+                x: -150, y: 290 },
+            { id: 'crab_pulsar', name: 'Crab Pulsar', type: 'COMPACT OBJECTS', subcategory: 'Neutron Star / Pulsar',
+                constellation: 'Taurus', distance: '6,500', distanceUnit: 'ly', magnitude: '16.5', ra: '05h 34m',
+                dec: '+22° 00\'', visualType: 'star', color: '#88ffff', radius: 4,
+                desc: 'Rapidly rotating neutron star remnants of SN 1054.',
+                obsNote: 'Tiny flickering point emitter at core of Crab Nebula.',
+                fact: 'Spins 30.2 times per second, beaming electromagnetic energy pulses.', x: 112, y: 292 },
+            { id: 'quasar3c273', name: '3C 273', type: 'COMPACT OBJECTS', subcategory: 'Quasar / Active Galactic Nucleus',
+                constellation: 'Virgo', distance: '2.4B', distanceUnit: 'ly', magnitude: '12.9', ra: '12h 29m',
+                dec: '+02° 03\'', visualType: 'star', color: '#ccaaff', radius: 5,
+                desc: 'The optically brightest quasar in the sky powered by a supermassive black hole.',
+                obsNote: 'Starlike point object emitting immense energetic beam.',
+                fact: '3C 273 shines over 4 trillion times brighter than our Sun.', x: -270, y: 40 },
+            { id: 'm45', name: 'Pleiades / M45', type: 'CLUSTERS', subcategory: 'Open Cluster', constellation: 'Taurus',
+                distance: '444', distanceUnit: 'ly', magnitude: '1.6', ra: '03h 47m', dec: '+24° 07\'', messier: 'M45',
+                visualType: 'cluster', color: '#99ccff', radius: 26,
+                desc: 'The Seven Sisters open star cluster surrounded by subtle blue reflection nebulosity.',
+                obsNote: 'Group of bright blue hot B-type stars illuminated in eyepiece.',
+                fact: 'The Pleiades are mentioned in Homer\'s Iliad and Odyssey.', x: 70, y: 310 },
+            { id: 'm13', name: 'Great Globular Cluster / M13', type: 'CLUSTERS', subcategory: 'Globular Cluster',
+                constellation: 'Hercules', distance: '22,200', distanceUnit: 'ly', magnitude: '5.8', ra: '16h 41m',
+                dec: '+36° 27\'', messier: 'M13', visualType: 'cluster', color: '#ffeecc', radius: 20,
+                desc: 'Dense ball of several hundred thousand ancient stars in Hercules.',
+                obsNote: 'Rich sphere of resolved stars towards dense center core.',
+                fact: 'The Arecibo radio message was broadcast toward M13 in 1974.', x: -250, y: 360 },
+            { id: 'halley', name: 'Halley\'s Comet', type: 'COMETS', subcategory: 'Periodic Comet',
+                constellation: 'Variable', distance: '35', distanceUnit: 'AU (Aphelion)', magnitude: '28.2 (current)',
+                ra: 'Variable', dec: 'Variable', visualType: 'comet', color: '#aaffff', radius: 10,
+                desc: 'Famous periodic comet returning to inner Solar System every 75-76 years.',
+                obsNote: 'Glowing coma with long diffuse ion and dust tail extended outward.',
+                fact: 'Next perihelion passage will occur in mid-2061.', x: 300, y: -180 },
+            { id: 'neowise', name: 'Comet NEOWISE', type: 'COMETS', subcategory: 'Long-period Comet',
+                constellation: 'Ursa Major (2020)', distance: '1.0', distanceUnit: 'AU', magnitude: '0.9 (2020)',
+                ra: 'Variable', dec: 'Variable', visualType: 'comet', color: '#ccffff', radius: 12,
+                desc: 'Bright naked-eye comet discovered in 2020 by WISE space telescope.',
+                obsNote: 'Forked dust and ion tail spreading back from bright nucleus.',
+                fact: 'NEOWISE will not return to the inner solar system for nearly 6,800 years.', x: -80, y: 420 },
+            { id: 'const_orion', name: 'Orion', type: 'CONSTELLATIONS', subcategory: 'Celestial Constellation',
+                constellation: 'Orion', distance: 'Various', distanceUnit: 'ly', magnitude: 'N/A', ra: '05h 30m',
+                dec: '00° 00\'', visualType: 'constellation', color: '#4488ff', radius: 40,
+                desc: 'Prominent winter constellation named after the hunter in Greek mythology.',
+                obsNote: 'Distinct pattern featuring Betelgeuse, Rigel, and 3 Belt stars.',
+                fact: 'Contains 2 of the top 10 brightest stars in the night sky.', x: 150, y: 150 },
+            { id: 'const_ursamajor', name: 'Ursa Major', type: 'CONSTELLATIONS', subcategory: 'Celestial Constellation',
+                constellation: 'Ursa Major', distance: 'Various', distanceUnit: 'ly', magnitude: 'N/A', ra: '10h 40m',
+                dec: '+55° 30\'', visualType: 'constellation', color: '#4488ff', radius: 45,
+                desc: 'The Great Bear constellation, containing the famous Big Dipper asterism.',
+                obsNote: 'Pointer stars Merak and Dubhe line up directly to Polaris.',
+                fact: 'Used for navigation across northern civilizations for millennia.', x: -70, y: 400 },
+            { id: 'alpha_centauri', name: 'Alpha Centauri', type: 'SYSTEMS', subcategory: 'Triple Star System',
+                constellation: 'Centaurus', distance: '4.37', distanceUnit: 'ly', magnitude: '-0.27', ra: '14h 39m',
+                dec: '-60° 50\'', visualType: 'system', color: '#ffffaa', radius: 12,
+                desc: 'Closest star system to our Solar System, comprising Rigid Centaurus A, B & Proxima.',
+                obsNote: 'Bright yellow-orange primary pair accompanied by red dwarf Proxima.',
+                fact: 'Proxima Centauri is the single closest individual star to the Sun.', x: -350, y: -420 },
+            { id: 'trappist1', name: 'TRAPPIST-1', type: 'SYSTEMS', subcategory: 'Planetary System',
+                constellation: 'Aquarius', distance: '39.6', distanceUnit: 'ly', magnitude: '18.8', ra: '23h 06m',
+                dec: '-05° 02\'', visualType: 'system', color: '#ff4422', radius: 10,
+                desc: 'Ultra-cool red dwarf star hosted by 7 Earth-sized terrestrial exoplanets.',
+                obsNote: 'Faint ultra-cool dwarf star with 7 transiting planetary bodies.',
+                fact: 'Three of TRAPPIST-1\'s planets reside within its habitable zone.', x: 340, y: -80 }
+        ];
+
+        const CONSTELLATION_LINES = {
+            'const_orion': [
+                { from: 'betelgeuse', to: 'rigel' },
+                { from: 'betelgeuse', to: 'm42' },
+                { from: 'rigel', to: 'm42' }
+            ],
+            'const_ursamajor': [
+                { from: 'const_ursamajor', to: 'polaris' },
+                { from: 'const_ursamajor', to: 'neowise' }
+            ]
+        };
+
+        const FACTS_LIST = [
+            { category: 'SPACE', text: 'Space is completely silent because there is no atmosphere to transmit sound waves.' },
+            { category: 'STARS',
+                text: 'Neutron stars can spin up to 600 times per second and are so dense a teaspoon would weigh 6 billion tons on Earth.'
+                },
+            { category: 'BLACK HOLES',
+                text: 'If you fell into a black hole, extreme gravitational gradients would stretch you out like spaghetti—a process called spaghettification.'
+                },
+            { category: 'GALAXIES', text: 'There are estimated to be over 2 trillion galaxies in the observable universe.' },
+            { category: 'SOLAR SYSTEM',
+                text: 'Sunset on Mars appears blue due to the way fine Martian dust scatters red light.' },
+            { category: 'NEBULAE',
+                text: 'The Tarantula Nebula in the LMC is so bright that if it replaced the Orion Nebula, it would cast visible shadows on Earth.'
+                },
+            { category: 'COSMOLOGY',
+                text: 'Light from the Cosmic Microwave Background radiation has been traveling across space for 13.8 billion years.'
+                }
+        ];
+
+        const ACHIEVEMENTS_DEF = [
+            { id: 'first_light', title: 'FIRST LIGHT', desc: 'Observe your first astronomical object.', unlocked: false },
+            { id: 'cosmic_tourist', title: 'COSMIC TOURIST', desc: 'Observe 10 different objects.', unlocked: false },
+            { id: 'deep_sky', title: 'DEEP SKY DIVER', desc: 'Inspect a galaxy or nebula.', unlocked: false },
+            { id: 'black_hole', title: 'BLACK HOLE ENCOUNTER', desc: 'Observe a supermassive or stellar black hole.',
+                unlocked: false },
+            { id: 'messier_hunter', title: 'MESSIER HUNTER', desc: 'Inspect 5 Messier catalogue objects.',
+                unlocked: false },
+            { id: 'secret_signal', title: 'UNIDENTIFIED SIGNAL', desc: 'Unlock KAITC secret observatory frequency.',
+                unlocked: false }
+        ];
+
+        // ─── STATE ──────────────────────────────────────────────────────────
+        const state = {
+            selectedObject: ASTRONOMY_DATA[0],
+            favorites: JSON.parse(localStorage.getItem('kaitc_favs') || '[]'),
+            historyLog: JSON.parse(localStorage.getItem('kaitc_log') || '[]'),
+            achievements: JSON.parse(localStorage.getItem('kaitc_achievements') || 'null') || ACHIEVEMENTS_DEF,
+            activeFilter: 'ALL',
+            searchQuery: '',
+            layers: { grid: true, labels: true, constellations: true, objects: true },
+            camera: { x: 0, y: 0, targetX: 0, targetY: 0, zoom: 1.0, targetZoom: 1.0 },
+            discovery: { currentObj: null, revealed: false },
+            easterClicks: 0,
+            isMobile: window.innerWidth < 769,
+            activeTab: 'viewport',
+            auxMode: 'facts'
+        };
+
+        // ─── STORAGE HELPERS ──────────────────────────────────────────────
+        function saveFavorites() { localStorage.setItem('kaitc_favs', JSON.stringify(state.favorites)); }
+
+        function saveLog() { localStorage.setItem('kaitc_log', JSON.stringify(state.historyLog.slice(-50))); }
+
+        function saveAchievements() { localStorage.setItem('kaitc_achievements', JSON.stringify(state.achievements)); }
+
+        // ─── TOAST ──────────────────────────────────────────────────────────
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.innerText = msg;
+            el.classList.add('show');
+            clearTimeout(el._timeout);
+            el._timeout = setTimeout(() => el.classList.remove('show'), 3000);
+        }
+
+        // ─── ACHIEVEMENTS ──────────────────────────────────────────────────
+        function triggerAchievement(id) {
+            const ach = state.achievements.find(a => a.id === id);
+            if (ach && !ach.unlocked) {
+                ach.unlocked = true;
+                saveAchievements();
+                showToast(`🏆 ACHIEVEMENT: ${ach.title}`);
+                renderAchievements();
+            }
+        }
+
+        function checkAchievements() {
+            if (state.historyLog.length >= 1) triggerAchievement('first_light');
+            if (new Set(state.historyLog.map(l => l.name)).size >= 10) triggerAchievement('cosmic_tourist');
+            if (state.selectedObject && (state.selectedObject.type === 'GALAXIES' || state.selectedObject.type ===
+                    'NEBULAE')) {
+                triggerAchievement('deep_sky');
+            }
+            if (state.selectedObject && state.selectedObject.type === 'BLACK HOLES') {
+                triggerAchievement('black_hole');
+            }
+            const messierObs = state.historyLog.filter(l => ASTRONOMY_DATA.find(a => a.name === l.name && a.messier));
+            if (messierObs.length >= 5) triggerAchievement('messier_hunter');
+        }
+
+        // ─── FAVORITE TOGGLE ──────────────────────────────────────────────
+        function toggleFavorite(id) {
+            if (state.favorites.includes(id)) {
+                state.favorites = state.favorites.filter(f => f !== id);
+            } else {
+                state.favorites.push(id);
+            }
+            saveFavorites();
+            renderCatalogue();
+            renderDetails();
+        }
+
+        // ─── SELECT OBJECT ─────────────────────────────────────────────────
+        function selectObject(obj) {
+            state.selectedObject = obj;
+            state.historyLog.unshift({ name: obj.name, type: obj.type, time: new Date().toLocaleTimeString() });
+            saveLog();
+            renderCatalogue();
+            renderDetails();
+            renderLog();
+            checkAchievements();
+            centerCameraOn(obj.x, obj.y);
+        }
+
+        // ─── CENTER CAMERA ─────────────────────────────────────────────────
+        function centerCameraOn(x, y) {
+            state.camera.targetX = x;
+            state.camera.targetY = y;
+        }
+
+        // ─── RENDER: CATALOGUE ─────────────────────────────────────────────
+        function renderCatalogue() {
+            const list = document.getElementById('objectList');
+            list.innerHTML = '';
+
+            let items = ASTRONOMY_DATA.filter(obj => {
+                const q = state.searchQuery.toLowerCase();
+                const matches = obj.name.toLowerCase().includes(q) ||
+                    obj.type.toLowerCase().includes(q) ||
+                    (obj.messier && obj.messier.toLowerCase().includes(q)) ||
+                    obj.constellation.toLowerCase().includes(q);
+                if (!matches) return false;
+                if (state.activeFilter === 'ALL') return true;
+                if (state.activeFilter === 'FAVORITES') return state.favorites.includes(obj.id);
+                if (state.activeFilter === 'MESSIER') return !!obj.messier;
+                return obj.type === state.activeFilter;
+            });
+
+            items.sort((a, b) => {
+                const af = state.favorites.includes(a.id);
+                const bf = state.favorites.includes(b.id);
+                if (af && !bf) return -1;
+                if (!af && bf) return 1;
+                return 0;
+            });
+
+            document.getElementById('catalogueCount').innerText = items.length;
+
+            items.forEach(obj => {
+                const card = document.createElement('div');
+                card.className = `obj-card ${state.selectedObject && state.selectedObject.id === obj.id ? 'active' : ''}`;
+                const isFav = state.favorites.includes(obj.id);
+                card.innerHTML = `
+              <div class="info">
+                <div class="name">
+                  ${obj.name}
+                  ${obj.messier ? `<span class="badge">${obj.messier}</span>` : ''}
+                </div>
+                <div class="meta">${obj.type} • ${obj.constellation}</div>
+              </div>
+              <span class="fav-star ${isFav ? 'active' : ''}" data-id="${obj.id}">${isFav ? '★' : '☆'}</span>
+            `;
+                card.onclick = (e) => {
+                    if (e.target.classList.contains('fav-star')) {
+                        e.stopPropagation();
+                        toggleFavorite(obj.id);
+                        return;
+                    }
+                    selectObject(obj);
+                    if (state.isMobile) switchTab('viewport');
+                };
+                list.appendChild(card);
+            });
+        }
+
+        function initFilters() {
+            const container = document.getElementById('filterTags');
+            container.innerHTML = '';
+            const categories = ['ALL', 'STARS', 'PLANETS', 'MOONS', 'GALAXIES', 'NEBULAE', 'BLACK HOLES', 'CLUSTERS',
+                'COMETS', 'CONSTELLATIONS', 'SYSTEMS', 'FAVORITES'
+            ];
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = `tag ${cat === state.activeFilter ? 'active' : ''}`;
+                let count = 0;
+                if (cat === 'ALL') count = ASTRONOMY_DATA.length;
+                else if (cat === 'FAVORITES') count = state.favorites.length;
+                else count = ASTRONOMY_DATA.filter(o => o.type === cat).length;
+                btn.innerText = `${cat} (${count})`;
+                btn.onclick = () => {
+                    state.activeFilter = cat;
+                    document.querySelectorAll('.filter-row .tag').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderCatalogue();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // ─── RENDER: DETAILS ──────────────────────────────────────────────
+        function renderDetails() {
+            const container = document.getElementById('detailContent');
+            const obj = state.selectedObject;
+            if (!obj) { container.innerHTML = '<div class="text-muted" style="font-size:12px;">Select an object.</div>'; return; }
+
+            const isFav = state.favorites.includes(obj.id);
+            const hasSystem = (obj.type === 'SYSTEMS' || obj.id === 'sun');
+
+            container.innerHTML = `
+            <div class="detail-header">
+              <div>
+                <div class="title">${obj.name}</div>
+                <div class="type-badge">${obj.type} // ${obj.subcategory}</div>
+              </div>
+              <span class="fav-star ${isFav ? 'active' : ''}" id="detailFavBtn">${isFav ? '★' : '☆'}</span>
+            </div>
+
+            <div class="detail-stats">
+              <div class="stat"><span class="label">Distance</span><span class="value">${obj.distance} ${obj.distanceUnit}</span></div>
+              <div class="stat"><span class="label">Magnitude</span><span class="value">${obj.magnitude}</span></div>
+              <div class="stat"><span class="label">RA / DEC</span><span class="value">${obj.ra} / ${obj.dec}</span></div>
+              <div class="stat"><span class="label">Constellation</span><span class="value">${obj.constellation}</span></div>
+            </div>
+
+            ${hasSystem ? `
+              <div class="detail-section">
+                <div class="s-title">SYSTEM ARCHITECTURE</div>
+                <div class="s-body"><div class="diagram" id="systemDiagram"></div></div>
+              </div>
+            ` : ''}
+
+            <div class="detail-section">
+              <div class="s-title">DESCRIPTION</div>
+              <div class="s-body">${obj.desc}</div>
+            </div>
+
+            <div class="detail-section">
+              <div class="s-title">OBSERVATION NOTE</div>
+              <div class="s-body">${obj.obsNote}</div>
+            </div>
+
+            <div class="detail-section">
+              <div class="s-title">ASTRONOMY FACT</div>
+              <div class="s-body">${obj.fact}</div>
+            </div>
+
+            <button class="action-btn" id="detailCenterBtn">◎ CENTER IN TELESCOPE</button>
+          `;
+
+            document.getElementById('detailFavBtn').onclick = () => toggleFavorite(obj.id);
+            document.getElementById('detailCenterBtn').onclick = () => {
+                centerCameraOn(obj.x, obj.y);
+                if (state.isMobile) switchTab('viewport');
+            };
+
+            if (hasSystem) {
+                const diag = document.getElementById('systemDiagram');
+                diag.innerHTML = `
+              <svg viewBox="0 0 300 60" preserveAspectRatio="xMidYMid meet">
+                <line x1="10" y1="30" x2="290" y2="30" stroke="var(--border-color)" stroke-dasharray="4" />
+                <circle cx="30" cy="30" r="10" fill="var(--accent-gold)" />
+                <circle cx="80" cy="30" r="4" fill="var(--accent-cyan)" />
+                <circle cx="130" cy="30" r="5" fill="var(--accent-rose)" />
+                <circle cx="190" cy="30" r="7" fill="var(--accent-indigo)" />
+                <circle cx="250" cy="30" r="6" fill="var(--accent-violet)" />
+              </svg>
+            `;
+            }
+        }
+
+        // ─── RENDER: LOG ──────────────────────────────────────────────────
+        function renderLog() {
+            const container = document.getElementById('auxScroll');
+            const isAux = container.id === 'auxScroll';
+            if (!isAux) {
+                renderDesktopAux('log');
+                return;
+            }
+            let html = `<div class="section-title">📋 OBSERVATION LOG</div>`;
+            if (state.historyLog.length === 0) {
+                html += `<div class="text-muted" style="font-size:11px;">No observations recorded.</div>`;
+            } else {
+                state.historyLog.forEach(entry => {
+                    html +=
+                        `<div class="log-item"><span>${entry.name} (${entry.type})</span><span class="log-time">${entry.time}</span></div>`;
+                });
+            }
+            html +=
+                `<button class="action-btn" style="margin-top:8px;" id="clearLogBtn">CLEAR LOG</button>`;
+            container.innerHTML = html;
+            document.getElementById('clearLogBtn')?.addEventListener('click', () => {
+                state.historyLog = [];
+                saveLog();
+                renderLog();
+                if (!state.isMobile) renderDesktopAux('log');
+            });
+        }
+
+        // ─── RENDER: FACTS ──────────────────────────────────────────────────
+        function renderFacts() {
+            const container = document.getElementById('auxScroll');
+            const isAux = container.id === 'auxScroll';
+            if (!isAux) { renderDesktopAux('facts'); return; }
+            const fact = FACTS_LIST[Math.floor(Math.random() * FACTS_LIST.length)];
+            container.innerHTML = `
+            <div class="section-title">📖 COSMIC KNOWLEDGE</div>
+            <div class="fact-box">
+              <div class="fact-category">${fact.category}</div>
+              ${fact.text}
+            </div>
+            <button class="action-btn" id="newFactBtn">✦ RANDOM FACT</button>
+          `;
+            document.getElementById('newFactBtn')?.addEventListener('click', renderFacts);
+        }
+
+        // ─── RENDER: ACHIEVEMENTS ──────────────────────────────────────────
+        function renderAchievements() {
+            const container = document.getElementById('auxScroll');
+            const isAux = container.id === 'auxScroll';
+            if (!isAux) { renderDesktopAux('achievements'); return; }
+            let html = `<div class="section-title">🏆 EXPLORATION ACHIEVEMENTS</div>`;
+            state.achievements.forEach(ach => {
+                html += `
+              <div class="achievement-card ${ach.unlocked ? 'unlocked' : ''}">
+                <div class="ach-icon">${ach.unlocked ? '★' : '☆'}</div>
+                <div class="ach-text">
+                  <div class="ach-title">${ach.title}</div>
+                  <div class="ach-desc">${ach.desc}</div>
+                </div>
+              </div>
+            `;
+            });
+            container.innerHTML = html;
+        }
+
+        // ─── RENDER: DISCOVERY ─────────────────────────────────────────────
+        function renderDiscovery() {
+            const container = document.getElementById('auxScroll');
+            const isAux = container.id === 'auxScroll';
+            if (!isAux) { renderDesktopAux('discovery'); return; }
+            const obj = state.discovery.currentObj || ASTRONOMY_DATA[0];
+            container.innerHTML = `
+            <div class="section-title">🔍 DISCOVERY MODE</div>
+            <div style="font-size:11px;color:var(--text-muted);">Identify the target from the clue:</div>
+            <div class="clue-box">${obj.desc}</div>
+            <div id="discAnswer" style="font-weight:bold;color:var(--accent-green);font-size:13px;display:none;">ANSWER: ${obj.name}</div>
+            <div class="discovery-actions">
+              <button id="discRevealBtn">REVEAL</button>
+              <button id="discNextBtn">NEXT CLUE</button>
+            </div>
+          `;
+            document.getElementById('discRevealBtn')?.addEventListener('click', () => {
+                const ans = document.getElementById('discAnswer');
+                if (ans) ans.style.display = 'block';
+            });
+            document.getElementById('discNextBtn')?.addEventListener('click', () => {
+                const rand = ASTRONOMY_DATA[Math.floor(Math.random() * ASTRONOMY_DATA.length)];
+                state.discovery.currentObj = rand;
+                renderDiscovery();
+                selectObject(rand);
+                centerCameraOn(rand.x, rand.y);
+            });
+        }
+
+        // ─── DESKTOP AUX TABS ─────────────────────────────────────────────
+        function renderDesktopAux(mode) {
+            const container = document.querySelector('.details-panel .aux-content');
+            if (!container) return;
+            const panels = container.querySelectorAll('.aux-panel-desktop');
+            panels.forEach(p => p.classList.remove('active'));
+            let target = container.querySelector(`.aux-panel-desktop[data-aux="${mode}"]`);
+            if (!target) {
+                target = document.createElement('div');
+                target.className = 'aux-panel-desktop';
+                target.dataset.aux = mode;
+                container.appendChild(target);
+            }
+            target.classList.add('active');
+
+            if (mode === 'facts') {
+                const fact = FACTS_LIST[Math.floor(Math.random() * FACTS_LIST.length)];
+                target.innerHTML = `
+              <div class="section-title">📖 COSMIC KNOWLEDGE</div>
+              <div class="fact-box">
+                <div class="fact-category">${fact.category}</div>
+                ${fact.text}
+              </div>
+              <button class="action-btn" id="deskFactBtn">✦ RANDOM FACT</button>
+            `;
+                document.getElementById('deskFactBtn')?.addEventListener('click', () => renderDesktopAux('facts'));
+            } else if (mode === 'log') {
+                let html = `<div class="section-title">📋 OBSERVATION LOG</div>`;
+                if (state.historyLog.length === 0) {
+                    html += `<div class="text-muted" style="font-size:11px;">No observations recorded.</div>`;
+                } else {
+                    state.historyLog.forEach(entry => {
+                        html +=
+                            `<div class="log-item"><span>${entry.name} (${entry.type})</span><span class="log-time">${entry.time}</span></div>`;
+                    });
+                }
+                html +=
+                    `<button class="action-btn" style="margin-top:8px;" id="deskClearLog">CLEAR LOG</button>`;
+                target.innerHTML = html;
+                document.getElementById('deskClearLog')?.addEventListener('click', () => {
+                    state.historyLog = [];
+                    saveLog();
+                    renderDesktopAux('log');
+                });
+            } else if (mode === 'achievements') {
+                let html = `<div class="section-title">🏆 EXPLORATION ACHIEVEMENTS</div>`;
+                state.achievements.forEach(ach => {
+                    html += `
+                <div class="achievement-card ${ach.unlocked ? 'unlocked' : ''}">
+                  <div class="ach-icon">${ach.unlocked ? '★' : '☆'}</div>
+                  <div class="ach-text">
+                    <div class="ach-title">${ach.title}</div>
+                    <div class="ach-desc">${ach.desc}</div>
+                  </div>
+                </div>
+              `;
+                });
+                target.innerHTML = html;
+            } else if (mode === 'discovery') {
+                const obj = state.discovery.currentObj || ASTRONOMY_DATA[0];
+                target.innerHTML = `
+              <div class="section-title">🔍 DISCOVERY MODE</div>
+              <div style="font-size:11px;color:var(--text-muted);">Identify the target from the clue:</div>
+              <div class="clue-box">${obj.desc}</div>
+              <div id="deskDiscAnswer" style="font-weight:bold;color:var(--accent-green);font-size:13px;display:none;">ANSWER: ${obj.name}</div>
+              <div class="discovery-actions">
+                <button id="deskDiscReveal">REVEAL</button>
+                <button id="deskDiscNext">NEXT CLUE</button>
+              </div>
+            `;
+                document.getElementById('deskDiscReveal')?.addEventListener('click', () => {
+                    const ans = document.getElementById('deskDiscAnswer');
+                    if (ans) ans.style.display = 'block';
+                });
+                document.getElementById('deskDiscNext')?.addEventListener('click', () => {
+                    const rand = ASTRONOMY_DATA[Math.floor(Math.random() * ASTRONOMY_DATA.length)];
+                    state.discovery.currentObj = rand;
+                    renderDesktopAux('discovery');
+                    selectObject(rand);
+                    centerCameraOn(rand.x, rand.y);
+                });
+            }
+        }
+
+        // ─── TAB SWITCHING (mobile) ──────────────────────────────────────
+        function switchTab(tab) {
+            state.activeTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active-mobile'));
+            document.getElementById('auxPanel').classList.remove('active-mobile');
+
+            if (tab === 'viewport') {
+                document.getElementById('viewportPanel').style.display = 'flex';
+            } else if (tab === 'catalogue') {
+                document.getElementById('viewportPanel').style.display = 'none';
+                document.getElementById('cataloguePanel').classList.add('active-mobile');
+            } else if (tab === 'details') {
+                document.getElementById('viewportPanel').style.display = 'none';
+                document.getElementById('detailsPanel').classList.add('active-mobile');
+                document.getElementById('desktopAuxTabs').style.display = 'none';
+                renderDetails();
+            } else if (tab === 'aux') {
+                document.getElementById('viewportPanel').style.display = 'none';
+                document.getElementById('auxPanel').classList.add('active-mobile');
+                const mode = state.auxMode;
+                document.getElementById('auxPanelTitle').innerText =
+                    mode === 'facts' ? '📖 FACTS' :
+                    mode === 'log' ? '📋 LOG' :
+                    mode === 'achievements' ? '🏆 ACHIEVEMENTS' :
+                    mode === 'discovery' ? '🔍 DISCOVERY' : '📊 CONSOLE';
+                if (mode === 'facts') renderFacts();
+                else if (mode === 'log') renderLog();
+                else if (mode === 'achievements') renderAchievements();
+                else if (mode === 'discovery') renderDiscovery();
+            }
+        }
+
+        // ─── CANVAS / TELESCOPE ENGINE ────────────────────────────────────
+        let canvas, ctx;
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+        let bgStars = [];
+
+        function initCanvas() {
+            canvas = document.getElementById('telescopeCanvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            bgStars = [];
+            for (let i = 0; i < 600; i++) {
+                bgStars.push({
+                    x: (Math.random() - 0.5) * 3000,
+                    y: (Math.random() - 0.5) * 3000,
+                    size: Math.random() * 1.5 + 0.5,
+                    alpha: Math.random() * 0.8 + 0.2,
+                    twinkleSpeed: Math.random() * 0.03 + 0.01
+                });
+            }
+
+            const handlePointerDown = (e) => {
+                isDragging = true;
+                const rect = canvas.getBoundingClientRect();
+                dragStart = { x: e.clientX || e.touches?.[0]?.clientX || 0, y: e.clientY || e.touches?.[0]?.clientY || 0 };
+            };
+            const handlePointerMove = (e) => {
+                if (!isDragging) return;
+                const cx = e.clientX || e.touches?.[0]?.clientX || 0;
+                const cy = e.clientY || e.touches?.[0]?.clientY || 0;
+                const dx = cx - dragStart.x;
+                const dy = cy - dragStart.y;
+                dragStart = { x: cx, y: cy };
+                state.camera.targetX -= dx / state.camera.zoom;
+                state.camera.targetY -= dy / state.camera.zoom;
+            };
+            const handlePointerUp = () => { isDragging = false; };
+
+            canvas.addEventListener('pointerdown', handlePointerDown);
+            window.addEventListener('pointermove', handlePointerMove);
+            window.addEventListener('pointerup', handlePointerUp);
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const t = e.touches[0];
+                handlePointerDown({ clientX: t.clientX, clientY: t.clientY });
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const t = e.touches[0];
+                handlePointerMove({ clientX: t.clientX, clientY: t.clientY });
+            }, { passive: false });
+            canvas.addEventListener('touchend', handlePointerUp);
+
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const factor = e.deltaY < 0 ? 1.15 : 0.87;
+                state.camera.targetZoom = Math.max(0.3, Math.min(25, state.camera.targetZoom * factor));
+            }, { passive: false });
+
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left;
+                const my = e.clientY - rect.top;
+                const wx = (mx - canvas.width / 2) / state.camera.zoom + state.camera.x;
+                const wy = (my - canvas.height / 2) / state.camera.zoom + state.camera.y;
+
+                let closest = null;
+                let minDist = 30 / state.camera.zoom;
+                ASTRONOMY_DATA.forEach(obj => {
+                    const d = Math.hypot(obj.x - wx, obj.y - wy);
+                    if (d < minDist) { minDist = d;
+                        closest = obj; }
+                });
+                if (closest) { selectObject(closest); if (state.isMobile) switchTab('details'); }
+            });
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('viewportPanel');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        function renderLoop(time) {
+            state.camera.x += (state.camera.targetX - state.camera.x) * 0.1;
+            state.camera.y += (state.camera.targetY - state.camera.y) * 0.1;
+            state.camera.zoom += (state.camera.targetZoom - state.camera.zoom) * 0.1;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.scale(state.camera.zoom, state.camera.zoom);
+            ctx.translate(-state.camera.x, -state.camera.y);
+
+            if (state.layers.grid) drawGrid();
+            drawMilkyWay();
+            drawBgStars(time);
+            if (state.layers.constellations) drawConstellations();
+            if (state.layers.objects) {
+                let vis = 0;
+                ASTRONOMY_DATA.forEach(obj => { if (drawObject(obj)) vis++; });
+                document.getElementById('visibleCount').innerText = vis;
+            }
+            if (state.selectedObject) drawReticle(state.selectedObject, time);
+
+            ctx.restore();
+            updateHUD();
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(56,189,248,0.06)';
+            ctx.lineWidth = 1 / state.camera.zoom;
+            const gs = 150;
+            const sx = Math.floor((state.camera.x - canvas.width / state.camera.zoom) / gs) * gs;
+            const ex = Math.ceil((state.camera.x + canvas.width / state.camera.zoom) / gs) * gs;
+            const sy = Math.floor((state.camera.y - canvas.height / state.camera.zoom) / gs) * gs;
+            const ey = Math.ceil((state.camera.y + canvas.height / state.camera.zoom) / gs) * gs;
+            for (let x = sx; x <= ex; x += gs) { ctx.beginPath();
+                ctx.moveTo(x, sy);
+                ctx.lineTo(x, ey);
+                ctx.stroke(); }
+            for (let y = sy; y <= ey; y += gs) { ctx.beginPath();
+                ctx.moveTo(sx, y);
+                ctx.lineTo(ex, y);
+                ctx.stroke(); }
+        }
+
+        function drawMilkyWay() {
+            ctx.save();
+            ctx.rotate(-Math.PI / 6);
+            const grad = ctx.createLinearGradient(0, -300, 0, 300);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(0.5, 'rgba(129,140,248,0.04)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(-2000, -300, 4000, 600);
+            ctx.restore();
+        }
+
+        function drawBgStars(time) {
+            bgStars.forEach(s => {
+                const tw = Math.sin(time * s.twinkleSpeed) * 0.3 + 0.7;
+                ctx.fillStyle = `rgba(255,255,255,${s.alpha * tw * 0.7})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size / Math.sqrt(state.camera.zoom), 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawConstellations() {
+            ctx.strokeStyle = 'rgba(56,189,248,0.2)';
+            ctx.lineWidth = 0.8 / state.camera.zoom;
+            ctx.setLineDash([4 / state.camera.zoom, 4 / state.camera.zoom]);
+            for (const [_, lines] of Object.entries(CONSTELLATION_LINES)) {
+                lines.forEach(line => {
+                    const f = ASTRONOMY_DATA.find(o => o.id === line.from);
+                    const t = ASTRONOMY_DATA.find(o => o.id === line.to);
+                    if (f && t) { ctx.beginPath();
+                        ctx.moveTo(f.x, f.y);
+                        ctx.lineTo(t.x, t.y);
+                        ctx.stroke(); }
+                });
+            }
+            ctx.setLineDash([]);
+        }
+
+        function drawObject(obj) {
+            const sx = (obj.x - state.camera.x) * state.camera.zoom + canvas.width / 2;
+            const sy = (obj.y - state.camera.y) * state.camera.zoom + canvas.height / 2;
+            if (sx < -80 || sx > canvas.width + 80 || sy < -80 || sy > canvas.height + 80) return false;
+
+            ctx.save();
+            ctx.translate(obj.x, obj.y);
+            const rad = obj.radius || 4;
+
+            if (obj.visualType === 'star') {
+                const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad * 2);
+                g.addColorStop(0, obj.color);
+                g.addColorStop(0.4, obj.color);
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 2, 0, Math.PI * 2);
+                ctx.fill();
+                if (parseFloat(obj.magnitude) < 2.0) {
+                    ctx.strokeStyle = obj.color;
+                    ctx.lineWidth = 0.6 / state.camera.zoom;
+                    ctx.beginPath();
+                    ctx.moveTo(-rad * 3, 0);
+                    ctx.lineTo(rad * 3, 0);
+                    ctx.moveTo(0, -rad * 3);
+                    ctx.lineTo(0, rad * 3);
+                    ctx.stroke();
+                }
+            } else if (obj.visualType === 'planet') {
+                if (obj.hasRings) {
+                    ctx.strokeStyle = 'rgba(238,221,130,0.5)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, rad * 2.2, rad * 0.7, Math.PI / 6, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = obj.color;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (obj.visualType === 'galaxy') {
+                const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad * 1.8);
+                g.addColorStop(0, '#ffffff');
+                g.addColorStop(0.3, obj.color);
+                g.addColorStop(1, 'transparent');
+                ctx.save();
+                ctx.scale(1.8, 0.9);
+                ctx.rotate(-Math.PI / 4);
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 1.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            } else if (obj.visualType === 'nebula') {
+                const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad * 1.5);
+                g.addColorStop(0, obj.color);
+                g.addColorStop(0.6, 'rgba(129,140,248,0.25)');
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (obj.visualType === 'blackhole') {
+                const g = ctx.createRadialGradient(0, 0, rad * 0.5, 0, 0, rad * 2);
+                g.addColorStop(0, '#ffcc00');
+                g.addColorStop(0.5, '#ff4400');
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+                ctx.lineWidth = 0.8 / state.camera.zoom;
+                ctx.stroke();
+            } else if (obj.visualType === 'comet') {
+                const g = ctx.createLinearGradient(0, 0, 40, -40);
+                g.addColorStop(0, obj.color);
+                g.addColorStop(1, 'transparent');
+                ctx.strokeStyle = g;
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(50, -50);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, 0, 3, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (obj.visualType === 'cluster') {
+                const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad * 1.6);
+                g.addColorStop(0, obj.color);
+                g.addColorStop(0.7, 'rgba(129,140,248,0.15)');
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 1.6, 0, Math.PI * 2);
+                ctx.fill();
+                for (let i = 0; i < 12; i++) {
+                    const a = (i / 12) * Math.PI * 2 + 0.2;
+                    const r = rad * 0.6 + Math.random() * rad * 0.8;
+                    ctx.fillStyle = '#aaccff';
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * r, Math.sin(a) * r, 1.2 / Math.sqrt(state.camera.zoom), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (obj.visualType === 'system') {
+                ctx.fillStyle = obj.color;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,200,0.3)';
+                ctx.lineWidth = 0.5 / state.camera.zoom;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad * 1.2, 0, Math.PI * 2);
+                ctx.stroke();
+                for (let i = 0; i < 4; i++) {
+                    const a = (i / 4) * Math.PI * 2;
+                    ctx.fillStyle = '#ffaa66';
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * rad * 1.1, Math.sin(a) * rad * 1.1, 1.5 / Math.sqrt(state.camera.zoom), 0, Math
+                        .PI * 2);
+                    ctx.fill();
+                }
+            } else {
+                ctx.fillStyle = obj.color || '#fff';
+                ctx.beginPath();
+                ctx.arc(0, 0, 3 / Math.sqrt(state.camera.zoom), 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (state.layers.labels) {
+                ctx.fillStyle = 'rgba(226,232,240,0.8)';
+                ctx.font = `${8 / state.camera.zoom}px var(--font-code)`;
+                ctx.fillText(obj.name, rad + 4, 3);
+            }
+
+            ctx.restore();
+            return true;
+        }
+
+        function drawReticle(obj, time) {
+            ctx.save();
+            ctx.translate(obj.x, obj.y);
+            const pulse = Math.sin(time * 0.005) * 4;
+            const size = (obj.radius + 10 + pulse) / state.camera.zoom;
+            ctx.strokeStyle = 'rgba(56,189,248,0.7)';
+            ctx.lineWidth = 1.2 / state.camera.zoom;
+            ctx.setLineDash([4 / state.camera.zoom, 6 / state.camera.zoom]);
+            ctx.beginPath();
+            ctx.arc(0, 0, size, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+
+        function updateHUD() {
+            const z = state.camera.zoom.toFixed(2);
+            const ra = Math.floor(Math.abs(state.camera.x / 20) % 24);
+            const dec = Math.floor((state.camera.y / 20) % 90);
+            document.getElementById('hudReadout').innerHTML =
+                `FOV: ${(2.5 / state.camera.zoom).toFixed(2)}° | ZOOM: ${z}×<br>RA: ${ra < 10 ? '0' + ra : ra}h | DEC: ${dec >= 0 ? '+' : ''}${dec}°<br>VIS: <span id="visibleCount">${document.getElementById('visibleCount').innerText}</span>`;
+        }
+
+        function initClock() {
+            setInterval(() => {
+                const now = new Date();
+                const utc = now.toUTCString().split(' ')[4];
+                const sec = Math.floor((now.getTime() / 1000) % 86400);
+                const h = Math.floor(sec / 3600);
+                const m = Math.floor((sec % 3600) / 60);
+                const s = sec % 60;
+                const lst = `${h < 10 ? '0' + h : h}:${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+                document.getElementById('hudTime').innerHTML =
+                    `LST: ${lst} | UTC: ${utc}`;
+            }, 1000);
+        }
+
+        function initEasterEgg() {
+            document.getElementById('kaitcBrand').onclick = () => {
+                state.easterClicks++;
+                if (state.easterClicks >= 5) {
+                    triggerAchievement('secret_signal');
+                    showToast('📡 UNIDENTIFIED SIGNAL DISCOVERED');
+                    state.easterClicks = 0;
+                }
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            state.isMobile = window.innerWidth < 769;
+
+            initFilters();
+            renderCatalogue();
+            selectObject(ASTRONOMY_DATA[0]);
+            initCanvas();
+            initClock();
+            initEasterEgg();
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const tab = btn.dataset.tab;
+                    if (tab === 'aux') {
+                        const modes = ['facts', 'log', 'achievements', 'discovery'];
+                        const idx = modes.indexOf(state.auxMode);
+                        state.auxMode = modes[(idx + 1) % modes.length];
+                        document.getElementById('auxPanelTitle').innerText =
+                            state.auxMode === 'facts' ? '📖 FACTS' :
+                            state.auxMode === 'log' ? '📋 LOG' :
+                            state.auxMode === 'achievements' ? '🏆 ACHIEVEMENTS' :
+                            state.auxMode === 'discovery' ? '🔍 DISCOVERY' : '📊 CONSOLE';
+                    }
+                    switchTab(tab);
+                };
+            });
+
+            document.getElementById('auxCloseBtn').onclick = () => switchTab('viewport');
+
+            document.getElementById('searchInput').oninput = (e) => {
+                state.searchQuery = e.target.value;
+                renderCatalogue();
+            };
+
+            document.getElementById('btnRandom').onclick = () => {
+                const rand = ASTRONOMY_DATA[Math.floor(Math.random() * ASTRONOMY_DATA.length)];
+                selectObject(rand);
+                centerCameraOn(rand.x, rand.y);
+                if (state.isMobile) switchTab('viewport');
+            };
+            document.getElementById('btnResetCam').onclick = () => {
+                state.camera.targetX = 0;
+                state.camera.targetY = 0;
+                state.camera.targetZoom = 1.0;
+            };
+
+            document.querySelectorAll('.layer-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const layer = btn.dataset.layer;
+                    state.layers[layer] = !state.layers[layer];
+                    btn.classList.toggle('active', state.layers[layer]);
+                };
+            });
+            document.getElementById('btnZoomIn').onclick = () => state.camera.targetZoom = Math.min(state.camera
+                .targetZoom * 1.4, 20);
+            document.getElementById('btnZoomOut').onclick = () => state.camera.targetZoom = Math.max(state.camera
+                .targetZoom / 1.4, 0.3);
+            document.getElementById('btnCenterObj').onclick = () => {
+                if (state.selectedObject) centerCameraOn(state.selectedObject.x, state.selectedObject.y);
+            };
+
+            const desktopAuxTabs = document.getElementById('desktopAuxTabs');
+            if (desktopAuxTabs) {
+                desktopAuxTabs.style.display = window.innerWidth >= 769 ? 'flex' : 'none';
+                desktopAuxTabs.querySelectorAll('.aux-tab').forEach(tab => {
+                    tab.onclick = () => {
+                        desktopAuxTabs.querySelectorAll('.aux-tab').forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                        const mode = tab.dataset.aux;
+                        renderDesktopAux(mode);
+                    };
+                });
+                const infoTab = desktopAuxTabs.querySelector('[data-aux="info"]');
+                if (infoTab) infoTab.classList.add('active');
+                const detailScroll = document.getElementById('detailScroll');
+                const auxContent = document.createElement('div');
+                auxContent.className = 'aux-content';
+                auxContent.innerHTML = `
+              <div class="aux-panel-desktop active" data-aux="info"></div>
+              <div class="aux-panel-desktop" data-aux="facts"></div>
+              <div class="aux-panel-desktop" data-aux="log"></div>
+              <div class="aux-panel-desktop" data-aux="achievements"></div>
+              <div class="aux-panel-desktop" data-aux="discovery"></div>
+            `;
+                detailScroll.appendChild(auxContent);
+                renderDesktopAux('facts');
+                renderDesktopAux('log');
+                renderDesktopAux('achievements');
+                renderDesktopAux('discovery');
+                auxContent.querySelectorAll('.aux-panel-desktop').forEach(p => p.classList.remove('active'));
+                auxContent.querySelector('[data-aux="info"]').classList.add('active');
+                desktopAuxTabs.querySelector('[data-aux="info"]').onclick = () => {
+                    desktopAuxTabs.querySelectorAll('.aux-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelector('[data-aux="info"]').classList.add('active');
+                    auxContent.querySelectorAll('.aux-panel-desktop').forEach(p => p.classList.remove('active'));
+                    auxContent.querySelector('[data-aux="info"]').classList.add('active');
+                    const infoPanel = auxContent.querySelector('[data-aux="info"]');
+                    const obj = state.selectedObject;
+                    if (obj) {
+                        const isFav = state.favorites.includes(obj.id);
+                        infoPanel.innerHTML = `
+                  <div class="detail-header">
+                    <div>
+                      <div class="title">${obj.name}</div>
+                      <div class="type-badge">${obj.type} // ${obj.subcategory}</div>
+                    </div>
+                    <span class="fav-star ${isFav ? 'active' : ''}" id="deskInfoFav">${isFav ? '★' : '☆'}</span>
+                  </div>
+                  <div class="detail-stats">
+                    <div class="stat"><span class="label">Distance</span><span class="value">${obj.distance} ${obj.distanceUnit}</span></div>
+                    <div class="stat"><span class="label">Magnitude</span><span class="value">${obj.magnitude}</span></div>
+                    <div class="stat"><span class="label">RA / DEC</span><span class="value">${obj.ra} / ${obj.dec}</span></div>
+                    <div class="stat"><span class="label">Constellation</span><span class="value">${obj.constellation}</span></div>
+                  </div>
+                  <div class="detail-section"><div class="s-title">DESCRIPTION</div><div class="s-body">${obj.desc}</div></div>
+                  <div class="detail-section"><div class="s-title">OBSERVATION NOTE</div><div class="s-body">${obj.obsNote}</div></div>
+                  <div class="detail-section"><div class="s-title">ASTRONOMY FACT</div><div class="s-body">${obj.fact}</div></div>
+                  <button class="action-btn" id="deskInfoCenter">◎ CENTER IN TELESCOPE</button>
+                `;
+                        document.getElementById('deskInfoFav')?.addEventListener('click', () => toggleFavorite(obj.id));
+                        document.getElementById('deskInfoCenter')?.addEventListener('click', () => {
+                            centerCameraOn(obj.x, obj.y);
+                        });
+                    }
+                };
+                document.querySelector('[data-aux="info"]').click();
+            }
+
+            window.addEventListener('resize', () => {
+                state.isMobile = window.innerWidth < 769;
+                if (desktopAuxTabs) {
+                    desktopAuxTabs.style.display = window.innerWidth >= 769 ? 'flex' : 'none';
+                }
+                if (state.isMobile) {
+                    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active-mobile'));
+                    document.getElementById('auxPanel').classList.remove('active-mobile');
+                    document.getElementById('viewportPanel').style.display = 'flex';
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab ===
+                        'viewport'));
+                    state.activeTab = 'viewport';
+                } else {
+                    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active-mobile'));
+                    document.getElementById('viewportPanel').style.display = 'flex';
+                    document.getElementById('auxPanel').classList.remove('active-mobile');
+                }
+                resizeCanvas();
+            });
+
+            if (state.isMobile) {
+                switchTab('viewport');
+            } else {
+                document.getElementById('viewportPanel').style.display = 'flex';
+            }
+
+            showToast('🔭 Observatory online');
+        });
+    </script>
+
+</body>
+</html>

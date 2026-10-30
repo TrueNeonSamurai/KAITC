@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAITC // 037 — THE ADS</title>
+<meta name="description" content="KAITC // 037 — THE ADS: a fictional interactive advertising laboratory.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050805' stroke='%2319FF5B' stroke-width='2'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,sans-serif' font-size='14' font-weight='700' fill='%2319FF5B' text-anchor='middle'%3EAD%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   KAITC // 037 — THE ADS
+   STYLES
+============================================================ */
+:root{
+  --bg:#050805; --bg2:#020402; --card:#0B110B; --card2:#0D160D;
+  --neon:#19FF5B; --neon2:#32ED66; --muted:#A7B3A9; --text:#F1FFF3;
+  --border:#1f3a20; --border-bright:#2d5a30;
+  --glow:0 0 24px rgba(25,255,91,.18);
+}
+[data-theme="light"]{
+  --bg:#f2fff2; --bg2:#e6f5e6; --card:#ffffff; --card2:#f4fbf4;
+  --neon:#0a8a30; --neon2:#16a34a; --muted:#4a5a4a; --text:#0a1a0a;
+  --border:#b8d8b8; --border-bright:#7aa87a;
+  --glow:0 6px 24px rgba(10,138,48,.12);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;
+  -webkit-tap-highlight-color:transparent;}
+body{background:
+  radial-gradient(1200px 600px at 15% -10%,rgba(25,255,91,.08),transparent 60%),
+  radial-gradient(900px 500px at 110% 110%,rgba(25,255,91,.05),transparent 60%),
+  var(--bg);}
+[data-theme="light"] body{background:
+  radial-gradient(1200px 600px at 15% -10%,rgba(10,138,48,.06),transparent 60%),var(--bg);}
+button{font:inherit;color:inherit;cursor:pointer;}
+input,select,textarea{font:inherit;color:inherit;}
+a{color:var(--neon);}
+
+/* ---------- LOADING ---------- */
+#loader{position:fixed;inset:0;background:var(--bg2);z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;transition:opacity .4s ease;padding:24px;}
+#loader.hide{opacity:0;pointer-events:none;}
+#loader h1{font-size:clamp(1.4rem,4vw,2rem);margin:0;color:var(--neon);
+  letter-spacing:.16em;font-weight:800;}
+#loader .load-line{font-size:.85rem;color:var(--muted);letter-spacing:.1em;
+  min-height:1.2em;text-align:center;}
+#loader .bar{width:min(320px,80vw);height:4px;background:var(--card);
+  border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+#loader .bar > i{display:block;height:100%;width:0%;background:var(--neon);
+  transition:width .25s ease;}
+
+/* ---------- TOPBAR ---------- */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(5,8,5,.85);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--border);
+  padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+[data-theme="light"] .topbar{background:rgba(242,255,242,.9);}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.brand .logo{width:30px;height:30px;border-radius:8px;border:2px solid var(--neon);
+  display:grid;place-items:center;font-weight:800;color:var(--neon);font-size:.7rem;
+  letter-spacing:.06em;box-shadow:var(--glow);}
+.brand .label{font-weight:700;font-size:.8rem;letter-spacing:.18em;color:var(--muted);}
+.brand .title{font-weight:800;font-size:1rem;letter-spacing:.14em;color:var(--text);}
+.spacer{flex:1;}
+.top-actions{display:flex;gap:8px;align-items:center;}
+
+/* ---------- NAV ---------- */
+.nav{position:sticky;top:51px;z-index:99;background:var(--bg);
+  border-bottom:1px solid var(--border);padding:8px 12px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-inner{display:flex;gap:6px;min-width:max-content;}
+.nav button{background:transparent;border:1px solid transparent;color:var(--muted);
+  padding:8px 14px;border-radius:10px;font-size:.78rem;font-weight:700;
+  letter-spacing:.1em;transition:.15s;white-space:nowrap;}
+.nav button:hover{color:var(--text);border-color:var(--border);}
+.nav button.active{color:var(--neon);border-color:var(--border-bright);
+  background:var(--card);box-shadow:var(--glow);}
+
+/* ---------- BUTTONS ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 18px;border-radius:12px;border:1px solid var(--border-bright);
+  background:var(--card);color:var(--text);font-weight:600;font-size:.85rem;
+  letter-spacing:.06em;transition:.15s;min-height:44px;text-align:center;}
+.btn:hover{transform:translateY(-1px);border-color:var(--neon);box-shadow:var(--glow);}
+.btn:active{transform:translateY(0);}
+.btn:focus-visible{outline:2px solid var(--neon);outline-offset:2px;}
+.btn-primary{background:var(--neon);color:#051005;border-color:var(--neon);
+  font-weight:800;}
+.btn-primary:hover{background:var(--neon2);color:#051005;}
+.btn-ghost{background:transparent;}
+.btn-danger{border-color:#7a2020;color:#ff7a7a;}
+.btn-danger:hover{border-color:#ff5a5a;box-shadow:0 0 20px rgba(255,90,90,.2);}
+.btn-sm{padding:7px 12px;font-size:.75rem;min-height:38px;}
+.btn-lg{padding:14px 26px;font-size:1rem;min-height:52px;}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1280px;margin:0 auto;padding:24px 16px 80px;}
+.view{display:none;}
+.view.active{display:block;animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* ---------- HERO ---------- */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;
+  padding:32px 0 40px;}
+.hero h1{font-size:clamp(2.2rem,6vw,4rem);margin:0 0 12px;letter-spacing:-.01em;
+  line-height:1.05;font-weight:800;}
+.hero h1 span{color:var(--neon);}
+.hero .sub{color:var(--muted);font-size:clamp(.95rem,1.6vw,1.1rem);
+  max-width:56ch;line-height:1.55;margin:0 0 22px;}
+.hero .cta-row{display:flex;gap:12px;flex-wrap:wrap;}
+.hero-visual{display:flex;justify-content:center;align-items:center;}
+.hero-visual svg{width:100%;max-width:360px;height:auto;filter:drop-shadow(0 0 30px rgba(25,255,91,.25));}
+.kicker{display:inline-block;font-size:.72rem;letter-spacing:.28em;
+  color:var(--neon);font-weight:700;margin-bottom:14px;padding:6px 12px;
+  border:1px solid var(--border-bright);border-radius:999px;background:var(--card);}
+
+/* ---------- SECTION ---------- */
+.section{margin:36px 0;}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;
+  gap:16px;margin-bottom:16px;flex-wrap:wrap;}
+.section-head h2{margin:0;font-size:1.15rem;letter-spacing:.16em;font-weight:800;}
+.section-head h2 .tag{color:var(--neon);font-weight:700;margin-right:8px;font-size:.85rem;}
+.section-head .sub{color:var(--muted);font-size:.82rem;}
+
+/* ---------- AD CARD ---------- */
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+.ad-card{background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:16px;display:flex;flex-direction:column;gap:10px;position:relative;
+  transition:.22s;overflow:hidden;}
+.ad-card:hover{border-color:var(--border-bright);box-shadow:var(--glow);transform:translateY(-2px);}
+.ad-card.enter{animation:cardIn .4s ease both;}
+@keyframes cardIn{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:none;}}
+.ad-top{display:flex;justify-content:space-between;align-items:center;font-size:.62rem;
+  letter-spacing:.16em;color:var(--muted);font-weight:700;}
+.ad-rarity{padding:3px 8px;border-radius:999px;border:1px solid var(--border);}
+.rarity-Common{color:#a7b3a9;}
+.rarity-Uncommon{color:#7dffb0;border-color:#2d5a30;}
+.rarity-Rare{color:#5fc8ff;border-color:#1a4a6a;}
+.rarity-Ultra\ Rare{color:#c58dff;border-color:#4a2a6a;}
+.rarity-Legendary{color:#ffb000;border-color:#6a4a10;}
+.rarity-Forbidden{color:#ff5a5a;border-color:#6a1a1a;background:rgba(255,90,90,.06);}
+.ad-company{font-size:.7rem;letter-spacing:.18em;color:var(--neon);font-weight:700;}
+.ad-product{font-size:1.15rem;margin:0;font-weight:800;line-height:1.2;}
+.ad-visual{display:flex;justify-content:center;align-items:center;height:120px;
+  background:var(--card2);border-radius:12px;border:1px solid var(--border);}
+.ad-visual svg{width:70px;height:70px;}
+.ad-slogan{font-style:italic;color:var(--text);font-size:.9rem;margin:0;
+  line-height:1.4;font-weight:500;}
+.ad-desc{color:var(--muted);font-size:.82rem;line-height:1.5;margin:0;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.ad-price{font-weight:800;color:var(--neon);font-size:1rem;letter-spacing:.02em;}
+.ad-metrics{display:flex;gap:10px;flex-wrap:wrap;font-size:.65rem;color:var(--muted);
+  letter-spacing:.08em;}
+.ad-metrics span{padding:2px 6px;background:var(--card2);border-radius:6px;border:1px solid var(--border);}
+.ad-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:10px;
+  border-top:1px solid var(--border);}
+.ad-actions .btn{flex:1;min-width:0;padding:9px 10px;font-size:.75rem;}
+.ad-actions .icon-btn{flex:0 0 44px;padding:9px 0;}
+.ad-footer{font-size:.58rem;letter-spacing:.22em;color:var(--muted);
+  text-align:center;padding-top:8px;border-top:1px dashed var(--border);}
+
+/* featured */
+.featured{background:linear-gradient(160deg,var(--card),var(--card2));
+  border:1px solid var(--border-bright);box-shadow:var(--glow);}
+.featured .ad-product{font-size:1.5rem;}
+.featured .ad-visual{height:160px;}
+.featured .ad-visual svg{width:100px;height:100px;}
+
+/* ---------- FORMS ---------- */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:.72rem;letter-spacing:.14em;color:var(--muted);font-weight:700;}
+.field input,.field select,.field textarea{background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;color:var(--text);transition:.15s;min-height:42px;}
+.field textarea{min-height:80px;resize:vertical;font-family:inherit;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;
+  border-color:var(--neon);box-shadow:0 0 0 3px rgba(25,255,91,.15);}
+.field .range-row{display:flex;align-items:center;gap:10px;}
+.field input[type=range]{padding:0;min-height:auto;background:transparent;border:none;
+  accent-color:var(--neon);flex:1;}
+.field .range-val{font-weight:800;color:var(--neon);min-width:2.5em;text-align:right;
+  font-size:.85rem;}
+
+/* ---------- TOASTS ---------- */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;
+  flex-direction:column;gap:8px;max-width:min(340px,calc(100vw - 32px));
+  pointer-events:none;}
+.toast{background:var(--card);border:1px solid var(--border-bright);border-radius:12px;
+  padding:12px 16px;font-size:.83rem;color:var(--text);box-shadow:0 8px 30px rgba(0,0,0,.5);
+  animation:toastIn .3s ease;pointer-events:auto;}
+.toast.ok{border-color:var(--neon);}
+.toast.warn{border-color:#ffb000;}
+.toast.err{border-color:#ff5a5a;}
+.toast.out{animation:toastOut .3s ease forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:none;}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px);}}
+
+/* ---------- MODAL ---------- */
+#modal-root{position:fixed;inset:0;z-index:500;display:none;align-items:center;
+  justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);}
+#modal-root.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border-bright);border-radius:18px;
+  padding:22px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.7);animation:modalIn .25s ease;position:relative;}
+@keyframes modalIn{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:none;}}
+.modal h2{margin:0 0 14px;font-size:1.15rem;letter-spacing:.1em;}
+.modal .close-x{position:absolute;top:14px;right:14px;background:transparent;
+  border:1px solid var(--border);border-radius:10px;width:38px;height:38px;
+  display:grid;place-items:center;font-size:1.1rem;color:var(--muted);}
+.modal .close-x:hover{color:var(--text);border-color:var(--border-bright);}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+
+/* ---------- STATS ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:16px;display:flex;flex-direction:column;gap:6px;}
+.stat-card .label{font-size:.68rem;letter-spacing:.18em;color:var(--muted);font-weight:700;}
+.stat-card .value{font-size:1.6rem;font-weight:800;color:var(--neon);}
+.stat-card .note{font-size:.65rem;color:var(--muted);letter-spacing:.1em;}
+
+/* ---------- ACHIEVEMENTS ---------- */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.ach-card{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:14px;display:flex;gap:12px;align-items:center;opacity:.55;transition:.2s;}
+.ach-card.unlocked{opacity:1;border-color:var(--neon);box-shadow:var(--glow);}
+.ach-card .icon{font-size:1.6rem;}
+.ach-card .body{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.ach-card .name{font-weight:800;font-size:.85rem;}
+.ach-card .desc{font-size:.72rem;color:var(--muted);line-height:1.3;}
+
+/* ---------- COMMERCIAL ---------- */
+#commercial{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.92);
+  display:none;align-items:center;justify-content:center;padding:24px;flex-direction:column;gap:20px;}
+#commercial.open{display:flex;animation:fadeUp .3s ease;}
+#commercial .com-ad{max-width:560px;width:100%;text-align:center;
+  background:var(--card);border:2px solid var(--neon);border-radius:20px;padding:28px;
+  box-shadow:0 0 60px rgba(25,255,91,.25);}
+#commercial .com-ad .ad-visual{height:180px;margin:14px 0;}
+#commercial .com-ad .ad-visual svg{width:120px;height:120px;}
+#commercial .progress{width:min(520px,80vw);height:6px;background:var(--card);
+  border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:10px;}
+#commercial .progress > i{display:block;height:100%;background:var(--neon);width:0%;}
+#commercial .com-time{font-size:.8rem;letter-spacing:.2em;color:var(--muted);}
+
+/* ---------- EMPTY ---------- */
+.empty{text-align:center;padding:48px 16px;color:var(--muted);}
+.empty .big{font-size:1.2rem;color:var(--text);font-weight:700;margin-bottom:8px;}
+
+/* ---------- FILTERS ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:12px;margin-bottom:16px;}
+.toolbar input[type=search],.toolbar select{background:var(--card2);
+  border:1px solid var(--border);border-radius:10px;padding:9px 12px;
+  color:var(--text);min-height:40px;}
+.toolbar input[type=search]{flex:1;min-width:160px;}
+.toolbar .chip{padding:7px 12px;border-radius:999px;border:1px solid var(--border);
+  background:var(--card2);font-size:.72rem;letter-spacing:.08em;color:var(--muted);
+  font-weight:700;transition:.15s;cursor:pointer;}
+.toolbar .chip:hover{color:var(--text);border-color:var(--border-bright);}
+.toolbar .chip.active{color:var(--neon);border-color:var(--neon);background:rgba(25,255,91,.08);}
+
+/* ---------- MISC ---------- */
+.notice{font-size:.72rem;color:var(--muted);letter-spacing:.06em;text-align:center;
+  padding:10px;border:1px dashed var(--border);border-radius:10px;margin:14px 0;}
+.footer{text-align:center;color:var(--muted);font-size:.75rem;
+  padding:30px 16px;border-top:1px solid var(--border);margin-top:40px;
+  line-height:1.7;letter-spacing:.04em;}
+.footer .brandline{color:var(--neon);font-weight:800;letter-spacing:.18em;}
+.footer .clickable{cursor:pointer;color:var(--muted);}
+.footer .clickable:hover{color:var(--neon);}
+.pill{display:inline-block;font-size:.62rem;letter-spacing:.16em;padding:3px 8px;
+  border-radius:999px;border:1px solid var(--border);color:var(--muted);font-weight:700;}
+.comic{font-family:'Comic Sans MS','Comic Sans',cursive;}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding:20px 0 30px;}
+  .hero-visual{order:-1;}
+  .hero-visual svg{max-width:240px;}
+  .nav{top:auto;position:sticky;top:52px;}
+  main{padding:18px 12px 60px;}
+  .ad-grid{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:420px){
+  .topbar{padding:8px 10px;}
+  .brand .label{display:none;}
+  .stat-grid{grid-template-columns:1fr;}
+  .ad-actions .btn{font-size:.7rem;}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+[data-perf="on"] *{box-shadow:none !important;text-shadow:none !important;}
+[data-perf="on"] .ad-card:hover{transform:none;}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- ============================================================
+     LOADING
+============================================================ -->
+<div id="loader" aria-hidden="true">
+  <h1>KAITC // 037</h1>
+  <div class="load-line" id="loadLine">INITIALIZING ADVERTISING LAB</div>
+  <div class="bar"><i id="loadBar"></i></div>
+</div>
+
+<!-- ============================================================
+     TOPBAR
+============================================================ -->
+<header class="topbar">
+  <div class="brand" id="brand" title="KAITC // 037">
+    <div class="logo">AD</div>
+    <span class="label">KAITC // 037</span>
+    <span class="title">THE ADS</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="top-actions">
+    <button class="btn btn-ghost btn-sm" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">🌙</button>
+    <button class="btn btn-ghost btn-sm" id="settingsBtn" aria-label="Settings" title="Settings">⚙️</button>
+  </div>
+</header>
+
+<!-- ============================================================
+     NAV
+============================================================ -->
+<nav class="nav" aria-label="Main navigation">
+  <div class="nav-inner" id="navInner">
+    <button data-view="home" class="active">HOME</button>
+    <button data-view="ads">ADS</button>
+    <button data-view="generate">GENERATE</button>
+    <button data-view="build">BUILD</button>
+    <button data-view="archive">ARCHIVE</button>
+    <button data-view="stats">STATS</button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     MAIN
+============================================================ -->
+<main>
+
+  <!-- ==================== HOME ==================== -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div>
+        <span class="kicker">THE ABSURD ADVERTISING LABORATORY</span>
+        <h1>WELCOME TO<br>THE <span>AD MACHINE</span></h1>
+        <p class="sub">A completely unnecessary laboratory for generating advertisements that probably should not exist.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary btn-lg" data-action="generate">🎲 GENERATE AN AD</button>
+          <button class="btn btn-lg" data-view="ads">📺 BROWSE ADS</button>
+          <button class="btn btn-lg" data-view="build">🧪 BUILD AN AD</button>
+        </div>
+      </div>
+      <div class="hero-visual" id="heroVisual"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2><span class="tag">▸</span>ADVERTISEMENT OF THE MOMENT</h2>
+        <span class="sub">All ads on this page are fictional.</span>
+      </div>
+      <div id="featuredWrap" class="ad-grid" style="grid-template-columns:1fr;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2><span class="tag">▸</span>QUICK ACTIONS</h2>
+      </div>
+      <div class="form-grid">
+        <button class="btn btn-lg" data-action="random">🎲 I DON'T CARE, SHOW ME SOMETHING</button>
+        <button class="btn btn-lg" data-action="commercial">📺 COMMERCIAL MODE</button>
+        <button class="btn btn-lg" data-action="skip">⏭ SKIP THIS NON-EXISTENT AD</button>
+        <button class="btn btn-lg" data-action="adsBlocker">🛡️ ENABLE ADS BLOCKER</button>
+      </div>
+    </div>
+
+    <div class="notice">
+      All advertisements in this laboratory are fictional. No tracking. No data collection. No actual advertisers.
+    </div>
+  </section>
+
+  <!-- ==================== ADS ==================== -->
+  <section class="view" id="view-ads">
+    <div class="section-head">
+      <h2><span class="tag">▸</span>ALL ADVERTISEMENTS</h2>
+      <span class="sub" id="adsCount">0 ads</span>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Search advertisements..." aria-label="Search advertisements">
+      <select id="filterCategory" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="filterRarity" aria-label="Filter by rarity"><option value="">All rarities</option></select>
+      <select id="sortSelect" aria-label="Sort">
+        <option value="newest">Newest</option>
+        <option value="absurdHigh">Most absurd</option>
+        <option value="absurdLow">Least absurd</option>
+        <option value="alpha">Alphabetical</option>
+        <option value="favorites">Favorites</option>
+        <option value="random">Random</option>
+      </select>
+      <button class="chip" id="favFilter">★ FAVORITES ONLY</button>
+      <button class="chip" id="clearFilters">CLEAR FILTERS</button>
+    </div>
+    <div class="ad-grid" id="adsGrid"></div>
+  </section>
+
+  <!-- ==================== GENERATE ==================== -->
+  <section class="view" id="view-generate">
+    <div class="section-head">
+      <h2><span class="tag">▸</span>AD GENERATOR</h2>
+      <span class="sub">Construct a fictional advertisement from components.</span>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label for="genCategory">CATEGORY</label>
+        <select id="genCategory"><option value="">Any</option></select></div>
+      <div class="field"><label for="genTone">TONE</label>
+        <select id="genTone">
+          <option value="">Any</option>
+          <option>Corporate</option><option>Funny</option><option>Dramatic</option>
+          <option>Premium</option><option>Suspicious</option><option>Inspirational</option>
+          <option>Scientific</option><option>Terrible</option>
+        </select></div>
+      <div class="field"><label for="genPrice">PRICE</label>
+        <select id="genPrice">
+          <option value="">Any</option>
+          <option value="free">Free</option><option value="cheap">Cheap</option>
+          <option value="expensive">Expensive</option><option value="ridiculous">Ridiculous</option>
+          <option value="contact">"Contact Sales"</option>
+        </select></div>
+      <div class="field"><label for="genAbsurdity">ABSURDITY</label>
+        <div class="range-row">
+          <input type="range" id="genAbsurdity" min="0" max="100" value="60">
+          <span class="range-val" id="genAbsVal">60</span>
+        </div>
+      </div>
+    </div>
+    <div class="form-grid" style="margin-top:14px;">
+      <button class="btn btn-primary btn-lg" data-action="generate" id="doGenerate">🎲 GENERATE AD</button>
+      <button class="btn btn-lg" data-action="preset" data-preset="normal">NORMAL</button>
+      <button class="btn btn-lg" data-action="preset" data-preset="corporate">CORPORATE</button>
+      <button class="btn btn-lg" data-action="preset" data-preset="premium">PREMIUM</button>
+      <button class="btn btn-lg" data-action="preset" data-preset="chaos">CHAOS</button>
+      <button class="btn btn-lg" data-action="preset" data-preset="stupid">STUPID</button>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2><span class="tag">▸</span>RESULT</h2></div>
+      <div id="genResult" class="ad-grid" style="grid-template-columns:1fr;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2><span class="tag">▸</span>RECENTLY GENERATED</h2>
+      </div>
+      <div id="historyWrap" class="ad-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== BUILD ==================== -->
+  <section class="view" id="view-build">
+    <div class="section-head">
+      <h2><span class="tag">▸</span>BUILD AN AD</h2>
+      <span class="sub">Live preview updates as you type.</span>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label for="bCompany">COMPANY</label>
+        <input id="bCompany" maxlength="80" placeholder="Water Industries"></div>
+      <div class="field"><label for="bProduct">PRODUCT</label>
+        <input id="bProduct" maxlength="80" placeholder="Water™"></div>
+      <div class="field"><label for="bCategory">CATEGORY</label>
+        <select id="bCategory"></select></div>
+      <div class="field"><label for="bPrice">PRICE</label>
+        <input id="bPrice" maxlength="40" placeholder="$0.00"></div>
+      <div class="field"><label for="bCta">CTA</label>
+        <input id="bCta" maxlength="40" placeholder="DRINK WATER"></div>
+      <div class="field"><label for="bVisual">VISUAL</label>
+        <select id="bVisual"></select></div>
+      <div class="field" style="grid-column:1/-1;"><label for="bSlogan">SLOGAN</label>
+        <input id="bSlogan" maxlength="150" placeholder="Stay hydrated."></div>
+      <div class="field" style="grid-column:1/-1;"><label for="bDescription">DESCRIPTION</label>
+        <textarea id="bDescription" maxlength="500" placeholder="Water. The original liquid."></textarea></div>
+      <div class="field" style="grid-column:1/-1;"><label for="bDisclaimer">DISCLAIMER</label>
+        <input id="bDisclaimer" maxlength="120" placeholder="Product may be water."></div>
+      <div class="field" style="grid-column:1/-1;"><label for="bAbsurdity">ABSURDITY</label>
+        <div class="range-row">
+          <input type="range" id="bAbsurdity" min="0" max="100" value="50">
+          <span class="range-val" id="bAbsVal">50</span>
+        </div>
+      </div>
+    </div>
+    <div class="form-grid" style="margin-top:14px;">
+      <button class="btn btn-primary" data-action="saveBuilt">💾 SAVE AD</button>
+      <button class="btn" data-action="randomizeBuilder">🎲 RANDOMIZE EVERYTHING</button>
+      <button class="btn" data-action="resetBuilder">RESET</button>
+      <button class="btn" data-action="copyBuilt">📋 COPY AD</button>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2><span class="tag">▸</span>LIVE PREVIEW</h2></div>
+      <div id="buildPreview" class="ad-grid" style="grid-template-columns:1fr;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== ARCHIVE ==================== -->
+  <section class="view" id="view-archive">
+    <div class="section-head">
+      <h2><span class="tag">▸</span>AD ARCHIVE</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="sub" id="archiveCount">0 saved</span>
+        <button class="btn btn-danger btn-sm" data-action="deleteAll">DELETE ALL</button>
+        <button class="btn btn-sm" data-action="exportAll">EXPORT ALL (JSON)</button>
+        <button class="btn btn-sm" data-action="importJson">IMPORT JSON</button>
+      </div>
+    </div>
+    <div class="ad-grid" id="archiveGrid"></div>
+  </section>
+
+  <!-- ==================== STATS ==================== -->
+  <section class="view" id="view-stats">
+    <div class="section-head">
+      <h2><span class="tag">▸</span>AD LAB STATISTICS</h2>
+      <span class="sub">All metrics are locally simulated.</span>
+    </div>
+    <div class="stat-grid" id="statsGrid"></div>
+
+    <div class="section">
+      <div class="section-head"><h2><span class="tag">▸</span>YOUR AD AGENCY</h2></div>
+      <div class="stat-card">
+        <div class="label">AGENCY LEVEL</div>
+        <div class="value" id="agencyLevel">INTERN INTERN</div>
+        <div class="note" id="agencyNote">Keep generating to advance.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2><span class="tag">▸</span>ACHIEVEMENTS</h2></div>
+      <div class="ach-grid" id="achGrid"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2><span class="tag">▸</span>FICTIONAL LEADERBOARD</h2>
+        <span class="sub">Simulated. Not real analytics.</span></div>
+      <div class="stat-card" id="leaderboard"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer class="footer">
+  <div class="brandline">KAITC // 037 — THE ADS</div>
+  <div>A completely fictional advertising laboratory.</div>
+  <div>No real advertisements. No tracking. No data collection.</div>
+  <div class="clickable" id="footerJoke" style="margin-top:8px;">Made with suspicious amounts of advertising.</div>
+</footer>
+
+<!-- ============================================================
+     TOASTS / MODAL / COMMERCIAL
+============================================================ -->
+<div id="toasts" aria-live="polite"></div>
+<div id="modal-root" role="dialog" aria-modal="true"></div>
+<div id="commercial" role="dialog" aria-modal="true"></div>
+
+<script>
+/* ============================================================
+   KAITC // 037 — THE ADS
+   SCRIPT
+============================================================ */
+'use strict';
+
+/* ============================================================
+   UTILITIES
+============================================================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+function el(tag, attrs = {}, ...children){
+  const node = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v == null) continue;
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else if (k === 'html') node.innerHTML = v; // only for internal SVGs
+    else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === 'dataset') Object.assign(node.dataset, v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children){
+    if (c == null || c === false) continue;
+    node.append(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  return node;
+}
+const rand  = (a,b) => a + Math.random()*(b-a);
+const randi = (a,b) => Math.floor(rand(a,b+1));
+const pick  = arr => arr[Math.floor(Math.random()*arr.length)];
+const uid   = () => 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+/* ============================================================
+   SVG VISUALS
+============================================================ */
+const VISUALS = {
+  water: `<svg viewBox="0 0 100 100"><path d="M50 8 C50 8 18 46 18 66 a32 32 0 0 0 64 0 C82 46 50 8 50 8 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><ellipse cx="38" cy="58" rx="6" ry="10" fill="#19FF5B" opacity=".6"/><circle cx="62" cy="72" r="3" fill="#19FF5B"/></svg>`,
+  rock: `<svg viewBox="0 0 100 100"><polygon points="14,72 24,36 48,22 78,38 86,70 68,86 30,86" fill="#1a2a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/><polygon points="30,50 44,38 58,48 52,60 38,62" fill="#19FF5B" opacity=".18"/></svg>`,
+  air: `<svg viewBox="0 0 100 100"><path d="M20 40 q10 -14 26 -6 q8 -12 22 -4 q14 6 10 18 q10 4 6 14 q-4 8 -16 8 h-42 q-14 -2 -12 -14 q2 -10 6 -16 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><path d="M34 56 h36" stroke="#19FF5B" stroke-width="2" fill="none"/></svg>`,
+  chair: `<svg viewBox="0 0 100 100"><rect x="30" y="14" width="40" height="34" rx="4" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><rect x="24" y="50" width="52" height="10" rx="3" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><line x1="32" y1="60" x2="32" y2="86" stroke="#19FF5B" stroke-width="3"/><line x1="68" y1="60" x2="68" y2="86" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  box: `<svg viewBox="0 0 100 100"><path d="M20 32 L50 18 L80 32 L80 68 L50 82 L20 68 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/><path d="M20 32 L50 46 L80 32 M50 46 L50 82" fill="none" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  spoon: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="30" rx="16" ry="22" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><rect x="46" y="46" width="8" height="42" rx="3" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  sock: `<svg viewBox="0 0 100 100"><path d="M30 14 h30 v40 q0 18 -18 22 q-14 3 -22 -8 q-6 -10 4 -16 q10 -4 10 -14 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/><path d="M30 22 h30" stroke="#19FF5B" stroke-width="2"/></svg>`,
+  bread: `<svg viewBox="0 0 100 100"><path d="M14 60 q0 -30 36 -30 q36 0 36 30 v14 h-72 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><path d="M28 42 l6 8 M46 38 l6 8 M64 42 l6 8" stroke="#19FF5B" stroke-width="2" fill="none"/></svg>`,
+  battery: `<svg viewBox="0 0 100 100"><rect x="18" y="34" width="60" height="32" rx="4" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><rect x="78" y="42" width="6" height="16" rx="2" fill="#19FF5B"/><rect x="24" y="40" width="14" height="20" fill="#19FF5B"/><rect x="42" y="40" width="14" height="20" fill="#19FF5B"/></svg>`,
+  cloud: `<svg viewBox="0 0 100 100"><path d="M22 64 q-10 -2 -10 -12 q0 -12 14 -12 q2 -14 18 -14 q16 0 20 14 q14 0 14 12 q0 12 -14 12 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  shadow: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="70" rx="34" ry="12" fill="#19FF5B" opacity=".4"/><ellipse cx="50" cy="70" rx="22" ry="7" fill="#19FF5B" opacity=".7"/></svg>`,
+  silence: `<svg viewBox="0 0 100 100"><path d="M18 40 h14 l18 -14 v48 l-18 -14 h-14 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/><line x1="60" y1="34" x2="82" y2="66" stroke="#19FF5B" stroke-width="3"/><line x1="82" y1="34" x2="60" y2="66" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  nothing: `<svg viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" rx="6" fill="none" stroke="#19FF5B" stroke-width="3" stroke-dasharray="6 6"/><text x="50" y="56" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#19FF5B" text-anchor="middle">NOTHING</text></svg>`,
+  door: `<svg viewBox="0 0 100 100"><rect x="26" y="14" width="48" height="72" rx="3" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><circle cx="64" cy="52" r="3" fill="#19FF5B"/></svg>`,
+  pencil: `<svg viewBox="0 0 100 100"><path d="M20 80 l4 -16 L66 22 l12 12 L36 76 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/><path d="M20 80 l16 -4" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  blanket: `<svg viewBox="0 0 100 100"><path d="M14 40 q18 -10 36 0 t36 0 v30 q-18 10 -36 0 t-36 0 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><path d="M14 52 q18 -10 36 0 t36 0" fill="none" stroke="#19FF5B" stroke-width="2" opacity=".6"/></svg>`,
+  tree: `<svg viewBox="0 0 100 100"><rect x="46" y="60" width="8" height="26" fill="#0a3a1a" stroke="#19FF5B" stroke-width="2"/><circle cx="50" cy="40" r="22" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  receipt: `<svg viewBox="0 0 100 100"><path d="M26 14 h48 v68 l-8 -6 -8 6 -8 -6 -8 6 -8 -6 -8 6 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/><path d="M36 34 h28 M36 46 h28 M36 58 h20" stroke="#19FF5B" stroke-width="2" fill="none"/></svg>`,
+  dust: `<svg viewBox="0 0 100 100"><circle cx="30" cy="40" r="3" fill="#19FF5B"/><circle cx="50" cy="30" r="2" fill="#19FF5B"/><circle cx="68" cy="42" r="3" fill="#19FF5B"/><circle cx="42" cy="58" r="2" fill="#19FF5B"/><circle cx="60" cy="66" r="3" fill="#19FF5B"/><circle cx="32" cy="72" r="2" fill="#19FF5B"/></svg>`,
+  banana: `<svg viewBox="0 0 100 100"><path d="M22 30 q30 -8 50 12 q14 14 6 34 q-2 6 -10 4 q-30 -14 -46 -40 q-2 -8 0 -10 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  rocket: `<svg viewBox="0 0 100 100"><path d="M50 10 q16 14 16 36 l-6 8 h-20 l-6 -8 q0 -22 16 -36 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><circle cx="50" cy="42" r="5" fill="#19FF5B"/><path d="M36 60 l-6 14 12 -4 M64 60 l6 14 -12 -4" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  sofa: `<svg viewBox="0 0 100 100"><rect x="18" y="46" width="64" height="24" rx="6" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><rect x="14" y="36" width="14" height="24" rx="4" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><rect x="72" y="36" width="14" height="24" rx="4" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><line x1="26" y1="70" x2="26" y2="82" stroke="#19FF5B" stroke-width="3"/><line x1="74" y1="70" x2="74" y2="82" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  apple: `<svg viewBox="0 0 100 100"><path d="M50 30 q-6 -12 -18 -8 q-6 4 -4 12 q-16 6 -14 26 q2 22 20 22 q8 0 16 -6 q8 6 16 6 q18 0 20 -22 q2 -20 -14 -26 q2 -8 -4 -12 q-12 -4 -18 8 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/></svg>`,
+  juice: `<svg viewBox="0 0 100 100"><path d="M32 24 h36 l-4 62 h-28 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/><path d="M32 44 h36" stroke="#19FF5B" stroke-width="2"/></svg>`,
+  phone: `<svg viewBox="0 0 100 100"><rect x="32" y="12" width="36" height="76" rx="6" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><rect x="38" y="22" width="24" height="50" fill="#051005" stroke="#19FF5B" stroke-width="1"/><circle cx="50" cy="82" r="3" fill="#19FF5B"/></svg>`,
+  laptop: `<svg viewBox="0 0 100 100"><rect x="20" y="26" width="60" height="40" rx="3" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><path d="M12 72 h76 l-6 8 h-64 Z" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  ad: `<svg viewBox="0 0 100 100"><rect x="16" y="22" width="68" height="56" rx="6" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><text x="50" y="58" font-family="Segoe UI,sans-serif" font-size="22" font-weight="800" fill="#19FF5B" text-anchor="middle">AD</text></svg>`,
+  forbidden: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="30" ry="18" fill="none" stroke="#ff5a5a" stroke-width="3"/><circle cx="50" cy="50" r="8" fill="#ff5a5a"/><line x1="22" y1="78" x2="78" y2="22" stroke="#ff5a5a" stroke-width="3"/></svg>`,
+  generic: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#0a3a1a" stroke="#19FF5B" stroke-width="3"/><path d="M40 50 l8 8 14 -16" fill="none" stroke="#19FF5B" stroke-width="3"/></svg>`
+};
+const getVisual = k => VISUALS[k] || VISUALS.generic;
+
+/* ============================================================
+   HERO SVG
+============================================================ */
+const HERO_SVG = `
+<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#19FF5B" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#19FF5B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="60" y="60" width="200" height="140" rx="14" fill="#0B110B" stroke="#19FF5B" stroke-width="3"/>
+  <rect x="60" y="60" width="200" height="26" rx="14" fill="#0a3a1a"/>
+  <circle cx="76" cy="73" r="4" fill="#19FF5B"/>
+  <circle cx="90" cy="73" r="4" fill="#19FF5B" opacity=".6"/>
+  <circle cx="104" cy="73" r="4" fill="#19FF5B" opacity=".3"/>
+  <text x="160" y="118" font-family="Segoe UI,sans-serif" font-size="16" font-weight="700" fill="#A7B3A9" text-anchor="middle">SPONSORED</text>
+  <text x="160" y="150" font-family="Segoe UI,sans-serif" font-size="28" font-weight="800" fill="#19FF5B" text-anchor="middle">AD</text>
+  <rect x="118" y="160" width="84" height="18" rx="9" fill="#19FF5B"/>
+  <text x="160" y="173" font-family="Segoe UI,sans-serif" font-size="10" font-weight="800" fill="#051005" text-anchor="middle">BUY NOW</text>
+  <rect x="30" y="220" width="100" height="60" rx="10" fill="#0D160D" stroke="#19FF5B" stroke-width="2" opacity=".7" transform="rotate(-8 80 250)"/>
+  <text x="80" y="256" font-family="Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#19FF5B" text-anchor="middle" transform="rotate(-8 80 250)">$19.99</text>
+  <rect x="190" y="220" width="100" height="60" rx="10" fill="#0D160D" stroke="#19FF5B" stroke-width="2" opacity=".7" transform="rotate(8 240 250)"/>
+  <text x="240" y="256" font-family="Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#19FF5B" text-anchor="middle" transform="rotate(8 240 250)">ROCK</text>
+  <path d="M160 8 l6 12 13 2 -10 9 3 13 -12 -7 -12 7 3 -13 -10 -9 13 -2 Z" fill="#19FF5B" opacity=".9"/>
+</svg>`;
+
+/* ============================================================
+   AD DATABASE
+============================================================ */
+const CATEGORIES = ["Essential","Useless","Premium","Tech","Food","Corporate","Luxury","Emergency","Digital","Mystery","Chaos"];
+const RARITIES = ["Common","Uncommon","Rare","Ultra Rare","Legendary","Forbidden"];
+
+const AD_DB = [
+{id:1,company:"Water Industries",product:"Water™",slogan:"Stay hydrated.",description:"Water. The original liquid. Refreshing, practical, and somehow still undefeated.",category:"Essential",price:"$0.00",cta:"DRINK WATER",absurdity:12,rarity:"Common",visual:"water",disclaimer:"Product may be water."},
+{id:2,company:"Dwyane Rock Industries",product:"Rock — Dwyane™",slogan:"Rock solid. Literally.",description:"A premium naturally occurring mineral-based object for people who demand the finest in geological engineering.",category:"Useless",price:"$19.99",cta:"BUY ROCK",absurdity:91,rarity:"Rare",visual:"rock",disclaimer:"Product may be a rock."},
+{id:3,company:"Nothing Corporation",product:"Nothing™",slogan:"Nothing changes everything.",description:"Introducing nothing. It is exactly what it sounds like, and yet somehow still disappointing.",category:"Mystery",price:"$0.00",cta:"DO NOTHING",absurdity:83,rarity:"Uncommon",visual:"nothing",disclaimer:"Nothing may occur."},
+{id:4,company:"NextGen Air",product:"Air Pro Max Ultra™",slogan:"Air, redesigned for modern breathing.",description:"Breathing is a basic human function. We believe it deserves a premium experience.",category:"Premium",price:"$299.99 / month",cta:"BREATHE PREMIUM",absurdity:88,rarity:"Rare",visual:"air",disclaimer:"Air not included."},
+{id:5,company:"Advanced Chair Systems",product:"Chair 2.0",slogan:"Sit down. But technologically.",description:"The chair, reimagined for the modern sitter. Now with ergonomic intelligence.",category:"Tech",price:"$1,299.99",cta:"SIT",absurdity:62,rarity:"Uncommon",visual:"chair",disclaimer:"Chair sold separately."},
+{id:6,company:"Hydration Dynamics",product:"Water+ Premium",slogan:"Water, but with a subscription.",description:"Why buy water once when you can rent it forever? Includes premium thirst.",category:"Premium",price:"$4.99 / month",cta:"SUBSCRIBE",absurdity:78,rarity:"Uncommon",visual:"water",disclaimer:"Subscription is entirely imaginary."},
+{id:7,company:"Mega Object Technologies",product:"Digital Rock",slogan:"A rock, but online.",description:"Own a rock without the burden of physical rock ownership. Fully downloadable.",category:"Digital",price:"$0.99",cta:"DOWNLOAD ROCK",absurdity:89,rarity:"Rare",visual:"rock",disclaimer:"Rock may not exist."},
+{id:8,company:"Corporate Dynamics",product:"Meeting Premium™",slogan:"Now with 30% more meetings.",description:"Unlock new levels of alignment with meetings you did not need, scheduled at times you did not want.",category:"Corporate",price:"$99 / month",cta:"SCHEDULE",absurdity:72,rarity:"Uncommon",visual:"receipt",disclaimer:"Calendar not included."},
+{id:9,company:"Inbox Industries",product:"Email Pro Max",slogan:"Reply faster. Receive more email.",description:"Enterprise-grade inbox acceleration for people who genuinely enjoy email.",category:"Corporate",price:"$49 / month",cta:"REPLY ALL",absurdity:70,rarity:"Uncommon",visual:"receipt",disclaimer:"Inbox will not decrease."},
+{id:10,company:"Global Spoon Solutions",product:"Quantum Spoon",slogan:"Stirring, reimagined.",description:"A spoon that exists in multiple states of stirring simultaneously. Probably.",category:"Tech",price:"$499.99",cta:"STIR",absurdity:81,rarity:"Rare",visual:"spoon",disclaimer:"Spoon may be a spoon."},
+{id:11,company:"Strategic Sock Labs",product:"Executive Sock",slogan:"Dress for the foot you want.",description:"Premium socks for premium feet. Features executive-grade ankle support.",category:"Luxury",price:"$199 / pair",cta:"WEAR",absurdity:67,rarity:"Uncommon",visual:"sock",disclaimer:"Foot not included."},
+{id:12,company:"Universal Box Corp",product:"Smart Box",slogan:"The box that knows it's a box.",description:"AI-powered containment. Now with awareness. Now with feelings.",category:"Tech",price:"$799.99",cta:"OPEN",absurdity:84,rarity:"Rare",visual:"box",disclaimer:"Box may be self-aware."},
+{id:13,company:"Premium Nothing Corp",product:"Invisible Backpack",slogan:"Carry nothing, invisibly.",description:"The backpack for people who want to carry things without carrying anything.",category:"Useless",price:"$299.99",cta:"CARRY NOTHING",absurdity:95,rarity:"Ultra Rare",visual:"nothing",disclaimer:"Backpack is not visible."},
+{id:14,company:"Essential Luxury Group",product:"Luxury Shadow",slogan:"Your shadow, but premium.",description:"Curated shadow experience for the discerning individual. Now with edge-to-edge darkness.",category:"Luxury",price:"$1,999.99",cta:"CAST",absurdity:93,rarity:"Ultra Rare",visual:"shadow",disclaimer:"Shadow sold separately."},
+{id:15,company:"Cloud Industries",product:"Cloud Subscription",slogan:"The cloud. Now with a monthly fee.",description:"We have located a cloud. You may pay us monthly to think about it.",category:"Digital",price:"$9.99 / month",cta:"SUBSCRIBE",absurdity:80,rarity:"Uncommon",visual:"cloud",disclaimer:"Cloud may float away."},
+{id:16,company:"Shoe Dynamics",product:"Left Shoe Pro",slogan:"For the left foot professional.",description:"The left shoe, elevated. Engineered exclusively for left-footed excellence.",category:"Tech",price:"$349.99",cta:"WEAR LEFT",absurdity:76,rarity:"Uncommon",visual:"sock",disclaimer:"Right shoe sold separately."},
+{id:17,company:"Shoe Dynamics",product:"Right Shoe Pro",slogan:"The right choice for the right foot.",description:"The right shoe, now with premium rightness.",category:"Tech",price:"$349.99",cta:"WEAR RIGHT",absurdity:76,rarity:"Uncommon",visual:"sock",disclaimer:"Left shoe sold separately."},
+{id:18,company:"Door Technologies",product:"Universal Door",slogan:"Opens. Closes. Sometimes both.",description:"The world's first fully compatible door. Works with most walls.",category:"Essential",price:"$599.99",cta:"OPEN",absurdity:44,rarity:"Common",visual:"door",disclaimer:"Wall not included."},
+{id:19,company:"Dust Holdings",product:"Premium Dust",slogan:"Dust, collected with care.",description:"Hand-selected dust from the finest surfaces. Limited edition.",category:"Premium",price:"$49.99 / jar",cta:"COLLECT",absurdity:87,rarity:"Rare",visual:"dust",disclaimer:"Dust may cause sneezing."},
+{id:20,company:"Food Solutions",product:"Corporate Banana",slogan:"Nature's enterprise fruit.",description:"A banana for the modern executive. Peel included at no extra cost.",category:"Food",price:"$12.99",cta:"PEEL",absurdity:56,rarity:"Common",visual:"banana",disclaimer:"Banana may bruise."},
+{id:21,company:"The Ad Company",product:"THE ADS™",slogan:"An advertisement for advertisements.",description:"Have you considered advertising? We have. Extensively. This is the result.",category:"Chaos",price:"FREE*",cta:"ADVERTISE THE ADS",absurdity:99,rarity:"Legendary",visual:"ad",disclaimer:"*Still free. The asterisk does nothing."},
+{id:22,company:"???",product:"THE FORBIDDEN AD",slogan:"You were not supposed to see this.",description:"This advertisement was sealed away for reasons nobody has been able to explain.",category:"Mystery",price:"PRICELESS",cta:"LOOK AWAY",absurdity:100,rarity:"Forbidden",visual:"forbidden",disclaimer:"Do not look at this advertisement."},
+{id:23,company:"The Ad Company",product:"Ad About Ads 2™",slogan:"The sequel to the advertisement.",description:"Somehow, advertising returned.",category:"Chaos",price:"$0.00",cta:"WATCH AGAIN",absurdity:97,rarity:"Legendary",visual:"ad",disclaimer:"Sequel may be unnecessary."},
+{id:24,company:"The Ad Company",product:"Meta Ad™",slogan:"This is the advertisement.",description:"It is not about anything. It is just an advertisement.",category:"Mystery",price:"$0.00",cta:"BE THE AD",absurdity:94,rarity:"Ultra Rare",visual:"ad",disclaimer:"You are the advertisement."},
+{id:25,company:"Water Industries",product:"Water-Flavored Water",slogan:"More water in every sip.",description:"It tastes like water. Because it is water. With extra water.",category:"Food",price:"$3.99",cta:"SIP",absurdity:71,rarity:"Uncommon",visual:"water",disclaimer:"Contains water."},
+{id:26,company:"Bread Corp",product:"Premium Bread",slogan:"Bread, but executive.",description:"Bread elevated for the corner office. Sliced by professionals.",category:"Premium",price:"$24.99",cta:"TOAST",absurdity:58,rarity:"Common",visual:"bread",disclaimer:"Bread may be bread."},
+{id:27,company:"Nothing Corporation",product:"Nothing Burger",slogan:"Contains nothing.",description:"A burger made entirely of nothing, served on a bun that also does not exist.",category:"Food",price:"$0.00",cta:"EAT NOTHING",absurdity:96,rarity:"Ultra Rare",visual:"nothing",disclaimer:"Burger not included."},
+{id:28,company:"Silence Labs",product:"Silent Mode",slogan:"The sound of nothing, on demand.",description:"Activate silence. Instantly. Anytime. Anywhere. Unless something is making noise.",category:"Digital",price:"$1.99 / month",cta:"MUTE",absurdity:65,rarity:"Common",visual:"silence",disclaimer:"Silence not guaranteed."},
+{id:29,company:"Silence Labs",product:"Premium Silence",slogan:"Silence, but curated.",description:"Hand-picked silence for people who demand only the finest nothing.",category:"Luxury",price:"$99.99",cta:"LISTEN",absurdity:88,rarity:"Rare",visual:"silence",disclaimer:"Listening not recommended."},
+{id:30,company:"Receipt Industries",product:"Infinite Receipt",slogan:"Every purchase. Forever.",description:"A receipt that never ends. Because your purchases deserve to be remembered eternally.",category:"Corporate",price:"FREE",cta:"PRINT",absurdity:74,rarity:"Uncommon",visual:"receipt",disclaimer:"Receipt may be very long."},
+{id:31,company:"Blanket Corp",product:"Blanket Enterprise",slogan:"Warmth, at scale.",description:"Enterprise-grade warmth for enterprise-grade naps. Scalable coziness.",category:"Corporate",price:"$249.99",cta:"WRAP",absurdity:63,rarity:"Common",visual:"blanket",disclaimer:"Naps not included."},
+{id:32,company:"Tree Holdings",product:"Tree Pro",slogan:"Photosynthesis, upgraded.",description:"The tree, now with premium oxygen output and enterprise shade.",category:"Essential",price:"$499.99",cta:"GROW",absurdity:69,rarity:"Uncommon",visual:"tree",disclaimer:"Tree may take years to grow."},
+{id:33,company:"Power Dynamics",product:"Battery Ultra",slogan:"Now with 1% more battery.",description:"A battery so improved that you will barely notice the difference.",category:"Tech",price:"$199.99",cta:"CHARGE",absurdity:66,rarity:"Common",visual:"battery",disclaimer:"Battery not included."},
+{id:34,company:"Phone Industries",product:"Smartphone Classic",slogan:"It's a phone. Again.",description:"A phone. That makes calls. The way phones used to. Only now it is premium.",category:"Tech",price:"$899.99",cta:"CALL",absurdity:52,rarity:"Common",visual:"phone",disclaimer:"Caller may not answer."},
+{id:35,company:"Computer Dynamics",product:"Laptop Air",slogan:"So light, it's basically air.",description:"A laptop so thin you will forget you are holding it. Then you will drop it.",category:"Tech",price:"$1,499.99",cta:"TYPE",absurdity:60,rarity:"Common",visual:"laptop",disclaimer:"Laptop may be aerodynamic."},
+{id:36,company:"Juice Labs",product:"Juice Infinite",slogan:"Juice, but forever.",description:"A juice that never runs out. Some conditions apply. All conditions apply.",category:"Food",price:"$14.99",cta:"DRINK",absurdity:75,rarity:"Uncommon",visual:"juice",disclaimer:"Juice may run out."},
+{id:37,company:"Fruit Systems",product:"Apple Core",slogan:"Just the core.",description:"Because the rest of the apple was holding you back.",category:"Food",price:"$4.99",cta:"BITE",absurdity:82,rarity:"Rare",visual:"apple",disclaimer:"Apple flesh not included."},
+{id:38,company:"Rocket Technologies",product:"Rocket Mini",slogan:"For your small space ambitions.",description:"A rocket. For people with big dreams and small budgets. Budgets still large.",category:"Tech",price:"$99,999.99",cta:"LAUNCH",absurdity:85,rarity:"Rare",visual:"rocket",disclaimer:"Launch may be loud."},
+{id:39,company:"Furniture Dynamics",product:"Sofa Cloud",slogan:"Sit on a cloud. Legally.",description:"A sofa so soft it is legally classified as weather.",category:"Luxury",price:"$2,499.99",cta:"SIT",absurdity:79,rarity:"Uncommon",visual:"sofa",disclaimer:"Sofa may fall from sky."},
+{id:40,company:"Writing Solutions",product:"Executive Pencil",slogan:"Write with authority.",description:"A pencil designed for leadership. Writes memos. Erases doubt.",category:"Corporate",price:"$79.99",cta:"WRITE",absurdity:61,rarity:"Common",visual:"pencil",disclaimer:"Pencil may require sharpening."},
+{id:41,company:"Hydration Dynamics",product:"Hydration Subscription",slogan:"Water, delivered daily. Probably.",description:"A recurring water delivery service that may or may not actually deliver water.",category:"Premium",price:"$19.99 / month",cta:"HYDRATE",absurdity:77,rarity:"Uncommon",visual:"water",disclaimer:"Delivery not guaranteed."},
+{id:42,company:"Quantum Rock Labs",product:"AI Rock",slogan:"The rock, now with AI.",description:"A rock that uses machine learning to remain a rock. State-of-the-art.",category:"Tech",price:"$2,499.99",cta:"ASK ROCK",absurdity:98,rarity:"Legendary",visual:"rock",disclaimer:"Rock may not respond."},
+{id:43,company:"Crypto Hydration",product:"Blockchain Water",slogan:"Each sip is a transaction.",description:"Decentralized hydration secured by an imaginary ledger.",category:"Digital",price:"$0.0001 / sip",cta:"MINE",absurdity:92,rarity:"Ultra Rare",visual:"water",disclaimer:"Blockchain not included."},
+{id:44,company:"Global Spoon Solutions",product:"NFT Spoon",slogan:"Own a spoon. Digitally.",description:"A unique digital spoon that nobody else owns. Probably.",category:"Digital",price:"0.5 ETH",cta:"MINT",absurdity:90,rarity:"Rare",visual:"spoon",disclaimer:"Spoon may be worthless."},
+{id:45,company:"Water Industries",product:"Wireless Water",slogan:"No wires. It's water.",description:"Water that has been optimized to contain no wires whatsoever.",category:"Tech",price:"$8.99",cta:"DRINK WIRELESSLY",absurdity:87,rarity:"Rare",visual:"water",disclaimer:"Water never had wires."},
+{id:46,company:"Visual Rock Corp",product:"8K Rock",slogan:"See every pixel of rock.",description:"A rock rendered in stunning 8K resolution. Because you demanded more rock.",category:"Premium",price:"$4,999.99",cta:"VIEW",absurdity:88,rarity:"Rare",visual:"rock",disclaimer:"Rock may not be visible."},
+{id:47,company:"Chair Systems Inc",product:"Enterprise Chair",slogan:"Sitting, at enterprise scale.",description:"A chair for organizations that take sitting seriously. Deployable at scale.",category:"Corporate",price:"CONTACT SALES",cta:"DEPLOY",absurdity:73,rarity:"Uncommon",visual:"chair",disclaimer:"Enterprise features are imaginary."},
+{id:48,company:"Eco Door Labs",product:"Biodegradable Door",slogan:"It disappears. Eventually.",description:"A door that will one day stop being a door. Nature thanks you.",category:"Essential",price:"$399.99",cta:"OPEN",absurdity:70,rarity:"Uncommon",visual:"door",disclaimer:"Door may decompose."},
+{id:49,company:"Sock Dynamics",product:"Weatherproof Sock",slogan:"For all climates. Especially feet.",description:"A sock engineered for weather. Any weather. Even the weather inside.",category:"Tech",price:"$59.99",cta:"WEAR",absurdity:64,rarity:"Common",visual:"sock",disclaimer:"Weather not included."},
+{id:50,company:"Box Holdings",product:"Emotional Support Box",slogan:"It's there for you.",description:"A box that provides emotional support while also being a box.",category:"Mystery",price:"$149.99",cta:"HUG BOX",absurdity:86,rarity:"Rare",visual:"box",disclaimer:"Box may not hug back."},
+{id:51,company:"Air Systems",product:"Premium Oxygen",slogan:"Oxygen, but name-brand.",description:"Oxygen sourced from the finest atmosphere. Bottled with care.",category:"Premium",price:"$49.99 / can",cta:"INHALE",absurdity:89,rarity:"Rare",visual:"air",disclaimer:"Oxygen may be regular oxygen."},
+{id:52,company:"Cloud Industries",product:"Cloud Storage (Literal)",slogan:"We store clouds. For you.",description:"Physical cloud storage for the cloud enthusiast who has everything else.",category:"Digital",price:"$99.99 / month",cta:"STORE",absurdity:91,rarity:"Ultra Rare",visual:"cloud",disclaimer:"Clouds may evaporate."},
+{id:53,company:"Nothing Corporation",product:"Quantum Nothing",slogan:"Nothing, but faster.",description:"Nothing, accelerated. Nothing arrives sooner than ever before.",category:"Chaos",price:"$0.00",cta:"NOTHING FASTER",absurdity:99,rarity:"Legendary",visual:"nothing",disclaimer:"Faster nothing is still nothing."},
+{id:54,company:"Water Industries",product:"Executive Water",slogan:"Water for decision-makers.",description:"Water designed for C-suite hydration. Now with strategic wetness.",category:"Corporate",price:"$149.99",cta:"DECIDE",absurdity:76,rarity:"Uncommon",visual:"water",disclaimer:"Water may be water."},
+{id:55,company:"The Ad Company",product:"Anti-Ad Ad",slogan:"An advertisement against advertisements.",description:"We are advertising our opposition to advertising. Please watch.",category:"Chaos",price:"FREE*",cta:"BLOCK THIS",absurdity:96,rarity:"Legendary",visual:"ad",disclaimer:"*Still an advertisement."},
+{id:56,company:"Nothing Corporation",product:"Free Trial of Nothing",slogan:"Try nothing for 30 days.",description:"Cancel anytime. Or do not. It makes no difference. Nothing happens either way.",category:"Mystery",price:"FREE",cta:"START TRIAL",absurdity:88,rarity:"Rare",visual:"nothing",disclaimer:"Trial may feel like nothing."},
+{id:57,company:"NextGen Air",product:"Ultra Air Lite",slogan:"Lighter air. Same breathing.",description:"Air, but with 40% less weight. Breathing remains approximately the same.",category:"Premium",price:"$199.99 / month",cta:"BREATHE LITE",absurdity:83,rarity:"Rare",visual:"air",disclaimer:"Air weight not measurable."},
+{id:58,company:"Water Industries",product:"Smart Water",slogan:"Water that knows you're thirsty.",description:"AI-enabled water that predicts your hydration needs before you have them.",category:"Tech",price:"$29.99 / bottle",cta:"DRINK SMART",absurdity:85,rarity:"Rare",visual:"water",disclaimer:"Water may not be smart."},
+{id:59,company:"Dwyane Rock Industries",product:"Rock Enterprise Edition",slogan:"Rock. For business.",description:"Rock at enterprise scale. Includes priority rock support and rock SLAs.",category:"Corporate",price:"CONTACT SALES",cta:"DEPLOY ROCK",absurdity:82,rarity:"Rare",visual:"rock",disclaimer:"Enterprise rock is still rock."},
+{id:60,company:"Air Systems",product:"Pre-Owned Air",slogan:"Gently used air. Like new.",description:"Air that has been breathed before. Certified pre-loved.",category:"Useless",price:"$9.99",cta:"BREATHE AGAIN",absurdity:94,rarity:"Ultra Rare",visual:"air",disclaimer:"Air may be recycled."}
+];
+
+/* ============================================================
+   GENERATOR COMPONENTS
+============================================================ */
+const GEN = {
+  companyPrefixes:["Global","Advanced","Premium","Universal","Strategic","Infinite","Quantum","Supreme","Future","Ultra","Mega","NextGen","Executive","Digital","Industrial","Hydration","Essential"],
+  companySuffixes:["Industries","Technologies","Systems","Dynamics","Labs","Holdings","Solutions","Corporation","Enterprises","Works"],
+  products:[
+    {name:"Water",cat:"Essential",visual:"water"},
+    {name:"Rock",cat:"Useless",visual:"rock"},
+    {name:"Air",cat:"Premium",visual:"air"},
+    {name:"Chair",cat:"Tech",visual:"chair"},
+    {name:"Box",cat:"Tech",visual:"box"},
+    {name:"Spoon",cat:"Useless",visual:"spoon"},
+    {name:"Sock",cat:"Luxury",visual:"sock"},
+    {name:"Bread",cat:"Food",visual:"bread"},
+    {name:"Battery",cat:"Tech",visual:"battery"},
+    {name:"Cloud",cat:"Digital",visual:"cloud"},
+    {name:"Shadow",cat:"Luxury",visual:"shadow"},
+    {name:"Silence",cat:"Digital",visual:"silence"},
+    {name:"Nothing",cat:"Mystery",visual:"nothing"},
+    {name:"Door",cat:"Essential",visual:"door"},
+    {name:"Pencil",cat:"Corporate",visual:"pencil"},
+    {name:"Blanket",cat:"Essential",visual:"blanket"},
+    {name:"Tree",cat:"Essential",visual:"tree"},
+    {name:"Receipt",cat:"Corporate",visual:"receipt"},
+    {name:"Dust",cat:"Premium",visual:"dust"},
+    {name:"Banana",cat:"Food",visual:"banana"},
+    {name:"Rocket",cat:"Tech",visual:"rocket"},
+    {name:"Sofa",cat:"Luxury",visual:"sofa"},
+    {name:"Apple",cat:"Food",visual:"apple"},
+    {name:"Juice",cat:"Food",visual:"juice"}
+  ],
+  suffixes:[""," Pro"," Pro Max"," Ultra"," X"," 2.0"," Enterprise","+","™"],
+  features:["AI-powered","quantum-ready","enterprise-grade","premium","ultra-light","edge-to-edge","8K","invisible","modular","smart","biodegradable","weatherproof","Wi-Fi enabled","emotionally supportive"],
+  slogans:[
+    "Because {cat} deserves better.",
+    "The {product} you didn't know you needed.",
+    "{product}. Reimagined. Again.",
+    "Finally, {product} for the modern age.",
+    "Redefining what {product} can be.",
+    "The future of {product} is here.",
+    "{product}, but more.",
+    "Everything you love about {product}, and nothing else.",
+    "This changes {product} forever.",
+    "{product}, upgraded.",
+    "Because you're worth it. Probably.",
+    "Now with more {product}."
+  ],
+  descriptions:[
+    "Introducing {product} — {feature} and designed for absolutely no reason.",
+    "Meet {product}. It's like regular {product}, but we've added {feature}.",
+    "For people who demand {feature} in their {category}.",
+    "Your {category} has evolved. Now with {feature}.",
+    "We took {product}, added {feature}, and charged more for it.",
+    "{product} — because {feature} was apparently necessary.",
+    "Engineered from premium materials and {feature}.",
+    "The {product} the industry didn't ask for."
+  ],
+  ctas:["BUY NOW","LEARN MORE","UPGRADE","ACTIVATE","DOWNLOAD","INSTALL","SUBSCRIBE","JOIN","ACQUIRE","DEPLOY","OPTIMIZE","DO NOTHING","MAKE IT YOURS","ENTER","EMBRACE THE FUTURE","MAKE A MISTAKE","QUESTION EVERYTHING","ABSOLUTELY NOT","SIT DOWN","BREATHE","DRINK NOW","BUY ROCK"],
+  disclaimers:["Product may be fictional.","Results may vary. Mostly they won't.","No actual technology detected.","This advertisement is completely fictional.","Sold separately.","Not included.","May occur.","Do not eat the advertisement.","Subscription is entirely imaginary.","Enterprise features are also imaginary.","Probably a rock.","Air not included.","Nothing included.","*Still free. The asterisk does nothing.","Terms apply. Terms may not apply."],
+  prices:{
+    free:["$0.00","FREE","FREE*","$0.00 / month"],
+    cheap:["$4.99","$9.99","$19.99","$29.99","$49.99"],
+    expensive:["$199.99","$499.99","$999.99","$1,299.99","$2,499.99"],
+    ridiculous:["$49,999.99","$999,999.99","$1,000,000,000","ONE HUMAN EMOTION","PRICELESS","$3 AND A HALF"],
+    contact:["CONTACT SALES","CALL US","ASK A REPRESENTATIVE","EMAIL US. SOMETIME."]
+  },
+  tones:["Corporate","Funny","Dramatic","Premium","Suspicious","Inspirational","Scientific","Terrible"]
+};
+
+/* ============================================================
+   STATE
+============================================================ */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); } catch(e){} }
+};
+
+const state = {
+  theme: LS.get('kaitc037_theme','dark'),
+  view: 'home',
+  currentAd: null,
+  featuredAd: null,
+  savedAds: LS.get('kaitc037_saved',[]),
+  favorites: LS.get('kaitc037_favorites',[]),
+  discovered: LS.get('kaitc037_discovered',[]),
+  achievements: LS.get('kaitc037_achievements',{}),
+  history: LS.get('kaitc037_history',[]),
+  stats: LS.get('kaitc037_stats',{generated:0,skipped:0,saved:0,favorited:0,viewed:0,commercials:0}),
+  settings: LS.get('kaitc037_settings',{autoplay:false,chaos:false,corporate:false,performance:false,sound:false}),
+  filters: {search:'',category:'',rarity:'',sort:'newest',favoritesOnly:false},
+  skipCount: LS.get('kaitc037_skip',0),
+  adFatigue: LS.get('kaitc037_fatigue',0),
+  logoClicks: 0,
+  autoplayTimer: null,
+  autoplayRemaining: 6
+};
+const saveState = () => {
+  LS.set('kaitc037_saved', state.savedAds);
+  LS.set('kaitc037_favorites', state.favorites);
+  LS.set('kaitc037_discovered', state.discovered);
+  LS.set('kaitc037_achievements', state.achievements);
+  LS.set('kaitc037_history', state.history.slice(0,20));
+  LS.set('kaitc037_stats', state.stats);
+  LS.set('kaitc037_settings', state.settings);
+  LS.set('kaitc037_skip', state.skipCount);
+  LS.set('kaitc037_fatigue', state.adFatigue);
+};
+
+/* ============================================================
+   SIMULATED METRICS
+============================================================ */
+function simulateMetrics(ad){
+  const seed = (ad.id||1) * 7919 + (ad.absurdity||50) * 31 + (ad.product||'').length * 13;
+  const r = (n) => { const x = Math.sin(seed + n) * 10000; return x - Math.floor(x); };
+  const impressions = Math.floor(r(1) * 48000) + 1200;
+  const clicks = Math.max(0, Math.floor(impressions * (r(2) * 0.18 + 0.005)));
+  const ctr = ((clicks / impressions) * 100).toFixed(2);
+  const conversions = Math.max(0, Math.floor(clicks * r(3) * 0.08));
+  return { impressions: impressions.toLocaleString(), clicks: clicks.toLocaleString(), ctr, conversions };
+}
+
+/* ============================================================
+   ACHIEVEMENTS
+============================================================ */
+const ACHIEVEMENTS = {
+  firstAd:      {icon:'🏆', name:'FIRST AD',        desc:'Generate your first advertisement.'},
+  hydrated:     {icon:'💧', name:'STAY HYDRATED',   desc:'Interact with Water™.'},
+  rockSolid:    {icon:'🪨', name:'ROCK SOLID',      desc:'Interact with Rock — Dwyane™.'},
+  moneyPrinter: {icon:'💸', name:'MONEY PRINTER',   desc:'Generate an ad costing over $1,000,000.'},
+  useless:      {icon:'🗿', name:'USELESS',         desc:'Generate an ad for something unnecessary.'},
+  commercial:   {icon:'📺', name:'COMMERCIAL BREAK',desc:'Enter Commercial Mode.'},
+  labRat:       {icon:'🧪', name:'LAB RAT',         desc:'Use the ad builder.'},
+  archivist:    {icon:'💾', name:'ARCHIVIST',       desc:'Save 10 ads.'},
+  absurdity:    {icon:'🤡', name:'ABSURDITY',       desc:'Generate an ad above 95 absurdity.'},
+  why:          {icon:'🌌', name:'WHY',             desc:'Discover a hidden advertisement.'},
+  skipper:      {icon:'⏭', name:'PROFESSIONAL SKIPPER', desc:'Skip 10 fictional ads.'},
+  collector:    {icon:'📚', name:'COLLECTOR',       desc:'Discover 25 advertisements.'}
+};
+
+function unlockAch(key){
+  if (state.achievements[key]) return;
+  state.achievements[key] = Date.now();
+  saveState();
+  const a = ACHIEVEMENTS[key];
+  toast(`${a.icon} ACHIEVEMENT: ${a.name}`, 'ok');
+  playSound('ach');
+}
+
+/* ============================================================
+   SOUND
+============================================================ */
+let audioCtx = null;
+function playSound(kind){
+  if (!state.settings.sound) return;
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const freqs = {click:440, ok:660, ach:880, err:220};
+    osc.frequency.value = freqs[kind]||440;
+    osc.type = 'sine';
+    gain.gain.value = 0.04;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+    osc.stop(audioCtx.currentTime + 0.16);
+  }catch(e){}
+}
+
+/* ============================================================
+   TOASTS
+============================================================ */
+function toast(msg, kind=''){
+  const t = el('div',{class:'toast '+(kind||''), text:msg});
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 300); }, 2800);
+}
+
+/* ============================================================
+   MODAL
+============================================================ */
+let lastFocus = null;
+function openModal(content){
+  lastFocus = document.activeElement;
+  const root = $('#modal-root');
+  root.innerHTML = '';
+  const box = el('div',{class:'modal', role:'document'});
+  const close = el('button',{class:'close-x', 'aria-label':'Close', onclick:closeModal, text:'✕'});
+  box.appendChild(close);
+  box.appendChild(content);
+  root.appendChild(box);
+  root.classList.add('open');
+  const focusable = box.querySelector('button, [href], input, select, textarea');
+  if (focusable) focusable.focus();
+}
+function closeModal(){
+  $('#modal-root').classList.remove('open');
+  $('#modal-root').innerHTML = '';
+  if (lastFocus && lastFocus.focus) try{ lastFocus.focus(); }catch(e){}
+}
+$('#modal-root').addEventListener('click', e => { if (e.target.id === 'modal-root') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); exitCommercial(); } });
+
+/* ============================================================
+   AD RENDERING
+============================================================ */
+function renderAdCard(ad, opts={}){
+  const {featured=false, compact=false} = opts;
+  const card = el('article',{class:'ad-card enter' + (featured?' featured':''), dataset:{id:ad.id}});
+
+  const metrics = simulateMetrics(ad);
+  const isFav = state.favorites.some(f => f.id === ad.id && f.product === ad.product);
+  const isSaved = state.savedAds.some(s => s.id === ad.id && s.product === ad.product);
+
+  card.appendChild(el('div',{class:'ad-top'},
+    el('span',{text:'SPONSORED'}),
+    el('span',{class:'ad-rarity rarity-'+(ad.rarity||'Common').replace(' ','\\ '), text:(ad.rarity||'Common').toUpperCase()})
+  ));
+  card.appendChild(el('div',{class:'ad-company', text:(ad.company||'UNKNOWN').toUpperCase()}));
+  card.appendChild(el('h3',{class:'ad-product', text:ad.product||'Product'}));
+  const vis = el('div',{class:'ad-visual'});
+  vis.innerHTML = getVisual(ad.visual);
+  card.appendChild(vis);
+  card.appendChild(el('p',{class:'ad-slogan', text:'"'+(ad.slogan||'Absolutely nothing to advertise.')+'"'}));
+  if (!compact) card.appendChild(el('p',{class:'ad-desc', text:ad.description||''}));
+  card.appendChild(el('div',{class:'ad-price', text:ad.price||'$0.00'}));
+  card.appendChild(el('div',{class:'ad-metrics'},
+    el('span',{text:'IMP '+metrics.impressions}),
+    el('span',{text:'CTR '+metrics.ctr+'%'})
+  ));
+
+  const actions = el('div',{class:'ad-actions'});
+  const ctaBtn = el('button',{class:'btn btn-primary', text:ad.cta||'LEARN MORE'});
+  ctaBtn.addEventListener('click', () => handleCta(ad));
+  actions.appendChild(ctaBtn);
+
+  const favBtn = el('button',{class:'btn icon-btn', 'aria-label':'Favorite', title:'Favorite', text:isFav?'♥':'♡'});
+  favBtn.addEventListener('click', () => { toggleFavorite(ad); favBtn.textContent = state.favorites.some(f=>f.id===ad.id&&f.product===ad.product)?'♥':'♡'; });
+  actions.appendChild(favBtn);
+
+  const saveBtn = el('button',{class:'btn icon-btn', 'aria-label':'Save', title:'Save', text:isSaved?'✓':'💾'});
+  saveBtn.addEventListener('click', () => { saveAd(ad); saveBtn.textContent = '✓'; });
+  actions.appendChild(saveBtn);
+
+  const infoBtn = el('button',{class:'btn icon-btn', 'aria-label':'Details', title:'Details', text:'ⓘ'});
+  infoBtn.addEventListener('click', () => openAdDetail(ad));
+  actions.appendChild(infoBtn);
+
+  card.appendChild(actions);
+  card.appendChild(el('div',{class:'ad-footer', text:'FICTIONAL ADVERTISEMENT'}));
+
+  if (ad.id && !state.discovered.includes(ad.id)) {
+    state.discovered.push(ad.id);
+    saveState();
+    if (state.discovered.length >= 25) unlockAch('collector');
+  }
+
+  return card;
+}
+
+function openAdDetail(ad){
+  const m = simulateMetrics(ad);
+  const wrap = el('div');
+  wrap.appendChild(el('h2',{text:(ad.product||'Advertisement')}));
+  wrap.appendChild(el('div',{class:'ad-company', text:(ad.company||'').toUpperCase()}));
+  const vis = el('div',{class:'ad-visual'}); vis.innerHTML = getVisual(ad.visual);
+  wrap.appendChild(vis);
+  wrap.appendChild(el('p',{class:'ad-slogan', text:'"'+(ad.slogan||'')+'"'}));
+  wrap.appendChild(el('p',{class:'ad-desc', text:ad.description||''}));
+  wrap.appendChild(el('div',{class:'ad-price', text:ad.price||'$0.00'}));
+  wrap.appendChild(el('div',{class:'ad-metrics', style:'margin-top:10px;'},
+    el('span',{text:'CATEGORY: '+(ad.category||'—')}),
+    el('span',{text:'RARITY: '+(ad.rarity||'Common')}),
+    el('span',{text:'ABSURDITY: '+(ad.absurdity||0)+'/100'})
+  ));
+  wrap.appendChild(el('div',{class:'notice', text:'SIMULATED METRICS — NOT REAL ANALYTICS'}));
+  wrap.appendChild(el('div',{class:'ad-metrics'},
+    el('span',{text:'IMP ' + m.impressions}),
+    el('span',{text:'CLICKS ' + m.clicks}),
+    el('span',{text:'CTR ' + m.ctr + '%'}),
+    el('span',{text:'CONV ' + m.conversions})
+  ));
+  if (ad.disclaimer) wrap.appendChild(el('p',{class:'ad-desc', style:'margin-top:10px;font-style:italic;', text:ad.disclaimer}));
+
+  const actions = el('div',{class:'modal-actions'});
+  actions.appendChild(el('button',{class:'btn btn-primary', text:ad.cta||'LEARN MORE', onclick:()=>handleCta(ad)}));
+  actions.appendChild(el('button',{class:'btn', text:'★ FAVORITE', onclick:()=>{toggleFavorite(ad);}}));
+  actions.appendChild(el('button',{class:'btn', text:'💾 SAVE', onclick:()=>{saveAd(ad);}}));
+  actions.appendChild(el('button',{class:'btn', text:'📋 COPY', onclick:()=>copyAd(ad)}));
+  actions.appendChild(el('button',{class:'btn', text:'📤 EXPORT', onclick:()=>exportAdTxt(ad)}));
+  actions.appendChild(el('button',{class:'btn', text:'📺 COMMERCIAL', onclick:()=>{closeModal(); enterCommercial(ad);}}));
+  actions.appendChild(el('button',{class:'btn btn-danger', text:'⚠ REPORT', onclick:()=>reportAd()}));
+  wrap.appendChild(actions);
+  openModal(wrap);
+}
+
+/* ============================================================
+   CTA HANDLERS
+============================================================ */
+function handleCta(ad){
+  const cta = (ad.cta||'').toUpperCase();
+  state.stats.viewed = (state.stats.viewed||0) + 1;
+  saveState();
+
+  if (/WATER|DRINK|HYDRATE|SIP|INHALE|BREATHE/.test(cta) || /water/i.test(ad.product)) {
+    if (ad.id === 1) unlockAch('hydrated');
+  }
+  if (/ROCK/.test(cta) || /rock/i.test(ad.product)) {
+    if (ad.id === 2) unlockAch('rockSolid');
+  }
+  if (/DO NOTHING/.test(cta)) {
+    toast('Nothing happened.');
+    setTimeout(()=>toast('Exactly as advertised.'), 900);
+    return;
+  }
+  if (/DOWNLOAD|INSTALL/.test(cta)) {
+    toast('Installing...', '');
+    setTimeout(()=>toast('Installation complete. You installed a '+(ad.product||'thing')+'.'), 900);
+    return;
+  }
+  if (/SUBSCRIBE/.test(cta)) {
+    toast('Subscription simulated. No real charges occurred.');
+    return;
+  }
+  if (/BUY|ACQUIRE|PURCHASE/.test(cta)) {
+    toast('Purchase simulation complete.');
+    setTimeout(()=>toast('You bought absolutely nothing.'), 900);
+    return;
+  }
+  if (/BLOCK/.test(cta)) {
+    adsBlocker();
+    return;
+  }
+  if (/LOOK AWAY/.test(cta)) {
+    unlockAch('why');
+    toast('🌌 You looked anyway.');
+    return;
+  }
+  toast('"'+cta+'" — simulated. Nothing actually happened.');
+}
+
+/* ============================================================
+   FAVORITES / SAVE
+============================================================ */
+function toggleFavorite(ad){
+  const idx = state.favorites.findIndex(f => f.id===ad.id && f.product===ad.product);
+  if (idx >= 0) { state.favorites.splice(idx,1); toast('Removed from favorites.'); }
+  else { state.favorites.push({...ad, savedAt:Date.now()}); toast('★ Favorited.', 'ok'); }
+  state.stats.favorited = state.favorites.length;
+  saveState(); renderArchive(); renderAds();
+}
+
+function saveAd(ad){
+  if (state.savedAds.some(s=>s.id===ad.id && s.product===ad.product)){
+    toast('Already saved.'); return;
+  }
+  state.savedAds.push({...ad, savedAt:Date.now()});
+  state.stats.saved = state.savedAds.length;
+  saveState();
+  toast('💾 AD SAVED', 'ok');
+  if (state.savedAds.length >= 10) unlockAch('archivist');
+  renderArchive();
+}
+
+function deleteSaved(id){
+  const ad = state.savedAds.find(s=>s.id===id);
+  if (!ad) return;
+  state.savedAds = state.savedAds.filter(s=>s.id!==id);
+  state.stats.saved = state.savedAds.length;
+  saveState();
+  toast('Deleted.');
+  renderArchive();
+}
+
+function deleteAllSaved(){
+  const c = el('div');
+  c.appendChild(el('h2',{text:'DELETE ALL SAVED ADS?'}));
+  c.appendChild(el('p',{class:'ad-desc', text:'This will permanently remove all ' + state.savedAds.length + ' saved advertisements from your local archive. This cannot be undone.'}));
+  const actions = el('div',{class:'modal-actions'});
+  actions.appendChild(el('button',{class:'btn btn-danger', text:'DELETE EVERYTHING', onclick:()=>{
+    state.savedAds = []; state.stats.saved = 0; saveState(); closeModal(); renderArchive();
+    toast('Archive cleared.');
+  }}));
+  actions.appendChild(el('button',{class:'btn', text:'CANCEL', onclick:closeModal}));
+  c.appendChild(actions);
+  openModal(c);
+}
+
+/* ============================================================
+   COPY / EXPORT
+============================================================ */
+function adToText(ad){
+  return [
+    (ad.company||'').toUpperCase(),
+    (ad.product||''),
+    '',
+    '"'+(ad.slogan||'')+'"',
+    '',
+    'Price: '+(ad.price||'—'),
+    'Category: '+(ad.category||'—'),
+    'Absurdity: '+(ad.absurdity||0)+'/100',
+    '',
+    'FICTIONAL ADVERTISEMENT'
+  ].join('\n');
+}
+async function copyAd(ad){
+  const text = adToText(ad);
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('📋 AD COPIED', 'ok');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('📋 AD COPIED', 'ok'); }
+    catch(_){ toast('Clipboard unavailable.', 'err'); }
+    ta.remove();
+  }
+}
+function exportAdTxt(ad){
+  const blob = new Blob([adToText(ad)], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ad_' + (ad.product||'ad').replace(/[^a-z0-9]+/gi,'_').toLowerCase() + '.txt';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 500);
+  toast('📤 Exported.', 'ok');
+}
+function exportAll(){
+  const blob = new Blob([JSON.stringify(state.savedAds, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'kaitc037_ads.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 500);
+  toast('📤 Exported ' + state.savedAds.length + ' ads.');
+}
+function importJson(){
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json';
+  input.addEventListener('change', () => {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const data = JSON.parse(reader.result);
+        const arr = Array.isArray(data) ? data : [data];
+        let added = 0;
+        for (const item of arr){
+          if (item && typeof item === 'object' && item.product){
+            state.savedAds.push({...item, savedAt: Date.now()});
+            added++;
+          }
+        }
+        state.stats.saved = state.savedAds.length;
+        saveState(); renderArchive();
+        toast('Imported ' + added + ' ads.', 'ok');
+      }catch(e){ toast('Invalid JSON.', 'err'); }
+    };
+    reader.readAsText(file);
+  });
+  input.click();
+}
+
+/* ============================================================
+   REPORT
+============================================================ */
+function reportAd(){
+  const reasons = ['Too expensive','Too stupid','Suspicious','Too realistic','Literally just a rock','I don\'t like the font','The product is water','There is no product'];
+  const c = el('div');
+  c.appendChild(el('h2',{text:'REPORT THIS AD'}));
+  c.appendChild(el('p',{class:'ad-desc', text:'This is a fictional advertisement. Reporting it will do exactly nothing.'}));
+  const list = el('div',{class:'form-grid'});
+  for (const r of reasons){
+    list.appendChild(el('button',{class:'btn', text:r, onclick:()=>{ closeModal(); toast('Report received.'); setTimeout(()=>toast('Nobody has been notified because this advertisement is fictional.'),1100); }}));
+  }
+  c.appendChild(list);
+  openModal(c);
+}
+
+/* ============================================================
+   ADS BLOCKER
+============================================================ */
+function adsBlocker(){
+  toast('🛡️ ADS BLOCKER ENABLED', 'ok');
+  setTimeout(()=>toast('Blocking...'), 800);
+  setTimeout(()=>toast('Blocked 0 advertisements.'), 1600);
+  setTimeout(()=>toast('Excellent work.'), 2400);
+}
+
+/* ============================================================
+   GENERATOR
+============================================================ */
+function generateAd(opts={}){
+  const chaos = state.settings.chaos;
+  const absurdity = opts.absurdity != null ? opts.absurdity : (chaos ? randi(60,100) : randi(15,85));
+  const cat = opts.category || pick(CATEGORIES);
+  const prod = pick(GEN.products);
+
+  const company = pick(GEN.companyPrefixes) + ' ' + pick(GEN.companySuffixes);
+  const suffix = pick(GEN.suffixes);
+  const product = prod.name + suffix;
+
+  const feature = pick(GEN.features);
+  const slogan = pick(GEN.slogans).replace(/{cat}/g,cat.toLowerCase()).replace(/{product}/g,product);
+  const description = pick(GEN.descriptions)
+    .replace(/{product}/g, product)
+    .replace(/{feature}/g, feature)
+    .replace(/{category}/g, cat.toLowerCase());
+
+  let priceBucket = opts.price;
+  if (!priceBucket) {
+    if (chaos) priceBucket = pick(['free','expensive','ridiculous','contact']);
+    else if (absurdity > 80) priceBucket = pick(['expensive','ridiculous','contact']);
+    else if (absurdity > 50) priceBucket = pick(['cheap','expensive']);
+    else priceBucket = pick(['free','cheap']);
+  }
+  const price = pick(GEN.prices[priceBucket] || GEN.prices.cheap);
+
+  const cta = pick(GEN.ctas);
+  const disclaimer = pick(GEN.disclaimers);
+
+  let rarity = 'Common';
+  if (absurdity > 95) rarity = 'Legendary';
+  else if (absurdity > 85) rarity = 'Ultra Rare';
+  else if (absurdity > 70) rarity = 'Rare';
+  else if (absurdity > 45) rarity = 'Uncommon';
+
+  const ad = {
+    id: 'gen_' + uid(),
+    company, product, slogan, description,
+    category: cat, price, cta, absurdity, rarity,
+    visual: prod.visual, disclaimer
+  };
+
+  state.stats.generated++;
+  state.history.unshift({...ad, generatedAt: Date.now()});
+  state.history = state.history.slice(0,20);
+  saveState();
+  unlockAch('firstAd');
+  if (absurdity > 95) unlockAch('absurdity');
+  if (price && price.includes('1,000,000')) unlockAch('moneyPrinter');
+  if (cat === 'Useless') unlockAch('useless');
+  updateStatsView();
+  renderHistory();
+  return ad;
+}
+
+/* ============================================================
+   VIEWS
+============================================================ */
+function showView(name){
+  state.view = name;
+  $$('.view').forEach(v => v.classList.remove('active'));
+  const target = $('#view-' + name);
+  if (target) target.classList.add('active');
+  $$('#navInner button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'archive') renderArchive();
+  if (name === 'stats') updateStatsView();
+  if (name === 'ads') renderAds();
+  if (name === 'build') renderBuildPreview();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================================================
+   RENDER: HOME / FEATURED
+============================================================ */
+function renderHero(){
+  $('#heroVisual').innerHTML = HERO_SVG;
+}
+function renderFeatured(){
+  const ad = pick(AD_DB);
+  state.featuredAd = ad;
+  const wrap = $('#featuredWrap');
+  wrap.innerHTML = '';
+  wrap.appendChild(renderAdCard(ad, {featured:true}));
+}
+
+/* ============================================================
+   RENDER: ADS GRID
+============================================================ */
+function applyFilters(list){
+  const f = state.filters;
+  let out = list.slice();
+  if (f.search){
+    const s = f.search.toLowerCase();
+    out = out.filter(a =>
+      (a.company||'').toLowerCase().includes(s) ||
+      (a.product||'').toLowerCase().includes(s) ||
+      (a.slogan||'').toLowerCase().includes(s) ||
+      (a.description||'').toLowerCase().includes(s) ||
+      (a.category||'').toLowerCase().includes(s) ||
+      (a.cta||'').toLowerCase().includes(s)
+    );
+  }
+  if (f.category) out = out.filter(a => a.category === f.category);
+  if (f.rarity) out = out.filter(a => a.rarity === f.rarity);
+  if (f.favoritesOnly) out = out.filter(a => state.favorites.some(x => x.id===a.id && x.product===a.product));
+
+  switch(f.sort){
+    case 'absurdHigh': out.sort((a,b)=>(b.absurdity||0)-(a.absurdity||0)); break;
+    case 'absurdLow':  out.sort((a,b)=>(a.absurdity||0)-(b.absurdity||0)); break;
+    case 'alpha':      out.sort((a,b)=>(a.product||'').localeCompare(b.product||'')); break;
+    case 'favorites':  out.sort((a,b)=> (state.favorites.some(f=>f.id===b.id)?1:0) - (state.favorites.some(f=>f.id===a.id)?1:0)); break;
+    case 'random':     out.sort(()=>Math.random()-0.5); break;
+    default:           out.sort((a,b)=>(b.id||0)-(a.id||0));
+  }
+  return out;
+}
+
+function renderAds(){
+  const grid = $('#adsGrid');
+  grid.innerHTML = '';
+  const list = applyFilters(AD_DB);
+  $('#adsCount').textContent = list.length + ' ad' + (list.length===1?'':'s');
+  if (!list.length){
+    grid.innerHTML = '<div class="empty"><div class="big">No advertisements found.</div><div>Apparently even advertising has limits.</div></div>';
+    return;
+  }
+  for (const ad of list) grid.appendChild(renderAdCard(ad, {compact:true}));
+}
+
+/* ============================================================
+   RENDER: HISTORY
+============================================================ */
+function renderHistory(){
+  const wrap = $('#historyWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  if (!state.history.length){
+    wrap.innerHTML = '<div class="empty"><div class="big">Nothing generated yet.</div><div>Generate an advertisement to begin.</div></div>';
+    return;
+  }
+  for (const ad of state.history.slice(0,6)) wrap.appendChild(renderAdCard(ad, {compact:true}));
+}
+
+/* ============================================================
+   RENDER: ARCHIVE
+============================================================ */
+function renderArchive(){
+  const grid = $('#archiveGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  $('#archiveCount').textContent = state.savedAds.length + ' saved';
+  if (!state.savedAds.length){
+    grid.innerHTML = '<div class="empty"><div class="big">Your archive is empty.</div><div>Go manufacture some advertising.</div></div>';
+    return;
+  }
+  for (const ad of state.savedAds.slice().reverse()){
+    const card = renderAdCard(ad, {compact:true});
+    const extra = el('div',{class:'ad-actions', style:'border-top:none;padding-top:6px;'});
+    extra.appendChild(el('button',{class:'btn btn-danger btn-sm', text:'DELETE', onclick:()=>deleteSaved(ad.id)}));
+    card.appendChild(extra);
+    grid.appendChild(card);
+  }
+}
+
+/* ============================================================
+   RENDER: STATS
+============================================================ */
+function updateStatsView(){
+  const s = state.stats;
+  const maxAbs = Math.max(0, ...AD_DB.map(a=>a.absurdity||0), ...state.history.map(a=>a.absurdity||0));
+  const grid = $('#statsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const items = [
+    {label:'ADS GENERATED', value:s.generated||0},
+    {label:'ADS SAVED', value:s.saved||0},
+    {label:'ADS SKIPPED', value:s.skipped||0},
+    {label:'FAVORITES', value:state.favorites.length},
+    {label:'DISCOVERED', value:state.discovered.length + ' / ' + AD_DB.length},
+    {label:'MAX ABSURDITY', value:maxAbs + '/100'},
+    {label:'COMMERCIALS', value:s.commercials||0},
+    {label:'AD FATIGUE', value:Math.round(state.adFatigue) + '%'}
+  ];
+  for (const it of items){
+    grid.appendChild(el('div',{class:'stat-card'},
+      el('div',{class:'label', text:it.label}),
+      el('div',{class:'value', text:String(it.value)}),
+      el('div',{class:'note', text:'SIMULATED DATA'})
+    ));
+  }
+
+  const total = (s.generated||0) + (s.saved||0)*3 + state.favorites.length*2 + state.discovered.length;
+  let level = 'INTERN INTERN', note = 'Keep generating to advance.';
+  if (total > 250) { level = 'CHIEF ABSURDITY OFFICER'; note = 'You have become the advertising.'; }
+  else if (total > 150) { level = 'CORPORATE MENACE'; note = 'Marketing fears you.'; }
+  else if (total > 80) { level = 'MARKETING ASSOCIATE'; note = 'You have potential.'; }
+  else if (total > 30) { level = 'JUNIOR AD WRITER'; note = 'Making progress.'; }
+  else if (total > 10) { level = 'INTERN'; note = 'You have generated a few ads.'; }
+  $('#agencyLevel').textContent = level;
+  $('#agencyNote').textContent = note;
+
+  const ach = $('#achGrid');
+  ach.innerHTML = '';
+  for (const [key, a] of Object.entries(ACHIEVEMENTS)){
+    const unlocked = !!state.achievements[key];
+    ach.appendChild(el('div',{class:'ach-card' + (unlocked?' unlocked':'')},
+      el('div',{class:'icon', text:a.icon}),
+      el('div',{class:'body'},
+        el('div',{class:'name', text:a.name}),
+        el('div',{class:'desc', text:unlocked ? 'Unlocked.' : a.desc})
+      )
+    ));
+  }
+
+  const lb = $('#leaderboard');
+  lb.innerHTML = '';
+  const top = [
+    {p:'Water™', c:'18.4%', a:12},
+    {p:'Rock — Dwyane™', c:'7.1%', a:91},
+    {p:'Nothing™', c:'0.0%', a:83},
+    {p:'Air Pro Max Ultra™', c:'4.2%', a:88}
+  ];
+  const table = el('div',{style:'display:flex;flex-direction:column;gap:6px;'});
+  for (const row of top){
+    table.appendChild(el('div',{style:'display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:.8rem;padding:6px 0;border-bottom:1px solid var(--border);'},
+      el('span',{text:row.p}),
+      el('span',{style:'color:var(--neon);font-weight:700;', text:row.c}),
+      el('span',{style:'color:var(--muted);', text:'ABS '+row.a})
+    ));
+  }
+  lb.appendChild(table);
+  lb.appendChild(el('div',{class:'note', style:'margin-top:8px;', text:'FICTIONAL SIMULATION — NOT REAL ANALYTICS'}));
+}
+
+/* ============================================================
+   BUILDER
+============================================================ */
+const builderFields = ['bCompany','bProduct','bCategory','bPrice','bCta','bVisual','bSlogan','bDescription','bDisclaimer','bAbsurdity'];
+
+function getBuilderAd(){
+  return {
+    id: 'built_' + uid(),
+    company: $('#bCompany').value.trim() || 'Company Inc.',
+    product: $('#bProduct').value.trim() || 'Product',
+    slogan: $('#bSlogan').value.trim() || 'Absolutely nothing to advertise.',
+    description: $('#bDescription').value.trim() || '',
+    category: $('#bCategory').value || 'Mystery',
+    price: $('#bPrice').value.trim() || '$0.00',
+    cta: $('#bCta').value.trim() || 'LEARN MORE',
+    absurdity: parseInt($('#bAbsurdity').value,10) || 50,
+    rarity: 'Common',
+    visual: $('#bVisual').value || 'generic',
+    disclaimer: $('#bDisclaimer').value.trim() || 'Product may be fictional.'
+  };
+}
+
+function renderBuildPreview(){
+  const wrap = $('#buildPreview');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  wrap.appendChild(renderAdCard(getBuilderAd(), {compact:false}));
+}
+
+function randomizeBuilder(){
+  const ad = generateAd({});
+  $('#bCompany').value = ad.company;
+  $('#bProduct').value = ad.product;
+  $('#bCategory').value = ad.category;
+  $('#bPrice').value = ad.price;
+  $('#bCta').value = ad.cta;
+  $('#bVisual').value = ad.visual;
+  $('#bSlogan').value = ad.slogan;
+  $('#bDescription').value = ad.description;
+  $('#bDisclaimer').value = ad.disclaimer;
+  $('#bAbsurdity').value = ad.absurdity;
+  $('#bAbsVal').textContent = ad.absurdity;
+  renderBuildPreview();
+  unlockAch('labRat');
+  toast('🎲 Randomized.');
+}
+
+function resetBuilder(){
+  for (const id of builderFields){
+    const node = document.getElementById(id);
+    if (!node) continue;
+    if (node.tagName === 'SELECT') node.selectedIndex = 0;
+    else if (node.type === 'range') node.value = 50;
+    else node.value = '';
+  }
+  $('#bAbsVal').textContent = '50';
+  renderBuildPreview();
+}
+
+/* ============================================================
+   COMMERCIAL MODE
+============================================================ */
+let commercialTimer = null;
+function enterCommercial(ad){
+  ad = ad || state.featuredAd || pick(AD_DB);
+  const root = $('#commercial');
+  root.innerHTML = '';
+  const box = el('div',{class:'com-ad'});
+  box.appendChild(el('div',{class:'ad-company', text:(ad.company||'').toUpperCase()}));
+  box.appendChild(el('h2',{style:'font-size:1.6rem;margin:6px 0;', text:ad.product||''}));
+  const vis = el('div',{class:'ad-visual'}); vis.innerHTML = getVisual(ad.visual);
+  box.appendChild(vis);
+  box.appendChild(el('p',{class:'ad-slogan', text:'"'+(ad.slogan||'')+'"'}));
+  box.appendChild(el('div',{class:'ad-price', style:'margin-top:8px;', text:ad.price||'$0.00'}));
+  box.appendChild(el('button',{class:'btn btn-primary', style:'margin-top:14px;', text:ad.cta||'LEARN MORE', onclick:()=>handleCta(ad)}));
+  root.appendChild(box);
+  const time = el('div',{class:'com-time', text:'ADVERTISEMENT 00:00 / 00:10'});
+  const prog = el('div',{class:'progress'}, el('i'));
+  root.appendChild(prog);
+  root.appendChild(time);
+  root.appendChild(el('button',{class:'btn btn-ghost', text:'SKIP AD', onclick:()=>{ skipAd(); exitCommercial(); }}));
+
+  root.classList.add('open');
+  state.stats.commercials = (state.stats.commercials||0)+1;
+  saveState();
+  unlockAch('commercial');
+
+  let t = 0;
+  const total = 10;
+  commercialTimer = setInterval(()=>{
+    t += 0.1;
+    const pct = Math.min(100, (t/total)*100);
+    prog.firstChild.style.width = pct + '%';
+    const secs = Math.floor(t);
+    time.textContent = 'ADVERTISEMENT 00:' + String(secs).padStart(2,'0') + ' / 00:' + total;
+    if (t >= total){
+      clearInterval(commercialTimer); commercialTimer = null;
+      exitCommercial();
+    }
+  }, 100);
+}
+function exitCommercial(){
+  if (commercialTimer){ clearInterval(commercialTimer); commercialTimer = null; }
+  const root = $('#commercial');
+  if (root){ root.classList.remove('open'); root.innerHTML = ''; }
+}
+function skipAd(){
+  state.skipCount++;
+  state.stats.skipped = (state.stats.skipped||0)+1;
+  saveState();
+  const msgs = ['Ad skipped.','Ad skipped again.','You are getting very good at skipping fictional advertisements.','There is literally nothing to skip.'];
+  toast(msgs[Math.min(state.skipCount-1, msgs.length-1)]);
+  if (state.skipCount >= 10) unlockAch('skipper');
+}
+
+/* ============================================================
+   AUTOPLAY
+============================================================ */
+function startAutoplayTimer(){
+  if (state.autoplayTimer) return;
+  state.autoplayRemaining = 6;
+  state.autoplayTimer = setInterval(()=>{
+    if (document.hidden) return;
+    state.autoplayRemaining--;
+    if (state.autoplayRemaining <= 0){
+      state.autoplayRemaining = 6;
+      if (state.view === 'home') renderFeatured();
+      else if (state.view === 'ads') renderAds();
+    }
+  }, 1000);
+}
+function stopAutoplayTimer(){
+  if (state.autoplayTimer){ clearInterval(state.autoplayTimer); state.autoplayTimer = null; }
+}
+function toggleAutoplay(){
+  state.settings.autoplay = !state.settings.autoplay;
+  saveState();
+  if (state.settings.autoplay){
+    startAutoplayTimer();
+    toast('▶ Autoplay enabled.');
+  } else {
+    stopAutoplayTimer();
+    toast('⏸ Autoplay disabled.');
+  }
+}
+
+/* ============================================================
+   SETTINGS MODAL
+============================================================ */
+function openSettings(){
+  const c = el('div');
+  c.appendChild(el('h2',{text:'SETTINGS'}));
+  const rows = [
+    ['Autoplay ads', state.settings.autoplay, (v)=>{ if (v !== state.settings.autoplay) toggleAutoplay(); }],
+    ['Chaos mode', state.settings.chaos, (v)=>{ state.settings.chaos = v; saveState(); toast(v?'☢️ Chaos mode ON':'Chaos mode OFF'); }],
+    ['Corporate mode', state.settings.corporate, (v)=>{ state.settings.corporate = v; saveState(); document.body.classList.toggle('corporate', v); toast(v?'Corporate mode ON':'Corporate mode OFF'); }],
+    ['Performance mode', state.settings.performance, (v)=>{ state.settings.performance = v; saveState(); document.documentElement.dataset.perf = v?'on':'off'; toast(v?'Performance mode ON':'Performance mode OFF'); }],
+    ['Sound effects', state.settings.sound, (v)=>{ state.settings.sound = v; saveState(); toast(v?'🔊 Sound ON':'🔇 Sound OFF'); }]
+  ];
+  for (const [label, checked, onChange] of rows){
+    const row = el('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);'});
+    row.appendChild(el('span',{text:label}));
+    const cb = el('input',{type:'checkbox'});
+    cb.checked = checked;
+    cb.addEventListener('change', ()=>onChange(cb.checked));
+    row.appendChild(cb);
+    c.appendChild(row);
+  }
+  const actions = el('div',{class:'modal-actions'});
+  actions.appendChild(el('button',{class:'btn', text:'🏠 FULLSCREEN', onclick:()=>{
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen unavailable.','err'));
+    else document.exitFullscreen?.();
+  }}));
+  actions.appendChild(el('button',{class:'btn', text:'📖 HOW DOES THIS WORK?', onclick:()=>{ closeModal(); openHelp(); }}));
+  actions.appendChild(el('button',{class:'btn btn-danger', text:'RESET LOCAL DATA', onclick:()=>{ closeModal(); confirmReset(); }}));
+  c.appendChild(actions);
+  openModal(c);
+}
+
+function openHelp(){
+  const c = el('div');
+  c.appendChild(el('h2',{text:'HOW DOES THIS WORK?'}));
+  c.appendChild(el('p',{class:'ad-desc', text:'THE ADS is a fictional advertising laboratory. Generate fake advertisements. Build your own. Save your favorites. Discover hidden ads. Everything runs in your browser.'}));
+  c.appendChild(el('p',{class:'ad-desc', text:'No real ads. No tracking. No advertiser accounts. No money. Just advertisements.'}));
+  const actions = el('div',{class:'modal-actions'});
+  actions.appendChild(el('button',{class:'btn btn-primary', text:'ENTER THE LAB', onclick:closeModal}));
+  c.appendChild(actions);
+  openModal(c);
+}
+
+function confirmReset(){
+  const c = el('div');
+  c.appendChild(el('h2',{text:'RESET LOCAL DATA?'}));
+  c.appendChild(el('p',{class:'ad-desc', text:'This will remove saved ads, favorites, statistics, achievements, and preferences from this browser.'}));
+  const actions = el('div',{class:'modal-actions'});
+  actions.appendChild(el('button',{class:'btn btn-danger', text:'RESET EVERYTHING', onclick:()=>{
+    ['kaitc037_saved','kaitc037_favorites','kaitc037_discovered','kaitc037_achievements','kaitc037_history','kaitc037_stats','kaitc037_settings','kaitc037_skip','kaitc037_fatigue','kaitc037_onboarded'].forEach(LS.del);
+    location.reload();
+  }}));
+  actions.appendChild(el('button',{class:'btn', text:'CANCEL', onclick:closeModal}));
+  c.appendChild(actions);
+  openModal(c);
+}
+
+/* ============================================================
+   ONBOARDING
+============================================================ */
+function maybeOnboard(){
+  if (LS.get('kaitc037_onboarded', false)) return;
+  const c = el('div');
+  c.appendChild(el('h2',{text:'WELCOME TO THE ADS'}));
+  c.appendChild(el('p',{class:'ad-desc', text:'Generate fictional advertisements. Save the ridiculous ones. There are no real advertisers here. Have fun.'}));
+  const actions = el('div',{class:'modal-actions'});
+  actions.appendChild(el('button',{class:'btn btn-primary', text:'ENTER THE LAB', onclick:()=>{ LS.set('kaitc037_onboarded', true); closeModal(); }}));
+  c.appendChild(actions);
+  openModal(c);
+}
+
+/* ============================================================
+   KEYBOARD SHORTCUTS
+============================================================ */
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName||'').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  switch(e.key.toLowerCase()){
+    case 'g': showView('generate'); document.querySelector('[data-action="generate"]')?.click(); break;
+    case 'a': showView('ads'); break;
+    case 'b': showView('build'); break;
+    case 'f': if (state.featuredAd) toggleFavorite(state.featuredAd); break;
+    case 's': skipAd(); break;
+    case 'h': showView('home'); break;
+  }
+});
+
+/* ============================================================
+   EASTER EGGS
+============================================================ */
+document.addEventListener('keypress', e => {
+  const tag = (e.target.tagName||'').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  window._eggBuffer = ((window._eggBuffer||'') + e.key.toUpperCase()).slice(-6);
+  if (window._eggBuffer.endsWith('ROCK')){
+    toast('🪨 ROCK DETECTED');
+    document.body.animate([{filter:'none'},{filter:'hue-rotate(90deg)'},{filter:'none'}], {duration:600});
+  }
+  if (window._eggBuffer.endsWith('WATER')){
+    toast('💧 HYDRATION EVENT REGISTERED');
+  }
+  if (window._eggBuffer.endsWith('ADS')){
+    adStorm();
+  }
+});
+
+$('#brand').addEventListener('click', () => {
+  state.logoClicks++;
+  if (state.logoClicks >= 5){
+    state.logoClicks = 0;
+    toast('YOU ARE NOW BEING ADVERTISED TO YOURSELF.');
+  }
+});
+
+$('#footerJoke').addEventListener('click', () => {
+  toast('You clicked the footer.');
+  setTimeout(()=>toast('The marketing department is pleased.'), 900);
+});
+
+function adStorm(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.createElement('div');
+  layer.style.cssText = 'position:fixed;inset:0;z-index:600;pointer-events:none;overflow:hidden;';
+  document.body.appendChild(layer);
+  for (let i=0;i<8;i++){
+    const ad = pick(AD_DB);
+    const card = renderAdCard(ad,{compact:true});
+    card.style.position = 'absolute';
+    card.style.width = '180px';
+    card.style.left = rand(0, 80) + '%';
+    card.style.top = rand(0, 80) + '%';
+    card.style.transform = 'scale(' + rand(.6,1) + ') rotate(' + rand(-8,8) + 'deg)';
+    card.style.opacity = '0';
+    card.style.transition = 'opacity .3s ease, transform .6s ease';
+    layer.appendChild(card);
+    requestAnimationFrame(()=>{ card.style.opacity = '1'; });
+  }
+  setTimeout(()=>{
+    layer.querySelectorAll('.ad-card').forEach(c=>{ c.style.opacity='0'; });
+    setTimeout(()=>layer.remove(), 500);
+  }, 1800);
+}
+
+/* ============================================================
+   EVENT WIRING
+============================================================ */
+function wire(){
+  // Global data-view handler — makes hero buttons, footer links,
+  // and any [data-view] element switch the active view.
+  document.body.addEventListener('click', e => {
+    const b = e.target.closest('[data-view]');
+    if (b) showView(b.dataset.view);
+  });
+
+  // nav (dedicated handler is redundant now but harmless;
+  // we keep it only to set active state immediately, which
+  // the global handler already does via showView).
+
+  // theme
+  $('#themeBtn').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.body.dataset.theme = state.theme;
+    LS.set('kaitc037_theme', state.theme);
+    $('#themeBtn').textContent = state.theme === 'dark' ? '🌙' : '☀️';
+  });
+
+  $('#settingsBtn').addEventListener('click', openSettings);
+
+  // generic action buttons
+  document.body.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const a = btn.dataset.action;
+    if (a === 'generate'){
+      showView('generate');
+      const ad = generateAd({
+        category: $('#genCategory').value,
+        absurdity: parseInt($('#genAbsurdity').value,10),
+        price: $('#genPrice').value
+      });
+      $('#genResult').innerHTML = '';
+      $('#genResult').appendChild(renderAdCard(ad,{featured:true}));
+    } else if (a === 'random'){
+      const ad = pick(AD_DB);
+      state.featuredAd = ad;
+      $('#featuredWrap').innerHTML = '';
+      $('#featuredWrap').appendChild(renderAdCard(ad,{featured:true}));
+      showView('home');
+    } else if (a === 'commercial'){
+      enterCommercial();
+    } else if (a === 'skip'){
+      skipAd();
+    } else if (a === 'adsBlocker'){
+      adsBlocker();
+    } else if (a === 'preset'){
+      const p = btn.dataset.preset;
+      const map = {
+        normal: {abs:30, cat:''},
+        corporate: {abs:60, cat:'Corporate'},
+        premium: {abs:70, cat:'Premium'},
+        chaos: {abs:95, cat:''},
+        stupid: {abs:80, cat:'Useless'}
+      };
+      const cfg = map[p] || map.normal;
+      $('#genAbsurdity').value = cfg.abs;
+      $('#genAbsVal').textContent = cfg.abs;
+      if (cfg.cat) $('#genCategory').value = cfg.cat;
+    } else if (a === 'randomizeBuilder'){
+      randomizeBuilder();
+    } else if (a === 'resetBuilder'){
+      resetBuilder();
+    } else if (a === 'saveBuilt'){
+      const ad = getBuilderAd();
+      saveAd(ad);
+    } else if (a === 'copyBuilt'){
+      copyAd(getBuilderAd());
+    } else if (a === 'deleteAll'){
+      if (state.savedAds.length) deleteAllSaved();
+      else toast('Nothing to delete.');
+    } else if (a === 'exportAll'){
+      exportAll();
+    } else if (a === 'importJson'){
+      importJson();
+    }
+  });
+
+  // generator range
+  $('#genAbsurdity').addEventListener('input', e => { $('#genAbsVal').textContent = e.target.value; });
+  $('#bAbsurdity').addEventListener('input', e => { $('#bAbsVal').textContent = e.target.value; renderBuildPreview(); });
+
+  // builder live preview
+  for (const id of ['bCompany','bProduct','bPrice','bCta','bSlogan','bDescription','bDisclaimer','bCategory','bVisual']){
+    const node = document.getElementById(id);
+    if (node){
+      node.addEventListener('input', renderBuildPreview);
+      node.addEventListener('change', renderBuildPreview);
+    }
+  }
+
+  // filters
+  $('#searchInput').addEventListener('input', e => { state.filters.search = e.target.value; renderAds(); });
+  $('#filterCategory').addEventListener('change', e => { state.filters.category = e.target.value; renderAds(); });
+  $('#filterRarity').addEventListener('change', e => { state.filters.rarity = e.target.value; renderAds(); });
+  $('#sortSelect').addEventListener('change', e => { state.filters.sort = e.target.value; renderAds(); });
+  $('#favFilter').addEventListener('click', e => {
+    state.filters.favoritesOnly = !state.filters.favoritesOnly;
+    e.currentTarget.classList.toggle('active', state.filters.favoritesOnly);
+    renderAds();
+  });
+  $('#clearFilters').addEventListener('click', () => {
+    state.filters = {search:'',category:'',rarity:'',sort:'newest',favoritesOnly:false};
+    $('#searchInput').value = '';
+    $('#filterCategory').value = '';
+    $('#filterRarity').value = '';
+    $('#sortSelect').value = 'newest';
+    $('#favFilter').classList.remove('active');
+    renderAds();
+  });
+
+  // populate selects
+  const catSel = $('#filterCategory');
+  for (const c of CATEGORIES) catSel.appendChild(el('option',{value:c, text:c}));
+  const rarSel = $('#filterRarity');
+  for (const r of RARITIES) rarSel.appendChild(el('option',{value:r, text:r}));
+
+  const genCat = $('#genCategory');
+  for (const c of CATEGORIES) genCat.appendChild(el('option',{value:c, text:c}));
+
+  const bCat = $('#bCategory');
+  for (const c of CATEGORIES) bCat.appendChild(el('option',{value:c, text:c}));
+
+  const bVis = $('#bVisual');
+  for (const k of Object.keys(VISUALS)) bVis.appendChild(el('option',{value:k, text:k}));
+  bVis.value = 'generic';
+}
+
+/* ============================================================
+   LOADER
+============================================================ */
+function runLoader(){
+  const messages = ['INITIALIZING ADVERTISING LAB','LOADING PRODUCTS','LOADING SLOGANS','LOADING ABSURDITY','LOADING NOTHING','WELCOME TO THE ADS'];
+  let i = 0;
+  const line = $('#loadLine');
+  const bar = $('#loadBar');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = () => {
+    if (i < messages.length){
+      line.textContent = messages[i];
+      bar.style.width = Math.round(((i+1)/messages.length)*100) + '%';
+      i++;
+      setTimeout(step, reduced ? 80 : 320);
+    } else {
+      $('#loader').classList.add('hide');
+      setTimeout(()=>$('#loader').remove(), 500);
+      maybeOnboard();
+    }
+  };
+  step();
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+function init(){
+  document.body.dataset.theme = state.theme;
+  $('#themeBtn').textContent = state.theme === 'dark' ? '🌙' : '☀️';
+  document.documentElement.dataset.perf = state.settings.performance ? 'on' : 'off';
+
+  renderHero();
+  renderFeatured();
+  renderAds();
+  renderArchive();
+  renderHistory();
+  updateStatsView();
+  renderBuildPreview();
+
+  wire();
+  runLoader();
+
+  if (state.settings.autoplay) startAutoplayTimer();
+
+  setInterval(()=>{
+    if (document.hidden) return;
+    state.adFatigue = Math.min(100, state.adFatigue + 0.5);
+    LS.set('kaitc037_fatigue', Math.round(state.adFatigue));
+  }, 30000);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

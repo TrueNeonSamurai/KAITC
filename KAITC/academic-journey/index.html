@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f7fb" />
+  <title>Academic Journey</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20256%20256%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22gradGlow%22%20x%3D%22-100%25%22%20y%3D%22-100%25%22%20width%3D%22300%25%22%20height%3D%22300%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%223.5%22%20result%3D%22blur%22%2F%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22blur%22%2F%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3ClinearGradient%20id%3D%22gradFill%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2335ff78%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230dbb42%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2319ff5b%22%20stroke-width%3D%228%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20filter%3D%22url%28%23gradGlow%29%22%3E%3Cpath%20d%3D%22M128%2034L221%2082L128%20130L35%2082Z%22%20fill%3D%22url%28%23gradFill%29%22%20%2F%3E%3Cpath%20d%3D%22M68%20105V145%20Q68%20166%20128%20181%20Q188%20166%20188%20145V105%22%20fill%3D%22none%22%20%2F%3E%3Cpath%20d%3D%22M68%20145%20Q72%20169%20128%20184%20Q184%20169%20188%20145%22%20fill%3D%22none%22%20%2F%3E%3Cpath%20d%3D%22M221%2082V126%22%2F%3E%3Cpath%20d%3D%22M221%20126Q221%20139%20210%20145%22%2F%3E%3Cpath%20d%3D%22M207%20145L207%20181%22%2F%3E%3Cpath%20d%3D%22M199%20181H215%22%2F%3E%3Cpath%20d%3D%22M200%20181V190%22%2F%3E%3Cpath%20d%3D%22M207%20181V193%22%2F%3E%3Cpath%20d%3D%22M214%20181V190%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%2282%22%20r%3D%225%22%20fill%3D%22%23061006%22%20filter%3D%22url%28%23gradGlow%29%22%20%2F%3E%3C%2Fsvg%3E">
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #f0f2f7;
+      --text: #171923;
+      --muted: #707586;
+      --border: #e4e6ed;
+      --primary: #4f9fe8;
+      --primary-soft: #e3f1ff;
+      --success: #22a06b;
+      --danger: #e05252;
+      --shadow: 0 12px 35px rgba(30, 34, 55, .08);
+      --radius: 22px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #101116;
+      --surface: #181a21;
+      --surface-2: #22252e;
+      --text: #f5f6fa;
+      --muted: #9ca1b1;
+      --border: #2c303b;
+      --primary: #68b5f2;
+      --primary-soft: #18384f;
+      --success: #42c98a;
+      --danger: #ff7474;
+      --shadow: 0 14px 35px rgba(0, 0, 0, .25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .25s, color .25s;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      min-height: 100vh;
+    }
+
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 10px 28px;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--primary);
+      color: white;
+      font-weight: 900;
+    }
+
+    nav { display: grid; gap: 7px; }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      transition: .2s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .sidebar-bottom {
+  position: static;
+  margin-top: auto;
+  padding-top: 18px;
+  width: 100%;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+aside nav {
+  flex-shrink: 0;
+}
+
+.cloud-card {
+  width: 100%;
+}
+
+    .theme-toggle {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px;
+    }
+
+    main {
+      padding: 0 28px 28px;
+      max-width: 1500px;
+      width: 100%;
+      margin: auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 26px;
+      position: relative;
+      z-index: 8;
+      padding: 14px 0;
+      background: var(--bg);
+    }
+
+    .search {
+      flex: 1;
+      max-width: 600px;
+      position: relative;
+      order: 0;
+    }
+    .search input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 13px 16px 13px 43px;
+      outline: none;
+    }
+    .search span {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .hero {
+      background: var(--primary);
+      color: white;
+      border-radius: 28px;
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .hero h1 { font-size: clamp(27px, 4vw, 40px); margin-bottom: 7px; }
+    .hero p { opacity: .86; }
+    .hero-badge {
+      background: rgba(255,255,255,.15);
+      padding: 12px 16px;
+      border-radius: 16px;
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .stat-value { font-size: 27px; font-weight: 850; }
+    .stat-small { color: var(--success); font-size: 12px; margin-top: 6px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 25px 0 13px;
+    }
+    .section-head h2 { font-size: 20px; }
+
+    .btn {
+      border: 0;
+      background: var(--primary);
+      color: white;
+      border-radius: 13px;
+      padding: 10px 15px;
+      font-weight: 700;
+    }
+    .btn.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn.danger { background: var(--danger); }
+
+    .class-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .class-tab {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 13px;
+    }
+    .class-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .subject-card {
+      position: relative;
+    }
+    .subject-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 17px;
+    }
+    .subject-icon {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+    .subject-card h3 { margin-top: 10px; }
+    .subject-meta { color: var(--muted); font-size: 13px; }
+    .menu-btn {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 20px;
+    }
+
+    .progress {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    .progress > div {
+      height: 100%;
+      width: 0;
+      background: var(--primary);
+      border-radius: inherit;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+    }
+
+    .list { display: grid; gap: 10px; }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-2);
+      padding: 13px 14px;
+      border-radius: 15px;
+    }
+    .list-item small { color: var(--muted); display: block; margin-top: 3px; }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 35px 15px;
+      border: 1px dashed var(--border);
+      border-radius: 17px;
+    }
+
+    .search-results {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+      position: absolute;
+      left: 0; right: 0;
+      z-index: 5;
+    }
+    .search-wrap { position: relative; }
+    .result {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      border-radius: 13px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 20;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: min(520px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 25px;
+      padding: 23px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.3);
+    }
+    .modal h2 { margin-bottom: 18px; }
+    .form-grid { display: grid; gap: 12px; }
+    label { color: var(--muted); font-size: 13px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 13px;
+      padding: 11px 12px;
+      outline: none;
+      margin-top: 6px;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .portfolio-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .big-avatar {
+      width: 80px; height: 80px;
+      border-radius: 25px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+    }
+    .profile-photo {
+      width: 80px;
+      height: 80px;
+      border-radius: 25px;
+      object-fit: cover;
+      display: block;
+      border: 2px solid var(--border);
+      background: var(--primary-soft);
+    }
+
+    .profile-photo-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 8px;
+      border: 2px solid var(--border);
+      background: var(--primary-soft);
+    }
+
+    .photo-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .file-input {
+      display: none;
+    }
+    .save-data {
+      display: grid;
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .save-data-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface-2);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .save-data-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .save-status {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 7px;
+    }
+
+
+    @media (max-width: 1000px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .subject-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: fixed;
+        z-index: 10;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        height: auto;
+        border-right: 0;
+        border-top: 1px solid var(--border);
+        padding: 8px;
+      }
+      .brand, .sidebar-bottom { display: none; }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 3px;
+      }
+      .nav-btn {
+        justify-content: center;
+        padding: 9px 4px;
+        font-size: 11px;
+        flex-direction: column;
+        gap: 2px;
+      }
+      main { padding: 0 15px 85px; }
+      .topbar {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 0 14px;
+      }
+      .search {
+        width: 100%;
+        max-width: none;
+        order: 0;
+      }
+      .profile { display: none; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .two-col, .subject-grid, .grid { grid-template-columns: 1fr; }
+    }
+.search-controls { display:flex; gap:10px; flex-wrap:wrap; }
+    .search-controls input { flex:1; min-width:220px; }
+    .search-controls select { min-width:170px; }
+    .search-status { color:var(--muted); font-size:13px; margin-top:9px; }
+    .search-result { padding:13px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+    .search-result:last-child { border-bottom:0; }
+    .search-result-title { font-weight:800; }
+    .search-result-meta { color:var(--muted); font-size:12px; margin-top:3px; }
+    .settings-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+
+
+    /* Layout stability patch */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    aside, .sidebar, nav {
+      position: relative;
+      z-index: 10;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .page {
+      position: relative;
+      width: 100%;
+      clear: both;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .subjects-grid,
+    .subject-grid,
+    #subjectsGrid,
+    #subjectGrid {
+      position: relative;
+      z-index: 1;
+      clear: both;
+      width: 100%;
+    }
+
+    .dashboard,
+    .hero,
+    .welcome-card,
+    .section-head {
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 800px) {
+      .app-shell {
+        display: block;
+      }
+
+      main {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .page {
+        width: 100%;
+        overflow: visible;
+      }
+    }
+
+
+    /* Layout stability fixes */
+    .page { position: relative; width: 100%; }
+    .subject-grid, .grid, .two-col, .class-tabs { position: relative; z-index: 1; }
+    .topbar { isolation: isolate; }
+    .search-results { z-index: 20; }
+
+
+    /* Settings readability improvements */
+    .settings-grid {
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .settings-grid > div {
+      padding: 22px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .settings-grid h3 {
+      margin: 0 0 4px;
+      line-height: 1.35;
+    }
+
+    .settings-grid p {
+      margin: 0 0 8px;
+      line-height: 1.65;
+    }
+
+    .settings-grid .subject-meta {
+      line-height: 1.65;
+    }
+
+    .settings-grid .save-data-actions,
+    .settings-grid .save-world-actions {
+      margin-top: 5px;
+      gap: 10px;
+    }
+
+    .settings-grid select,
+    .settings-grid input,
+    .settings-grid button {
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .settings-grid {
+        gap: 14px;
+      }
+
+      .settings-grid > div {
+        padding: 18px;
+        min-height: auto;
+      }
+    }
+
+
+    /* Cloud sync */
+    .cloud-card { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+    .cloud-status { display:flex; align-items:center; gap:9px; min-width:0; }
+    .cloud-dot { width:10px; height:10px; border-radius:50%; background:var(--muted); flex:0 0 auto; }
+    .cloud-dot.online { background:var(--success); }
+    .cloud-dot.syncing { background:var(--primary); }
+    .cloud-dot.error { background:var(--danger); }
+    .cloud-actions { display:flex; gap:9px; flex-wrap:wrap; }
+    .cloud-email { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
+    .cloud-note { margin-top:8px; line-height:1.55; }
+    .auth-divider { display:flex; align-items:center; gap:10px; color:var(--muted); margin:8px 0; font-size:13px; }
+    .auth-divider::before,.auth-divider::after { content:""; height:1px; background:var(--border); flex:1; }
+
+
+    .gemini-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+      background: linear-gradient(135deg, var(--surface), var(--primary-soft));
+      border-color: var(--border);
+    }
+
+    .gemini-card-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .gemini-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: var(--primary);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .gemini-chat {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      min-height: 56vh;
+    }
+
+    .gemini-chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gemini-chat-messages {
+      min-height: 280px;
+      max-height: 52vh;
+      overflow: auto;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      padding: 6px 2px;
+    }
+
+    .gemini-message {
+      max-width: 88%;
+      padding: 11px 13px;
+      border-radius: 16px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .gemini-message.user {
+      justify-self: end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .gemini-message.model {
+      justify-self: start;
+      background: var(--surface-2);
+      color: var(--text);
+      border-bottom-left-radius: 5px;
+    }
+
+    .gemini-message.system {
+      justify-self: center;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      max-width: 100%;
+      padding: 6px;
+    }
+
+    .gemini-chat-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 9px;
+      align-items: end;
+    }
+
+    .gemini-chat-form textarea {
+      min-height: 48px;
+      max-height: 140px;
+      resize: vertical;
+    }
+
+    .gemini-status {
+      color: var(--muted);
+      font-size: 12px;
+      min-height: 18px;
+    }
+
+    .gemini-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .gemini-suggestion {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 11px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .gemini-card {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .gemini-card > .btn {
+        width: 100%;
+      }
+
+      .gemini-chat-form {
+        grid-template-columns: 1fr;
+      }
+
+      .gemini-chat-form .btn {
+        width: 100%;
+      }
+
+      .gemini-message {
+        max-width: 96%;
+      }
+    }
+
+
+    .gemini-message.model .gm-heading {
+      font-weight: 800;
+      margin: 2px 0 6px;
+      line-height: 1.35;
+    }
+    .gemini-message.model .gm-spacer { height: 8px; }
+    .gemini-message.model ul,
+    .gemini-message.model ol {
+      margin: 6px 0 8px 20px;
+      padding: 0;
+    }
+    .gemini-message.model li { margin: 4px 0; }
+    .gemini-message.model hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 10px 0;
+    }
+    .gemini-message.model code {
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      font-size: .92em;
+    }
+
+
+    /* Gemini plain-text replies */
+    .gemini-message,
+    .gemini-response,
+    .assistant-message {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* ============ FREDOKA FONT ============ */
+
+    @font-face {
+      font-family: "Fredoka";
+      src: url("./Fredoka.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+    }
+
+    body {
+      font-family: "Fredoka", "Segoe UI", sans-serif;
+    }
+
+    /* Prevent cramped headings */
+    h1 {
+      letter-spacing: -1px;
+      line-height: 0.95;
+    }
+
+    .logo,
+    .section-head h2,
+    .featured-body h3,
+    .card h3,
+    .about h2,
+    .patch-title {
+      letter-spacing: normal;
+    }
+</style>
+<!-- JavaScript is embedded intentionally so the app works when opened directly from a phone file manager. A matching script.js is also supplied separately. -->
+</head>
+
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="brand-icon">A</div>
+      <span>Academic Journey</span>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" data-page="home" onclick="navigate('home')">⌂ <span>Home</span></button>
+      <button class="nav-btn" data-page="results" onclick="navigate('results')">▣ <span>Results</span></button>
+      <button class="nav-btn" data-page="progress" onclick="navigate('progress')">◒ <span>Progress</span></button>
+      <button class="nav-btn" data-page="portfolio" onclick="navigate('portfolio')">♙ <span>Portfolio</span></button>
+        <button class="nav-btn" data-page="timeline" onclick="navigate('timeline')">Timeline</button>
+        <button class="nav-btn" data-page="reports" onclick="navigate('reports')">Reports</button>
+        <button class="nav-btn" data-page="settings" onclick="navigate('settings')">Settings</button>
+      <button class="nav-btn" data-page="search" onclick="navigate('search')">⌕ <span>Search</span></button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="card cloud-card" style="margin-bottom:12px;padding:13px;">
+        <div class="cloud-status">
+          <span class="cloud-dot" id="cloudDot"></span>
+          <div>
+            <strong id="cloudStatusText">Cloud sync off</strong>
+            <div class="cloud-email" id="cloudEmail">Sign in to sync</div>
+          </div>
+        </div>
+        <button class="btn secondary" id="cloudAuthBtn">Sign in</button>
+      </div>
+      <button class="theme-toggle" id="themeToggle">☾ Toggle theme</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="search-wrap search">
+        <span>⌕</span>
+        <input id="globalSearch" type="search" placeholder="Search everything..." />
+        <div id="globalSearchResults" class="search-results"></div>
+      </div>
+      <div class="profile">
+        <div>
+          <strong id="topName">Student</strong><br />
+          <small id="topClass">Class 7</small>
+        </div>
+        <div class="avatar" id="topAvatar">S</div>
+      </div>
+    </div>
+
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div>
+          <h1>Hey, <span id="heroName">Student</span>!</h1>
+          <p>Keep your academic journey from Class 7 all the way to SSC in one place.</p>
+        </div>
+        <div class="hero-badge">
+          <strong id="heroClass">Class 7</strong><br />
+          <small id="heroYear">Academic year</small>
+        </div>
+      </div>
+
+      <div class="card gemini-card" id="geminiAssistantCard">
+        <div class="gemini-card-main">
+          <div class="gemini-avatar">✦</div>
+          <div>
+            <h2>Gemini Assistant</h2>
+            <p class="subject-meta">Ask questions about your results, subjects, progress, goals, or study plans.</p>
+          </div>
+        </div>
+        <button class="btn" id="openGeminiBtn" type="button">Open Assistant</button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="stat-label">Overall GPA</div>
+          <div class="stat-value" id="statGpa">—</div>
+          <div class="stat-small">Based on saved results</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Average</div>
+          <div class="stat-value" id="statAverage">—</div>
+          <div class="stat-small">Across recorded results</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Best Subject</div>
+          <div class="stat-value" id="statBest">—</div>
+          <div class="stat-small">Highest average</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Results</div>
+          <div class="stat-value" id="statResults">0</div>
+          <div class="stat-small">Saved so far</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Your Classes</h2>
+      </div>
+      <div class="class-tabs" id="classTabs"></div>
+
+      <div class="section-head">
+        <h2>Subjects</h2>
+        <button class="btn" id="addSubjectBtn">+ Add subject</button>
+      </div>
+      <div class="subject-grid" id="subjectGrid"></div>
+
+      <div class="two-col">
+        <div>
+          <div class="section-head">
+            <h2>Recent Results</h2>
+            <button class="btn secondary" data-page-link="results">View all</button>
+          </div>
+          <div class="card" id="recentResults"></div>
+        </div>
+        <div>
+          <div class="section-head">
+            <h2>Upcoming Reminders</h2>
+            <button class="btn" id="addReminderBtn">+ Add</button>
+          </div>
+          <div class="card" id="reminderList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-results">
+      <div class="section-head">
+        <div>
+          <h2>Results</h2>
+          <p class="subject-meta">Add, edit and organize your academic results.</p>
+        </div>
+        <button class="btn" id="addResultBtn">+ Add result</button>
+      </div>
+      <div class="class-tabs" id="resultClassTabs"></div>
+      <div class="card" style="margin-top:15px" id="allResults"></div>
+    </section>
+
+    <section class="page" id="page-progress">
+      <div class="section-head">
+        <div>
+          <h2>Progress</h2>
+          <p class="subject-meta">A simple view of how your performance is changing.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>Class performance</h3>
+          <div id="progressBars" style="margin-top:18px"></div>
+        </div>
+        <div class="card">
+          <h3>Subject averages</h3>
+          <div id="subjectAverages" style="margin-top:18px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-portfolio">
+      <div class="section-head">
+        <h2>My Portfolio</h2>
+        <button class="btn" id="editProfileBtn">Edit profile</button>
+      </div>
+      <div class="card">
+        <div class="section-head" style="margin-top:0">
+          <div>
+            <h3>Save Data</h3>
+            <p class="subject-meta">Save your academic data as a portable file.</p>
+          </div>
+        </div>
+        <div class="save-data">
+          <div class="save-data-card">
+            <div>
+              <strong id="saveDataName">My Academic Journey</strong>
+              <div class="save-status" id="saveStatus">Auto-save is on</div>
+            </div>
+            <div class="save-data-actions">
+              <button class="btn secondary" id="renameSaveBtn">Rename</button>
+              <button class="btn" id="exportSaveBtn">Export Save</button>
+              <button class="btn secondary" id="importSaveBtn">Import Save</button>
+              <input class="file-input" id="importSaveFile" type="file" accept=".academic,.json,application/json">
+            </div>
+          </div>
+          <div class="save-data-card">
+            <div>
+              <strong>Quick backup</strong>
+              <div class="save-status">Download a backup of everything right now.</div>
+            </div>
+            <button class="btn secondary" id="backupSaveBtn">Backup</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="portfolio-header">
+          <div class="big-avatar" id="portfolioAvatar">S</div><img class="profile-photo" id="portfolioPhoto" alt="Profile picture" style="display:none;">
+          <div>
+            <h1 id="portfolioName">Student</h1>
+            <p class="subject-meta" id="portfolioBio">Your academic journey starts here.</p>
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <h3>Goals</h3>
+            <div id="goalsList" style="margin-top:12px"></div>
+          </div>
+          <div>
+            <h3>Achievements</h3>
+            <div id="achievementsList" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="page" id="page-timeline">
+      <div class="section-head">
+        <div>
+          <h2>Academic Timeline</h2>
+          <p>See your journey from Class 7 all the way to SSC.</p>
+        </div>
+      </div>
+      <div class="card" id="timelineContent"></div>
+    </section>
+
+    <section class="page" id="page-reports">
+      <div class="section-head">
+        <div>
+          <h2>Reports</h2>
+          <p>Turn your saved results into a clean academic summary.</p>
+        </div>
+        <button class="btn" id="printReportBtn">Print / Save as PDF</button>
+      </div>
+      <div class="card" id="reportContent"></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="section-head">
+        <div>
+          <h2>Settings</h2>
+          <p>Control the app, grading preferences, and your data.</p>
+        </div>
+      </div>
+
+      <div class="card settings-grid">
+        <div>
+          <h3>Appearance</h3>
+          <p class="subject-meta">Switch between light and dark mode.</p>
+          <button class="btn" id="settingsThemeBtn">Toggle theme</button>
+        </div>
+
+        <div>
+          <h3>Grading system</h3>
+          <p class="subject-meta">Choose how percentage is converted to GPA.</p>
+          <select id="gradingSystem">
+            <option value="bangladesh">Bangladesh-style 5.00</option>
+            <option value="four">4.00 GPA</option>
+          </select>
+        </div>
+
+        <div>
+          <h3>Save Data</h3>
+          <p class="subject-meta">Your data is stored locally and can be exported as a save.</p>
+          <div class="save-data-actions">
+            <button class="btn secondary" id="settingsExportBtn">Export</button>
+            <button class="btn secondary" id="settingsImportBtn">Import</button>
+            <button class="btn danger" id="resetDataBtn">Reset current world</button>
+          </div>
+        </div>
+
+        <div>
+          <h3>Cloud sync</h3>
+          <p class="subject-meta">Sign in to keep your academic data synced across your devices.</p>
+          <div class="cloud-actions">
+            <button class="btn" id="settingsCloudBtn">Sign in</button>
+            <button class="btn secondary" id="manualCloudSyncBtn">Sync now</button>
+          </div>
+          <div class="cloud-note cloud-email" id="settingsCloudStatus">Cloud sync is not connected.</div>
+        </div>
+
+        <div>
+          <h3>Search</h3>
+          <p class="subject-meta">Search results, subjects, reminders, goals, portfolio details and more.</p>
+          <button class="btn secondary" id="settingsSearchBtn">Open search</button>
+        </div>
+      </div>
+    </section>
+
+<section class="page" id="page-search">
+      <div class="section-head" style="margin-top: 4px;">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="search-controls">
+            <input id="searchAllInput" type="search" placeholder="Search every nook and cranny..." autocomplete="off">
+            <select id="searchScope">
+              <option value="all">Everything</option>
+              <option value="results">Results</option>
+              <option value="subjects">Subjects</option>
+              <option value="reminders">Reminders</option>
+              <option value="goals">Goals</option>
+              <option value="achievements">Achievements</option>
+              <option value="portfolio">Portfolio</option>
+              <option value="classes">Classes</option>
+            </select>
+          </div>
+          <div class="search-status" id="searchStatus"></div>
+          <div id="searchResults"></div>
+        </div>
+
+        <div>
+          <h2>Search everything</h2>
+          <p class="subject-meta">Search subjects, results, exams, reminders, notes and portfolio data.</p>
+        </div>
+      </div>
+      <div class="card">
+        <input id="fullSearch" type="search" placeholder="Try “Math”, “A+”, “Annual”, or anything..." />
+        <div id="fullSearchResults" style="margin-top:15px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+  import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
+
+  const geminiFirebaseConfig = {
+    apiKey: "AIzaSyCJ1PEKG5iuiGkoCSq6yzsXH8eUSJeoCe8",
+    authDomain: "academic-journey-54f2d.firebaseapp.com",
+    projectId: "academic-journey-54f2d",
+    storageBucket: "academic-journey-54f2d.firebasestorage.app",
+    messagingSenderId: "281918126423",
+    appId: "1:281918126423:web:0047b0b81097d73bd02612"
+  };
+
+  let geminiModel = null;
+  let geminiChat = null;
+
+
+  function geminiPlainText(value) {
+    return escapeHtml(String(value ?? ""));
+  }
+
+function geminiContext() {
+    const state = window.AcademicJourneyState?.() || {};
+    const profile = state.profile || {};
+    const results = Array.isArray(state.results) ? state.results : [];
+    const subjects = state.subjects || {};
+    const reminders = Array.isArray(state.reminders) ? state.reminders : [];
+    const goals = Array.isArray(state.goals) ? state.goals : [];
+    const achievements = Array.isArray(state.achievements) ? state.achievements : [];
+
+    const safeResults = results.map(r => ({
+      className: r.className,
+      subject: r.subject,
+      exam: r.exam,
+      date: r.date,
+      obtained: r.obtained,
+      full: r.full,
+      percent: r.percent,
+      grade: r.grade,
+      gpa: r.gpa
+    }));
+
+    const safeSubjects = Object.fromEntries(
+      Object.entries(subjects).map(([cls, list]) => [
+        cls,
+        Array.isArray(list) ? list.map(s => s?.name).filter(Boolean) : []
+      ])
+    );
+
+    return JSON.stringify({
+      student: {
+        name: profile.name || "Student",
+        currentClass: profile.currentClass || "Class 7",
+        bio: profile.bio || ""
+      },
+      subjects: safeSubjects,
+      results: safeResults,
+      reminders,
+      goals,
+      achievements
+    });
+  }
+
+  function assistantSystemInstruction() {
+    return `You are Gemini Assistant inside an app called Academic Journey.
+You are a friendly academic assistant for a student progressing from Class 7 to SSC.
+Use the student's Academic Journey data supplied in the prompt when relevant.
+Do not invent grades, subjects, results, reminders, goals, or achievements.
+If the data doesn't contain the answer, say so clearly.
+Give practical, age-appropriate study advice.
+Keep answers clear and concise unless the student asks for detail.
+Never claim to be a teacher, parent, school, or official grading authority.
+Current app data:
+${geminiContext()}`;
+  }
+
+  async function initGemini() {
+    try {
+      const app = initializeApp(geminiFirebaseConfig, "academicJourneyGemini");
+      const ai = getAI(app, { backend: new GoogleAIBackend() });
+
+      // Firebase's current supported fast cloud model for this flow.
+      geminiModel = getGenerativeModel(ai, {
+        model: "gemini-3.6-flash",
+        systemInstruction: assistantSystemInstruction()
+      });
+
+      window.AcademicJourneyGemini = {
+        ready: true,
+        start() {
+          geminiChat = geminiModel.startChat({
+            generationConfig: { maxOutputTokens: 2048 }
+          });
+          return geminiChat;
+        },
+        async ask(message) {
+          if (!geminiModel) throw new Error("Gemini is not ready yet.");
+          if (!geminiChat) this.start();
+
+          // Refresh the context before each turn so the assistant sees recent changes.
+          const prompt = `${assistantSystemInstruction()}
+
+Student message:
+${message}`;
+
+          const result = await geminiChat.sendMessage(prompt);
+          return result.response.text();
+        }
+      };
+    } catch (error) {
+      console.error("Gemini initialization failed:", error);
+      window.AcademicJourneyGemini = {
+        ready: false,
+        error
+      };
+    }
+  }
+
+  initGemini();
+
+  window.openGeminiAssistant = function() {
+    const helper = window.AcademicJourneyGemini;
+
+    openModal(`
+      <div class="gemini-chat">
+        <div class="gemini-chat-head">
+          <div>
+            <h2>Gemini Assistant</h2>
+            <div class="gemini-status" id="geminiStatus">Checking Gemini connection…</div>
+          </div>
+          <button type="button" class="btn secondary" onclick="closeModal()">Close</button>
+        </div>
+
+        <div class="gemini-chat-messages" id="geminiMessages">
+          <div class="gemini-message system">
+            Ask me about your academic performance, subjects, study plans, goals, or reminders.
+          </div>
+        </div>
+
+        <div>
+          <div class="gemini-suggestions">
+            <button type="button" class="gemini-suggestion" data-prompt="How am I doing overall?">How am I doing?</button>
+            <button type="button" class="gemini-suggestion" data-prompt="Which subject should I focus on most?">Weakest subject?</button>
+            <button type="button" class="gemini-suggestion" data-prompt="Make me a study plan for this week based on my data.">Study plan</button>
+            <button type="button" class="gemini-suggestion" data-prompt="Summarize my academic progress so far.">Progress summary</button>
+          </div>
+
+          <form id="geminiChatForm" class="gemini-chat-form">
+            <textarea id="geminiInput" placeholder="Ask Gemini something…" rows="2"></textarea>
+            <button class="btn" id="geminiSendBtn" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    `);
+
+    const status = document.getElementById("geminiStatus");
+    const messages = document.getElementById("geminiMessages");
+    const form = document.getElementById("geminiChatForm");
+    const input = document.getElementById("geminiInput");
+    const send = document.getElementById("geminiSendBtn");
+
+    function escapeGeminiHtml(value) {
+      return String(value ?? "").replace(/[&<>\"]/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;"
+      }[ch]));
+    }
+
+    function renderGeminiMarkdown(text) {
+      return escapeGeminiHtml(String(text ?? "")).replace(/\r\n?/g, "\n").replace(/\n/g, "<br>");
+    }
+
+    function addMessage(role, text) {
+      const bubble = document.createElement("div");
+      bubble.className = "gemini-message " + role;
+      if (role === "model") {
+        bubble.innerHTML = renderGeminiMarkdown(text);
+      } else {
+        bubble.textContent = text;
+      }
+      messages.appendChild(bubble);
+      messages.scrollTop = messages.scrollHeight;
+      return bubble;
+    }
+
+    function setBusy(busy) {
+      send.disabled = busy;
+      input.disabled = busy;
+      status.textContent = busy ? "Gemini is thinking…" : (helper?.ready ? "Connected to Gemini" : "Gemini isn't ready");
+    }
+
+    if (helper?.ready) {
+      status.textContent = "Connected to Gemini";
+      helper.start();
+    } else {
+      status.textContent = "Gemini is unavailable. Check Firebase AI Logic and App Check.";
+    }
+
+    async function sendMessage(text) {
+      const message = text.trim();
+      if (!message || !helper?.ready) return;
+
+      addMessage("user", message);
+      input.value = "";
+      setBusy(true);
+
+      try {
+        const answer = await helper.ask(message);
+        addMessage("model", answer || "I didn't receive a response.");
+      } catch (error) {
+        console.error("Gemini request failed:", error);
+        addMessage("system", "Gemini couldn't answer right now. Make sure the hosted app is using the same Firebase project, AI Logic is enabled, and App Check is configured.");
+      } finally {
+        setBusy(false);
+        input.focus();
+      }
+    }
+
+    form.onsubmit = e => {
+      e.preventDefault();
+      sendMessage(input.value);
+    };
+
+    // Enter sends the message; Shift+Enter inserts a newline.
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        if (!send.disabled) form.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll(".gemini-suggestion").forEach(button => {
+      button.onclick = () => sendMessage(button.dataset.prompt || "");
+    });
+
+    input.focus();
+  };
+
+  // Connect the visible Home-page button to the Gemini assistant.
+  const geminiOpenButton = document.getElementById("openGeminiBtn");
+  if (geminiOpenButton) {
+    geminiOpenButton.addEventListener("click", () => window.openGeminiAssistant());
+  }
+
+</script>
+
+<script>
+const CLASSES = ["Class 7", "Class 8", "Class 9", "Class 10", "SSC"];
+  const defaultSubjects = ["Bangla", "English", "Mathematics", "Science", "ICT", "BGS", "Religion"];
+
+  const DEFAULT_STATE = {
+    theme: "light",
+    profile: { name: "Student", bio: "Your academic journey starts here.", currentClass: "Class 7" },
+    saveData: { name: "My Academic Journey", version: 1 },
+    subjects: Object.fromEntries(CLASSES.map(c => [c, defaultSubjects.map(name => ({name}))])),
+    results: [],
+    reminders: [],
+    goals: [],
+    achievements: []
+  };
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem("academicJourney");
+      if (!saved) return structuredClone(DEFAULT_STATE);
+      const parsed = JSON.parse(saved);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
+        saveData: { ...DEFAULT_STATE.saveData, ...(parsed.saveData || {}) },
+        subjects: { ...DEFAULT_STATE.subjects, ...(parsed.subjects || {}) },
+        results: Array.isArray(parsed.results) ? parsed.results : [],
+        reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
+        goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+        achievements: Array.isArray(parsed.achievements) ? parsed.achievements : []
+      };
+    } catch (error) {
+      console.warn("Academic Journey: resetting invalid saved data.", error);
+      localStorage.removeItem("academicJourney");
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  let state = loadState();
+
+  window.AcademicJourneyState = () => state;
+
+  // ---------- Firebase cloud sync ----------
+  const firebaseConfig = {
+    apiKey: "AIzaSyCJ1PEKG5iuiGkoCSq6yzsXH8eUSJeoCe8",
+    authDomain: "academic-journey-54f2d.firebaseapp.com",
+    projectId: "academic-journey-54f2d",
+    storageBucket: "academic-journey-54f2d.firebasestorage.app",
+    messagingSenderId: "281918126423",
+    appId: "1:281918126423:web:0047b0b81097d73bd02612"
+  };
+
+  let firebaseReady = false;
+  let cloudAuth = null;
+  let cloudDb = null;
+  let cloudUser = null;
+  let cloudUnsubscribe = null;
+  let cloudSaveTimer = null;
+  let cloudApplying = false;
+  let cloudFirstSnapshot = true;
+
+  function hasMeaningfulLocalData() {
+    return !!(
+      (state.profile?.name && state.profile.name !== "Student") ||
+      (state.profile?.bio && state.profile.bio !== "Your academic journey starts here.") ||
+      state.profile?.photo ||
+      (state.results || []).length ||
+      (state.reminders || []).length ||
+      (state.goals || []).length ||
+      (state.achievements || []).length ||
+      Object.values(state.subjects || {}).some(arr => Array.isArray(arr) && arr.length && JSON.stringify(arr) !== JSON.stringify(defaultSubjects.map(name => ({name}))))
+    );
+  }
+
+  function setCloudStatus(kind, text, email = "") {
+    const dot = document.getElementById("cloudDot");
+    const status = document.getElementById("cloudStatusText");
+    const settings = document.getElementById("settingsCloudStatus");
+    const emailEl = document.getElementById("cloudEmail");
+    const authBtn = document.getElementById("cloudAuthBtn");
+    const settingsBtn = document.getElementById("settingsCloudBtn");
+    if (dot) dot.className = "cloud-dot " + (kind || "");
+    if (status) status.textContent = text;
+    if (settings) settings.textContent = text + (email ? " · " + email : "");
+    if (emailEl) emailEl.textContent = email || (cloudUser ? cloudUser.email || "" : "Sign in to sync");
+    if (authBtn) authBtn.textContent = cloudUser ? "Account" : "Sign in";
+    if (settingsBtn) settingsBtn.textContent = cloudUser ? "Account" : "Sign in";
+  }
+
+  function cloudPayload() {
+    return { app: "Academic Journey", version: 1, updatedAt: new Date().toISOString(), state: JSON.parse(JSON.stringify(state)) };
+  }
+
+  async function uploadToCloud(showStatus = true) {
+    if (!firebaseReady || !cloudUser || !cloudDb || cloudApplying) return false;
+    try {
+      if (showStatus) setCloudStatus("syncing", "Syncing…", cloudUser.email);
+      await cloudDb.collection("users").doc(cloudUser.uid).set(cloudPayload());
+      if (showStatus) setCloudStatus("online", "Synced", cloudUser.email);
+      return true;
+    } catch (error) {
+      console.error("Cloud sync upload failed:", error);
+      setCloudStatus("error", "Sync error", cloudUser.email);
+      return false;
+    }
+  }
+
+  function scheduleCloudSave() {
+    if (!firebaseReady || !cloudUser || cloudApplying) return;
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(() => uploadToCloud(true), 700);
+  }
+
+  function stopCloudSync() {
+    if (cloudUnsubscribe) { cloudUnsubscribe(); cloudUnsubscribe = null; }
+    cloudFirstSnapshot = true;
+  }
+
+  function applyCloudState(remoteState) {
+    if (!remoteState || typeof remoteState !== "object") return;
+    cloudApplying = true;
+    state = {
+      ...structuredClone(DEFAULT_STATE),
+      ...remoteState,
+      profile: { ...DEFAULT_STATE.profile, ...(remoteState.profile || {}) },
+      saveData: { ...DEFAULT_STATE.saveData, ...(remoteState.saveData || {}) },
+      subjects: { ...DEFAULT_STATE.subjects, ...(remoteState.subjects || {}) },
+      results: Array.isArray(remoteState.results) ? remoteState.results : [],
+      reminders: Array.isArray(remoteState.reminders) ? remoteState.reminders : [],
+      goals: Array.isArray(remoteState.goals) ? remoteState.goals : [],
+      achievements: Array.isArray(remoteState.achievements) ? remoteState.achievements : [],
+      gradingSystem: remoteState.gradingSystem || "bangladesh"
+    };
+    CLASSES.forEach(c => { if (!Array.isArray(state.subjects[c])) state.subjects[c] = []; });
+    localStorage.setItem("academicJourney", JSON.stringify(state));
+    render();
+    updateSaveUI();
+    cloudApplying = false;
+  }
+
+  function startCloudSync() {
+    stopCloudSync();
+    if (!cloudUser || !cloudDb) return;
+    setCloudStatus("syncing", "Connecting…", cloudUser.email);
+    const ref = cloudDb.collection("users").doc(cloudUser.uid);
+    cloudUnsubscribe = ref.onSnapshot(async snap => {
+      try {
+        if (!snap.exists) {
+          cloudFirstSnapshot = false;
+          await uploadToCloud(true);
+          return;
+        }
+        const data = snap.data() || {};
+        if (!data.state) return;
+        const localChanged = hasMeaningfulLocalData();
+        if (cloudFirstSnapshot && localChanged) {
+          const useCloud = confirm("Cloud data was found for this account.\
+\
+OK = use the cloud copy on this device.\
+Cancel = keep this device's local data and upload it to the cloud.");
+          if (!useCloud) { cloudFirstSnapshot = false; await uploadToCloud(true); return; }
+        }
+        cloudFirstSnapshot = false;
+        applyCloudState(data.state);
+        setCloudStatus("online", "Synced", cloudUser.email);
+      } catch (error) {
+        console.error("Cloud snapshot error:", error);
+        setCloudStatus("error", "Sync error", cloudUser.email);
+      }
+    }, error => {
+      console.error("Cloud listener error:", error);
+      setCloudStatus("error", "Check Firestore rules", cloudUser.email);
+    });
+  }
+
+  function showAuthModal() {
+    if (!cloudUser) {
+      openModal(`
+        <h2>Cloud sync</h2>
+        <p class="subject-meta" style="margin-top:8px;line-height:1.6;">Create an account or sign in to sync Academic Journey across your devices.</p>
+        <form id="cloudAuthForm" class="form-grid" style="margin-top:14px;">
+          <label>Email<input id="cloudEmailInput" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="cloudPasswordInput" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label>
+          <div class="modal-actions">
+            <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn secondary" id="cloudSignUpBtn">Create account</button>
+            <button class="btn" type="submit">Sign in</button>
+          </div>
+          <div class="auth-divider">Your data stays private to your account.</div>
+          <div id="cloudAuthError" class="subject-meta" style="color:var(--danger);"></div>
+        </form>`);
+      const form = document.getElementById("cloudAuthForm");
+      const emailInput = document.getElementById("cloudEmailInput");
+      const passwordInput = document.getElementById("cloudPasswordInput");
+      const errorBox = document.getElementById("cloudAuthError");
+      form.onsubmit = async e => {
+        e.preventDefault(); errorBox.textContent = "";
+        try { await cloudAuth.signInWithEmailAndPassword(emailInput.value.trim(), passwordInput.value); closeModal(); }
+        catch (error) { console.error(error); errorBox.textContent = friendlyAuthError(error); }
+      };
+      document.getElementById("cloudSignUpBtn").onclick = async () => {
+        errorBox.textContent = "";
+        try { await cloudAuth.createUserWithEmailAndPassword(emailInput.value.trim(), passwordInput.value); closeModal(); }
+        catch (error) { console.error(error); errorBox.textContent = friendlyAuthError(error); }
+      };
+      return;
+    }
+    openModal(`
+      <h2>Cloud account</h2>
+      <p class="subject-meta" style="margin-top:8px;line-height:1.6;">Signed in as <strong>${escapeHtml(cloudUser.email || "Account")}</strong>.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Close</button>
+        <button type="button" class="btn danger" id="signOutBtn">Sign out</button>
+      </div>`);
+    document.getElementById("signOutBtn").onclick = async () => { await cloudAuth.signOut(); closeModal(); };
+  }
+
+  function friendlyAuthError(error) {
+    const code = error?.code || "";
+    const map = {
+      "auth/invalid-email": "That email address doesn't look valid.",
+      "auth/email-already-in-use": "An account already exists with that email.",
+      "auth/weak-password": "Use a stronger password (at least 6 characters).",
+      "auth/user-not-found": "No account was found with that email.",
+      "auth/wrong-password": "The password is incorrect.",
+      "auth/invalid-credential": "The email or password is incorrect.",
+      "auth/too-many-requests": "Too many attempts. Try again later."
+    };
+    return map[code] || (error?.message || "Could not sign in.");
+  }
+
+  function initFirebase() {
+  try {
+    if (!window.firebase) throw new Error("Firebase SDK did not load.");
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    cloudAuth = firebase.auth();
+    cloudDb = firebase.firestore();
+    firebaseReady = true;
+
+    cloudAuth.onAuthStateChanged(async user => {
+      try {
+        // Already signed in? Keep using that account.
+        if (user) {
+          cloudUser = user;
+          startCloudSync();
+          return;
+        }
+
+        // Not signed in? Create a unique anonymous Firebase account.
+        await cloudAuth.signInAnonymously();
+
+      } catch (error) {
+        console.error("Anonymous sign-in failed:", error);
+        cloudUser = null;
+        stopCloudSync();
+        setCloudStatus("error", "Cloud authentication failed", "");
+      }
+    });
+
+  } catch (error) {
+    console.error("Firebase initialization failed:", error);
+    setCloudStatus("error", "Cloud unavailable", "");
+  }
+}
+
+  function save() {
+    state.saveData ??= { name: "My Academic Journey", version: 1 };
+    state.saveData.version = 1;
+    state.saveData.updatedAt = new Date().toISOString();
+    localStorage.setItem("academicJourney", JSON.stringify(state));
+    render();
+    updateSaveUI();
+    scheduleCloudSave();
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+    }[c]));
+  }
+
+  function gradeFromPercent(p) {
+    if (p >= 80) return { grade: "A+", gpa: 5 };
+    if (p >= 70) return { grade: "A", gpa: 4 };
+    if (p >= 60) return { grade: "A-", gpa: 3.5 };
+    if (p >= 50) return { grade: "B", gpa: 3 };
+    if (p >= 40) return { grade: "C", gpa: 2 };
+    if (p >= 33) return { grade: "D", gpa: 1 };
+    return { grade: "F", gpa: 0 };
+  }
+
+  function currentClass() {
+    return state.profile.currentClass || "Class 7";
+  }
+
+  function getClassResults(cls = currentClass()) {
+    return state.results.filter(r => r.className === cls);
+  }
+
+  function classAverage(cls = currentClass()) {
+    const results = getClassResults(cls);
+    if (!results.length) return null;
+    return results.reduce((s, r) => s + Number(r.percent), 0) / results.length;
+  }
+
+  function renderClassTabs() {
+    const html = CLASSES.map(c =>
+      `<button class="class-tab ${c === currentClass() ? "active" : ""}" data-class="${c}">${c}</button>`
+    ).join("");
+    document.getElementById("classTabs").innerHTML = html;
+    document.getElementById("resultClassTabs").innerHTML = html;
+    document.querySelectorAll(".class-tab").forEach(btn => {
+      btn.onclick = () => {
+        state.profile.currentClass = btn.dataset.class;
+        save();
+      };
+    });
+  }
+
+  function renderSubjects() {
+    const cls = currentClass();
+    const subjects = state.subjects[cls] || [];
+    const results = getClassResults(cls);
+
+    if (!subjects.length) {
+      document.getElementById("subjectGrid").innerHTML =
+        `<div class="empty" style="grid-column:1/-1">No subjects yet. Add your first subject.</div>`;
+      return;
+    }
+
+    document.getElementById("subjectGrid").innerHTML = subjects.map((s, i) => {
+      const sr = results.filter(r => r.subject === s.name);
+      const avg = sr.length ? sr.reduce((a,b) => a + Number(b.percent), 0) / sr.length : 0;
+      return `
+        <div class="card subject-card">
+          <div class="subject-top">
+            <div>
+              <div class="subject-icon">${escapeHtml(s.name.charAt(0).toUpperCase())}</div>
+              <h3>${escapeHtml(s.name)}</h3>
+              <div class="subject-meta">${sr.length ? sr.length + " result(s)" : "No results yet"}</div>
+            </div>
+            <button class="menu-btn" onclick="editSubject(${i})">⋯</button>
+          </div>
+          <strong>${sr.length ? avg.toFixed(1) + "%" : "—"}</strong>
+          <div class="progress"><div style="width:${Math.min(avg,100)}%"></div></div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderStats() {
+    const results = getClassResults();
+    document.getElementById("statResults").textContent = results.length || "0";
+    if (!results.length) {
+      ["statGpa","statAverage","statBest"].forEach(id => document.getElementById(id).textContent = "—");
+      return;
+    }
+    const avg = results.reduce((s,r) => s + Number(r.percent), 0) / results.length;
+    const gpa = results.reduce((s,r) => s + Number(r.gpa), 0) / results.length;
+    const grouped = {};
+    results.forEach(r => {
+      grouped[r.subject] ??= [];
+      grouped[r.subject].push(Number(r.percent));
+    });
+    const best = Object.entries(grouped)
+      .map(([name, vals]) => [name, vals.reduce((a,b)=>a+b,0)/vals.length])
+      .sort((a,b)=>b[1]-a[1])[0];
+
+    document.getElementById("statAverage").textContent = avg.toFixed(1) + "%";
+    document.getElementById("statGpa").textContent = gpa.toFixed(2);
+    document.getElementById("statBest").textContent = best ? best[0] : "—";
+  }
+
+  function renderRecentResults() {
+    const results = getClassResults().slice().reverse().slice(0,5);
+    const box = document.getElementById("recentResults");
+    if (!results.length) {
+      box.innerHTML = `<div class="empty">No results yet. Add one when you're ready.</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="list">${results.map(r => `
+      <div class="list-item">
+        <div><strong>${escapeHtml(r.subject)}</strong><small>${escapeHtml(r.exam)} · ${escapeHtml(r.date || "No date")}</small></div>
+        <strong>${r.percent}% · ${r.grade}</strong>
+      </div>`).join("")}</div>`;
+  }
+
+  function renderReminders() {
+    const box = document.getElementById("reminderList");
+    const reminders = state.reminders
+      .filter(r => !r.done)
+      .sort((a,b) => (a.date || "").localeCompare(b.date || ""))
+      .slice(0,5);
+
+    if (!reminders.length) {
+      box.innerHTML = `<div class="empty">No upcoming reminders.</div>`;
+      return;
+    }
+
+    box.innerHTML = `<div class="list">${reminders.map((r,i) => `
+      <div class="list-item">
+        <div><strong>${escapeHtml(r.title)}</strong><small>${escapeHtml(r.date || "No date")} ${r.time ? "· " + escapeHtml(r.time) : ""}</small></div>
+        <button class="btn secondary" onclick="completeReminder(${state.reminders.indexOf(r)})">Done</button>
+      </div>`).join("")}</div>`;
+  }
+
+  function renderResults() {
+    const results = getClassResults().slice().reverse();
+    const box = document.getElementById("allResults");
+    if (!results.length) {
+      box.innerHTML = `<div class="empty">No results for ${escapeHtml(currentClass())} yet.</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="list">${results.map((r,i) => `
+      <div class="list-item">
+        <div>
+          <strong>${escapeHtml(r.subject)}</strong>
+          <small>${escapeHtml(r.exam)} · ${escapeHtml(r.date || "No date")} · ${r.obtained}/${r.full}</small>
+        </div>
+        <div style="display:flex;gap:7px;align-items:center">
+          <strong>${r.percent}% · ${r.grade}</strong>
+          <button class="btn secondary" onclick="editResult(${state.results.indexOf(r)})">Edit</button>
+          <button class="btn danger" onclick="deleteResult(${state.results.indexOf(r)})">Delete</button>
+        </div>
+      </div>`).join("")}</div>`;
+  }
+
+  function renderProgress() {
+    document.getElementById("progressBars").innerHTML = CLASSES.map(c => {
+      const avg = classAverage(c);
+      return `
+        <div style="margin-bottom:17px">
+          <div style="display:flex;justify-content:space-between"><strong>${c}</strong><span>${avg == null ? "—" : avg.toFixed(1)+"%"}</span></div>
+          <div class="progress"><div style="width:${avg || 0}%"></div></div>
+        </div>`;
+    }).join("");
+
+    const grouped = {};
+    state.results.forEach(r => {
+      grouped[r.subject] ??= [];
+      grouped[r.subject].push(Number(r.percent));
+    });
+    const entries = Object.entries(grouped);
+    document.getElementById("subjectAverages").innerHTML = entries.length
+      ? entries.map(([name, vals]) => {
+          const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+          return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between"><strong>${escapeHtml(name)}</strong><span>${avg.toFixed(1)}%</span></div><div class="progress"><div style="width:${avg}%"></div></div></div>`;
+        }).join("")
+      : `<div class="empty">Add results to see subject statistics.</div>`;
+  }
+
+  function renderPortfolio() {
+    const p = state.profile;
+    const initial = (p.name || "S").trim().charAt(0).toUpperCase() || "S";
+    ["topAvatar","portfolioAvatar"].forEach(id => document.getElementById(id).textContent = initial);
+
+    const portfolioPhoto = document.getElementById("portfolioPhoto");
+    if (portfolioPhoto) {
+      if (p.photo) {
+        portfolioPhoto.src = p.photo;
+        portfolioPhoto.style.display = "block";
+        document.getElementById("portfolioAvatar").style.display = "none";
+      } else {
+        portfolioPhoto.removeAttribute("src");
+        portfolioPhoto.style.display = "none";
+        document.getElementById("portfolioAvatar").style.display = "grid";
+      }
+    }
+
+    document.getElementById("topName").textContent = p.name;
+    document.getElementById("topClass").textContent = p.currentClass;
+    document.getElementById("heroName").textContent = p.name;
+    document.getElementById("heroClass").textContent = p.currentClass;
+    document.getElementById("heroYear").textContent = p.year || "Academic year";
+    document.getElementById("portfolioName").textContent = p.name;
+    document.getElementById("portfolioBio").textContent = p.bio;
+
+    document.getElementById("goalsList").innerHTML = state.goals.length
+      ? `<div class="list">${state.goals.map(g => `<div class="list-item"><strong>${escapeHtml(g)}</strong></div>`).join("")}</div>`
+      : `<div class="empty">No goals added yet.</div>`;
+
+    document.getElementById("achievementsList").innerHTML = state.achievements.length
+      ? `<div class="list">${state.achievements.map(a => `<div class="list-item"><strong>${escapeHtml(a)}</strong></div>`).join("")}</div>`
+      : `<div class="empty">No achievements added yet.</div>`;
+  }
+
+  function allSearchItems() {
+    return [
+      ...Object.entries(state.subjects).flatMap(([cls, subs]) =>
+        subs.map(s => ({type:"Subject", title:s.name, detail:cls}))
+      ),
+      ...state.results.map(r => ({type:"Result", title:`${r.subject} — ${r.exam}`, detail:`${r.className} · ${r.percent}% · ${r.grade}` })),
+      ...state.reminders.map(r => ({type:"Reminder", title:r.title, detail:r.date || ""})),
+      ...state.goals.map(g => ({type:"Goal", title:g, detail:"Portfolio"})),
+      ...state.achievements.map(a => ({type:"Achievement", title:a, detail:"Portfolio"}))
+    ];
+  }
+
+  function search(query, targetId) {
+    const q = query.trim().toLowerCase();
+    const box = document.getElementById(targetId);
+    if (!q) { box.innerHTML = ""; return; }
+    const matches = allSearchItems().filter(x => `${x.type} ${x.title} ${x.detail}`.toLowerCase().includes(q)).slice(0,30);
+    box.innerHTML = matches.length
+      ? matches.map(x => `<div class="result"><strong>${escapeHtml(x.title)}</strong><small class="subject-meta"> · ${escapeHtml(x.type)} · ${escapeHtml(x.detail)}</small></div>`).join("")
+      : `<div class="empty">Nothing found for “${escapeHtml(query)}”.</div>`;
+  }
+
+  function openModal(content) {
+    document.getElementById("modal").innerHTML = content;
+    document.getElementById("modalBackdrop").classList.add("show");
+  }
+  function closeModal() { document.getElementById("modalBackdrop").classList.remove("show"); }
+
+  function addSubject() {
+    openModal(`
+      <h2>Add subject</h2>
+      <form id="subjectForm" class="form-grid">
+        <label>Subject name<input id="subjectName" required placeholder="e.g. Mathematics"></label>
+        <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Add subject</button></div>
+      </form>`);
+    document.getElementById("subjectForm").onsubmit = e => {
+      e.preventDefault();
+      const name = document.getElementById("subjectName").value.trim();
+      if (!name) return;
+      state.subjects[currentClass()] ??= [];
+      if (!state.subjects[currentClass()].some(s => s.name.toLowerCase() === name.toLowerCase()))
+        state.subjects[currentClass()].push({name});
+      closeModal(); save();
+    };
+  }
+
+  window.editSubject = function(i) {
+    const subject = state.subjects[currentClass()][i];
+    openModal(`
+      <h2>Edit subject</h2>
+      <form id="editSubjectForm" class="form-grid">
+        <label>Subject name<input id="subjectName" value="${escapeHtml(subject.name)}" required></label>
+        <div class="modal-actions">
+          <button type="button" class="btn danger" id="removeSubject">Remove</button>
+          <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn">Save</button>
+        </div>
+      </form>`);
+    document.getElementById("removeSubject").onclick = () => {
+      if (confirm(`Remove ${subject.name}?`)) {
+        state.subjects[currentClass()].splice(i,1);
+        closeModal(); save();
+      }
+    };
+    document.getElementById("editSubjectForm").onsubmit = e => {
+      e.preventDefault();
+      const name = document.getElementById("subjectName").value.trim();
+      if (name) subject.name = name;
+      closeModal(); save();
+    };
+  };
+
+  function resultForm(index = -1) {
+    const r = index >= 0 ? state.results[index] : {
+      className: currentClass(), subject: state.subjects[currentClass()]?.[0]?.name || "",
+      exam: "Annual Exam", full: 100, obtained: "", date: ""
+    };
+    openModal(`
+      <h2>${index >= 0 ? "Edit result" : "Add result"}</h2>
+      <form id="resultForm" class="form-grid">
+        <label>Class<select id="rClass">${CLASSES.map(c => `<option ${c===r.className?"selected":""}>${c}</option>`).join("")}</select></label>
+        <label>Subject<select id="rSubject">${(state.subjects[r.className] || []).map(s => `<option ${s.name===r.subject?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></label>
+        <label>Exam<input id="rExam" value="${escapeHtml(r.exam)}" required placeholder="Annual Exam"></label>
+        <label>Full marks<input id="rFull" type="number" min="1" value="${r.full}" required></label>
+        <label>Obtained marks<input id="rObtained" type="number" min="0" value="${r.obtained}" required></label>
+        <label>Date<input id="rDate" type="date" value="${r.date || ""}"></label>
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn">Save result</button>
+        </div>
+      </form>`);
+
+    document.getElementById("rClass").onchange = e => {
+      document.getElementById("rSubject").innerHTML =
+        (state.subjects[e.target.value] || []).map(s => `<option>${escapeHtml(s.name)}</option>`).join("");
+    };
+
+    document.getElementById("resultForm").onsubmit = e => {
+      e.preventDefault();
+      const full = Number(document.getElementById("rFull").value);
+      const obtained = Number(document.getElementById("rObtained").value);
+      const percent = Math.max(0, Math.min(100, obtained / full * 100));
+      const g = gradeFromPercent(percent);
+      const obj = {
+        className: document.getElementById("rClass").value,
+        subject: document.getElementById("rSubject").value,
+        exam: document.getElementById("rExam").value.trim(),
+        full, obtained, percent: Number(percent.toFixed(2)), grade:g.grade, gpa:g.gpa,
+        date: document.getElementById("rDate").value
+      };
+      if (index >= 0) state.results[index] = obj;
+      else state.results.push(obj);
+      state.profile.currentClass = obj.className;
+      closeModal(); save();
+    };
+  }
+
+  window.editResult = i => resultForm(i);
+  window.deleteResult = i => {
+    if (confirm("Delete this result?")) { state.results.splice(i,1); save(); }
+  };
+
+  function addReminder() {
+    openModal(`
+      <h2>Add reminder</h2>
+      <form id="reminderForm" class="form-grid">
+        <label>Title<input id="remTitle" required placeholder="Math exam"></label>
+        <label>Date<input id="remDate" type="date" required></label>
+        <label>Time<input id="remTime" type="time"></label>
+        <label>Type<select id="remType"><option>Exam</option><option>Assignment</option><option>Study</option><option>Custom</option></select></label>
+        <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Add reminder</button></div>
+      </form>`);
+    document.getElementById("reminderForm").onsubmit = e => {
+      e.preventDefault();
+      state.reminders.push({
+        title: document.getElementById("remTitle").value.trim(),
+        date: document.getElementById("remDate").value,
+        time: document.getElementById("remTime").value,
+        type: document.getElementById("remType").value,
+        done: false
+      });
+      closeModal(); save();
+    };
+  }
+
+  window.completeReminder = i => {
+    state.reminders[i].done = true;
+    save();
+  };
+
+  function editProfile() {
+    const p = state.profile;
+    openModal(`
+      <h2>Edit profile</h2>
+      <form id="profileForm" class="form-grid">
+        <label>Name<input id="pName" value="${escapeHtml(p.name)}"></label>
+        <label>Current class<select id="pClass">${CLASSES.map(c => `<option ${c===p.currentClass?"selected":""}>${c}</option>`).join("")}</select></label>
+        <label>Academic year<input id="pYear" value="${escapeHtml(p.year || "")}" placeholder="2026"></label>
+        <label>Bio<textarea id="pBio">${escapeHtml(p.bio)}</textarea></label>
+
+        <label>Profile picture
+          <input class="file-input" id="pPhoto" type="file" accept="image/*">
+          <div class="photo-actions">
+            <button type="button" class="btn secondary" id="choosePhoto">Choose photo</button>
+            <button type="button" class="btn danger" id="removePhoto">Remove photo</button>
+          </div>
+          <img class="profile-photo-preview" id="photoPreview" alt="Profile preview" style="display:${p.photo ? "block" : "none"};" src="${p.photo || ""}">
+          <small class="subject-meta">Your picture is stored with your profile and synced when cloud sync is enabled.</small>
+        </label>
+
+        <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div>
+      </form>`);
+    let selectedPhoto = p.photo || "";
+
+    document.getElementById("choosePhoto").onclick = () => {
+      document.getElementById("pPhoto").click();
+    };
+
+    document.getElementById("removePhoto").onclick = () => {
+      selectedPhoto = "";
+      const preview = document.getElementById("photoPreview");
+      preview.src = "";
+      preview.style.display = "none";
+    };
+
+    document.getElementById("pPhoto").onchange = e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        alert("Please choose an image file.");
+        return;
+      }
+
+      // Keep profile pictures reasonably small so localStorage remains practical.
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSize = 500;
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          selectedPhoto = canvas.toDataURL("image/jpeg", 0.85);
+
+          const preview = document.getElementById("photoPreview");
+          preview.src = selectedPhoto;
+          preview.style.display = "block";
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("profileForm").onsubmit = e => {
+      e.preventDefault();
+      state.profile = {
+        name: document.getElementById("pName").value.trim() || "Student",
+        currentClass: document.getElementById("pClass").value,
+        year: document.getElementById("pYear").value.trim(),
+        bio: document.getElementById("pBio").value.trim(),
+        photo: selectedPhoto
+      };
+      closeModal(); save();
+    };
+  }
+
+  function addGoalOrAchievement(type) {
+    const title = type === "goal" ? "Add goal" : "Add achievement";
+    openModal(`
+      <h2>${title}</h2>
+      <form id="simpleForm" class="form-grid">
+        <label>${type === "goal" ? "Goal" : "Achievement"}<input id="simpleValue" required></label>
+        <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Add</button></div>
+      </form>`);
+    document.getElementById("simpleForm").onsubmit = e => {
+      e.preventDefault();
+      state[type === "goal" ? "goals" : "achievements"].push(document.getElementById("simpleValue").value.trim());
+      closeModal(); save();
+    };
+  }
+
+  function navigate(page) {
+    const target = document.getElementById("page-" + page);
+    if (!target) return;
+
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    target.classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.page === page);
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  window.navigate = navigate;
+
+
+  function updateSaveUI() {
+    const world = state.saveData || { name: "My Academic Journey" };
+    const nameEl = document.getElementById("saveDataName");
+    const statusEl = document.getElementById("saveStatus");
+
+    if (nameEl) nameEl.textContent = world.name || "My Academic Journey";
+
+    if (statusEl) {
+      if (world.updatedAt) {
+        const d = new Date(world.updatedAt);
+        statusEl.textContent = `Auto-saved · ${d.toLocaleString()}`;
+      } else {
+        statusEl.textContent = "Auto-save is on";
+      }
+    }
+  }
+
+  function createSavePayload() {
+    return {
+      format: "AcademicJourneySave",
+      formatVersion: 1,
+      exportedAt: new Date().toISOString(),
+      app: "Academic Journey",
+      data: state
+    };
+  }
+
+  function downloadSave(kind = "save") {
+    const payload = createSavePayload();
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+
+    const safeName = (state.saveData?.name || "My Academic Journey")
+      .replace(/[\\/:*?"<>|]+/g, "")
+      .trim() || "My Academic Journey";
+
+    const suffix = kind === "backup" ? "-backup" : "";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${safeName}${suffix}.academic`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+
+    const statusEl = document.getElementById("saveStatus");
+    if (statusEl) statusEl.textContent = kind === "backup"
+      ? "Backup downloaded"
+      : "Save exported successfully";
+  }
+
+  function importSaveFile(file) {
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const payload = JSON.parse(reader.result);
+
+        if (!payload || payload.format !== "AcademicJourneySave" || !payload.data) {
+          throw new Error("Invalid save format.");
+        }
+
+        if (!confirm("Import this save? Your current data will be replaced by the imported data.")) {
+          return;
+        }
+
+        const imported = payload.data;
+
+        // Basic shape validation so a random JSON file cannot break the app.
+        state = {
+          theme: imported.theme === "dark" ? "dark" : "light",
+          profile: {
+            name: imported.profile?.name || "Student",
+            bio: imported.profile?.bio || "Your academic journey starts here.",
+            currentClass: CLASSES.includes(imported.profile?.currentClass)
+              ? imported.profile.currentClass
+              : "Class 7",
+            year: imported.profile?.year || "",
+            photo: typeof imported.profile?.photo === "string" ? imported.profile.photo : ""
+          },
+          saveData: {
+            name: imported.saveData?.name || "Imported Academic Data",
+            version: 1,
+            updatedAt: new Date().toISOString()
+          },
+          subjects: imported.subjects && typeof imported.subjects === "object"
+            ? imported.subjects
+            : Object.fromEntries(CLASSES.map(c => [c, []])),
+          results: Array.isArray(imported.results) ? imported.results : [],
+          reminders: Array.isArray(imported.reminders) ? imported.reminders : [],
+          goals: Array.isArray(imported.goals) ? imported.goals : [],
+          achievements: Array.isArray(imported.achievements) ? imported.achievements : [],
+          gradingSystem: imported.gradingSystem || "bangladesh"
+        };
+
+        // Ensure every class has a subject array.
+        CLASSES.forEach(c => {
+          if (!Array.isArray(state.subjects[c])) state.subjects[c] = [];
+        });
+
+        localStorage.setItem("academicJourney", JSON.stringify(state));
+        render();
+        updateSaveUI();
+        alert("Save imported successfully!");
+      } catch (error) {
+        console.error(error);
+        alert("That file is not a valid Academic Journey save.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function renameSaveWorld() {
+    const current = state.saveData?.name || "My Academic Journey";
+    const name = prompt("Name this save data:", current);
+    if (name === null) return;
+
+    const clean = name.trim();
+    if (!clean) {
+      alert("Please enter a save name.");
+      return;
+    }
+
+    state.saveData.name = clean;
+    save();
+  }
+
+  function render() {
+    document.documentElement.dataset.theme = state.theme;
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", state.theme === "dark" ? "#101116" : "#f6f7fb");
+    renderClassTabs();
+    renderSubjects();
+    renderStats();
+    renderRecentResults();
+    renderReminders();
+    renderResults();
+    renderProgress();
+    renderPortfolio();
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => navigate(btn.dataset.page));
+  document.querySelectorAll("[data-page-link]").forEach(btn => btn.onclick = () => navigate(btn.dataset.pageLink));
+
+  document.getElementById("themeToggle").onclick = () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    save();
+    updateThemeUI?.();
+  };
+
+  document.getElementById("addSubjectBtn").onclick = addSubject;
+  document.getElementById("addResultBtn").onclick = () => resultForm();
+  document.getElementById("addReminderBtn").onclick = addReminder;
+  document.getElementById("editProfileBtn").onclick = editProfile;
+
+  document.getElementById("globalSearch").oninput = e => search(e.target.value, "searchResults");
+  document.getElementById("fullSearch").oninput = e => search(e.target.value, "fullSearchResults");
+
+  document.getElementById("modalBackdrop").onclick = e => {
+    if (e.target.id === "modalBackdrop") closeModal();
+  };
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      document.getElementById("globalSearch").focus();
+    }
+  });
+
+  // Add quick buttons for portfolio items.
+  document.getElementById("goalsList").parentElement.querySelector("h3").insertAdjacentHTML("afterend",
+    `<button class="btn secondary" style="margin:8px 0" onclick="addGoalOrAchievement('goal')">+ Goal</button>`);
+  document.getElementById("achievementsList").parentElement.querySelector("h3").insertAdjacentHTML("afterend",
+    `<button class="btn secondary" style="margin:8px 0" onclick="addGoalOrAchievement('achievement')">+ Achievement</button>`);
+
+  render();
+
+
+  // ---------- Enhanced theme controls ----------
+  function updateThemeUI() {
+    const isDark = state.theme === "dark";
+    const btn = document.getElementById("settingsThemeBtn");
+    if (btn) btn.textContent = isDark ? "Switch to light mode" : "Switch to dark mode";
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    save();
+    updateThemeUI();
+  }
+
+  // ---------- Powerful global search ----------
+  function getSearchItems() {
+    const items = [];
+    const push = (type, title, meta, text, action) =>
+      items.push({type, title, meta, text: String(text || "").toLowerCase(), action});
+
+    CLASSES.forEach(c => {
+      push("classes", c, "Class", c, () => navigate("results"));
+      (state.subjects?.[c] || []).forEach(s => {
+        const name = typeof s === "string" ? s : s.name;
+        push("subjects", name, c, `${name} ${c}`, () => navigate("results"));
+      });
+    });
+
+    (state.results || []).forEach((r, i) => {
+      const subject = r.subject || "Result";
+      push("results", `${subject} — ${r.marks ?? r.score ?? ""}`, `${r.class || "Class"}${r.exam ? " · " + r.exam : ""}`,
+        JSON.stringify(r), () => navigate("results"));
+    });
+
+    (state.reminders || []).forEach(r => {
+      push("reminders", r.title || r.name || "Reminder", r.date || r.dueDate || "", JSON.stringify(r),
+        () => navigate("home"));
+    });
+
+    (state.goals || []).forEach(g => {
+      push("goals", g.title || g.name || "Goal", g.deadline || "", JSON.stringify(g),
+        () => navigate("progress"));
+    });
+
+    (state.achievements || []).forEach(a => {
+      push("achievements", a.title || a.name || "Achievement", "", JSON.stringify(a),
+        () => navigate("portfolio"));
+    });
+
+    const p = state.profile || {};
+    push("portfolio", p.name || "Student", "Portfolio", JSON.stringify(p), () => navigate("portfolio"));
+    push("portfolio", p.bio || "", "Portfolio bio", p.bio || "", () => navigate("portfolio"));
+
+    return items.filter(x => x.title);
+  }
+
+  function runGlobalSearch() {
+    const input = document.getElementById("searchAllInput");
+    const scope = document.getElementById("searchScope");
+    const out = document.getElementById("searchResults");
+    const status = document.getElementById("searchStatus");
+    if (!input || !out) return;
+
+    const q = input.value.trim().toLowerCase();
+    const filter = scope?.value || "all";
+    const all = getSearchItems();
+    const matches = q
+      ? all.filter(x => (filter === "all" || x.type === filter) &&
+          `${x.title} ${x.meta} ${x.text}`.includes(q))
+      : all.filter(x => filter === "all" || x.type === filter).slice(0, 25);
+
+    if (status) status.textContent = q ? `${matches.length} result${matches.length === 1 ? "" : "s"} found` : "Showing recent items";
+
+    out.innerHTML = matches.length
+      ? matches.slice(0, 100).map((x, i) => `
+        <div class="search-result" data-search-index="${i}">
+          <div class="search-result-title">${escapeHtml(x.title)}</div>
+          <div class="search-result-meta">${escapeHtml(x.type)}${x.meta ? " · " + escapeHtml(x.meta) : ""}</div>
+        </div>`).join("")
+      : `<div class="empty-state">Nothing found. Try another word or choose “Everything”.</div>`;
+
+    out.querySelectorAll(".search-result").forEach((el, i) => {
+      el.onclick = () => matches[i]?.action?.();
+    });
+  }
+
+  // ---------- Timeline ----------
+  function renderTimeline() {
+    const el = document.getElementById("timelineContent");
+    if (!el) return;
+
+    const resultByClass = {};
+    (state.results || []).forEach(r => {
+      const c = r.class || r.className || state.profile?.currentClass || "Class 7";
+      (resultByClass[c] ||= []).push(r);
+    });
+
+    el.innerHTML = CLASSES.map((c, index) => {
+      const rs = resultByClass[c] || [];
+      let avg = null;
+      const nums = rs.map(r => Number(r.marks ?? r.score ?? r.percentage)).filter(Number.isFinite);
+      if (nums.length) avg = nums.reduce((a,b) => a+b, 0) / nums.length;
+
+      return `
+        <div class="timeline-item" style="position:relative;padding:18px 18px 18px 34px;border-left:3px solid var(--primary);margin-left:10px;">
+          <div style="position:absolute;left:-10px;top:20px;width:17px;height:17px;border-radius:50%;background:var(--primary);border:4px solid var(--surface);"></div>
+          <div style="font-size:12px;color:var(--muted);">STEP ${index + 1}</div>
+          <h3 style="margin:3px 0;">${escapeHtml(c)}</h3>
+          <div>${rs.length ? `${rs.length} result${rs.length === 1 ? "" : "s"} recorded${avg !== null ? ` · Average ${avg.toFixed(1)}%` : ""}` : "No results recorded yet"}</div>
+        </div>`;
+    }).join("") + `
+      <div style="margin:18px 0 0 10px;padding:18px;border-radius:16px;background:var(--primary-soft);">
+        <strong>SSC 🎓</strong>
+        <div class="subject-meta">Your destination. Keep adding results as you move through the journey.</div>
+      </div>`;
+  }
+
+  // ---------- Reports ----------
+  function renderReport() {
+    const el = document.getElementById("reportContent");
+    if (!el) return;
+
+    const rs = state.results || [];
+    const nums = rs.map(r => Number(r.marks ?? r.score ?? r.percentage)).filter(Number.isFinite);
+    const avg = nums.length ? nums.reduce((a,b)=>a+b,0)/nums.length : 0;
+    const best = rs
+      .map(r => ({...r, n:Number(r.marks ?? r.score ?? r.percentage)}))
+      .filter(r => Number.isFinite(r.n))
+      .sort((a,b)=>b.n-a.n)[0];
+
+    const subjectMap = {};
+    rs.forEach(r => {
+      const s = r.subject || "Unknown";
+      const n = Number(r.marks ?? r.score ?? r.percentage);
+      if (Number.isFinite(n)) (subjectMap[s] ||= []).push(n);
+    });
+
+    const subjectRows = Object.entries(subjectMap).map(([s, values]) => {
+      const a = values.reduce((x,y)=>x+y,0)/values.length;
+      return `<tr><td>${escapeHtml(s)}</td><td>${values.length}</td><td>${a.toFixed(1)}%</td></tr>`;
+    }).join("");
+
+    el.innerHTML = `
+      <div class="report-sheet" id="printableReport">
+        <h2>${escapeHtml(state.profile?.name || "Student")}</h2>
+        <p>${escapeHtml(state.profile?.bio || "Academic Performance Report")}</p>
+        <hr>
+        <div class="stats-grid">
+          <div class="stat-card"><strong>${rs.length}</strong><span>Results</span></div>
+          <div class="stat-card"><strong>${avg ? avg.toFixed(1) + "%" : "—"}</strong><span>Overall average</span></div>
+          <div class="stat-card"><strong>${best ? best.n.toFixed(1) + "%" : "—"}</strong><span>Best result</span></div>
+          <div class="stat-card"><strong>${state.profile?.currentClass || "Class 7"}</strong><span>Current class</span></div>
+        </div>
+        <h3 style="margin-top:24px;">Subject summary</h3>
+        ${subjectRows ? `<table class="data-table"><thead><tr><th>Subject</th><th>Results</th><th>Average</th></tr></thead><tbody>${subjectRows}</tbody></table>` : `<div class="empty-state">Add some results to generate a report.</div>`}
+        <p class="subject-meta" style="margin-top:20px;">Generated ${new Date().toLocaleString()}</p>
+      </div>`;
+  }
+
+  function printReport() {
+    renderReport();
+    const report = document.getElementById("printableReport");
+    if (!report) return;
+    const win = window.open("", "_blank");
+    if (!win) { alert("Please allow pop-ups to print the report."); return; }
+    win.document.write(`<html><head><title>Academic Report</title><style>
+      body{font-family:Arial,sans-serif;padding:32px;color:#17202a}
+      table{width:100%;border-collapse:collapse;margin-top:16px}
+      th,td{padding:10px;border:1px solid #ddd;text-align:left}
+      .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+      .stat-card{padding:14px;border:1px solid #ddd;border-radius:10px}
+      .stat-card strong{display:block;font-size:22px}
+      .stat-card span{font-size:12px;color:#666}
+      @media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+    </style></head><body>${report.innerHTML}</body></html>`);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 250);
+  }
+
+  function initExtraFeatures() {
+    document.getElementById("settingsThemeBtn")?.addEventListener("click", toggleTheme);
+    document.getElementById("settingsExportBtn")?.addEventListener("click", () => downloadSave("save"));
+    document.getElementById("settingsImportBtn")?.addEventListener("click", () => document.getElementById("importSaveFile")?.click());
+    document.getElementById("resetDataBtn")?.addEventListener("click", () => {
+      if (!confirm("Reset this world? This will erase the current saved data in this browser. Export a backup first if you need it.")) return;
+      localStorage.removeItem("academicJourney");
+      location.reload();
+    });
+    document.getElementById("settingsSearchBtn")?.addEventListener("click", () => {
+      navigate("search");
+      setTimeout(() => document.getElementById("searchAllInput")?.focus(), 50);
+    });
+    document.getElementById("cloudAuthBtn")?.addEventListener("click", showAuthModal);
+    document.getElementById("settingsCloudBtn")?.addEventListener("click", showAuthModal);
+    document.getElementById("manualCloudSyncBtn")?.addEventListener("click", () => {
+      if (!cloudUser) { showAuthModal(); return; }
+      uploadToCloud(true);
+    });
+    document.getElementById("printReportBtn")?.addEventListener("click", printReport);
+    document.getElementById("searchAllInput")?.addEventListener("input", runGlobalSearch);
+    document.getElementById("searchScope")?.addEventListener("change", runGlobalSearch);
+
+    const grading = document.getElementById("gradingSystem");
+    if (grading) {
+      grading.value = state.gradingSystem || "bangladesh";
+      grading.onchange = () => { state.gradingSystem = grading.value; save(); };
+    }
+
+    updateThemeUI();
+    runGlobalSearch();
+    renderTimeline();
+    renderReport();
+    updateSaveUI();
+    requestAnimationFrame(updateThemeUI);
+  }
+
+  // Wrap the original render so the new sections stay synchronized.
+  const _originalRender = render;
+  render = function() {
+    _originalRender();
+
+    // Run secondary panels after the main dashboard has completed rendering.
+    // This prevents dynamically-generated subject/result content from being
+    // painted before the dashboard layout is ready.
+    requestAnimationFrame(() => {
+      updateThemeUI();
+      renderTimeline();
+      renderReport();
+      runGlobalSearch();
+      updateSaveUI();
+    });
+  };
+
+  initExtraFeatures();
+  initFirebase();
+
+  // Final theme wiring. The sidebar already has its original single-click handler;
+  // only wire the new floating and Settings controls here.
+  updateThemeUI();
+
+</script>
+</body>
+</html>

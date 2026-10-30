@@ -1,0 +1,3293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050805">
+<title>KAITC // 031 — THE CIRCUIT</title>
+<style>
+/* ============================================================
+   KAITC // 031 — THE CIRCUIT
+   ============================================================ */
+:root{
+  --bg:#050805;
+  --bg2:#020402;
+  --card:#0B110B;
+  --dark:#0D160D;
+  --neon:#19FF5B;
+  --bright:#32ED66;
+  --line:#1b2f1f;
+  --line2:#26422d;
+  --dim:#7fa88b;
+  --text:#dff5e6;
+  --danger:#ff5252;
+  --warn:#ffc83d;
+  --mono:"Consolas","SFMono-Regular","Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",Arial,sans-serif;font-size:14px;overscroll-behavior:none}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+input,select{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#040704}
+::-webkit-scrollbar-thumb{background:#1d3524;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#2c5136}
+
+#app{display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden}
+
+/* ---------------- TOP BAR ---------------- */
+.topbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:6px 10px;background:linear-gradient(180deg,#0c140c,#060a06);
+  border-bottom:2px solid var(--line);position:relative;z-index:20;
+  flex-wrap:nowrap;
+}
+.brand{display:flex;flex-direction:column;line-height:1.05;min-width:0;flex:0 0 auto}
+.brand-top{display:flex;align-items:baseline;gap:5px;font-family:var(--mono);font-size:12px;letter-spacing:1px}
+.brand-k{color:var(--neon);font-weight:700}
+.brand-s{color:#2f6b42}
+.brand-n{color:var(--bright);font-weight:700}
+.brand-title{font-size:16px;font-weight:800;letter-spacing:3px;color:#eaffef;text-shadow:0 0 10px rgba(25,255,91,.35)}
+.brand-sub{font-size:8.5px;letter-spacing:1.6px;color:#5f8a6d;font-family:var(--mono);white-space:nowrap}
+
+.toolbar{display:flex;align-items:center;gap:6px;margin-left:auto;overflow-x:auto;overflow-y:hidden;
+  padding-bottom:2px;scrollbar-width:thin;flex:1 1 auto;justify-content:flex-end;min-width:0}
+.toolbar::-webkit-scrollbar{height:4px}
+.tgroup{display:flex;gap:4px;flex:0 0 auto;padding-right:6px;border-right:1px solid #16261a}
+.tgroup:last-child{border-right:none;padding-right:0}
+.tbtn{
+  flex:0 0 auto;background:#0e1a10;border:1.5px solid #24402c;color:#bfe8cd;
+  border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700;letter-spacing:.6px;
+  transition:.12s;white-space:nowrap;display:flex;align-items:center;gap:5px;min-height:34px;
+}
+.tbtn:hover{background:#152a19;border-color:#37713f;color:#e6ffee}
+.tbtn:active{transform:scale(.95)}
+.tbtn.primary{background:#10331a;border-color:#1f7a3b;color:#8dffb4}
+.tbtn.primary.on{background:#19FF5B;color:#041006;border-color:#19FF5B;box-shadow:0 0 14px rgba(25,255,91,.5)}
+.tbtn.danger:hover{border-color:#7a2a2a;color:#ffb3b3;background:#2a1010}
+.tbtn:disabled{opacity:.3;cursor:not-allowed}
+.tbtn .ic{font-size:13px;line-height:1}
+
+/* ---------------- MAIN ---------------- */
+#main{flex:1 1 auto;display:flex;min-height:0;position:relative}
+
+/* ---------------- PALETTE ---------------- */
+#palette{
+  flex:0 0 172px;background:var(--bg2);border-right:2px solid var(--line);
+  overflow-y:auto;overflow-x:hidden;padding:8px;display:flex;flex-direction:column;gap:10px;
+}
+.pgroup{}
+.pgroup h4{
+  font-size:9px;letter-spacing:2px;color:#4d7a5c;font-family:var(--mono);
+  margin-bottom:5px;padding-left:7px;border-left:3px solid #1d3a25;
+}
+.pitems{display:flex;flex-direction:column;gap:5px}
+.pitem{
+  display:flex;align-items:center;gap:8px;background:#0a130a;border:1.5px solid #1e3524;
+  border-radius:9px;padding:7px 8px;text-align:left;transition:.12s;min-height:40px;touch-action:none;
+}
+.pitem:hover{background:#122414;border-color:#2f6b42;transform:translateX(2px)}
+.pitem:active{transform:scale(.97)}
+.pitem .pico{
+  flex:0 0 26px;height:26px;border-radius:6px;background:#0d1c11;border:1px solid #24402c;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:10px;font-weight:700;color:var(--bright);
+}
+.pitem .pname{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:#bfe8cd}
+.pitem .psub{font-size:8px;color:#4f7a5e;font-family:var(--mono);letter-spacing:.5px}
+
+/* ---------------- STAGE ---------------- */
+#stage{flex:1 1 auto;position:relative;min-width:0;min-height:0;background:var(--bg);overflow:hidden}
+#canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+#emptyState{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;pointer-events:none;text-align:center;padding:20px;
+}
+#emptyState .es1{font-size:22px;font-weight:800;letter-spacing:5px;color:#1f4a2c;font-family:var(--mono)}
+#emptyState .es2{font-size:13px;color:#2c5c3a;letter-spacing:1px}
+#emptyState button{pointer-events:auto}
+
+#hud{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:5px;z-index:5}
+#hud button{
+  width:40px;height:40px;border-radius:10px;background:rgba(11,17,11,.88);
+  border:1.5px solid #24402c;color:#9fd9b3;font-size:16px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:.12s;
+}
+#hud button:hover{background:#152a19;border-color:#37713f;color:#e6ffee}
+#hud button:active{transform:scale(.93)}
+
+#statusbar{
+  position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;z-index:5;pointer-events:none;
+}
+#statusbar span{
+  background:rgba(11,17,11,.85);border:1px solid #1e3524;border-radius:6px;
+  padding:4px 7px;color:#6fae84;backdrop-filter:blur(4px);
+}
+#statusbar b{color:var(--neon);font-weight:700}
+
+#toast{
+  position:absolute;left:50%;top:14px;transform:translate(-50%,-30px);
+  background:rgba(10,25,14,.96);border:1.5px solid var(--neon);color:#c9ffdb;
+  padding:8px 16px;border-radius:10px;font-size:11.5px;font-weight:700;letter-spacing:1px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:30;box-shadow:0 0 22px rgba(25,255,91,.28);
+  font-family:var(--mono);max-width:90%;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{border-color:var(--danger);color:#ffc9c9;box-shadow:0 0 22px rgba(255,82,82,.3)}
+
+/* ---------------- SIDE PANEL ---------------- */
+#sidepanel{
+  flex:0 0 292px;background:var(--bg2);border-left:2px solid var(--line);
+  display:flex;flex-direction:column;min-height:0;
+}
+.tabs{display:flex;flex:0 0 auto;border-bottom:2px solid var(--line);background:#070d07}
+.tab{
+  flex:1;padding:9px 4px;font-size:9.5px;font-weight:800;letter-spacing:1px;color:#4d7a5c;
+  border-bottom:2px solid transparent;transition:.12s;
+}
+.tab:hover{color:#8fd0a5;background:#0c160c}
+.tab.active{color:var(--neon);border-bottom-color:var(--neon);background:#0c160c;text-shadow:0 0 8px rgba(25,255,91,.5)}
+.tabbody{flex:1 1 auto;overflow-y:auto;padding:10px;display:none;flex-direction:column;gap:10px}
+.tabbody.active{display:flex}
+
+.card{background:var(--card);border:1.5px solid #1b2f1f;border-radius:11px;padding:10px}
+.card h3{font-size:9.5px;letter-spacing:1.8px;color:#5d9a71;font-family:var(--mono);margin-bottom:8px;
+  display:flex;align-items:center;gap:6px}
+.card h3::before{content:"";width:3px;height:11px;background:var(--neon);border-radius:2px;display:inline-block}
+.hint{font-size:11.5px;color:#4f7a5e;line-height:1.6;text-align:center;padding:16px 8px}
+.hint b{color:#8fd0a5}
+
+.prop-title{font-size:13px;font-weight:800;letter-spacing:2px;color:var(--neon);margin-bottom:8px;
+  font-family:var(--mono);text-shadow:0 0 10px rgba(25,255,91,.35)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;
+  border-bottom:1px dashed #16261a;font-size:11.5px}
+.prow:last-child{border-bottom:none}
+.prow .k{color:#5d9a71;font-family:var(--mono);font-size:10px;letter-spacing:.6px}
+.prow .v{font-family:var(--mono);font-weight:700;color:#c9ffdb}
+.v.hi{color:var(--neon);text-shadow:0 0 8px rgba(25,255,91,.6)}
+.v.lo{color:#3d6650}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:26px;height:26px;border-radius:6px;background:#102114;border:1px solid #24402c;
+  color:#9fd9b3;font-weight:800;font-size:14px;line-height:1}
+.stepper button:hover{background:#183521;border-color:#37713f}
+.stepper span{font-family:var(--mono);font-weight:700;min-width:16px;text-align:center;color:var(--neon)}
+.pactions{display:flex;gap:6px;margin-top:10px}
+.pactions button{flex:1;padding:9px;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:1px;
+  background:#102114;border:1.5px solid #24402c;color:#bfe8cd;transition:.12s}
+.pactions button:hover{background:#183521;border-color:#37713f}
+.pactions button.danger:hover{background:#2a1010;border-color:#7a2a2a;color:#ffb3b3}
+.pactions button.neon{background:#10331a;border-color:#1f7a3b;color:#8dffb4}
+
+table.tt{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}
+table.tt th{background:#0f1d12;color:#6fae84;font-weight:700;padding:5px 4px;
+  border:1px solid #1b2f1f;font-size:9.5px;letter-spacing:1px}
+table.tt td{padding:5px 4px;text-align:center;border:1px solid #16261a;color:#9fd9b3}
+table.tt td.one{color:var(--neon);font-weight:700;text-shadow:0 0 8px rgba(25,255,91,.55)}
+table.tt tr:nth-child(even) td{background:#080e08}
+
+.chal{border:1.5px solid #1b2f1f;border-radius:10px;padding:9px;background:#0a100a;margin-bottom:8px;transition:.15s}
+.chal.done{border-color:#1f7a3b;background:#0b1a0f;box-shadow:0 0 14px rgba(25,255,91,.12)}
+.chal-head{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.chal-num{font-family:var(--mono);font-size:9px;font-weight:800;color:#041006;background:#2f6b42;
+  border-radius:5px;padding:2px 6px;letter-spacing:1px}
+.chal.done .chal-num{background:var(--neon)}
+.chal-name{font-size:11px;font-weight:800;letter-spacing:1.2px;color:#c9ffdb;flex:1}
+.chal-desc{font-size:10.5px;color:#5d8a6c;line-height:1.5;margin-bottom:7px}
+.chal-btn{width:100%;padding:7px;border-radius:7px;background:#102114;border:1.5px solid #24402c;
+  color:#9fd9b3;font-size:10px;font-weight:800;letter-spacing:1.2px;transition:.12s}
+.chal-btn:hover{background:#183521;border-color:#37713f}
+.chal-msg{font-size:10px;margin-top:6px;line-height:1.45;font-family:var(--mono)}
+.chal-msg.ok{color:var(--neon)}
+.chal-msg.bad{color:#ff9b9b}
+
+.learn p{font-size:11.5px;line-height:1.65;color:#79a98a;margin-bottom:7px}
+.learn .term{font-family:var(--mono);color:var(--neon);font-weight:700}
+.learn .kv{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11px;
+  background:#0a100a;border:1px solid #16261a;border-radius:7px;padding:6px 8px;margin-bottom:5px}
+.learn .kv b{color:var(--neon)}
+
+/* ---------------- MOBILE BAR ---------------- */
+#mobilebar{display:none;flex:0 0 auto;background:#070d07;border-top:2px solid var(--line);
+  padding:6px;gap:5px;z-index:50}
+#mobilebar button{
+  flex:1;min-height:46px;border-radius:10px;background:#0e1a10;border:1.5px solid #24402c;
+  color:#9fd9b3;font-size:9px;font-weight:800;letter-spacing:.8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+#mobilebar button .ic{font-size:16px}
+#mobilebar button:active{transform:scale(.95);background:#152a19}
+
+.sheet-head{display:none;align-items:center;justify-content:space-between;
+  padding:8px 10px;border-bottom:1.5px solid var(--line);position:sticky;top:0;background:var(--bg2);z-index:2}
+.sheet-head span{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--neon);font-family:var(--mono)}
+.sheet-head button{width:32px;height:32px;border-radius:8px;background:#102114;border:1px solid #24402c;color:#9fd9b3;font-size:15px}
+
+/* ---------------- MODAL ---------------- */
+#modalRoot{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+  background:rgba(2,4,2,.78);backdrop-filter:blur(5px);padding:16px}
+#modalRoot.show{display:flex}
+.modal{background:var(--card);border:2px solid var(--line2);border-radius:16px;width:100%;max-width:440px;
+  max-height:86vh;display:flex;flex-direction:column;box-shadow:0 0 50px rgba(25,255,91,.14);overflow:hidden;
+  min-width: 280px;} /* Prevent squashing */
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+  border-bottom:2px solid var(--line);background:#0a120a}
+.modal-head h3{font-size:12px;letter-spacing:2.5px;color:var(--neon);font-family:var(--mono)}
+.modal-head button{width:32px;height:32px;border-radius:8px;background:#102114;border:1px solid #24402c;color:#9fd9b3;font-size:15px}
+.modal-body{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.modal-body p{font-size:12px;line-height:1.6;color:#79a98a}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:10px;letter-spacing:1.4px;color:#5d9a71;font-family:var(--mono);font-weight:700}
+.field input[type=text],.field input[type=number]{
+  background:#08120a;border:1.5px solid #24402c;border-radius:8px;padding:9px 11px;color:#c9ffdb;
+  font-size:13px;outline:none;font-family:var(--mono)}
+.field input:focus{border-color:var(--neon);box-shadow:0 0 12px rgba(25,255,91,.25)}
+.field input[type=range]{width:100%;accent-color:var(--neon)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 0;border-bottom:1px dashed #16261a}
+.srow .sl{font-size:12px;color:#a9d6ba}
+.srow .sd{font-size:9.5px;color:#4f7a5e;font-family:var(--mono);margin-top:2px}
+.switch{position:relative;width:48px;height:26px;flex:0 0 auto;border-radius:14px;background:#12211a;
+  border:1.5px solid #24402c;transition:.16s;cursor:pointer}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:#3d6650;transition:.16s}
+.switch.on{background:#10331a;border-color:var(--neon)}
+.switch.on::after{left:24px;background:var(--neon);box-shadow:0 0 12px rgba(25,255,91,.8)}
+.seg{display:flex;gap:4px;background:#08120a;border:1.5px solid #24402c;border-radius:8px;padding:3px}
+.seg button{padding:6px 10px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.8px;color:#5d9a71}
+.seg button.on{background:#10331a;color:var(--neon)}
+.mbtn{width:100%;padding:11px;border-radius:9px;background:#10331a;border:1.5px solid #1f7a3b;
+  color:#8dffb4;font-weight:800;letter-spacing:1.4px;font-size:11px;transition:.12s;flex-shrink:0;
+  white-space:normal;text-align:center;}
+.mbtn:hover{background:#164a24}
+.mbtn.ghost{background:#0e1a10;border-color:#24402c;color:#9fd9b3}
+.mbtn.red{background:#2a1010;border-color:#7a2a2a;color:#ffb3b3}
+.slot{display:flex;align-items:center;gap:8px;background:#0a100a;border:1.5px solid #1b2f1f;
+  border-radius:9px;padding:9px 10px;flex-wrap:wrap}
+.slot .sn{flex:1;font-size:12px;font-weight:700;color:#c9ffdb;font-family:var(--mono);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;min-width:80px}
+.slot .sm{font-size:9px;color:#4f7a5e;font-family:var(--mono)}
+.slot button{padding:6px 10px;border-radius:7px;font-size:9.5px;font-weight:800;letter-spacing:1px;
+  background:#102114;border:1px solid #24402c;color:#9fd9b3;flex-shrink:0;}
+.slot button:hover{background:#183521}
+.slot button.red:hover{background:#2a1010;border-color:#7a2a2a;color:#ffb3b3}
+
+.ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:300;
+  background:rgba(16,51,26,.95);border:1.5px solid var(--neon);color:var(--neon);
+  padding:6px 12px;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:1px;
+  font-family:var(--mono);box-shadow:0 0 20px rgba(25,255,91,.4)}
+
+/* ---------------- COMPACT ---------------- */
+body.compact .tbtn{padding:5px 8px;font-size:10px}
+body.compact .pitem{padding:5px 6px;min-height:34px}
+body.compact .card{padding:7px}
+
+/* ---------------- RESPONSIVE FIXES ---------------- */
+@media (max-width:980px){
+  .brand-sub{display:none}
+  .brand-title{font-size:13px;letter-spacing:2px}
+  #palette{flex-basis:150px}
+  #sidepanel{flex-basis:250px}
+}
+
+@media (max-width:820px){
+  .topbar{padding:5px 8px;gap:7px;overflow:hidden}
+  .brand-title{font-size:12px;letter-spacing:1.5px}
+  .brand-top{font-size:10px}
+
+  .toolbar{
+    gap:4px;
+    justify-content:flex-start;
+    min-width:0;
+  }
+  .tbtn{padding:6px;font-size:10px;min-height:34px}
+  .tbtn .lbl{display:none}
+  .tgroup{padding-right:4px;border-right:none}
+
+  #palette{
+    position:fixed;left:0;right:0;bottom:0;top:auto;max-height:58vh;flex:none;width:auto;
+    border-right:none;border-top:2px solid var(--line);border-radius:16px 16px 0 0;
+    transform:translateY(110%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:120;
+    box-shadow:0 -14px 40px rgba(0,0,0,.75);
+  }
+  #palette.open{transform:translateY(0)}
+  #sidepanel{
+    position:fixed;left:0;right:0;bottom:0;top:auto;max-height:74vh;flex:none;width:auto;
+    border-left:none;border-top:2px solid var(--line);border-radius:16px 16px 0 0;
+    transform:translateY(110%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:130;
+    box-shadow:0 -14px 40px rgba(0,0,0,.75);
+  }
+  #sidepanel.open{transform:translateY(0)}
+  .sheet-head{display:flex}
+  #mobilebar{display:flex}
+  .pitems{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .pitem{flex:1 1 30%;min-width:88px;flex-direction:column;gap:3px;justify-content:center;text-align:center;padding:8px 4px}
+  .pitem .pico{flex:0 0 22px;height:22px;font-size:9px}
+  .pitem .psub{display:none}
+  .pitem:hover{transform:none}
+  .pgroup{width:100%}
+  #statusbar{font-size:8.5px;bottom:8px;left:8px}
+  #hud{right:8px;bottom:8px}
+  #hud button{width:38px;height:38px}
+  .tabbody{padding:9px}
+}
+
+@media (max-width:400px){
+  .brand-title{font-size:10.5px;letter-spacing:1px}
+  .brand-top{font-size:9px}
+  .tbtn{padding:5px 6px;font-size:9px}
+  .pitem{flex:1 1 45%}
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-top">
+        <span class="brand-k">KAITC</span><span class="brand-s">//</span><span class="brand-n">031</span>
+      </div>
+      <div class="brand-title">THE CIRCUIT</div>
+      <div class="brand-sub">DIGITAL LOGIC CIRCUIT BUILDER &amp; SIMULATOR</div>
+    </div>
+    <div class="toolbar">
+      <div class="tgroup">
+        <button class="tbtn primary" id="btnRun" title="Run / Pause (Space)"><span class="ic">▶</span><span class="lbl">RUN</span></button>
+        <button class="tbtn" id="btnStep" title="Step one tick"><span class="ic">⏭</span><span class="lbl">STEP</span></button>
+        <button class="tbtn" id="btnReset" title="Reset component states (R)"><span class="ic">⟳</span><span class="lbl">RESET</span></button>
+      </div>
+      <div class="tgroup">
+        <button class="tbtn" id="btnUndo" title="Undo (Ctrl+Z)"><span class="ic">↺</span></button>
+        <button class="tbtn" id="btnRedo" title="Redo (Ctrl+Y)"><span class="ic">↻</span></button>
+      </div>
+      <div class="tgroup">
+        <button class="tbtn" id="btnSave" title="Save to browser storage (Ctrl+S)"><span class="ic">💾</span><span class="lbl">SAVE</span></button>
+        <button class="tbtn" id="btnLoad" title="Load from browser storage (Ctrl+O)"><span class="ic">📂</span><span class="lbl">LOAD</span></button>
+        <button class="tbtn" id="btnExport" title="Export circuit as JSON"><span class="ic">⬆</span><span class="lbl">EXPORT</span></button>
+        <button class="tbtn" id="btnImport" title="Import circuit JSON"><span class="ic">⬇</span><span class="lbl">IMPORT</span></button>
+        <button class="tbtn" id="btnPng" title="Export workspace as PNG"><span class="ic">🖼</span><span class="lbl">PNG</span></button>
+      </div>
+      <div class="tgroup">
+        <button class="tbtn" id="btnFit" title="Fit circuit to screen"><span class="ic">⛶</span></button>
+        <button class="tbtn danger" id="btnClear" title="Clear the circuit"><span class="ic">✕</span><span class="lbl">CLEAR</span></button>
+        <button class="tbtn" id="btnSettings" title="Settings"><span class="ic">⚙</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <div id="main">
+
+    <!-- PALETTE -->
+    <aside id="palette">
+      <div class="sheet-head"><span>COMPONENT LIBRARY</span><button data-close="palette">✕</button></div>
+      <div class="pgroup">
+        <h4>INPUTS</h4>
+        <div class="pitems" id="palInputs"></div>
+      </div>
+      <div class="pgroup">
+        <h4>LOGIC GATES</h4>
+        <div class="pitems" id="palGates"></div>
+      </div>
+      <div class="pgroup">
+        <h4>OUTPUTS</h4>
+        <div class="pitems" id="palOutputs"></div>
+      </div>
+    </aside>
+
+    <!-- STAGE -->
+    <section id="stage">
+      <canvas id="canvas"></canvas>
+
+      <div id="emptyState">
+        <div class="es1">BUILD SOMETHING.</div>
+        <div class="es2">Drag a component onto the grid to begin.</div>
+        <button class="mbtn" style="max-width:220px" id="btnLoadExample">LOAD EXAMPLE</button>
+      </div>
+
+      <div id="hud">
+        <button id="hudZoomIn" title="Zoom in">＋</button>
+        <button id="hudZoomOut" title="Zoom out">−</button>
+        <button id="hudFit" title="Fit to screen">⛶</button>
+        <button id="hudReset" title="Reset view">◎</button>
+      </div>
+
+      <div id="statusbar">
+        <span>MODE <b id="stMode">RUN</b></span>
+        <span>ZOOM <b id="stZoom">100%</b></span>
+        <span>PARTS <b id="stComps">0</b></span>
+        <span>WIRES <b id="stWires">0</b></span>
+      </div>
+
+      <div id="toast"></div>
+    </section>
+
+    <!-- SIDE PANEL -->
+    <aside id="sidepanel">
+      <div class="sheet-head"><span id="sheetTitle">INSPECTOR</span><button data-close="sidepanel">✕</button></div>
+      <div class="tabs">
+        <button class="tab active" data-tab="props">PROPS</button>
+        <button class="tab" data-tab="truth">TRUTH</button>
+        <button class="tab" data-tab="chal">TASKS</button>
+        <button class="tab" data-tab="learn">LEARN</button>
+      </div>
+
+      <div class="tabbody active" id="tab-props">
+        <div class="hint" id="propsEmpty">NOTHING SELECTED<br><span style="font-size:10px">Tap a component or wire to inspect it.</span></div>
+        <div id="propsBody" hidden>
+          <div class="prop-title" id="propTitle">—</div>
+          <div class="card" style="margin-bottom:9px"><div id="propRows"></div></div>
+          <div class="pactions">
+            <button id="propDup">DUPLICATE</button>
+            <button id="propDel" class="danger">DELETE</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabbody" id="tab-truth">
+        <div class="card">
+          <h3>TRUTH TABLE</h3>
+          <div id="truthInfo" class="hint" style="padding:6px 0;text-align:left"></div>
+          <div id="truthTable" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div class="tabbody" id="tab-chal">
+        <div class="card">
+          <h3>CHALLENGES</h3>
+          <p style="font-size:10.5px;color:#5d8a6c;line-height:1.55;margin-bottom:9px">
+            Build the circuit, then press CHECK. The simulator will test every input combination for real.
+          </p>
+          <div id="chalList"></div>
+        </div>
+      </div>
+
+      <div class="tabbody" id="tab-learn">
+        <div class="card learn">
+          <h3>BEGINNER MODE</h3>
+          <div class="kv"><span>HIGH</span><b>= 1 = ON</b></div>
+          <div class="kv"><span>LOW</span><b>= 0 = OFF</b></div>
+          <p><b>INPUT</b> — a source of a signal. A SWITCH gives 0 or 1. A BUTTON gives 1 only while held. A CLOCK flips 0↔1 automatically.</p>
+          <p><b>GATE</b> — a tiny logic decision maker. It reads its inputs and sets its output according to a rule.</p>
+          <p><b>OUTPUT</b> — something you can see. An LED lights up when its input is 1.</p>
+          <p><b>WIRE</b> — carries a single bit from an output port (right side) to an input port (left side). Green wire = 1, dark wire = 0.</p>
+          <p><b>HOW TO BUILD</b> — tap a part in the library to place it. Drag from a round port on the right of a part to a round port on the left of another part.</p>
+          <p><b>GATE RULES</b></p>
+          <div class="kv"><span>AND</span><b>1 only if ALL inputs are 1</b></div>
+          <div class="kv"><span>OR</span><b>1 if ANY input is 1</b></div>
+          <div class="kv"><span>NOT</span><b>flips 0→1 and 1→0</b></div>
+          <div class="kv"><span>NAND</span><b>opposite of AND</b></div>
+          <div class="kv"><span>NOR</span><b>opposite of OR</b></div>
+          <div class="kv"><span>XOR</span><b>1 if inputs DIFFER</b></div>
+          <div class="kv"><span>XNOR</span><b>1 if inputs are EQUAL</b></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MOBILE BAR -->
+  <nav id="mobilebar">
+    <button data-sheet="palette"><span class="ic">＋</span>PARTS</button>
+    <button data-sheet="sidepanel" data-tab="props"><span class="ic">⚙</span>PROPS</button>
+    <button data-sheet="sidepanel" data-tab="truth"><span class="ic">▦</span>TRUTH</button>
+    <button data-sheet="sidepanel" data-tab="chal"><span class="ic">◎</span>TASKS</button>
+    <button data-sheet="sidepanel" data-tab="learn"><span class="ic">?</span>LEARN</button>
+  </nav>
+</div>
+
+<div id="modalRoot"></div>
+<input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+/* ============================================================================
+   KAITC // 031 — THE CIRCUIT
+   Digital logic circuit builder & simulator
+   ============================================================================ */
+
+/* ---------------------------------------------------------------
+   CONSTANTS
+--------------------------------------------------------------- */
+const GRID = 20;
+const SETTLE_MAX = 30;
+const STORE_KEY = "kaitc031.circuits.v1";
+const SETTINGS_KEY = "kaitc031.settings.v1";
+
+/* ---------------------------------------------------------------
+   COMPONENT CATALOG
+--------------------------------------------------------------- */
+const CATALOG = {
+  switch:  {label:"SWITCH",  group:"INPUT",  ins:0, outs:1, w:78,  h:54, icon:"⏻", sub:"TOGGLE 0/1"},
+  button:  {label:"BUTTON",  group:"INPUT",  ins:0, outs:1, w:78,  h:54, icon:"◉", sub:"MOMENTARY"},
+  clock:   {label:"CLOCK",   group:"INPUT",  ins:0, outs:1, w:86,  h:58, icon:"∿", sub:"OSCILLATOR"},
+  const0:  {label:"CONST 0", group:"INPUT",  ins:0, outs:1, w:82,  h:48, icon:"0", sub:"ALWAYS LOW"},
+  const1:  {label:"CONST 1", group:"INPUT",  ins:0, outs:1, w:82,  h:48, icon:"1", sub:"ALWAYS HIGH"},
+
+  not:     {label:"NOT",     group:"GATE",   ins:1, outs:1, w:74,  h:58, icon:"¬", sub:"INVERTER"},
+  and:     {label:"AND",     group:"GATE",   ins:2, outs:1, w:80,  h:58, maxIn:4, icon:"&", sub:"ALL HIGH"},
+  or:      {label:"OR",      group:"GATE",   ins:2, outs:1, w:80,  h:58, maxIn:4, icon:"≥1", sub:"ANY HIGH"},
+  nand:    {label:"NAND",    group:"GATE",   ins:2, outs:1, w:84,  h:58, maxIn:4, icon:"⊼", sub:"NOT AND"},
+  nor:     {label:"NOR",     group:"GATE",   ins:2, outs:1, w:84,  h:58, maxIn:4, icon:"⊽", sub:"NOT OR"},
+  xor:     {label:"XOR",     group:"GATE",   ins:2, outs:1, w:84,  h:58, maxIn:4, icon:"⊕", sub:"DIFFERENT"},
+  xnor:    {label:"XNOR",    group:"GATE",   ins:2, outs:1, w:88,  h:58, maxIn:4, icon:"⊙", sub:"SAME"},
+
+  led:     {label:"LED",     group:"OUTPUT", ins:1, outs:0, w:58,  h:76, icon:"●", sub:"LIGHT"},
+  display: {label:"DISPLAY", group:"OUTPUT", ins:1, outs:0, w:68,  h:68, icon:"▣", sub:"SHOWS 0/1"},
+  probe:   {label:"OUT PIN", group:"OUTPUT", ins:1, outs:0, w:84,  h:50, icon:"▤", sub:"HIGH / LOW"},
+  sevenseg:{label:"7-SEG",   group:"OUTPUT", ins:4, outs:0, w:80,  h:116, icon:"8", sub:"HEX DIGIT"}
+};
+
+/* ---------------------------------------------------------------
+   GLOBAL STATE
+--------------------------------------------------------------- */
+const state = {
+  components: [],
+  wires: [],
+  nextId: 1,
+  selection: null      // {kind:'comp'|'wire', id}
+};
+
+let running = true;
+let simTime = 0;
+let lastFrame = performance.now();
+let dirty = true;
+let zoom = 1, panX = 0, panY = 0;
+let viewW = 800, viewH = 600, dpr = 1;
+
+const compMap = new Map();
+const wireByInput = new Map();
+const wireByOutput = new Map();
+
+const settings = {
+  grid: true,
+  snap: true,
+  wireStyle: "curved",
+  speed: 1,
+  anim: "high",
+  showValues: false,
+  showLabels: true,
+  compact: false
+};
+
+/* ---------------------------------------------------------------
+   UTILITIES
+--------------------------------------------------------------- */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function toast(msg, isErr){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.toggle("err", !!isErr);
+  t.classList.add("show");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+/* ---------------------------------------------------------------
+   COMPONENT MODEL
+--------------------------------------------------------------- */
+function clampInputs(type, v){
+  const d = CATALOG[type];
+  if(!d || !d.maxIn) return undefined;
+  v = parseInt(v, 10);
+  if(isNaN(v)) v = d.ins;
+  return clamp(v, d.ins, d.maxIn);
+}
+
+function makeComponent(type, x, y){
+  const d = CATALOG[type];
+  if(!d) throw new Error("Unknown component type: " + type);
+  const c = {
+    id: state.nextId++,
+    type,
+    x, y,
+    props: {},
+    outVals: new Array(d.outs).fill(0),
+    inVals: []
+  };
+  if(type === "switch") c.props.on = false;
+  if(type === "button") c.props.down = false;
+  if(type === "clock"){ c.props.freq = 1; c.props.value = 0; c.props.lastT = 0; }
+  if(d.maxIn) c.props.inputs = d.ins;
+  c.props.label = "";
+  return c;
+}
+
+function inputCount(c){
+  const d = CATALOG[c.type];
+  if(!d) return 0;
+  if(d.maxIn) return clampInputs(c.type, c.props.inputs);
+  return d.ins;
+}
+
+function compSize(c){
+  const d = CATALOG[c.type];
+  const n = Math.max(inputCount(c), d.outs);
+  let h = d.h;
+  if(n >= 4) h += 28;
+  else if(n === 3) h += 13;
+  return { w: d.w, h };
+}
+
+function portPos(c, kind, idx){
+  const { w, h } = compSize(c);
+  if(kind === "in"){
+    const n = Math.max(1, inputCount(c));
+    return { x: c.x, y: c.y + h * (idx + 1) / (n + 1) };
+  }
+  return { x: c.x + w, y: c.y + h / 2 };
+}
+
+function getComp(id){ return compMap.get(id); }
+
+function rebuildIndexes(){
+  compMap.clear();
+  for(const c of state.components) compMap.set(c.id, c);
+  wireByInput.clear();
+  wireByOutput.clear();
+  for(const w of state.wires){
+    wireByInput.set(w.to.c + ":" + w.to.p, w);
+    const k = w.from.c + ":" + w.from.p;
+    let arr = wireByOutput.get(k);
+    if(!arr){ arr = []; wireByOutput.set(k, arr); }
+    arr.push(w);
+  }
+}
+
+/* ---------------------------------------------------------------
+   LOGIC ENGINE
+--------------------------------------------------------------- */
+function readInputs(c){
+  const n = inputCount(c);
+  const out = new Array(n);
+  for(let i = 0; i < n; i++){
+    const w = wireByInput.get(c.id + ":" + i);
+    if(w){
+      const src = compMap.get(w.from.c);
+      out[i] = (src && src.outVals[w.from.p]) ? 1 : 0;
+    } else {
+      out[i] = 0;
+    }
+  }
+  return out;
+}
+
+function computeOutputs(c, ins){
+  switch(c.type){
+    case "switch":  return [c.props.on ? 1 : 0];
+    case "button":  return [c.props.down ? 1 : 0];
+    case "clock":   return [c.props.value ? 1 : 0];
+    case "const0":  return [0];
+    case "const1":  return [1];
+    case "not":     return [ins[0] ? 0 : 1];
+    case "and":     return [ins.every(v => v === 1) ? 1 : 0];
+    case "nand":    return [ins.every(v => v === 1) ? 0 : 1];
+    case "or":      return [ins.some(v => v === 1) ? 1 : 0];
+    case "nor":     return [ins.some(v => v === 1) ? 0 : 1];
+    case "xor":     return [ins.reduce((a, b) => a ^ b, 0) ? 1 : 0];
+    case "xnor":    return [ins.reduce((a, b) => a ^ b, 0) ? 0 : 1];
+    default:        return [];
+  }
+}
+
+/** Iteratively settle the whole circuit until stable (or a cap is reached). */
+function settle(){
+  const comps = state.components;
+  for(let iter = 0; iter < SETTLE_MAX; iter++){
+    let changed = false;
+    for(let i = 0; i < comps.length; i++){
+      const c = comps[i];
+      const ins = readInputs(c);
+      c.inVals = ins;
+      const outs = computeOutputs(c, ins);
+      for(let k = 0; k < outs.length; k++){
+        if(c.outVals[k] !== outs[k]){
+          c.outVals[k] = outs[k];
+          changed = true;
+        }
+      }
+    }
+    if(!changed) break;
+  }
+  markDirty();
+}
+
+/* ---------------------------------------------------------------
+   SERIALIZATION
+--------------------------------------------------------------- */
+function serialize(){
+  return {
+    app: "KAITC-031",
+    version: 1,
+    nextId: state.nextId,
+    components: state.components.map(c => ({
+      id: c.id, type: c.type, x: Math.round(c.x), y: Math.round(c.y),
+      props: JSON.parse(JSON.stringify(c.props))
+    })),
+    wires: state.wires.map(w => ({
+      id: w.id,
+      from: { c: w.from.c, p: w.from.p },
+      to:   { c: w.to.c,   p: w.to.p }
+    }))
+  };
+}
+
+function deserialize(data){
+  if(!data || typeof data !== "object") throw new Error("Invalid circuit data.");
+  if(!Array.isArray(data.components) || !Array.isArray(data.wires))
+    throw new Error("Circuit data is missing components or wires.");
+
+  const comps = [];
+  let maxId = 0;
+
+  for(const raw of data.components){
+    if(!raw || typeof raw !== "object") continue;
+    if(!CATALOG[raw.type]) continue;
+    const d = CATALOG[raw.type];
+    const c = {
+      id: Number(raw.id) || 0,
+      type: raw.type,
+      x: Number(raw.x) || 0,
+      y: Number(raw.y) || 0,
+      props: {},
+      outVals: new Array(d.outs).fill(0),
+      inVals: []
+    };
+    if(!isFinite(c.x)) c.x = 0;
+    if(!isFinite(c.y)) c.y = 0;
+    c.x = clamp(c.x, -50000, 50000);
+    c.y = clamp(c.y, -50000, 50000);
+
+    const p = (raw.props && typeof raw.props === "object") ? raw.props : {};
+    if(raw.type === "switch")  c.props.on = !!p.on;
+    if(raw.type === "button")  c.props.down = false;
+    if(raw.type === "clock"){
+      const f = Number(p.freq);
+      c.props.freq = (isFinite(f) && f > 0 && f <= 100) ? f : 1;
+      c.props.value = p.value ? 1 : 0;
+      c.props.lastT = 0;
+    }
+    if(d.maxIn) c.props.inputs = clampInputs(raw.type, p.inputs);
+    c.props.label = typeof p.label === "string" ? p.label.slice(0, 24) : "";
+
+    comps.push(c);
+    if(c.id > maxId) maxId = c.id;
+  }
+
+  // Ensure unique ids
+  const used = new Set();
+  for(const c of comps){
+    if(c.id <= 0 || used.has(c.id)) c.id = ++maxId;
+    used.add(c.id);
+  }
+
+  const validIds = new Set(comps.map(c => c.id));
+  const wires = [];
+  let wid = 1;
+  for(const raw of data.wires){
+    if(!raw || typeof raw !== "object" || !raw.from || !raw.to) continue;
+    const fc = Number(raw.from.c), fp = Number(raw.from.p);
+    const tc = Number(raw.to.c), tp = Number(raw.to.p);
+    if(!validIds.has(fc) || !validIds.has(tc)) continue;
+    if(fc === tc) continue;
+    const fromComp = comps.find(c => c.id === fc);
+    const toComp = comps.find(c => c.id === tc);
+    if(!fromComp || !toComp) continue;
+    const outs = CATALOG[fromComp.type].outs;
+    const insN = inputCount(toComp);
+    if(fp < 0 || fp >= outs) continue;
+    if(tp < 0 || tp >= insN) continue;
+    wires.push({
+      id: Number(raw.id) || wid++,
+      from: { c: fc, p: fp },
+      to:   { c: tc, p: tp }
+    });
+  }
+
+  state.components = comps;
+  state.wires = wires;
+  state.nextId = Math.max(maxId + 1, Number(data.nextId) || 1);
+  state.selection = null;
+  rebuildIndexes();
+  settle();
+  refreshUI();
+}
+
+/* ---------------------------------------------------------------
+   HISTORY (UNDO / REDO)
+--------------------------------------------------------------- */
+let undoStack = [];
+let redoStack = [];
+
+function pushUndo(){
+  undoStack.push(serialize());
+  if(undoStack.length > 70) undoStack.shift();
+  redoStack.length = 0;
+  updateHistoryButtons();
+}
+
+function doUndo(){
+  if(!undoStack.length){ toast("NOTHING TO UNDO", true); return; }
+  redoStack.push(serialize());
+  const s = undoStack.pop();
+  try{
+    deserialize(s);
+    toast("UNDO");
+  }catch(e){ toast("UNDO FAILED", true); }
+  updateHistoryButtons();
+}
+
+function doRedo(){
+  if(!redoStack.length){ toast("NOTHING TO REDO", true); return; }
+  undoStack.push(serialize());
+  const s = redoStack.pop();
+  try{
+    deserialize(s);
+    toast("REDO");
+  }catch(e){ toast("REDO FAILED", true); }
+  updateHistoryButtons();
+}
+
+function updateHistoryButtons(){
+  $("btnUndo").disabled = undoStack.length === 0;
+  $("btnRedo").disabled = redoStack.length === 0;
+}
+
+/* ---------------------------------------------------------------
+   CIRCUIT MUTATIONS
+--------------------------------------------------------------- */
+function addComponentAt(type, x, y){
+  if(!CATALOG[type]) return null;
+  pushUndo();
+  if(settings.snap){
+    x = Math.round(x / GRID) * GRID;
+    y = Math.round(y / GRID) * GRID;
+  }
+  const c = makeComponent(type, x, y);
+  state.components.push(c);
+  rebuildIndexes();
+  settle();
+  select("comp", c.id);
+  refreshUI();
+  toast("ADDED " + CATALOG[type].label);
+  return c;
+}
+
+function addComponentCentered(type){
+  const cx = (viewW / 2 - panX) / zoom;
+  const cy = (viewH / 2 - panY) / zoom;
+  const d = CATALOG[type];
+  const jitter = (state.components.length % 5) * 14;
+  return addComponentAt(type, cx - d.w / 2 + jitter, cy - d.h / 2 + jitter);
+}
+
+function deleteSelection(){
+  const sel = state.selection;
+  if(!sel) return;
+  pushUndo();
+  if(sel.kind === "comp"){
+    state.components = state.components.filter(c => c.id !== sel.id);
+    state.wires = state.wires.filter(w => w.from.c !== sel.id && w.to.c !== sel.id);
+    toast("COMPONENT DELETED");
+  } else {
+    state.wires = state.wires.filter(w => w.id !== sel.id);
+    toast("WIRE DELETED");
+  }
+  state.selection = null;
+  rebuildIndexes();
+  settle();
+  refreshUI();
+}
+
+let clipboard = null;
+
+function copySelection(){
+  const sel = state.selection;
+  if(!sel || sel.kind !== "comp"){ toast("SELECT A COMPONENT FIRST", true); return; }
+  const c = getComp(sel.id);
+  if(!c) return;
+  clipboard = { type: c.type, props: JSON.parse(JSON.stringify(c.props)) };
+  toast("COPIED " + CATALOG[c.type].label);
+}
+
+function pasteClipboard(){
+  if(!clipboard){ toast("CLIPBOARD EMPTY", true); return; }
+  const cx = (viewW / 2 - panX) / zoom;
+  const cy = (viewH / 2 - panY) / zoom;
+  const d = CATALOG[clipboard.type];
+  pushUndo();
+  const c = makeComponent(clipboard.type, 0, 0);
+  Object.assign(c.props, JSON.parse(JSON.stringify(clipboard.props)));
+  c.x = Math.round((cx - d.w / 2) / GRID) * GRID;
+  c.y = Math.round((cy - d.h / 2) / GRID) * GRID;
+  state.components.push(c);
+  rebuildIndexes();
+  settle();
+  select("comp", c.id);
+  refreshUI();
+  toast("PASTED");
+}
+
+function duplicateSelection(){
+  const sel = state.selection;
+  if(!sel || sel.kind !== "comp"){ toast("SELECT A COMPONENT FIRST", true); return; }
+  const src = getComp(sel.id);
+  if(!src) return;
+  pushUndo();
+  const c = makeComponent(src.type, src.x + GRID * 2, src.y + GRID * 2);
+  Object.assign(c.props, JSON.parse(JSON.stringify(src.props)));
+  state.components.push(c);
+  rebuildIndexes();
+  settle();
+  select("comp", c.id);
+  refreshUI();
+  toast("DUPLICATED");
+}
+
+function clearCircuit(){
+  if(state.components.length === 0 && state.wires.length === 0) return;
+  pushUndo();
+  state.components = [];
+  state.wires = [];
+  state.selection = null;
+  rebuildIndexes();
+  refreshUI();
+  toast("CIRCUIT CLEARED");
+}
+
+function resetStates(){
+  pushUndo();
+  for(const c of state.components){
+    if(c.type === "switch") c.props.on = false;
+    if(c.type === "button") c.props.down = false;
+    if(c.type === "clock"){ c.props.value = 0; c.props.lastT = simTime; }
+  }
+  simTime = 0;
+  settle();
+  refreshUI();
+  toast("STATES RESET");
+}
+
+/* ---------------------------------------------------------------
+   SELECTION
+--------------------------------------------------------------- */
+function select(kind, id){
+  state.selection = kind ? { kind, id } : null;
+  refreshProps();
+  refreshTruth();
+  markDirty();
+}
+
+/* ---------------------------------------------------------------
+   VIEW TRANSFORMS
+--------------------------------------------------------------- */
+function screenToWorld(sx, sy){ return { x: (sx - panX) / zoom, y: (sy - panY) / zoom }; }
+function worldToScreen(wx, wy){ return { x: wx * zoom + panX, y: wy * zoom + panY }; }
+
+function markDirty(){ dirty = true; }
+
+/* ---------------------------------------------------------------
+   CANVAS SETUP
+--------------------------------------------------------------- */
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas(){
+  const stage = $("stage");
+  const rect = stage.getBoundingClientRect();
+  dpr = window.devicePixelRatio || 1;
+  viewW = Math.max(1, rect.width);
+  viewH = Math.max(1, rect.height);
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
+  canvas.style.width = viewW + "px";
+  canvas.style.height = viewH + "px";
+  markDirty();
+}
+
+function fitToScreen(){
+  if(state.components.length === 0){
+    zoom = 1; panX = viewW / 2; panY = viewH / 2;
+    markDirty(); updateStatus();
+    return;
+  }
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for(const c of state.components){
+    const { w, h } = compSize(c);
+    minX = Math.min(minX, c.x);
+    minY = Math.min(minY, c.y);
+    maxX = Math.max(maxX, c.x + w);
+    maxY = Math.max(maxY, c.y + h);
+  }
+  const pad = 70;
+  minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+  const cw = Math.max(1, maxX - minX);
+  const ch = Math.max(1, maxY - minY);
+  zoom = clamp(Math.min(viewW / cw, viewH / ch), 0.12, 2.4);
+  panX = viewW / 2 - (minX + maxX) / 2 * zoom;
+  panY = viewH / 2 - (minY + maxY) / 2 * zoom;
+  markDirty(); updateStatus();
+}
+
+function resetView(){
+  zoom = 1;
+  panX = viewW / 2;
+  panY = viewH / 2;
+  markDirty(); updateStatus();
+}
+
+function zoomAt(screenX, screenY, factor){
+  const nz = clamp(zoom * factor, 0.12, 4);
+  if(nz === zoom) return;
+  const w = screenToWorld(screenX, screenY);
+  zoom = nz;
+  panX = screenX - w.x * zoom;
+  panY = screenY - w.y * zoom;
+  markDirty(); updateStatus();
+}
+
+/* ---------------------------------------------------------------
+   RENDERER
+--------------------------------------------------------------- */
+function roundRect(g, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.lineTo(x + w - r, y);
+  g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r);
+  g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h);
+  g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r);
+  g.quadraticCurveTo(x, y, x + r, y);
+  g.closePath();
+}
+
+function wirePath(g, a, b){
+  if(settings.wireStyle === "ortho"){
+    const mx = (a.x + b.x) / 2;
+    g.beginPath();
+    g.moveTo(a.x, a.y);
+    g.lineTo(mx, a.y);
+    g.lineTo(mx, b.y);
+    g.lineTo(b.x, b.y);
+  } else {
+    const dx = Math.max(34, Math.abs(b.x - a.x) * 0.55);
+    g.beginPath();
+    g.moveTo(a.x, a.y);
+    g.bezierCurveTo(a.x + dx, a.y, b.x - dx, b.y, b.x, b.y);
+  }
+}
+
+function sampleWire(a, b, n){
+  const pts = [];
+  const dx = Math.max(34, Math.abs(b.x - a.x) * 0.55);
+  for(let i = 0; i <= n; i++){
+    const t = i / n;
+    const mt = 1 - t;
+    if(settings.wireStyle === "ortho"){
+      const mx = (a.x + b.x) / 2;
+      const segs = [[a.x,a.y,mx,a.y],[mx,a.y,mx,b.y],[mx,b.y,b.x,b.y]];
+      const total = 3;
+      const idx = Math.min(2, Math.floor(t * total));
+      const lt = t * total - idx;
+      const s = segs[idx];
+      pts.push({ x: s[0] + (s[2]-s[0])*lt, y: s[1] + (s[3]-s[1])*lt });
+    } else {
+      const x = mt*mt*mt*a.x + 3*mt*mt*t*(a.x+dx) + 3*mt*t*t*(b.x-dx) + t*t*t*b.x;
+      const y = mt*mt*mt*a.y + 3*mt*mt*t*a.y + 3*mt*t*t*b.y + t*t*t*b.y;
+      pts.push({ x, y });
+    }
+  }
+  return pts;
+}
+
+function drawGrid(g){
+  if(!settings.grid) return;
+  const wx0 = (0 - panX) / zoom;
+  const wy0 = (0 - panY) / zoom;
+  const wx1 = (viewW - panX) / zoom;
+  const wy1 = (viewH - panY) / zoom;
+
+  const step = GRID;
+  const big = GRID * 5;
+
+  const x0 = Math.floor(wx0 / step) * step;
+  const y0 = Math.floor(wy0 / step) * step;
+
+  const cols = Math.ceil((wx1 - x0) / step);
+  const rows = Math.ceil((wy1 - y0) / step);
+
+  if(cols < 400 && rows < 400){
+    g.lineWidth = 1 / zoom;
+    g.strokeStyle = "#0d1a10";
+    g.beginPath();
+    for(let x = x0; x <= wx1; x += step){
+      g.moveTo(x, wy0); g.lineTo(x, wy1);
+    }
+    for(let y = y0; y <= wy1; y += step){
+      g.moveTo(wx0, y); g.lineTo(wx1, y);
+    }
+    g.stroke();
+  }
+
+  const bx0 = Math.floor(wx0 / big) * big;
+  const by0 = Math.floor(wy0 / big) * big;
+  g.lineWidth = 1.2 / zoom;
+  g.strokeStyle = "#14261a";
+  g.beginPath();
+  for(let x = bx0; x <= wx1; x += big){ g.moveTo(x, wy0); g.lineTo(x, wy1); }
+  for(let y = by0; y <= wy1; y += big){ g.moveTo(wx0, y); g.lineTo(wx1, y); }
+  g.stroke();
+}
+
+function drawScene(g){
+  drawGrid(g);
+
+  /* ---- WIRES ---- */
+  for(const w of state.wires){
+    const fc = compMap.get(w.from.c);
+    const tc = compMap.get(w.to.c);
+    if(!fc || !tc) continue;
+    const a = portPos(fc, "out", w.from.p);
+    const b = portPos(tc, "in", w.to.p);
+    const val = fc.outVals[w.from.p] ? 1 : 0;
+    const selected = state.selection && state.selection.kind === "wire" && state.selection.id === w.id;
+
+    g.lineCap = "round";
+    g.lineWidth = Math.max(2.6, 1.6 / zoom);
+
+    if(val && settings.anim !== "off"){
+      g.strokeStyle = "#19FF5B";
+      g.shadowColor = "#19FF5B";
+      g.shadowBlur = settings.anim === "high" ? 12 : 5;
+    } else {
+      g.strokeStyle = val ? "#19FF5B" : "#26472f";
+      g.shadowBlur = 0;
+    }
+    if(selected){
+      g.shadowColor = "#ffffff";
+      g.shadowBlur = 12;
+      g.strokeStyle = val ? "#a8ffc6" : "#7fa88b";
+    }
+
+    wirePath(g, a, b);
+    g.stroke();
+    g.shadowBlur = 0;
+
+    if(settings.showValues){
+      const pts = sampleWire(a, b, 20);
+      const mid = pts[10] || a;
+      g.font = "700 11px Consolas, monospace";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = "#050805";
+      g.beginPath();
+      g.arc(mid.x, mid.y, 8, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = val ? "#19FF5B" : "#3d6650";
+      g.fillText(String(val), mid.x, mid.y + 0.5);
+    }
+  }
+
+  /* ---- PREVIEW WIRE ---- */
+  if(gesture && gesture.type === "wire"){
+    const start = gesture.startWorld;
+    const end = gesture.cursorWorld;
+    const target = gesture.hoverPort;
+    const a = gesture.fromKind === "out" ? start : end;
+    const b = gesture.fromKind === "out" ? end : start;
+    g.lineCap = "round";
+    g.lineWidth = Math.max(2.6, 1.6 / zoom);
+    g.setLineDash([8 / zoom, 6 / zoom]);
+    g.strokeStyle = target ? "#19FF5B" : "#5d9a71";
+    g.shadowColor = "#19FF5B";
+    g.shadowBlur = target ? 12 : 0;
+    wirePath(g, a, b);
+    g.stroke();
+    g.setLineDash([]);
+    g.shadowBlur = 0;
+  }
+
+  /* ---- COMPONENTS ---- */
+  for(const c of state.components) drawComponent(g, c);
+
+  /* ---- PORTS ---- */
+  for(const c of state.components) drawPorts(g, c);
+}
+
+function drawPorts(g, c){
+  const d = CATALOG[c.type];
+  const inN = inputCount(c);
+  const selected = state.selection && state.selection.kind === "comp" && state.selection.id === c.id;
+
+  for(let i = 0; i < inN; i++){
+    const p = portPos(c, "in", i);
+    const val = c.inVals && c.inVals[i] ? 1 : 0;
+    drawPort(g, p.x, p.y, val, false, selected);
+  }
+  for(let i = 0; i < d.outs; i++){
+    const p = portPos(c, "out", i);
+    const val = c.outVals[i] ? 1 : 0;
+    drawPort(g, p.x, p.y, val, true, selected);
+  }
+}
+
+function drawPort(g, x, y, val, isOut, parentSelected){
+  const r = 5;
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fillStyle = val ? "#19FF5B" : "#0d1c11";
+  g.fill();
+  g.lineWidth = 1.8;
+  g.strokeStyle = val ? "#8dffb4" : (parentSelected ? "#3f7a50" : "#2a4c34");
+  g.stroke();
+  if(val){
+    g.shadowColor = "#19FF5B";
+    g.shadowBlur = 10;
+    g.fill();
+    g.shadowBlur = 0;
+  }
+}
+
+function drawComponent(g, c){
+  const { w, h } = compSize(c);
+  const x = c.x, y = c.y;
+  const selected = state.selection && state.selection.kind === "comp" && state.selection.id === c.id;
+
+  g.save();
+
+  switch(c.type){
+    case "switch":  drawSwitch(g, c, x, y, w, h, selected); break;
+    case "button":  drawButton(g, c, x, y, w, h, selected); break;
+    case "clock":   drawClock(g, c, x, y, w, h, selected); break;
+    case "const0":
+    case "const1":  drawConst(g, c, x, y, w, h, selected); break;
+    case "led":     drawLED(g, c, x, y, w, h, selected); break;
+    case "display": drawDisplay(g, c, x, y, w, h, selected); break;
+    case "probe":   drawProbe(g, c, x, y, w, h, selected); break;
+    case "sevenseg":drawSevenSeg(g, c, x, y, w, h, selected); break;
+    default:        drawGate(g, c, x, y, w, h, selected); break;
+  }
+
+  // label
+  if(settings.showLabels && c.props.label){
+    g.font = "700 11px 'Segoe UI', Arial, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "top";
+    g.fillStyle = "#5d9a71";
+    g.fillText(c.props.label, x + w / 2, y + h + 4);
+  }
+
+  g.restore();
+}
+
+function bodyStyle(g, x, y, w, h, selected, active){
+  roundRect(g, x, y, w, h, 10);
+  g.fillStyle = "#0b110b";
+  g.fill();
+  if(selected){
+    g.shadowColor = "#19FF5B";
+    g.shadowBlur = 14;
+    g.lineWidth = 2.2;
+    g.strokeStyle = "#19FF5B";
+  } else if(active){
+    g.lineWidth = 1.8;
+    g.strokeStyle = "#2f8f4d";
+    g.shadowColor = "#19FF5B";
+    g.shadowBlur = 6;
+  } else {
+    g.lineWidth = 1.8;
+    g.strokeStyle = "#24402c";
+    g.shadowBlur = 0;
+  }
+  g.stroke();
+  g.shadowBlur = 0;
+}
+
+function drawSwitch(g, c, x, y, w, h, selected){
+  const on = !!c.props.on;
+  bodyStyle(g, x, y, w, h, selected, on);
+
+  const tx = x + 12, ty = y + h / 2;
+  roundRect(g, tx, ty - 9, 30, 18, 9);
+  g.fillStyle = on ? "#10331a" : "#101a12";
+  g.fill();
+  g.lineWidth = 1.4;
+  g.strokeStyle = on ? "#19FF5B" : "#26472f";
+  g.stroke();
+  g.beginPath();
+  g.arc(on ? tx + 21 : tx + 9, ty, 6.5, 0, Math.PI * 2);
+  g.fillStyle = on ? "#19FF5B" : "#3d6650";
+  if(on){ g.shadowColor = "#19FF5B"; g.shadowBlur = 12; }
+  g.fill();
+  g.shadowBlur = 0;
+
+  g.font = "700 12px Consolas, monospace";
+  g.textAlign = "right";
+  g.textBaseline = "middle";
+  g.fillStyle = on ? "#19FF5B" : "#3d6650";
+  g.fillText(on ? "1" : "0", x + w - 10, ty);
+
+  g.font = "700 8px Consolas, monospace";
+  g.textAlign = "center";
+  g.textBaseline = "top";
+  g.fillStyle = "#4d7a5c";
+  g.fillText("SWITCH", x + w / 2, y + 4);
+}
+
+function drawButton(g, c, x, y, w, h, selected){
+  const on = !!c.props.down;
+  bodyStyle(g, x, y, w, h, selected, on);
+
+  const bx = x + 12, by = y + h / 2 - 9, bw = 32, bh = 18;
+  roundRect(g, bx, by + (on ? 2 : 0), bw, bh, 8);
+  g.fillStyle = on ? "#19FF5B" : "#12261a";
+  if(on){ g.shadowColor = "#19FF5B"; g.shadowBlur = 12; }
+  g.fill();
+  g.shadowBlur = 0;
+  g.lineWidth = 1.4;
+  g.strokeStyle = on ? "#8dffb4" : "#2a4c34";
+  g.stroke();
+
+  g.font = "700 12px Consolas, monospace";
+  g.textAlign = "right";
+  g.textBaseline = "middle";
+  g.fillStyle = on ? "#19FF5B" : "#3d6650";
+  g.fillText(on ? "1" : "0", x + w - 10, y + h / 2);
+
+  g.font = "700 8px Consolas, monospace";
+  g.textAlign = "center";
+  g.textBaseline = "top";
+  g.fillStyle = "#4d7a5c";
+  g.fillText("BUTTON", x + w / 2, y + 4);
+}
+
+function drawClock(g, c, x, y, w, h, selected){
+  const on = !!c.props.value;
+  bodyStyle(g, x, y, w, h, selected, on);
+
+  const wx = x + 10, wy = y + h / 2, ww = w - 20, wh = 16;
+  g.beginPath();
+  g.moveTo(wx, wy + wh / 2);
+  for(let i = 0; i < 4; i++){
+    const seg = ww / 4;
+    g.lineTo(wx + i * seg + seg * 0.5, wy - wh / 2);
+    g.lineTo(wx + (i + 1) * seg, wy + wh / 2);
+  }
+  g.lineWidth = 1.6;
+  g.strokeStyle = on ? "#19FF5B" : "#2a4c34";
+  if(on){ g.shadowColor = "#19FF5B"; g.shadowBlur = 8; }
+  g.stroke();
+  g.shadowBlur = 0;
+
+  g.font = "700 8px Consolas, monospace";
+  g.textAlign = "center";
+  g.textBaseline = "top";
+  g.fillStyle = "#4d7a5c";
+  g.fillText("CLOCK", x + w / 2, y + 4);
+  g.textBaseline = "bottom";
+  g.fillStyle = on ? "#19FF5B" : "#3d6650";
+  g.fillText((c.props.freq || 1).toFixed(1) + "Hz", x + w / 2, y + h - 3);
+}
+
+function drawConst(g, c, x, y, w, h, selected){
+  const one = c.type === "const1";
+  bodyStyle(g, x, y, w, h, selected, one);
+
+  g.font = "800 22px Consolas, monospace";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = one ? "#19FF5B" : "#3d6650";
+  if(one){ g.shadowColor = "#19FF5B"; g.shadowBlur = 12; }
+  g.fillText(one ? "1" : "0", x + w / 2, y + h / 2 + 1);
+  g.shadowBlur = 0;
+
+  g.font = "700 7.5px Consolas, monospace";
+  g.textBaseline = "top";
+  g.fillStyle = "#4d7a5c";
+  g.fillText("CONST", x + w / 2, y + 4);
+}
+
+function drawGate(g, c, x, y, w, h, selected){
+  const t = c.type;
+  const outVal = c.outVals[0] ? 1 : 0;
+
+  const strokeCol = selected ? "#19FF5B" : (outVal ? "#2f8f4d" : "#24402c");
+  const hasBubble = (t === "nand" || t === "nor" || t === "xnor" || t === "not");
+  const isAndShape = (t === "and" || t === "nand");
+  const isOrShape = (t === "or" || t === "nor" || t === "xor" || t === "xnor");
+
+  g.save();
+  if(selected){
+    g.shadowColor = "#19FF5B";
+    g.shadowBlur = 14;
+  } else if(outVal){
+    g.shadowColor = "#19FF5B";
+    g.shadowBlur = 7;
+  }
+  g.lineWidth = selected ? 2.2 : 1.8;
+  g.fillStyle = "#0b110b";
+  g.strokeStyle = strokeCol;
+
+  if(t === "not"){
+    g.beginPath();
+    g.moveTo(x + 4, y + 7);
+    g.lineTo(x + w - 16, y + h / 2);
+    g.lineTo(x + 4, y + h - 7);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.shadowBlur = 0;
+    g.beginPath();
+    g.arc(x + w - 11, y + h / 2, 5, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  } else if(isAndShape){
+    const bw = w - (hasBubble ? 11 : 0);
+    g.beginPath();
+    g.moveTo(x + 3, y + 5);
+    g.lineTo(x + bw * 0.45, y + 5);
+    g.quadraticCurveTo(x + bw + 1, y + 5, x + bw + 1, y + h / 2);
+    g.quadraticCurveTo(x + bw + 1, y + h - 5, x + bw * 0.45, y + h - 5);
+    g.lineTo(x + 3, y + h - 5);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.shadowBlur = 0;
+    if(hasBubble){
+      g.beginPath();
+      g.arc(x + w - 6, y + h / 2, 5, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+  } else if(isOrShape){
+    const bw = w - (hasBubble ? 11 : 0);
+    g.beginPath();
+    g.moveTo(x + 3, y + 5);
+    g.quadraticCurveTo(x + bw * 0.62, y + 5, x + bw + 1, y + h / 2);
+    g.quadraticCurveTo(x + bw * 0.62, y + h - 5, x + 3, y + h - 5);
+    g.quadraticCurveTo(x + bw * 0.34, y + h / 2, x + 3, y + 5);
+    g.closePath();
+    g.fill();
+    g.stroke();
+
+    if(t === "xor" || t === "xnor"){
+      g.beginPath();
+      g.moveTo(x - 4, y + 5);
+      g.quadraticCurveTo(x + bw * 0.34 - 4, y + h / 2, x - 4, y + h - 5);
+      g.stroke();
+    }
+    g.shadowBlur = 0;
+    if(hasBubble){
+      g.beginPath();
+      g.arc(x + w - 6, y + h / 2, 5, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+  }
+  g.restore();
+
+  g.font = "800 10px Consolas, monospace";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = selected ? "#c9ffdb" : (outVal ? "#8dffb4" : "#5d9a71");
+  const label = CATALOG[t].label;
+  const lx = (t === "not") ? x + w * 0.40 : x + w * 0.44;
+  g.fillText(label, lx, y + h / 2 + 0.5);
+
+  if(CATALOG[t].maxIn){
+    g.font = "700 8px Consolas, monospace";
+    g.textAlign = "right";
+    g.textBaseline = "bottom";
+    g.fillStyle = "#3d6650";
+    g.fillText("×" + inputCount(c), x + w - 5, y + h - 3);
+  }
+}
+
+function drawLED(g, c, x, y, w, h, selected){
+  const val = c.inVals && c.inVals[0] ? 1 : 0;
+  const cx = x + w / 2, cy = y + h * 0.40;
+  const r = Math.min(w, h) * 0.28;
+
+  roundRect(g, x, y + h - 16, w, 16, 6);
+  g.fillStyle = "#0d1c11";
+  g.fill();
+  g.lineWidth = 1.4;
+  g.strokeStyle = "#24402c";
+  g.stroke();
+
+  if(val && settings.anim !== "off"){
+    const grad = g.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 2.6);
+    grad.addColorStop(0, "rgba(25,255,91,0.55)");
+    grad.addColorStop(1, "rgba(25,255,91,0)");
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(cx, cy, r * 2.6, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  g.beginPath();
+  g.arc(cx, cy, r, 0, Math.PI * 2);
+  if(val){
+    g.fillStyle = "#19FF5B";
+    g.shadowColor = "#19FF5B";
+    g.shadowBlur = settings.anim === "high" ? 26 : 10;
+  } else {
+    g.fillStyle = "#0f1f14";
+    g.shadowBlur = 0;
+  }
+  g.fill();
+  g.shadowBlur = 0;
+  g.lineWidth = 2;
+  g.strokeStyle = val ? "#b9ffcf" : "#2a4c34";
+  g.stroke();
+
+  g.beginPath();
+  g.arc(cx - r * 0.3, cy - r * 0.3, r * 0.28, 0, Math.PI * 2);
+  g.fillStyle = val ? "rgba(255,255,255,.7)" : "rgba(255,255,255,.06)";
+  g.fill();
+
+  if(selected){
+    g.beginPath();
+    g.arc(cx, cy, r + 9, 0, Math.PI * 2);
+    g.strokeStyle = "#19FF5B";
+    g.lineWidth = 2;
+    g.setLineDash([5, 4]);
+    g.stroke();
+    g.setLineDash([]);
+  }
+
+  g.font = "800 11px Consolas, monospace";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = val ? "#19FF5B" : "#3d6650";
+  g.fillText(val ? "HIGH" : "LOW", cx, cy + r + 14);
+  g.font = "700 8px Consolas, monospace";
+  g.fillStyle = "#4d7a5c";
+  g.fillText("LED", cx, y + 7);
+}
+
+function drawDisplay(g, c, x, y, w, h, selected){
+  const val = c.inVals && c.inVals[0] ? 1 : 0;
+  bodyStyle(g, x, y, w, h, selected, val);
+
+  const bx = x + 10, by = y + 14, bw = w - 20, bh = h - 26;
+  roundRect(g, bx, by, bw, bh, 6);
+  g.fillStyle = val ? "#0d2a16" : "#071008";
+  g.fill();
+  g.lineWidth = 1.4;
+  g.strokeStyle = val ? "#19FF5B" : "#1e3524";
+  g.stroke();
+
+  g.font = "800 26px Consolas, monospace";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = val ? "#19FF5B" : "#24402c";
+  if(val){ g.shadowColor = "#19FF5B"; g.shadowBlur = 16; }
+  g.fillText(String(val), bx + bw / 2, by + bh / 2 + 1);
+  g.shadowBlur = 0;
+
+  g.font = "700 7.5px Consolas, monospace";
+  g.textBaseline = "top";
+  g.textAlign = "center";
+  g.fillStyle = "#4d7a5c";
+  g.fillText("DISPLAY", x + w / 2, y + 4);
+}
+
+function drawProbe(g, c, x, y, w, h, selected){
+  const val = c.inVals && c.inVals[0] ? 1 : 0;
+  bodyStyle(g, x, y, w, h, selected, val);
+
+  g.beginPath();
+  g.arc(x + 16, y + h / 2, 6, 0, Math.PI * 2);
+  g.fillStyle = val ? "#19FF5B" : "#1e3524";
+  if(val){ g.shadowColor = "#19FF5B"; g.shadowBlur = 14; }
+  g.fill();
+  g.shadowBlur = 0;
+  g.lineWidth = 1.5;
+  g.strokeStyle = val ? "#b9ffcf" : "#2a4c34";
+  g.stroke();
+
+  g.font = "800 13px Consolas, monospace";
+  g.textAlign = "left";
+  g.textBaseline = "middle";
+  g.fillStyle = val ? "#19FF5B" : "#3d6650";
+  g.fillText(val ? "HIGH" : "LOW", x + 28, y + h / 2 + 0.5);
+}
+
+const SEG_LINES = {
+  a: [0.10, 0.06, 0.90, 0.06],
+  b: [0.93, 0.09, 0.93, 0.48],
+  c: [0.93, 0.52, 0.93, 0.91],
+  d: [0.10, 0.94, 0.90, 0.94],
+  e: [0.07, 0.52, 0.07, 0.91],
+  f: [0.07, 0.09, 0.07, 0.48],
+  g: [0.10, 0.50, 0.90, 0.50]
+};
+const SEG_MAP = {
+  "0":"abcdef","1":"bc","2":"abdeg","3":"abcdg","4":"bcfg","5":"acdfg","6":"acdefg",
+  "7":"abc","8":"abcdefg","9":"abcdfg","A":"abcefg","B":"cdefg","C":"adef",
+  "D":"bcdeg","E":"adefg","F":"aefg"
+};
+
+function drawSevenSeg(g, c, x, y, w, h, selected){
+  const ins = c.inVals || [0,0,0,0];
+  let nib = 0;
+  for(let i = 0; i < 4; i++) if(ins[i]) nib |= (1 << i);
+  const ch = "0123456789ABCDEF"[nib & 0xF];
+  const active = nib !== 0 || ins.some(v => v);
+
+  bodyStyle(g, x, y, w, h, selected, active);
+
+  const dx = x + 14, dy = y + 14, dw = w - 28, dh = h - 34;
+  roundRect(g, dx - 5, dy - 5, dw + 10, dh + 10, 7);
+  g.fillStyle = "#071008";
+  g.fill();
+  g.lineWidth = 1.4;
+  g.strokeStyle = "#1e3524";
+  g.stroke();
+
+  const on = SEG_MAP[ch] || "";
+  g.lineCap = "round";
+  for(const key in SEG_LINES){
+    const L = SEG_LINES[key];
+    const x1 = dx + L[0] * dw, y1 = dy + L[1] * dh;
+    const x2 = dx + L[2] * dw, y2 = dy + L[3] * dh;
+    const lit = on.indexOf(key) >= 0;
+    g.beginPath();
+    g.moveTo(x1, y1);
+    g.lineTo(x2, y2);
+    g.lineWidth = 5.5;
+    g.strokeStyle = lit ? "#19FF5B" : "#12261a";
+    if(lit && settings.anim !== "off"){
+      g.shadowColor = "#19FF5B";
+      g.shadowBlur = settings.anim === "high" ? 12 : 5;
+    } else {
+      g.shadowBlur = 0;
+    }
+    g.stroke();
+    g.shadowBlur = 0;
+  }
+
+  g.font = "700 8px Consolas, monospace";
+  g.textAlign = "center";
+  g.textBaseline = "bottom";
+  g.fillStyle = "#4d7a5c";
+  g.fillText("HEX 1-2-4-8", x + w / 2, y + h - 3);
+}
+
+/* ---------------------------------------------------------------
+   MAIN RENDER LOOP
+--------------------------------------------------------------- */
+function render(){
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#050805";
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  ctx.save();
+  ctx.translate(panX, panY);
+  ctx.scale(zoom, zoom);
+  drawScene(ctx);
+  ctx.restore();
+}
+
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(now - lastFrame, 120);
+  lastFrame = now;
+
+  if(running){
+    simTime += dt * settings.speed;
+    let clockChanged = false;
+
+    for(const c of state.components){
+      if(c.type !== "clock") continue;
+      const freq = clamp(Number(c.props.freq) || 1, 0.05, 50);
+      const half = 500 / freq;
+      let guard = 0;
+      while(simTime - (c.props.lastT || 0) >= half && guard++ < 12){
+        c.props.lastT = (c.props.lastT || 0) + half;
+        c.props.value = c.props.value ? 0 : 1;
+        clockChanged = true;
+      }
+      if(guard >= 12) c.props.lastT = simTime;
+    }
+
+    if(clockChanged) settle();
+    else if(dirty) { /* still render */ }
+    render();
+    dirty = false;
+  } else {
+    if(dirty){
+      render();
+      dirty = false;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------
+   HIT TESTING
+--------------------------------------------------------------- */
+function hitTest(wx, wy, isTouch){
+  const pr = (isTouch ? 22 : 16) / zoom;
+
+  // ports first
+  for(let i = state.components.length - 1; i >= 0; i--){
+    const c = state.components[i];
+    const d = CATALOG[c.type];
+    const inN = inputCount(c);
+    for(let p = 0; p < inN; p++){
+      const pos = portPos(c, "in", p);
+      if(Math.hypot(pos.x - wx, pos.y - wy) < pr){
+        return { type: "port", comp: c, kind: "in", idx: p };
+      }
+    }
+    for(let p = 0; p < d.outs; p++){
+      const pos = portPos(c, "out", p);
+      if(Math.hypot(pos.x - wx, pos.y - wy) < pr){
+        return { type: "port", comp: c, kind: "out", idx: p };
+      }
+    }
+  }
+
+  // component bodies
+  for(let i = state.components.length - 1; i >= 0; i--){
+    const c = state.components[i];
+    const { w, h } = compSize(c);
+    if(wx >= c.x - 4 && wx <= c.x + w + 4 && wy >= c.y - 4 && wy <= c.y + h + 4){
+      return { type: "comp", comp: c };
+    }
+  }
+
+  // wires
+  const wr = 11 / zoom;
+  for(let i = state.wires.length - 1; i >= 0; i--){
+    const w = state.wires[i];
+    const fc = compMap.get(w.from.c);
+    const tc = compMap.get(w.to.c);
+    if(!fc || !tc) continue;
+    const a = portPos(fc, "out", w.from.p);
+    const b = portPos(tc, "in", w.to.p);
+    const pts = sampleWire(a, b, 22);
+    for(const p of pts){
+      if(Math.hypot(p.x - wx, p.y - wy) < wr){
+        return { type: "wire", wire: w };
+      }
+    }
+  }
+
+  return null;
+}
+
+/* ---------------------------------------------------------------
+   POINTER INTERACTION
+--------------------------------------------------------------- */
+const pointers = new Map();
+let gesture = null;
+let pinch = null;
+
+function localPoint(e){
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+function distPointers(){
+  const arr = [...pointers.values()];
+  return Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+}
+function midPointers(){
+  const arr = [...pointers.values()];
+  return { x: (arr[0].x + arr[1].x) / 2, y: (arr[0].y + arr[1].y) / 2 };
+}
+
+function cancelGesture(){
+  if(gesture && gesture.type === "comp" && gesture.comp && gesture.comp.type === "button"){
+    gesture.comp.props.down = false;
+    settle();
+  }
+  gesture = null;
+  markDirty();
+}
+
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+canvas.addEventListener("pointerdown", (e) => {
+  if(e.pointerType === "mouse" && e.button !== 0) return;
+  const p = localPoint(e);
+  pointers.set(e.pointerId, p);
+  try{ canvas.setPointerCapture(e.pointerId); } catch(err){}
+
+  if(pointers.size === 2){
+    cancelGesture();
+    const mp = midPointers();
+    pinch = {
+      startDist: Math.max(1, distPointers()),
+      startZoom: zoom,
+      worldMid: screenToWorld(mp.x, mp.y)
+    };
+    return;
+  }
+  if(pointers.size > 2) return;
+
+  const w = screenToWorld(p.x, p.y);
+  const hit = hitTest(w.x, w.y, e.pointerType === "touch");
+
+  if(hit && hit.type === "port"){
+    const startPort = portPos(hit.comp, hit.kind, hit.idx);
+    gesture = {
+      type: "wire",
+      fromComp: hit.comp,
+      fromKind: hit.kind,
+      fromIdx: hit.idx,
+      startWorld: startPort,
+      cursorWorld: w,
+      hoverPort: null,
+      moved: false
+    };
+    select(null, null);
+    markDirty();
+    e.preventDefault();
+    return;
+  }
+
+  if(hit && hit.type === "comp"){
+    select("comp", hit.comp.id);
+    const snap = serialize();
+    gesture = {
+      type: "comp",
+      comp: hit.comp,
+      offX: w.x - hit.comp.x,
+      offY: w.y - hit.comp.y,
+      startWX: w.x,
+      startWY: w.y,
+      moved: false,
+      snapshot: snap
+    };
+    if(hit.comp.type === "button"){
+      hit.comp.props.down = true;
+      settle();
+      refreshProps();
+    }
+    markDirty();
+    e.preventDefault();
+    return;
+  }
+
+  if(hit && hit.type === "wire"){
+    select("wire", hit.wire.id);
+    gesture = { type: "none" };
+    markDirty();
+    e.preventDefault();
+    return;
+  }
+
+  // empty space → pan (and deselect on tap)
+  select(null, null);
+  gesture = {
+    type: "pan",
+    startX: p.x,
+    startY: p.y,
+    panX0: panX,
+    panY0: panY,
+    moved: false
+  };
+  markDirty();
+  e.preventDefault();
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if(!pointers.has(e.pointerId)) return;
+  const p = localPoint(e);
+  pointers.set(e.pointerId, p);
+
+  if(pinch && pointers.size >= 2){
+    const d = Math.max(1, distPointers());
+    const mp = midPointers();
+    const nz = clamp(pinch.startZoom * (d / pinch.startDist), 0.12, 4);
+    zoom = nz;
+    panX = mp.x - pinch.worldMid.x * zoom;
+    panY = mp.y - pinch.worldMid.y * zoom;
+    markDirty(); updateStatus();
+    e.preventDefault();
+    return;
+  }
+
+  if(!gesture) return;
+  const w = screenToWorld(p.x, p.y);
+
+  if(gesture.type === "wire"){
+    gesture.cursorWorld = w;
+    gesture.moved = true;
+    const hit = hitTest(w.x, w.y, e.pointerType === "touch");
+    gesture.hoverPort = null;
+    if(hit && hit.type === "port"){
+      const valid = isValidConnection(gesture.fromComp, gesture.fromKind, gesture.fromIdx, hit.comp, hit.kind, hit.idx);
+      if(valid) gesture.hoverPort = hit;
+    }
+    markDirty();
+    e.preventDefault();
+    return;
+  }
+
+  if(gesture.type === "comp"){
+    const c = gesture.comp;
+    let nx = w.x - gesture.offX;
+    let ny = w.y - gesture.offY;
+    if(settings.snap){
+      nx = Math.round(nx / GRID) * GRID;
+      ny = Math.round(ny / GRID) * GRID;
+    }
+    if(Math.abs(w.x - gesture.startWX) > 3 || Math.abs(w.y - gesture.startWY) > 3){
+      gesture.moved = true;
+    }
+    c.x = nx; c.y = ny;
+    markDirty();
+    e.preventDefault();
+    return;
+  }
+
+  if(gesture.type === "pan"){
+    const dx = p.x - gesture.startX;
+    const dy = p.y - gesture.startY;
+    if(Math.abs(dx) > 3 || Math.abs(dy) > 3) gesture.moved = true;
+    panX = gesture.panX0 + dx;
+    panY = gesture.panY0 + dy;
+    markDirty();
+    e.preventDefault();
+    return;
+  }
+});
+
+function endPointer(e){
+  if(!pointers.has(e.pointerId)) return;
+  const p = localPoint(e);
+  pointers.delete(e.pointerId);
+
+  if(pinch){
+    if(pointers.size < 2) pinch = null;
+    return;
+  }
+
+  if(!gesture) return;
+  const w = screenToWorld(p.x, p.y);
+
+  if(gesture.type === "wire"){
+    const hit = hitTest(w.x, w.y, e.pointerType === "touch");
+    if(hit && hit.type === "port"){
+      const ok = tryConnect(gesture.fromComp, gesture.fromKind, gesture.fromIdx, hit.comp, hit.kind, hit.idx);
+      if(!ok) toast("INVALID CONNECTION", true);
+    } else if(!gesture.moved){
+      toast("DRAG FROM A PORT TO WIRE", true);
+    }
+    gesture = null;
+    markDirty();
+    return;
+  }
+
+  if(gesture.type === "comp"){
+    const c = gesture.comp;
+    if(c.type === "button" && c.props.down){
+      c.props.down = false;
+      settle();
+    }
+    if(gesture.moved){
+      undoStack.push(gesture.snapshot);
+      if(undoStack.length > 70) undoStack.shift();
+      redoStack.length = 0;
+      updateHistoryButtons();
+    } else {
+      if(c.type === "switch"){
+        pushUndo();
+        c.props.on = !c.props.on;
+        settle();
+        refreshProps();
+        markDirty();
+      }
+    }
+    gesture = null;
+    refreshProps();
+    refreshTruth();
+    return;
+  }
+
+  gesture = null;
+}
+
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", (e) => {
+  pointers.delete(e.pointerId);
+  if(pointers.size < 2) pinch = null;
+  cancelGesture();
+});
+
+canvas.addEventListener("pointerleave", (e) => {
+  // do nothing — capture handles it
+});
+
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const p = localPoint(e);
+  const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+  zoomAt(p.x, p.y, factor);
+}, { passive: false });
+
+/* ---------------------------------------------------------------
+   CONNECTION LOGIC
+--------------------------------------------------------------- */
+function isValidConnection(cA, kA, iA, cB, kB, iB){
+  if(!cA || !cB) return false;
+  if(cA.id === cB.id) return false;
+  if(kA === kB) return false;
+
+  const outComp = kA === "out" ? cA : cB;
+  const outIdx  = kA === "out" ? iA : iB;
+  const inComp  = kA === "in"  ? cA : cB;
+  const inIdx   = kA === "in"  ? iA : iB;
+
+  if(!CATALOG[outComp.type] || !CATALOG[inComp.type]) return false;
+  if(CATALOG[outComp.type].outs <= outIdx) return false;
+  if(inputCount(inComp) <= inIdx) return false;
+
+  return true;
+}
+
+function tryConnect(cA, kA, iA, cB, kB, iB){
+  if(!isValidConnection(cA, kA, iA, cB, kB, iB)) return false;
+
+  const outComp = kA === "out" ? cA : cB;
+  const outIdx  = kA === "out" ? iA : iB;
+  const inComp  = kA === "in"  ? cA : cB;
+  const inIdx   = kA === "in"  ? iA : iB;
+
+  pushUndo();
+
+  state.wires = state.wires.filter(w => !(w.to.c === inComp.id && w.to.p === inIdx));
+
+  const dup = state.wires.some(w =>
+    w.from.c === outComp.id && w.from.p === outIdx &&
+    w.to.c === inComp.id && w.to.p === inIdx);
+  if(dup){ rebuildIndexes(); settle(); refreshUI(); return true; }
+
+  state.wires.push({
+    id: state.nextId++,
+    from: { c: outComp.id, p: outIdx },
+    to:   { c: inComp.id,   p: inIdx }
+  });
+
+  rebuildIndexes();
+  settle();
+  refreshUI();
+  toast("CONNECTED");
+  return true;
+}
+
+/* ---------------------------------------------------------------
+   PALETTE
+--------------------------------------------------------------- */
+function buildPalette(){
+  const groups = { INPUT: $("palInputs"), GATE: $("palGates"), OUTPUT: $("palOutputs") };
+  for(const key in CATALOG){
+    const d = CATALOG[key];
+    const btn = document.createElement("button");
+    btn.className = "pitem";
+    btn.type = "button";
+    btn.dataset.type = key;
+    btn.innerHTML =
+      '<span class="pico">' + escapeHtml(d.icon) + '</span>' +
+      '<span style="display:flex;flex-direction:column;gap:1px;min-width:0">' +
+        '<span class="pname">' + escapeHtml(d.label) + '</span>' +
+        '<span class="psub">' + escapeHtml(d.sub || "") + '</span>' +
+      '</span>';
+    btn.addEventListener("pointerdown", (e) => onPalettePointerDown(e, key));
+    (groups[d.group] || groups.GATE).appendChild(btn);
+  }
+}
+
+function onPalettePointerDown(e, type){
+  if(e.pointerType === "mouse" && e.button !== 0) return;
+  e.preventDefault();
+  const btn = e.currentTarget;
+  try{ btn.setPointerCapture(e.pointerId); }catch(err){}
+
+  let moved = false;
+  const ghost = document.createElement("div");
+  ghost.className = "ghost";
+  ghost.textContent = CATALOG[type].label;
+  document.body.appendChild(ghost);
+
+  const startX = e.clientX, startY = e.clientY;
+
+  const onMove = (ev) => {
+    if(Math.abs(ev.clientX - startX) > 5 || Math.abs(ev.clientY - startY) > 5) moved = true;
+    ghost.style.left = ev.clientX + "px";
+    ghost.style.top = ev.clientY + "px";
+  };
+
+  const onUp = (ev) => {
+    btn.removeEventListener("pointermove", onMove);
+    btn.removeEventListener("pointerup", onUp);
+    btn.removeEventListener("pointercancel", onUp);
+    ghost.remove();
+
+    const rect = canvas.getBoundingClientRect();
+    const inside = ev.clientX >= rect.left && ev.clientX <= rect.right &&
+                   ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+
+    if(moved && inside){
+      const p = { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+      const w = screenToWorld(p.x, p.y);
+      const d = CATALOG[type];
+      addComponentAt(type, w.x - d.w / 2, w.y - d.h / 2);
+    } else if(!moved){
+      addComponentCentered(type);
+    }
+    closeSheets();
+  };
+
+  btn.addEventListener("pointermove", onMove);
+  btn.addEventListener("pointerup", onUp);
+  btn.addEventListener("pointercancel", onUp);
+}
+
+/* ---------------------------------------------------------------
+   PROPERTIES PANEL
+--------------------------------------------------------------- */
+function refreshProps(){
+  const empty = $("propsEmpty");
+  const body = $("propsBody");
+  const title = $("propTitle");
+  const rows = $("propRows");
+  const sel = state.selection;
+
+  if(!sel){ empty.hidden = false; body.hidden = true; return; }
+  empty.hidden = true; body.hidden = false;
+
+  if(sel.kind === "wire"){
+    const w = state.wires.find(x => x.id === sel.id);
+    if(!w){ state.selection = null; refreshProps(); return; }
+    const fc = compMap.get(w.from.c);
+    const tc = compMap.get(w.to.c);
+    title.textContent = "WIRE";
+    const val = fc && fc.outVals[w.from.p] ? 1 : 0;
+    rows.innerHTML =
+      row("FROM", fc ? CATALOG[fc.type].label + " #" + fc.id : "?") +
+      row("TO", tc ? CATALOG[tc.type].label + " #" + tc.id : "?") +
+      row("SIGNAL", '<span class="v ' + (val ? "hi" : "lo") + '">' + val + " " + (val ? "HIGH" : "LOW") + "</span>");
+    return;
+  }
+
+  const c = compMap.get(sel.id);
+  if(!c){ state.selection = null; refreshProps(); return; }
+  const d = CATALOG[c.type];
+  title.textContent = d.label + " #" + c.id;
+
+  let html = row("TYPE", d.group + " / " + d.label);
+
+  if(c.type === "switch"){
+    html += row("STATE", '<span class="v ' + (c.props.on ? "hi" : "lo") + '">' + (c.props.on ? "1 — ON" : "0 — OFF") + "</span>");
+    html += row("OUTPUT", '<span class="v ' + (c.outVals[0] ? "hi" : "lo") + '">' + c.outVals[0] + "</span>");
+    html += '<div class="pactions" style="margin-top:8px"><button class="neon" data-act="toggle">TOGGLE</button></div>';
+  }
+  else if(c.type === "button"){
+    html += row("STATE", '<span class="v ' + (c.props.down ? "hi" : "lo") + '">' + (c.props.down ? "PRESSED" : "RELEASED") + "</span>");
+    html += row("OUTPUT", '<span class="v ' + (c.outVals[0] ? "hi" : "lo") + '">' + c.outVals[0] + "</span>");
+  }
+  else if(c.type === "clock"){
+    html += row("VALUE", '<span class="v ' + (c.props.value ? "hi" : "lo") + '">' + (c.props.value ? 1 : 0) + "</span>");
+    html += row("FREQUENCY", '<span class="v">' + (c.props.freq || 1).toFixed(2) + " Hz</span>");
+    html += '<div class="field" style="margin-top:8px"><label>SPEED SLIDER</label>' +
+            '<input type="range" id="clockFreq" min="0.1" max="10" step="0.1" value="' + (c.props.freq || 1) + '"></div>';
+  }
+  else if(c.type === "const0" || c.type === "const1"){
+    html += row("OUTPUT", '<span class="v ' + (c.outVals[0] ? "hi" : "lo") + '">' + c.outVals[0] + "</span>");
+    html += row("NOTE", "ALWAYS " + (c.type === "const1" ? "HIGH" : "LOW"));
+  }
+  else if(d.group === "GATE"){
+    const n = inputCount(c);
+    html += row("INPUTS", n);
+    if(d.maxIn){
+      html += '<div class="prow"><span class="k">INPUT COUNT</span><span class="stepper">' +
+              '<button data-act="dec">−</button><span>' + n + '</span><button data-act="inc">+</button>' +
+              '</span></div>';
+    }
+    const letters = "ABCDEFGH";
+    for(let i = 0; i < n; i++){
+      const v = c.inVals && c.inVals[i] ? 1 : 0;
+      html += row("IN " + letters[i], '<span class="v ' + (v ? "hi" : "lo") + '">' + v + "</span>");
+    }
+    const ov = c.outVals[0] ? 1 : 0;
+    html += row("OUT", '<span class="v ' + (ov ? "hi" : "lo") + '">' + ov + " " + (ov ? "HIGH" : "LOW") + "</span>");
+  }
+  else if(c.type === "led" || c.type === "display" || c.type === "probe"){
+    const v = c.inVals && c.inVals[0] ? 1 : 0;
+    html += row("INPUT", '<span class="v ' + (v ? "hi" : "lo") + '">' + v + "</span>");
+    html += row("DISPLAY", '<span class="v ' + (v ? "hi" : "lo") + '">' + (v ? "HIGH / ON" : "LOW / OFF") + "</span>");
+  }
+  else if(c.type === "sevenseg"){
+    let nib = 0;
+    for(let i = 0; i < 4; i++) if(c.inVals && c.inVals[i]) nib |= (1 << i);
+    html += row("BITS (1-2-4-8)", (c.inVals || [0,0,0,0]).join(""));
+    html += row("VALUE", nib);
+    html += row("HEX", '<span class="v hi">' + "0123456789ABCDEF"[nib & 0xF] + "</span>");
+  }
+
+  html += '<div class="field" style="margin-top:10px"><label>LABEL</label>' +
+          '<input type="text" id="propLabel" maxlength="24" placeholder="optional" value="' +
+          escapeHtml(c.props.label || "") + '"></div>';
+
+  rows.innerHTML = html;
+
+  const inc = rows.querySelector('[data-act="inc"]');
+  const dec = rows.querySelector('[data-act="dec"]');
+  if(inc) inc.addEventListener("click", () => changeInputs(1));
+  if(dec) dec.addEventListener("click", () => changeInputs(-1));
+  const tg = rows.querySelector('[data-act="toggle"]');
+  if(tg) tg.addEventListener("click", () => {
+    pushUndo();
+    c.props.on = !c.props.on;
+    settle();
+    refreshProps(); refreshTruth(); markDirty();
+  });
+  const cf = rows.querySelector("#clockFreq");
+  if(cf){
+    cf.addEventListener("input", () => {
+      c.props.freq = parseFloat(cf.value) || 1;
+      markDirty();
+    });
+    cf.addEventListener("change", () => { refreshProps(); markDirty(); });
+  }
+  const lbl = rows.querySelector("#propLabel");
+  if(lbl){
+    lbl.addEventListener("input", () => {
+      c.props.label = lbl.value.slice(0, 24);
+      markDirty();
+    });
+    lbl.addEventListener("change", () => {
+      pushUndo();
+    });
+  }
+}
+
+function row(k, v){
+  return '<div class="prow"><span class="k">' + escapeHtml(k) + '</span><span class="v">' + v + "</span></div>";
+}
+
+function changeInputs(delta){
+  const sel = state.selection;
+  if(!sel || sel.kind !== "comp") return;
+  const c = compMap.get(sel.id);
+  if(!c) return;
+  const d = CATALOG[c.type];
+  if(!d.maxIn) return;
+  const cur = inputCount(c);
+  const next = clamp(cur + delta, d.ins, d.maxIn);
+  if(next === cur) return;
+  pushUndo();
+  c.props.inputs = next;
+  state.wires = state.wires.filter(w => !(w.to.c === c.id && w.to.p >= next));
+  rebuildIndexes();
+  settle();
+  refreshProps(); refreshTruth(); markDirty();
+}
+
+/* ---------------------------------------------------------------
+   TRUTH TABLE
+--------------------------------------------------------------- */
+function refreshTruth(){
+  const info = $("truthInfo");
+  const holder = $("truthTable");
+  const sel = state.selection;
+
+  if(sel && sel.kind === "comp"){
+    const c = compMap.get(sel.id);
+    if(c && CATALOG[c.type].group === "GATE"){
+      renderGateTruth(c, info, holder);
+      return;
+    }
+  }
+  renderCircuitTruth(info, holder);
+}
+
+function renderGateTruth(c, info, holder){
+  const n = inputCount(c);
+  const letters = "ABCDEFGH";
+  const total = 1 << n;
+  let html = '<table class="tt"><tr>';
+  for(let i = 0; i < n; i++) html += "<th>" + letters[i] + "</th>";
+  html += "<th>OUT</th></tr>";
+
+  for(let rowI = 0; rowI < total; rowI++){
+    const ins = [];
+    for(let b = 0; b < n; b++) ins.push((rowI >> (n - 1 - b)) & 1);
+    const outs = computeOutputs(c, ins);
+    const o = outs[0] || 0;
+    html += "<tr>";
+    for(let b = 0; b < n; b++) html += '<td class="' + (ins[b] ? "one" : "") + '">' + ins[b] + "</td>";
+    html += '<td class="' + (o ? "one" : "") + '">' + o + "</td></tr>";
+  }
+  html += "</table>";
+
+  info.innerHTML = "Selected gate: <b>" + escapeHtml(CATALOG[c.type].label) + "</b> with " + n + " input" + (n > 1 ? "s" : "") + ".";
+  holder.innerHTML = html;
+}
+
+function renderCircuitTruth(info, holder){
+  const switches = state.components.filter(c => c.type === "switch");
+  const clocks = state.components.filter(c => c.type === "clock");
+  const outputs = state.components.filter(c => c.type === "led" || c.type === "probe" || c.type === "display");
+
+  if(clocks.length){
+    info.innerHTML = "Circuit truth table unavailable while a <b>CLOCK</b> is present.";
+    holder.innerHTML = '<div class="hint" style="padding:10px 0;font-size:10.5px">Remove clocks, or select a gate to view its table.</div>';
+    return;
+  }
+  if(switches.length === 0){
+    info.innerHTML = "Add at least one <b>SWITCH</b> to generate a circuit truth table.";
+    holder.innerHTML = "";
+    return;
+  }
+  if(switches.length > 5){
+    info.innerHTML = "Too many switches for enumeration (max 5).";
+    holder.innerHTML = "";
+    return;
+  }
+  if(outputs.length === 0){
+    info.innerHTML = "Add an output (LED / OUT PIN / DISPLAY) to observe results.";
+    holder.innerHTML = "";
+    return;
+  }
+
+  const saved = switches.map(s => s.props.on);
+  const n = switches.length;
+  const total = 1 << n;
+
+  let html = '<table class="tt"><tr>';
+  for(let i = 0; i < n; i++) html += "<th>S" + (i + 1) + "</th>";
+  outputs.forEach((o, i) => { html += "<th>" + escapeHtml(outputLabel(o, i)) + "</th>"; });
+  html += "</tr>";
+
+  for(let rowI = 0; rowI < total; rowI++){
+    for(let b = 0; b < n; b++){
+      switches[b].props.on = !!((rowI >> (n - 1 - b)) & 1);
+    }
+    settle();
+    html += "<tr>";
+    for(let b = 0; b < n; b++){
+      const v = (rowI >> (n - 1 - b)) & 1;
+      html += '<td class="' + (v ? "one" : "") + '">' + v + "</td>";
+    }
+    for(const o of outputs){
+      const iv = readInputs(o);
+      const v = iv.length ? (iv[0] ? 1 : 0) : 0;
+      html += '<td class="' + (v ? "one" : "") + '">' + v + "</td>";
+    }
+    html += "</tr>";
+  }
+  html += "</table>";
+
+  switches.forEach((s, i) => { s.props.on = saved[i]; });
+  settle();
+
+  info.innerHTML = "Live circuit table: <b>" + switches.length + "</b> switch" +
+    (switches.length > 1 ? "es" : "") + " → <b>" + outputs.length + "</b> output" +
+    (outputs.length > 1 ? "s" : "") + ".";
+  holder.innerHTML = html;
+}
+
+function outputLabel(o, i){
+  const base = CATALOG[o.type].label;
+  return base + (i + 1);
+}
+
+/* ---------------------------------------------------------------
+   CHALLENGES
+--------------------------------------------------------------- */
+const CHALLENGES = [
+  {
+    id: "01", name: "AND GATE",
+    desc: "Exactly 2 SWITCHES and 1 output. The output must be HIGH only when BOTH switches are ON.",
+    run(data){
+      if(data.switches.length !== 2) return "Needs exactly 2 switches (found " + data.switches.length + ").";
+      if(data.outputs.length !== 1) return "Needs exactly 1 output (found " + data.outputs.length + ").";
+      for(const r of data.rows){
+        const want = (r.in[0] && r.in[1]) ? 1 : 0;
+        if(r.out[0] !== want) return "A=" + r.in[0] + " B=" + r.in[1] + " → expected " + want + ", got " + r.out[0] + ".";
+      }
+      return null;
+    }
+  },
+  {
+    id: "02", name: "OR GATE",
+    desc: "Exactly 2 SWITCHES and 1 output. The output must be HIGH when AT LEAST ONE switch is ON.",
+    run(data){
+      if(data.switches.length !== 2) return "Needs exactly 2 switches (found " + data.switches.length + ").";
+      if(data.outputs.length !== 1) return "Needs exactly 1 output (found " + data.outputs.length + ").";
+      for(const r of data.rows){
+        const want = (r.in[0] || r.in[1]) ? 1 : 0;
+        if(r.out[0] !== want) return "A=" + r.in[0] + " B=" + r.in[1] + " → expected " + want + ", got " + r.out[0] + ".";
+      }
+      return null;
+    }
+  },
+  {
+    id: "03", name: "XOR FROM SCRATCH",
+    desc: "Exactly 2 SWITCHES and 1 output. Output HIGH when inputs DIFFER. Rule: no XOR or XNOR components allowed.",
+    run(data){
+      if(state.components.some(c => c.type === "xor" || c.type === "xnor"))
+        return "Rule broken: XOR / XNOR components are not allowed here.";
+      if(data.switches.length !== 2) return "Needs exactly 2 switches (found " + data.switches.length + ").";
+      if(data.outputs.length !== 1) return "Needs exactly 1 output (found " + data.outputs.length + ").";
+      for(const r of data.rows){
+        const want = (r.in[0] ^ r.in[1]) ? 1 : 0;
+        if(r.out[0] !== want) return "A=" + r.in[0] + " B=" + r.in[1] + " → expected " + want + ", got " + r.out[0] + ".";
+      }
+      return null;
+    }
+  },
+  {
+    id: "04", name: "HALF ADDER",
+    desc: "Exactly 2 SWITCHES and 2 outputs. Together the outputs must produce SUM and CARRY of A + B.",
+    run(data){
+      if(data.switches.length !== 2) return "Needs exactly 2 switches (found " + data.switches.length + ").";
+      if(data.outputs.length !== 2) return "Needs exactly 2 outputs (found " + data.outputs.length + ").";
+      const got = data.rows.map(r => r.out.slice().sort().join("")).sort().join("|");
+      const want = ["00","01","01","01"].sort().join("|");
+      if(got !== want) return "Output pattern is wrong. Got " + got.replace(/\|/g, "  ") + " — expected 00, 01, 01, 01.";
+      return null;
+    }
+  },
+  {
+    id: "05", name: "ONE-HOT DETECTOR",
+    desc: "Exactly 3 SWITCHES and 1 output. Output HIGH only when EXACTLY ONE switch is ON.",
+    run(data){
+      if(data.switches.length !== 3) return "Needs exactly 3 switches (found " + data.switches.length + ").";
+      if(data.outputs.length !== 1) return "Needs exactly 1 output (found " + data.outputs.length + ").";
+      for(const r of data.rows){
+        const sum = r.in[0] + r.in[1] + r.in[2];
+        const want = (sum === 1) ? 1 : 0;
+        if(r.out[0] !== want) return "Inputs " + r.in.join("") + " → expected " + want + ", got " + r.out[0] + ".";
+      }
+      return null;
+    }
+  }
+];
+
+const challengeDone = new Set();
+
+function buildChallenges(){
+  const holder = $("chalList");
+  holder.innerHTML = "";
+  for(const ch of CHALLENGES){
+    const div = document.createElement("div");
+    div.className = "chal" + (challengeDone.has(ch.id) ? " done" : "");
+    div.innerHTML =
+      '<div class="chal-head">' +
+        '<span class="chal-num">' + ch.id + '</span>' +
+        '<span class="chal-name">' + escapeHtml(ch.name) + '</span>' +
+      '</div>' +
+      '<div class="chal-desc">' + escapeHtml(ch.desc) + '</div>' +
+      '<button class="chal-btn" data-id="' + ch.id + '">CHECK CIRCUIT</button>' +
+      '<div class="chal-msg" id="chalmsg-' + ch.id + '"></div>';
+    holder.appendChild(div);
+  }
+  holder.querySelectorAll(".chal-btn").forEach(b => {
+    b.addEventListener("click", () => checkChallenge(b.dataset.id));
+  });
+}
+
+function checkChallenge(id){
+  const ch = CHALLENGES.find(c => c.id === id);
+  if(!ch) return;
+  const msgEl = $("chalmsg-" + id);
+
+  const data = collectAnalysisData();
+  if(data.err){
+    msgEl.className = "chal-msg bad";
+    msgEl.textContent = "✕ " + data.err;
+    return;
+  }
+
+  const res = ch.run(data);
+  if(res){
+    msgEl.className = "chal-msg bad";
+    msgEl.textContent = "✕ " + res;
+    toast("CHALLENGE " + id + " — NOT YET", true);
+  } else {
+    msgEl.className = "chal-msg ok";
+    msgEl.textContent = "✓ CORRECT — the logic checks out.";
+    challengeDone.add(id);
+    toast("CHALLENGE " + id + " PASSED!");
+    buildChallenges();
+    const el = $("chalmsg-" + id);
+    if(el){ el.className = "chal-msg ok"; el.textContent = "✓ CORRECT — the logic checks out."; }
+  }
+}
+
+function collectAnalysisData(){
+  const switches = state.components.filter(c => c.type === "switch");
+  const clocks = state.components.filter(c => c.type === "clock");
+  const outputs = state.components.filter(c => c.type === "led" || c.type === "probe" || c.type === "display");
+
+  if(clocks.length) return { err: "Remove CLOCK components — they cannot be analysed." };
+  if(switches.length === 0) return { err: "Add at least one SWITCH." };
+  if(switches.length > 5) return { err: "Too many switches (max 5)." };
+  if(outputs.length === 0) return { err: "Add at least one output (LED / OUT PIN / DISPLAY)." };
+
+  const saved = switches.map(s => s.props.on);
+  const rows = [];
+  const n = switches.length;
+  const total = 1 << n;
+
+  for(let i = 0; i < total; i++){
+    const inArr = [];
+    for(let b = 0; b < n; b++){
+      const v = (i >> (n - 1 - b)) & 1;
+      switches[b].props.on = !!v;
+      inArr.push(v);
+    }
+    settle();
+    const outArr = outputs.map(o => {
+      const iv = readInputs(o);
+      return iv.length ? (iv[0] ? 1 : 0) : 0;
+    });
+    rows.push({ in: inArr, out: outArr });
+  }
+
+  switches.forEach((s, i) => { s.props.on = saved[i]; });
+  settle();
+
+  return { rows, switches, outputs };
+}
+
+/* ---------------------------------------------------------------
+   SAVE / LOAD / IMPORT / EXPORT
+--------------------------------------------------------------- */
+function readStore(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return {};
+    const obj = JSON.parse(raw);
+    return (obj && typeof obj === "object") ? obj : {};
+  }catch(e){
+    return {};
+  }
+}
+
+function writeStore(obj){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+    return true;
+  }catch(e){
+    toast("STORAGE FULL OR BLOCKED", true);
+    return false;
+  }
+}
+
+function openModal(title, builder){
+  const root = $("modalRoot");
+  root.innerHTML = "";
+  const modal = document.createElement("div");
+  modal.className = "modal";
+  const head = document.createElement("div");
+  head.className = "modal-head";
+  head.innerHTML = "<h3>" + escapeHtml(title) + "</h3>";
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "✕";
+  closeBtn.addEventListener("click", closeModal);
+  head.appendChild(closeBtn);
+  const body = document.createElement("div");
+  body.className = "modal-body";
+  modal.appendChild(head);
+  modal.appendChild(body);
+  root.appendChild(modal);
+  root.classList.add("show");
+  builder(body, closeModal);
+}
+
+function closeModal(){
+  const root = $("modalRoot");
+  root.classList.remove("show");
+  root.innerHTML = "";
+}
+
+function saveCircuit(){
+  openModal("SAVE CIRCUIT", (body, close) => {
+    body.innerHTML =
+      '<p>Circuits are stored in this browser using <b>localStorage</b>. Nothing leaves your device.</p>' +
+      '<div class="field"><label>CIRCUIT NAME</label>' +
+      '<input type="text" id="saveName" maxlength="40" placeholder="my-circuit" value="circuit-' +
+      new Date().toISOString().slice(0, 10) + '"></div>' +
+      '<button class="mbtn" id="doSave">SAVE TO BROWSER</button>';
+    const inp = $("saveName");
+    inp.focus();
+    $("doSave").addEventListener("click", () => {
+      const name = (inp.value || "untitled").trim().slice(0, 40);
+      const store = readStore();
+      store[name] = serialize();
+      if(writeStore(store)){
+        toast("SAVED: " + name.toUpperCase());
+        close();
+      }
+    });
+  });
+}
+
+function loadCircuit(){
+  const store = readStore();
+  const names = Object.keys(store);
+  openModal("LOAD CIRCUIT", (body, close) => {
+    body.innerHTML = "";
+    if(names.length === 0){
+      const p = document.createElement("p");
+      p.textContent = "No saved circuits found in this browser.";
+      body.appendChild(p);
+
+      const btn = document.createElement("button");
+      btn.className = "mbtn ghost";
+      btn.textContent = "LOAD BUILT-IN EXAMPLE";
+      btn.style.marginTop = "10px";
+      btn.addEventListener("click", () => {
+        close();
+        loadPreset("anddemo");
+      });
+      body.appendChild(btn);
+      return;
+    }
+
+    const list = document.createElement("div");
+    list.style.display = "flex";
+    list.style.flexDirection = "column";
+    list.style.gap = "7px";
+
+    for(const name of names){
+      const item = document.createElement("div");
+      item.className = "slot";
+      const count = (store[name] && store[name].components) ? store[name].components.length : 0;
+
+      const info = document.createElement("div");
+      info.style.flex = "1";
+      info.style.minWidth = "0";
+      info.innerHTML =
+        '<div class="sn">' + escapeHtml(name) + '</div>' +
+        '<div class="sm">' + count + " components</div>";
+
+      const loadBtn = document.createElement("button");
+      loadBtn.textContent = "LOAD";
+      loadBtn.addEventListener("click", () => {
+        try{
+          deserialize(store[name]);
+          pushUndo();
+          settle();
+          refreshUI();
+          fitToScreen();
+          toast("LOADED: " + name.toUpperCase());
+          close();
+        }catch(e){
+          toast("CORRUPTED SAVE DATA", true);
+        }
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "red";
+      delBtn.textContent = "DEL";
+      delBtn.addEventListener("click", () => {
+        const s2 = readStore();
+        delete s2[name];
+        writeStore(s2);
+        close();
+        loadCircuit();
+      });
+
+      item.appendChild(info);
+      item.appendChild(loadBtn);
+      item.appendChild(delBtn);
+      list.appendChild(item);
+    }
+    body.appendChild(list);
+  });
+}
+
+function exportCircuit(){
+  const data = serialize();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "my-circuit.json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast("EXPORTED my-circuit.json");
+}
+
+function importCircuit(){
+  $("fileInput").click();
+}
+
+$("fileInput").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(String(reader.result));
+      pushUndo();
+      deserialize(data);
+      fitToScreen();
+      toast("IMPORTED " + file.name);
+    }catch(err){
+      toast("INVALID CIRCUIT FILE", true);
+    }
+    $("fileInput").value = "";
+  };
+  reader.onerror = () => { toast("COULD NOT READ FILE", true); };
+  reader.readAsText(file);
+});
+
+function exportPNG(){
+  if(state.components.length === 0){ toast("NOTHING TO EXPORT", true); return; }
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for(const c of state.components){
+    const { w, h } = compSize(c);
+    minX = Math.min(minX, c.x);
+    minY = Math.min(minY, c.y);
+    maxX = Math.max(maxX, c.x + w);
+    maxY = Math.max(maxY, c.y + h);
+  }
+  const pad = 60;
+  minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+  const cw = maxX - minX, chh = maxY - minY;
+
+  const scale = clamp(Math.min(2000 / cw, 2000 / chh), 0.4, 3);
+  const outW = Math.round(cw * scale);
+  const outH = Math.round(chh * scale);
+
+  const tmp = document.createElement("canvas");
+  tmp.width = outW;
+  tmp.height = outH;
+  const g = tmp.getContext("2d");
+
+  g.fillStyle = "#050805";
+  g.fillRect(0, 0, outW, outH);
+  g.save();
+  g.scale(scale, scale);
+  g.translate(-minX, -minY);
+
+  const oldSel = state.selection;
+  state.selection = null;
+  drawScene(g);
+  state.selection = oldSel;
+  g.restore();
+
+  try{
+    const url = tmp.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "kaitc-031-circuit.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast("PNG EXPORTED");
+  }catch(e){
+    toast("PNG EXPORT FAILED", true);
+  }
+}
+
+/* ---------------------------------------------------------------
+   SETTINGS
+--------------------------------------------------------------- */
+function loadSettings(){
+  try{
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if(!raw) return;
+    const obj = JSON.parse(raw);
+    if(obj && typeof obj === "object"){
+      for(const k in settings){
+        if(obj[k] !== undefined && typeof obj[k] === typeof settings[k]) settings[k] = obj[k];
+      }
+      settings.speed = clamp(Number(settings.speed) || 1, 0.1, 4);
+    }
+  }catch(e){ /* ignore */ }
+}
+
+function saveSettings(){
+  try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
+}
+
+function applySettings(){
+  document.body.classList.toggle("compact", !!settings.compact);
+  markDirty();
+}
+
+function openSettings(){
+  openModal("SETTINGS", (body, close) => {
+    const mk = (label, sub, ctrl) => {
+      const row = document.createElement("div");
+      row.className = "srow";
+      const l = document.createElement("div");
+      l.innerHTML = '<div class="sl">' + label + '</div>' + (sub ? '<div class="sd">' + sub + "</div>" : "");
+      row.appendChild(l);
+      row.appendChild(ctrl);
+      return row;
+    };
+
+    const toggle = (val, onChange) => {
+      const el = document.createElement("div");
+      el.className = "switch" + (val ? " on" : "");
+      el.addEventListener("click", () => {
+        const nv = !el.classList.contains("on");
+        el.classList.toggle("on", nv);
+        onChange(nv);
+      });
+      return el;
+    };
+
+    body.appendChild(mk("GRID", "show the engineering grid", toggle(settings.grid, v => {
+      settings.grid = v; saveSettings(); markDirty();
+    })));
+
+    body.appendChild(mk("SNAP TO GRID", "align components to " + GRID + "px", toggle(settings.snap, v => {
+      settings.snap = v; saveSettings();
+    })));
+
+    body.appendChild(mk("SHOW LABELS", "render component labels", toggle(settings.showLabels, v => {
+      settings.showLabels = v; saveSettings(); markDirty();
+    })));
+
+    body.appendChild(mk("SHOW SIGNAL VALUES", "print 0/1 on every wire", toggle(settings.showValues, v => {
+      settings.showValues = v; saveSettings(); markDirty();
+    })));
+
+    body.appendChild(mk("COMPACT UI", "tighter spacing", toggle(settings.compact, v => {
+      settings.compact = v; saveSettings(); applySettings();
+    })));
+
+    const seg = document.createElement("div");
+    seg.className = "seg";
+    const b1 = document.createElement("button");
+    b1.textContent = "CURVED";
+    const b2 = document.createElement("button");
+    b2.textContent = "ORTHO";
+    const syncSeg = () => {
+      b1.classList.toggle("on", settings.wireStyle === "curved");
+      b2.classList.toggle("on", settings.wireStyle === "ortho");
+    };
+    b1.addEventListener("click", () => { settings.wireStyle = "curved"; saveSettings(); syncSeg(); markDirty(); });
+    b2.addEventListener("click", () => { settings.wireStyle = "ortho"; saveSettings(); syncSeg(); markDirty(); });
+    syncSeg();
+    seg.appendChild(b1); seg.appendChild(b2);
+    body.appendChild(mk("WIRE STYLE", "how wires are drawn", seg));
+
+    const animSeg = document.createElement("div");
+    animSeg.className = "seg";
+    const anims = [["off", "OFF"], ["low", "LOW"], ["high", "HIGH"]];
+    const animBtns = anims.map(([v, t]) => {
+      const b = document.createElement("button");
+      b.textContent = t;
+      b.addEventListener("click", () => {
+        settings.anim = v; saveSettings();
+        animBtns.forEach((bb, i) => bb.classList.toggle("on", anims[i][0] === v));
+        markDirty();
+      });
+      animSeg.appendChild(b);
+      return b;
+    });
+    animBtns.forEach((b, i) => b.classList.toggle("on", anims[i][0] === settings.anim));
+    body.appendChild(mk("ANIMATION", "glow intensity", animSeg));
+
+    const sp = document.createElement("div");
+    sp.style.display = "flex";
+    sp.style.alignItems = "center";
+    sp.style.gap = "8px";
+    sp.style.minWidth = "140px";
+    const range = document.createElement("input");
+    range.type = "range";
+    range.min = "0.25";
+    range.max = "4";
+    range.step = "0.25";
+    range.value = String(settings.speed);
+    const val = document.createElement("span");
+    val.style.fontFamily = "Consolas, monospace";
+    val.style.fontSize = "11px";
+    val.style.color = "#19FF5B";
+    val.style.minWidth = "34px";
+    val.textContent = settings.speed.toFixed(2) + "x";
+    range.addEventListener("input", () => {
+      settings.speed = parseFloat(range.value);
+      val.textContent = settings.speed.toFixed(2) + "x";
+      saveSettings();
+    });
+    sp.appendChild(range);
+    sp.appendChild(val);
+    body.appendChild(mk("SIMULATION SPEED", "clock time multiplier", sp));
+
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "mbtn red";
+    resetBtn.textContent = "RESET ALL DATA";
+    resetBtn.addEventListener("click", () => {
+      if(confirm("Erase all saved circuits and settings from this browser?")){
+        try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(SETTINGS_KEY); }catch(e){}
+        toast("ALL LOCAL DATA ERASED");
+        close();
+      }
+    });
+    body.appendChild(resetBtn);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "mbtn ghost";
+    closeBtn.textContent = "CLOSE";
+    closeBtn.addEventListener("click", close);
+    body.appendChild(closeBtn);
+  });
+}
+
+/* ---------------------------------------------------------------
+   PRESETS
+--------------------------------------------------------------- */
+function buildPreset(kind){
+  const comps = [];
+  const wires = [];
+  let id = 1;
+  const mk = (type, x, y, props) => {
+    const c = {
+      id: id++, type, x, y,
+      props: Object.assign({ label: "" }, props || {}),
+      outVals: new Array(CATALOG[type].outs).fill(0),
+      inVals: []
+    };
+    if(CATALOG[type].maxIn) c.props.inputs = c.props.inputs || CATALOG[type].ins;
+    comps.push(c);
+    return c;
+  };
+  const link = (a, ai, b, bi) => {
+    wires.push({ id: id++, from: { c: a.id, p: ai }, to: { c: b.id, p: bi } });
+  };
+
+  if(kind === "starter"){
+    const sw = mk("switch", 140, 200, { on: false, label: "A" });
+    const led = mk("led", 420, 190, { label: "OUT" });
+    link(sw, 0, led, 0);
+  }
+  else if(kind === "anddemo"){
+    const a = mk("switch", 60, 140, { on: false, label: "A" });
+    const b = mk("switch", 60, 300, { on: false, label: "B" });
+    const g = mk("and", 300, 210, { inputs: 2, label: "AND" });
+    const led = mk("led", 520, 200, { label: "OUT" });
+    link(a, 0, g, 0); link(b, 0, g, 1); link(g, 0, led, 0);
+  }
+  else if(kind === "ordemo"){
+    const a = mk("switch", 60, 140, { on: false, label: "A" });
+    const b = mk("switch", 60, 300, { on: false, label: "B" });
+    const g = mk("or", 300, 210, { inputs: 2, label: "OR" });
+    const led = mk("led", 520, 200, { label: "OUT" });
+    link(a, 0, g, 0); link(b, 0, g, 1); link(g, 0, led, 0);
+  }
+  else if(kind === "xordemo"){
+    const a = mk("switch", 60, 140, { on: false, label: "A" });
+    const b = mk("switch", 60, 300, { on: false, label: "B" });
+    const g = mk("xor", 300, 210, { inputs: 2, label: "XOR" });
+    const led = mk("led", 520, 200, { label: "OUT" });
+    link(a, 0, g, 0); link(b, 0, g, 1); link(g, 0, led, 0);
+  }
+  else if(kind === "halfadder"){
+    const a = mk("switch", 40, 120, { on: false, label: "A" });
+    const b = mk("switch", 40, 320, { on: false, label: "B" });
+    const x = mk("xor", 280, 130, { inputs: 2, label: "XOR" });
+    const an = mk("and", 280, 300, { inputs: 2, label: "AND" });
+    const sum = mk("led", 540, 120, { label: "SUM" });
+    const carry = mk("led", 540, 300, { label: "CARRY" });
+    link(a, 0, x, 0); link(b, 0, x, 1);
+    link(a, 0, an, 0); link(b, 0, an, 1);
+    link(x, 0, sum, 0); link(an, 0, carry, 0);
+  }
+  else if(kind === "fulladder"){
+    const a  = mk("switch", 20, 80,  { on: false, label: "A" });
+    const b  = mk("switch", 20, 240, { on: false, label: "B" });
+    const ci = mk("switch", 20, 400, { on: false, label: "CIN" });
+
+    const x1 = mk("xor", 200, 140, { inputs: 2, label: "X1" });
+    const a1 = mk("and", 200, 300, { inputs: 2, label: "A1" });
+    const x2 = mk("xor", 400, 130, { inputs: 2, label: "X2" });
+    const a2 = mk("and", 400, 300, { inputs: 2, label: "A2" });
+    const or1= mk("or",  590, 300, { inputs: 2, label: "OR1" });
+
+    const sum  = mk("led", 640, 130, { label: "SUM" });
+    const cout = mk("led", 780, 300, { label: "COUT" });
+
+    link(a, 0, x1, 0);
+    link(b, 0, x1, 1);
+    link(a, 0, a1, 0);
+    link(b, 0, a1, 1);
+    link(x1, 0, x2, 0);
+    link(ci, 0, x2, 1);
+    link(x1, 0, a2, 0);
+    link(ci, 0, a2, 1);
+    link(a1, 0, or1, 0);
+    link(a2, 0, or1, 1);
+    link(x2, 0, sum, 0);
+    link(or1, 0, cout, 0);
+  }
+  else if(kind === "srlatch"){
+    const s = mk("switch", 40, 100, { on: false, label: "S" });
+    const r = mk("switch", 40, 340, { on: false, label: "R" });
+    const n1 = mk("nor", 300, 130, { inputs: 2, label: "NOR1" });
+    const n2 = mk("nor", 300, 330, { inputs: 2, label: "NOR2" });
+    const q  = mk("led", 560, 120, { label: "Q" });
+    const qn = mk("led", 560, 330, { label: "Q̄" });
+    link(r, 0, n1, 0);
+    link(n2, 0, n1, 1);
+    link(s, 0, n2, 0);
+    link(n1, 0, n2, 1);
+    link(n1, 0, q, 0);
+    link(n2, 0, qn, 0);
+  }
+  else if(kind === "traffic"){
+    const clk = mk("clock", 20, 260, { freq: 1, value: 0, label: "CLK" });
+    const not1 = mk("not", 200, 260, { label: "NOT" });
+    const ledA = mk("led", 400, 100, { label: "GREEN" });
+    const ledB = mk("led", 400, 400, { label: "RED" });
+    link(clk, 0, not1, 0);
+    link(clk, 0, ledA, 0);
+    link(not1, 0, ledB, 0);
+  }
+  else if(kind === "sevenseg"){
+    const a = mk("switch", 20, 60,  { on: true,  label: "1" });
+    const b = mk("switch", 20, 180, { on: false, label: "2" });
+    const c = mk("switch", 20, 300, { on: true,  label: "4" });
+    const d = mk("switch", 20, 420, { on: false, label: "8" });
+    const seg = mk("sevenseg", 340, 170, { label: "HEX" });
+    link(a, 0, seg, 0);
+    link(b, 0, seg, 1);
+    link(c, 0, seg, 2);
+    link(d, 0, seg, 3);
+  }
+
+  return { app: "KAITC-031", version: 1, nextId: id, components: comps, wires };
+}
+
+function loadPreset(kind){
+  pushUndo();
+  const data = buildPreset(kind);
+  try{
+    deserialize(data);
+    fitToScreen();
+    toast("EXAMPLE LOADED");
+  }catch(e){
+    toast("COULD NOT LOAD EXAMPLE", true);
+  }
+}
+
+/* ---------------------------------------------------------------
+   UI WIRING
+--------------------------------------------------------------- */
+function refreshUI(){
+  rebuildIndexes();
+  refreshProps();
+  refreshTruth();
+  updateStatus();
+  updateHistoryButtons();
+  $("emptyState").style.display = state.components.length === 0 ? "flex" : "none";
+  markDirty();
+}
+
+function updateStatus(){
+  $("stMode").textContent = running ? "RUN" : "PAUSE";
+  $("stZoom").textContent = Math.round(zoom * 100) + "%";
+  $("stComps").textContent = state.components.length;
+  $("stWires").textContent = state.wires.length;
+}
+
+function setRunning(v){
+  running = v;
+  const btn = $("btnRun");
+  btn.classList.toggle("on", running);
+  btn.innerHTML = running
+    ? '<span class="ic">⏸</span><span class="lbl">PAUSE</span>'
+    : '<span class="ic">▶</span><span class="lbl">RUN</span>';
+  updateStatus();
+  markDirty();
+}
+
+function stepSim(){
+  let any = false;
+  for(const c of state.components){
+    if(c.type === "clock"){
+      c.props.value = c.props.value ? 0 : 1;
+      c.props.lastT = simTime;
+      any = true;
+    }
+  }
+  settle();
+  refreshProps();
+  refreshTruth();
+  toast(any ? "STEP — CLOCKS TOGGLED" : "STEP — SETTLED");
+}
+
+function openSheet(which){
+  closeSheets();
+  const el = $(which);
+  if(el) el.classList.add("open");
+}
+function closeSheets(){
+  $("palette").classList.remove("open");
+  $("sidepanel").classList.remove("open");
+}
+
+/* ---- button bindings ---- */
+$("btnRun").addEventListener("click", () => setRunning(!running));
+$("btnStep").addEventListener("click", stepSim);
+$("btnReset").addEventListener("click", resetStates);
+$("btnUndo").addEventListener("click", doUndo);
+$("btnRedo").addEventListener("click", doRedo);
+$("btnSave").addEventListener("click", saveCircuit);
+$("btnLoad").addEventListener("click", loadCircuit);
+$("btnExport").addEventListener("click", exportCircuit);
+$("btnImport").addEventListener("click", importCircuit);
+$("btnPng").addEventListener("click", exportPNG);
+$("btnFit").addEventListener("click", fitToScreen);
+$("btnClear").addEventListener("click", clearCircuit);
+$("btnSettings").addEventListener("click", openSettings);
+$("btnLoadExample").addEventListener("click", () => loadPreset("starter"));
+
+$("hudZoomIn").addEventListener("click", () => zoomAt(viewW / 2, viewH / 2, 1.25));
+$("hudZoomOut").addEventListener("click", () => zoomAt(viewW / 2, viewH / 2, 1 / 1.25));
+$("hudFit").addEventListener("click", fitToScreen);
+$("hudReset").addEventListener("click", resetView);
+
+$("propDel").addEventListener("click", deleteSelection);
+$("propDup").addEventListener("click", duplicateSelection);
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".tabbody").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    const body = $("tab-" + t.dataset.tab);
+    if(body) body.classList.add("active");
+    $("sheetTitle").textContent = t.textContent;
+    if(t.dataset.tab === "truth") refreshTruth();
+  });
+});
+
+document.querySelectorAll("#mobilebar button").forEach(b => {
+  b.addEventListener("click", () => {
+    const sheet = b.dataset.sheet;
+    if(b.dataset.tab){
+      const t = document.querySelector('.tab[data-tab="' + b.dataset.tab + '"]');
+      if(t) t.click();
+    }
+    openSheet(sheet);
+  });
+});
+
+document.querySelectorAll("[data-close]").forEach(b => {
+  b.addEventListener("click", closeSheets);
+});
+
+/* ---- keyboard shortcuts ---- */
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+  const ctrl = e.ctrlKey || e.metaKey;
+
+  if(ctrl && e.key.toLowerCase() === "z" && !e.shiftKey){ e.preventDefault(); doUndo(); return; }
+  if(ctrl && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))){ e.preventDefault(); doRedo(); return; }
+  if(ctrl && e.key.toLowerCase() === "s"){ e.preventDefault(); saveCircuit(); return; }
+  if(ctrl && e.key.toLowerCase() === "o"){ e.preventDefault(); loadCircuit(); return; }
+  if(ctrl && e.key.toLowerCase() === "c"){ e.preventDefault(); copySelection(); return; }
+  if(ctrl && e.key.toLowerCase() === "v"){ e.preventDefault(); pasteClipboard(); return; }
+  if(ctrl && e.key.toLowerCase() === "d"){ e.preventDefault(); duplicateSelection(); return; }
+
+  if(e.key === "Delete" || e.key === "Backspace"){ e.preventDefault(); deleteSelection(); return; }
+  if(e.key === " "){ e.preventDefault(); setRunning(!running); return; }
+  if(e.key.toLowerCase() === "r"){ resetStates(); return; }
+  if(e.key === "+" || e.key === "="){ e.preventDefault(); zoomAt(viewW / 2, viewH / 2, 1.2); return; }
+  if(e.key === "-" || e.key === "_"){ e.preventDefault(); zoomAt(viewW / 2, viewH / 2, 1 / 1.2); return; }
+  if(e.key === "Escape"){ closeModal(); closeSheets(); state.selection = null; refreshProps(); markDirty(); return; }
+});
+
+/* ---------------------------------------------------------------
+   INIT
+--------------------------------------------------------------- */
+function init(){
+  loadSettings();
+  applySettings();
+  buildPalette();
+  buildChallenges();
+
+  resizeCanvas();
+  window.addEventListener("resize", () => { resizeCanvas(); markDirty(); });
+  if(window.ResizeObserver){
+    const ro = new ResizeObserver(() => { resizeCanvas(); markDirty(); });
+    ro.observe($("stage"));
+  }
+
+  try{
+    deserialize(buildPreset("starter"));
+  }catch(e){
+    state.components = [];
+    state.wires = [];
+    rebuildIndexes();
+  }
+
+  setRunning(true);
+  updateHistoryButtons();
+  refreshUI();
+
+  requestAnimationFrame(() => {
+    resizeCanvas();
+    fitToScreen();
+    render();
+  });
+  setTimeout(() => { resizeCanvas(); fitToScreen(); render(); }, 180);
+
+  requestAnimationFrame(loop);
+}
+
+init();
+</script>
+</body>
+</html>

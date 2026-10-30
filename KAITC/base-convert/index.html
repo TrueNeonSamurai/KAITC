@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>KAITC // 010 — BASE CONVERTER</title>
+<style>
+/* ============================================================
+   KAITC // 010 — BASE CONVERTER
+   Design tokens
+   ============================================================ */
+:root {
+  --bg:            #050805;
+  --bg-soft:       #020402;
+  --panel:         #0B110B;
+  --panel-2:       #0D160D;
+  --input-bg:      #060B07;
+  --track:         rgba(255, 255, 255, 0.08);
+
+  --border:        rgba(25, 255, 91, 0.15);
+  --border-strong: rgba(25, 255, 91, 0.42);
+
+  --accent:        #19FF5B;
+  --accent-2:      #32ED66;
+  --accent-ink:    #04120A;
+  --glow:          rgba(25, 255, 91, 0.16);
+  --glow-soft:     rgba(25, 255, 91, 0.07);
+
+  --text:          #DCF3E3;
+  --text-dim:      #7C9784;
+  --text-faint:    #55705D;
+
+  --danger:        #FF536B;
+  --danger-soft:   rgba(255, 83, 107, 0.14);
+  --warn:          #FFB000;
+  --warn-soft:     rgba(255, 176, 0, 0.12);
+
+  --grid:          rgba(25, 255, 91, 0.028);
+
+  --radius:        10px;
+  --radius-sm:     7px;
+
+  --font: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg:            #EDF3EE;
+  --bg-soft:       #E3EBE5;
+  --panel:         #F8FBF9;
+  --panel-2:       #EDF4EF;
+  --input-bg:      #E6EFE8;
+  --track:         rgba(0, 40, 15, 0.10);
+
+  --border:        rgba(9, 110, 42, 0.18);
+  --border-strong: rgba(9, 110, 42, 0.45);
+
+  --accent:        #0A8A2A;
+  --accent-2:      #12A338;
+  --accent-ink:    #FFFFFF;
+  --glow:          rgba(10, 138, 42, 0.14);
+  --glow-soft:     rgba(10, 138, 42, 0.06);
+
+  --text:          #0B2412;
+  --text-dim:      #4B6B55;
+  --text-faint:    #789183;
+
+  --danger:        #C42A42;
+  --danger-soft:   rgba(196, 42, 66, 0.10);
+  --warn:          #B76E00;
+  --warn-soft:     rgba(183, 110, 0, 0.10);
+
+  --grid:          rgba(10, 138, 42, 0.045);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color .25s ease, color .25s ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(900px 480px at 50% -8%, var(--glow-soft), transparent 68%);
+}
+
+button, input, select { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Hide number spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; }
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 18px;
+  height: 60px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-id {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.brand-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  vertical-align: middle;
+  transform: translateY(-1px);
+}
+
+.icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease,
+              box-shadow .16s ease, transform .1s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 18px; height: 18px; display: block; }
+
+[data-theme="dark"]  .ic-moon { display: none; }
+[data-theme="light"] .ic-sun  { display: none; }
+
+/* ============================================================
+   Layout
+   ============================================================ */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.grid-2col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid-2col { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+  transition: background-color .25s ease, border-color .25s ease;
+}
+
+.panel.warning {
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--border));
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.panel-head .head-note {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.subtitle {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-style: italic;
+  margin: -6px 0 12px;
+  line-height: 1.45;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease,
+              border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.warn {
+  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+  color: var(--warn);
+}
+.btn.warn:hover {
+  background: var(--warn);
+  border-color: var(--warn);
+  color: #1A1000;
+  box-shadow: 0 0 0 4px var(--warn-soft);
+}
+
+.btn.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+.btn.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.btn.small {
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+}
+
+.btn.copied {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+/* ============================================================
+   Inputs & selects
+   ============================================================ */
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.input-row:last-child { margin-bottom: 0; }
+
+.kaitc-input,
+.kaitc-select {
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  outline: none;
+  min-width: 0;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.kaitc-input {
+  flex: 1 1 180px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.kaitc-input::placeholder { color: var(--text-faint); }
+
+.kaitc-input:focus,
+.kaitc-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--glow);
+}
+
+.kaitc-input[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px var(--danger-soft);
+}
+
+.kaitc-select {
+  flex: 0 1 auto;
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  padding-right: 32px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+    linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) calc(50% - 2px),
+    calc(100% - 11px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Hero input row */
+.main-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.main-input-row .kaitc-input {
+  flex: 1 1 220px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  padding: 14px 16px;
+  letter-spacing: 0.03em;
+}
+
+.main-input-row .kaitc-select {
+  font-size: 0.82rem;
+  padding: 14px 36px 14px 16px;
+  background-position:
+    calc(100% - 18px) calc(50% - 2px),
+    calc(100% - 13px) calc(50% - 2px);
+}
+
+/* Compact number inputs */
+.mini-input {
+  flex: 1 1 60px;
+  min-width: 0;
+  text-align: center;
+  padding: 10px 6px !important;
+}
+
+/* ============================================================
+   Quick action row
+   ============================================================ */
+.quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.quick-row .btn {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+}
+
+/* ============================================================
+   Result cards
+   ============================================================ */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.results-grid:last-child { margin-bottom: 0; }
+
+.result-card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  transition: border-color .15s ease, background-color .25s ease;
+}
+
+.result-card:hover { border-color: var(--border-strong); }
+
+.result-card.invalid {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger-soft) 60%, var(--panel-2));
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-val {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+  line-height: 1.35;
+  min-height: 1.4em;
+}
+
+.card-val.error { color: var(--danger); }
+
+/* ============================================================
+   Bit display box
+   ============================================================ */
+.bit-box {
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bit-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bit-row .card-label {
+  flex: 0 0 auto;
+  min-width: 76px;
+}
+
+.bit-val {
+  flex: 1 1 100%;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.bit-val.overflow { color: var(--warn); }
+.bit-val.invalid  { color: var(--danger); }
+
+/* ============================================================
+   Preset chips
+   ============================================================ */
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.preset-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 6px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s ease;
+  letter-spacing: 0.03em;
+}
+
+.preset-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--input-bg);
+}
+
+.preset-chip:active { transform: translateY(1px); }
+
+/* ============================================================
+   Curiosity box
+   ============================================================ */
+.curiosity {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--border));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warn-soft) 50%, var(--panel-2));
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.curiosity.show { display: block; }
+
+/* ============================================================
+   Cursed converter
+   ============================================================ */
+.cursed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.cursed-card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.cursed-title {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--warn);
+  text-transform: uppercase;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.cursed-out {
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  color: var(--text);
+  word-break: break-all;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  min-height: 2.4em;
+}
+
+/* ============================================================
+   History
+   ============================================================ */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.history-item:hover {
+  border-color: var(--border-strong);
+  background: var(--input-bg);
+}
+
+.history-item .h-input {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-item .h-arrow { color: var(--text-faint); flex: 0 0 auto; }
+
+.history-item .h-output {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-item .h-type {
+  flex: 0 0 auto;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+}
+
+.empty-note {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  letter-spacing: 0.06em;
+}
+
+/* ============================================================
+   Status & footer
+   ============================================================ */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.statusbar b {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.statusbar .live { color: var(--accent); }
+.statusbar .warn { color: var(--warn); }
+
+.footnote {
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.footnote strong {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   Small phones
+   ============================================================ */
+@media (max-width: 420px) {
+  .page { padding: 14px 12px 32px; gap: 13px; }
+  .panel { padding: 13px; }
+  .brand-name { font-size: 0.86rem; letter-spacing: 0.1em; }
+  .brand-id { display: none; }
+  .topbar { padding: 0 12px; height: 56px; }
+  .quick-row .btn { flex: 1 1 calc(50% - 4px); font-size: 0.62rem; }
+  .main-input-row .kaitc-input { font-size: 1rem; padding: 12px 14px; }
+  .preset-chip { font-size: 0.66rem; padding: 5px 9px; }
+}
+
+/* ============================================================
+   Two column for results on mid-sized screens
+   ============================================================ */
+@media (max-width: 600px) {
+  .results-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+  .cursed-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOP BAR ============================ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-id">KAITC&nbsp;//&nbsp;010</span>
+    <span class="brand-name">BASE CONVERTER</span>
+  </div>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.1"/>
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </svg>
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.2 14.6A8.6 8.6 0 1 1 9.4 3.8a6.9 6.9 0 0 0 10.8 10.8Z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="page">
+
+  <!-- ============================ MAIN CONVERTER ============================ -->
+  <section class="panel" aria-labelledby="converter-title">
+    <div class="panel-head">
+      <span id="converter-title">Base Conversion Terminal</span>
+      <span class="head-note">Core utility</span>
+    </div>
+
+    <div class="main-input-row">
+      <input type="text" id="main-input" class="kaitc-input"
+             placeholder="Enter value…" value="255"
+             autocomplete="off" spellcheck="false" aria-label="Input value">
+      <select id="main-base-select" class="kaitc-select" aria-label="Input base">
+        <option value="DEC">Decimal</option>
+        <option value="BIN">Binary</option>
+        <option value="OCT">Octal</option>
+        <option value="HEX">Hexadecimal</option>
+      </select>
+    </div>
+
+    <div class="panel-head" style="border:none; margin-bottom:8px; padding-bottom:0;">
+      <span>Quick conversion</span>
+      <span class="head-note">Rewrite input in target base</span>
+    </div>
+    <div class="quick-row">
+      <button class="btn" type="button" data-qc="BIN→DEC">BIN → DEC</button>
+      <button class="btn" type="button" data-qc="DEC→BIN">DEC → BIN</button>
+      <button class="btn" type="button" data-qc="DEC→HEX">DEC → HEX</button>
+      <button class="btn" type="button" data-qc="HEX→DEC">HEX → DEC</button>
+      <button class="btn" type="button" data-qc="BIN→HEX">BIN → HEX</button>
+      <button class="btn" type="button" data-qc="HEX→BIN">HEX → BIN</button>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card" id="card-bin">
+        <div class="card-header">
+          <span class="card-label">Binary</span>
+          <button class="btn small" type="button" data-copy="out-bin">Copy</button>
+        </div>
+        <div class="card-val" id="out-bin">11111111</div>
+      </div>
+
+      <div class="result-card" id="card-oct">
+        <div class="card-header">
+          <span class="card-label">Octal</span>
+          <button class="btn small" type="button" data-copy="out-oct">Copy</button>
+        </div>
+        <div class="card-val" id="out-oct">377</div>
+      </div>
+
+      <div class="result-card" id="card-dec">
+        <div class="card-header">
+          <span class="card-label">Decimal</span>
+          <button class="btn small" type="button" data-copy="out-dec">Copy</button>
+        </div>
+        <div class="card-val" id="out-dec">255</div>
+      </div>
+
+      <div class="result-card" id="card-hex">
+        <div class="card-header">
+          <span class="card-label">Hexadecimal</span>
+          <button class="btn small" type="button" data-copy="out-hex">Copy</button>
+        </div>
+        <div class="card-val" id="out-hex">FF</div>
+      </div>
+    </div>
+
+    <div class="bit-box">
+      <div class="bit-row">
+        <span class="card-label">8-bit</span>
+        <span class="bit-val" id="bit-8">11111111</span>
+      </div>
+      <div class="bit-row">
+        <span class="card-label">16-bit</span>
+        <span class="bit-val" id="bit-16">0000000011111111</span>
+      </div>
+      <div class="bit-row">
+        <span class="card-label">32-bit</span>
+        <span class="bit-val" id="bit-32">00000000000000000000000011111111</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PRESETS + CURIOSITY ============================ -->
+  <div class="grid-2col">
+
+    <section class="panel" aria-labelledby="presets-title">
+      <div class="panel-head">
+        <span id="presets-title">Useful Values</span>
+        <span class="head-note">Click to load</span>
+      </div>
+      <div class="preset-chips" id="presets-container"></div>
+
+      <div class="quick-row" style="margin-bottom:0;">
+        <button class="btn" type="button" id="btn-rand">Random</button>
+        <button class="btn" type="button" id="btn-rand-cursed">Cursed</button>
+        <button class="btn warn" type="button" id="btn-why">Why?</button>
+      </div>
+
+      <div class="curiosity" id="curiosity-box"></div>
+    </section>
+
+    <!-- ============================ ASCII TERMINAL ============================ -->
+    <section class="panel" aria-labelledby="ascii-title">
+      <div class="panel-head">
+        <span id="ascii-title">ASCII Terminal</span>
+        <span class="head-note">Text ⇄ bytes</span>
+      </div>
+
+      <div class="input-row">
+        <select id="ascii-mode-select" class="kaitc-select" aria-label="ASCII mode">
+          <option value="T2B">Text → Bases</option>
+          <option value="B2T">Bases → Text</option>
+        </select>
+        <select id="ascii-base-type" class="kaitc-select" style="display:none;"
+                aria-label="Byte input base">
+          <option value="HEX">Hex input</option>
+          <option value="DEC">Decimal input</option>
+          <option value="BIN">Binary input</option>
+        </select>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="ascii-input" class="kaitc-input"
+               placeholder="Enter text (e.g. HELLO)…" value="HELLO"
+               autocomplete="off" spellcheck="false" aria-label="ASCII input">
+      </div>
+
+      <div class="results-grid">
+        <div class="result-card">
+          <div class="card-header">
+            <span class="card-label" id="lbl-ascii-1">Decimal bytes</span>
+            <button class="btn small" type="button" data-copy="out-ascii-1">Copy</button>
+          </div>
+          <div class="card-val" id="out-ascii-1">72 69 76 76 79</div>
+        </div>
+
+        <div class="result-card">
+          <div class="card-header">
+            <span class="card-label" id="lbl-ascii-2">Hex bytes</span>
+            <button class="btn small" type="button" data-copy="out-ascii-2">Copy</button>
+          </div>
+          <div class="card-val" id="out-ascii-2">48 65 6C 6C 6F</div>
+        </div>
+
+        <div class="result-card">
+          <div class="card-header">
+            <span class="card-label" id="lbl-ascii-3">Binary bytes</span>
+            <button class="btn small" type="button" data-copy="out-ascii-3">Copy</button>
+          </div>
+          <div class="card-val" id="out-ascii-3">01001000 01000101 01001100 01001100 01001111</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================ CURSED CONVERTER ============================ -->
+  <section class="panel warning" aria-labelledby="cursed-title">
+    <div class="panel-head">
+      <span id="cursed-title">⚠ Unnecessary Conversions</span>
+      <span class="head-note">Experimental</span>
+    </div>
+    <div class="subtitle">"Because apparently normal units weren't enough."</div>
+
+    <div class="cursed-grid">
+
+      <!-- 1. HEX/DEC → TIME -->
+      <div class="cursed-card">
+        <div class="cursed-title">Hex / Dec → Time</div>
+        <div class="input-row" style="margin-bottom:0;">
+          <input type="text" id="c1-input" class="kaitc-input" value="E10"
+                 placeholder="Seconds…" autocomplete="off" spellcheck="false">
+          <select id="c1-type" class="kaitc-select" aria-label="Input type">
+            <option value="HEX">HEX</option>
+            <option value="DEC">DEC</option>
+          </select>
+        </div>
+        <span class="card-label">Formatted time</span>
+        <div class="cursed-out" id="c1-out">01:00:00 (1 hours)</div>
+      </div>
+
+      <!-- 2. HEX/DEC → DATE -->
+      <div class="cursed-card">
+        <div class="cursed-title">Hex / Dec → Date</div>
+        <div class="input-row" style="margin-bottom:0;">
+          <input type="text" id="c2-input" class="kaitc-input" value="65535353"
+                 placeholder="Unix timestamp…" autocomplete="off" spellcheck="false">
+          <select id="c2-type" class="kaitc-select" aria-label="Input type">
+            <option value="HEX">HEX</option>
+            <option value="DEC">DEC</option>
+          </select>
+        </div>
+        <span class="card-label">UTC date / time</span>
+        <div class="cursed-out" id="c2-out">2025-05-14 17:09:23 UTC</div>
+      </div>
+
+      <!-- 3. TIME → BASES -->
+      <div class="cursed-card">
+        <div class="cursed-title">Time → Bases</div>
+        <div class="input-row" style="margin-bottom:0;">
+          <input type="number" id="c3-h" class="kaitc-input mini-input" value="1" min="0" placeholder="HH" aria-label="Hours">
+          <input type="number" id="c3-m" class="kaitc-input mini-input" value="0" min="0" max="59" placeholder="MM" aria-label="Minutes">
+          <input type="number" id="c3-s" class="kaitc-input mini-input" value="0" min="0" max="59" placeholder="SS" aria-label="Seconds">
+        </div>
+        <span class="card-label">Total seconds in bases</span>
+        <div class="cursed-out" id="c3-out">DEC: 3600 | HEX: E10</div>
+      </div>
+
+      <!-- 4. BYTES → ASCII -->
+      <div class="cursed-card">
+        <div class="cursed-title">Bytes → ASCII</div>
+        <div class="input-row" style="margin-bottom:0;">
+          <input type="text" id="c4-input" class="kaitc-input" value="48 65 6C 6C 6F"
+                 placeholder="Space-separated bytes…" autocomplete="off" spellcheck="false">
+          <select id="c4-type" class="kaitc-select" aria-label="Byte type">
+            <option value="HEX">HEX</option>
+            <option value="DEC">DEC</option>
+          </select>
+        </div>
+        <span class="card-label">Decoded ASCII</span>
+        <div class="cursed-out" id="c4-out">Hello</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ BITWISE LAB ============================ -->
+  <section class="panel" aria-labelledby="bitwise-title">
+    <div class="panel-head">
+      <span id="bitwise-title">Bitwise Lab</span>
+      <span class="head-note">Logic operators · 32-bit signed</span>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="bw-a" class="kaitc-input" value="12"
+             placeholder="Value A (decimal)" autocomplete="off" spellcheck="false" aria-label="Value A">
+      <select id="bw-op" class="kaitc-select" aria-label="Operator">
+        <option value="AND">AND (&amp;)</option>
+        <option value="OR">OR (|)</option>
+        <option value="XOR">XOR (^)</option>
+        <option value="NOT">NOT (~A)</option>
+        <option value="SHL">LEFT SHIFT (&lt;&lt;)</option>
+        <option value="SHR">RIGHT SHIFT (&gt;&gt;)</option>
+      </select>
+      <input type="text" id="bw-b" class="kaitc-input" value="5"
+             placeholder="Value B (decimal)" autocomplete="off" spellcheck="false" aria-label="Value B">
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <span class="card-label">Decimal</span>
+        <div class="card-val" id="bw-out-dec">8</div>
+      </div>
+      <div class="result-card">
+        <span class="card-label">Binary</span>
+        <div class="card-val" id="bw-out-bin">1000</div>
+      </div>
+      <div class="result-card">
+        <span class="card-label">Hexadecimal</span>
+        <div class="card-val" id="bw-out-hex">8</div>
+      </div>
+    </div>
+
+    <div class="subtitle" style="margin:10px 0 0;">
+      Note: JavaScript bitwise NOT operates on signed 32-bit integers.
+    </div>
+  </section>
+
+  <!-- ============================ HISTORY ============================ -->
+  <section class="panel" aria-labelledby="history-title">
+    <div class="panel-head">
+      <span id="history-title">Session History</span>
+      <button class="btn small" type="button" id="btn-clear-history">Clear</button>
+    </div>
+
+    <div class="quick-row" style="margin-bottom:14px;">
+      <button class="btn" type="button" id="btn-copy-all">Copy all results</button>
+    </div>
+
+    <div class="history-list" id="history-container">
+      <span class="empty-note">No recent conversions.</span>
+    </div>
+  </section>
+
+  <!-- ============================ STATUS ============================ -->
+  <div class="statusbar" role="status" aria-live="polite">
+    <span><b>KAITC//010</b></span>
+    <span>Conversion engine: <b class="live">online</b></span>
+    <span>Bases: <b>BIN · OCT · DEC · HEX</b></span>
+    <span>ASCII engine: <b class="live">online</b></span>
+    <span>Cursed converter: <b class="warn">unfortunately online</b></span>
+    <span>Storage: <b>disabled</b></span>
+  </div>
+
+  <p class="footnote">
+    <strong>KAITC // 010 — BASE CONVERTER</strong>
+    BIN · OCT · DEC · HEX · ASCII · TIME · DATE<br>
+    No sync · no storage · no API
+  </p>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Constants
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const BASE_RADIX = { BIN: 2, OCT: 8, DEC: 10, HEX: 16 };
+  const BASE_LABEL = { BIN: "Binary", OCT: "Octal", DEC: "Decimal", HEX: "Hexadecimal" };
+
+  const PRESETS = [0, 1, 10, 42, 69, 100, 255, 256, 1024, 4096, 65535, 16777215, 1700000000];
+
+  const WHY_QUOTES = [
+    "Because hexadecimal looked lonely.",
+    "Someone had to convert 3600 seconds into E10.",
+    "This feature passed zero peer reviews.",
+    "Your calculator is disappointed.",
+    "Why are you converting timestamps into hexadecimal?",
+    "Because you can.",
+    "KAITC engineering does not recognise the concept of unnecessary.",
+    "Congratulations. You have converted a number into another number.",
+    "It seemed like a good idea at 3 a.m.",
+    "The bitwise lab asked for a friend."
+  ];
+
+  /* ============================================================
+     State
+     ============================================================ */
+  let isDark = true;
+  let historyList = [];
+
+  /* ============================================================
+     Theme
+     ============================================================ */
+  const themeBtn = $("theme-toggle");
+
+  function applyTheme(theme) {
+    isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.setAttribute(
+      "aria-label",
+      isDark ? "Switch to light theme" : "Switch to dark theme"
+    );
+    try { localStorage.setItem("kaitc010-theme", theme); } catch (e) {}
+  }
+
+  function initTheme() {
+    let stored = null;
+    try { stored = localStorage.getItem("kaitc010-theme"); } catch (e) {}
+    applyTheme(stored === "light" || stored === "dark" ? stored : "dark");
+  }
+
+  themeBtn.addEventListener("click", () => applyTheme(isDark ? "light" : "dark"));
+
+  /* ============================================================
+     Parsing / formatting helpers
+     ============================================================ */
+  function parseToBigInt(raw, base) {
+    if (raw == null) return null;
+    let str = String(raw).trim();
+    if (!str) return null;
+
+    // Strip accepted prefixes
+    if (base === "BIN" && /^[+-]?0[bB]/.test(str)) str = str.replace(/^([+-]?)0[bB]/, "$1");
+    if (base === "OCT" && /^[+-]?0[oO]/.test(str)) str = str.replace(/^([+-]?)0[oO]/, "$1");
+    if (base === "HEX" && /^[+-]?0[xX]/.test(str)) str = str.replace(/^([+-]?)0[xX]/, "$1");
+    if (base === "DEC" && /^[+-]/.test(str)) {
+      // allow explicit sign for decimal only
+    } else if (/^[+-]/.test(str) && base !== "DEC") {
+      return null;
+    }
+
+    if (!str) return null;
+
+    const patterns = {
+      BIN: /^[01]+$/,
+      OCT: /^[0-7]+$/,
+      DEC: /^[0-9]+$/,
+      HEX: /^[0-9a-fA-F]+$/
+    };
+
+    if (!patterns[base].test(str)) return null;
+
+    try {
+      const prefix = base === "BIN" ? "0b" : base === "OCT" ? "0o" : base === "HEX" ? "0x" : "";
+      return BigInt(prefix + str);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function toBaseString(val, base) {
+    if (base === "DEC") return val.toString(10);
+    if (base === "HEX") return val.toString(16).toUpperCase();
+    return val.toString(BASE_RADIX[base]);
+  }
+
+  /* ============================================================
+     Main converter
+     ============================================================ */
+  const mainInput = $("main-input");
+  const mainBase  = $("main-base-select");
+  const outBin    = $("out-bin");
+  const outOct    = $("out-oct");
+  const outDec    = $("out-dec");
+  const outHex    = $("out-hex");
+  const bit8      = $("bit-8");
+  const bit16     = $("bit-16");
+  const bit32     = $("bit-32");
+  const cards     = [$("card-bin"), $("card-oct"), $("card-dec"), $("card-hex")];
+
+  function setCardError(active) {
+    cards.forEach((c) => c.classList.toggle("invalid", active));
+    [outBin, outOct, outDec, outHex].forEach((el) => el.classList.toggle("error", active));
+  }
+
+  function updateMainConverter(recordHist) {
+    const raw = mainInput.value;
+    const base = mainBase.value;
+    const val = parseToBigInt(raw, base);
+
+    if (val === null) {
+      setCardError(true);
+      outBin.textContent = "INVALID INPUT";
+      outOct.textContent = "INVALID INPUT";
+      outDec.textContent = "INVALID INPUT";
+      outHex.textContent = "INVALID INPUT";
+      bit8.textContent = "INVALID INPUT";
+      bit16.textContent = "INVALID INPUT";
+      bit32.textContent = "INVALID INPUT";
+      bit8.className = "bit-val invalid";
+      bit16.className = "bit-val invalid";
+      bit32.className = "bit-val invalid";
+      mainInput.setAttribute("aria-invalid", "true");
+      return;
+    }
+
+    mainInput.removeAttribute("aria-invalid");
+    setCardError(false);
+
+    const binStr = val.toString(2);
+    const octStr = val.toString(8);
+    const decStr = val.toString(10);
+    const hexStr = val.toString(16).toUpperCase();
+
+    outBin.textContent = binStr;
+    outOct.textContent = octStr;
+    outDec.textContent = decStr;
+    outHex.textContent = hexStr;
+
+    // Bit representation
+    const isNegative = val < 0n;
+    const tooLarge = val > BigInt(Number.MAX_SAFE_INTEGER);
+
+    if (isNegative || tooLarge) {
+      bit8.textContent = "OUT OF SAFE RANGE";
+      bit16.textContent = "OUT OF SAFE RANGE";
+      bit32.textContent = "OUT OF SAFE RANGE";
+      [bit8, bit16, bit32].forEach((el) => (el.className = "bit-val overflow"));
+    } else {
+      bit8.textContent  = val <= 255n        ? binStr.padStart(8,  "0") : "OVERFLOW (>8-BIT)";
+      bit16.textContent = val <= 65535n      ? binStr.padStart(16, "0") : "OVERFLOW (>16-BIT)";
+      bit32.textContent = val <= 4294967295n ? binStr.padStart(32, "0") : "OVERFLOW (>32-BIT)";
+
+      bit8.className  = "bit-val" + (val <= 255n        ? "" : " overflow");
+      bit16.className = "bit-val" + (val <= 65535n      ? "" : " overflow");
+      bit32.className = "bit-val" + (val <= 4294967295n ? "" : " overflow");
+    }
+
+    if (recordHist) {
+      addHistory(raw, decStr, base);
+    }
+  }
+
+  /* ============================================================
+     Quick conversion (rewrites input in the target base)
+     ============================================================ */
+  function quickConvert(from, to) {
+    const parsed = parseToBigInt(mainInput.value, from);
+    if (parsed === null) {
+      // Flash the input to signal invalid
+      mainInput.setAttribute("aria-invalid", "true");
+      mainInput.focus();
+      window.setTimeout(() => {
+        mainInput.removeAttribute("aria-invalid");
+      }, 1100);
+      return;
+    }
+    mainInput.value = toBaseString(parsed, to);
+    mainBase.value = to;
+    updateMainConverter(true);
+  }
+
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-qc]"),
+    (btn) => {
+      btn.addEventListener("click", () => {
+        const parts = btn.getAttribute("data-qc").split("→");
+        quickConvert(parts[0], parts[1]);
+      });
+    }
+  );
+
+  /* ============================================================
+     Presets
+     ============================================================ */
+  const presetsContainer = $("presets-container");
+
+  function renderPresets() {
+    presetsContainer.innerHTML = "";
+    PRESETS.forEach((p) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "preset-chip";
+      chip.textContent = p + "  ·  0x" + p.toString(16).toUpperCase();
+      chip.addEventListener("click", () => {
+        mainInput.value = p.toString(10);
+        mainBase.value = "DEC";
+        updateMainConverter(true);
+      });
+      presetsContainer.appendChild(chip);
+    });
+  }
+
+  /* ============================================================
+     ASCII terminal
+     ============================================================ */
+  const asciiMode = $("ascii-mode-select");
+  const asciiBaseType = $("ascii-base-type");
+  const asciiInput = $("ascii-input");
+  const outAscii1 = $("out-ascii-1");
+  const outAscii2 = $("out-ascii-2");
+  const outAscii3 = $("out-ascii-3");
+  const lblAscii1 = $("lbl-ascii-1");
+  const lblAscii2 = $("lbl-ascii-2");
+  const lblAscii3 = $("lbl-ascii-3");
+
+  function updateAsciiTerminal() {
+    const mode = asciiMode.value;
+    const value = asciiInput.value;
+
+    if (mode === "T2B") {
+      asciiBaseType.style.display = "none";
+      lblAscii1.textContent = "Decimal bytes";
+      lblAscii2.textContent = "Hex bytes";
+      lblAscii3.textContent = "Binary bytes";
+
+      const decArr = [];
+      const hexArr = [];
+      const binArr = [];
+
+      // Handle surrogate pairs properly by iterating code points
+      const chars = Array.from(value);
+      chars.forEach((ch) => {
+        const code = ch.codePointAt(0);
+        if (code > 255) {
+          // Multi-byte character — display its UTF-8 bytes
+          const bytes = new TextEncoder().encode(ch);
+          bytes.forEach((b) => {
+            decArr.push(b);
+            hexArr.push(b.toString(16).toUpperCase().padStart(2, "0"));
+            binArr.push(b.toString(2).padStart(8, "0"));
+          });
+        } else {
+          decArr.push(code);
+          hexArr.push(code.toString(16).toUpperCase().padStart(2, "0"));
+          binArr.push(code.toString(2).padStart(8, "0"));
+        }
+      });
+
+      outAscii1.textContent = decArr.join(" ") || "—";
+      outAscii2.textContent = hexArr.join(" ") || "—";
+      outAscii3.textContent = binArr.join(" ") || "—";
+    } else {
+      asciiBaseType.style.display = "";
+      lblAscii1.textContent = "Decoded text";
+      lblAscii2.textContent = "Byte count";
+      lblAscii3.textContent = "Status";
+
+      const bType = asciiBaseType.value;
+      const tokens = value.trim().split(/[\s,:;]+/).filter((t) => t.length > 0);
+
+      if (!tokens.length) {
+        outAscii1.textContent = "—";
+        outAscii2.textContent = "0 bytes";
+        outAscii3.textContent = "Awaiting input";
+        outAscii1.classList.remove("error");
+        return;
+      }
+
+      const bytes = [];
+      let valid = true;
+
+      for (const token of tokens) {
+        let num = null;
+        if (bType === "HEX" && /^[0-9a-fA-F]+$/.test(token)) num = parseInt(token, 16);
+        else if (bType === "DEC" && /^[0-9]+$/.test(token)) num = parseInt(token, 10);
+        else if (bType === "BIN" && /^[01]+$/.test(token)) num = parseInt(token, 2);
+
+        if (num === null || isNaN(num) || num < 0 || num > 255) {
+          valid = false;
+          break;
+        }
+        bytes.push(num);
+      }
+
+      if (!valid) {
+        outAscii1.textContent = "INVALID BYTE INPUT";
+        outAscii1.classList.add("error");
+        outAscii2.textContent = "0 bytes";
+        outAscii3.textContent = "Parsing error";
+      } else {
+        // Decode as UTF-8 for multi-byte support
+        try {
+          const decoded = new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(bytes));
+          outAscii1.textContent = decoded || "—";
+          outAscii1.classList.remove("error");
+          outAscii2.textContent = bytes.length + " bytes";
+          outAscii3.textContent = "Successfully decoded";
+        } catch (e) {
+          outAscii1.textContent = "DECODE FAILED";
+          outAscii1.classList.add("error");
+          outAscii2.textContent = bytes.length + " bytes";
+          outAscii3.textContent = "Decode error";
+        }
+      }
+    }
+  }
+
+  asciiMode.addEventListener("change", updateAsciiTerminal);
+  asciiBaseType.addEventListener("change", updateAsciiTerminal);
+  asciiInput.addEventListener("input", updateAsciiTerminal);
+
+  /* ============================================================
+     Cursed converter
+     ============================================================ */
+  const c1Input = $("c1-input"), c1Type = $("c1-type"), c1Out = $("c1-out");
+  const c2Input = $("c2-input"), c2Type = $("c2-type"), c2Out = $("c2-out");
+  const c3H = $("c3-h"), c3M = $("c3-m"), c3S = $("c3-s"), c3Out = $("c3-out");
+  const c4Input = $("c4-input"), c4Type = $("c4-type"), c4Out = $("c4-out");
+
+  function updateCursed() {
+    /* 1. Time */
+    const v1 = parseToBigInt(c1Input.value, c1Type.value);
+    if (v1 !== null && v1 >= 0n && v1 <= 8640000n) {
+      const totalSec = Number(v1);
+      const days = Math.floor(totalSec / 86400);
+      const hrs  = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const t = String(hrs).padStart(2, "0") + ":" +
+                String(mins).padStart(2, "0") + ":" +
+                String(secs).padStart(2, "0");
+      c1Out.textContent = days > 0 ? days + "d " + t : t + " (" + hrs + " hours)";
+    } else {
+      c1Out.textContent = "INVALID TIME INPUT";
+    }
+
+    /* 2. Date */
+    const v2 = parseToBigInt(c2Input.value, c2Type.value);
+    if (v2 !== null && v2 >= 0n && v2 <= 253402300799n) {
+      try {
+        const d = new Date(Number(v2) * 1000);
+        if (isNaN(d.getTime())) {
+          c2Out.textContent = "OUT OF DATE RANGE";
+        } else {
+          c2Out.textContent = d.toISOString().replace("T", " ").replace(".000Z", " UTC");
+        }
+      } catch (e) {
+        c2Out.textContent = "OUT OF DATE RANGE";
+      }
+    } else {
+      c2Out.textContent = "INVALID TIMESTAMP";
+    }
+
+    /* 3. Time → bases */
+    const h = Math.max(0, parseInt(c3H.value, 10) || 0);
+    const m = Math.max(0, Math.min(59, parseInt(c3M.value, 10) || 0));
+    const s = Math.max(0, Math.min(59, parseInt(c3S.value, 10) || 0));
+    const totalSec = (h * 3600) + (m * 60) + s;
+    c3Out.textContent =
+      "DEC: " + totalSec +
+      "  |  HEX: " + totalSec.toString(16).toUpperCase() +
+      "  |  BIN: " + totalSec.toString(2);
+
+    /* 4. Bytes → ASCII */
+    const c4Tokens = c4Input.value.trim().split(/[\s,:;]+/).filter((t) => t.length > 0);
+    const c4Kind = c4Type.value;
+    const c4Bytes = [];
+    let c4Ok = true;
+
+    for (const token of c4Tokens) {
+      let num = null;
+      if (c4Kind === "HEX" && /^[0-9a-fA-F]+$/.test(token)) num = parseInt(token, 16);
+      else if (c4Kind === "DEC" && /^[0-9]+$/.test(token)) num = parseInt(token, 10);
+
+      if (num === null || isNaN(num) || num < 0 || num > 255) {
+        c4Ok = false;
+        break;
+      }
+      c4Bytes.push(num);
+    }
+
+    if (!c4Ok || !c4Bytes.length) {
+      c4Out.textContent = "INVALID BYTES";
+    } else {
+      try {
+        c4Out.textContent = new TextDecoder("utf-8", { fatal: false })
+          .decode(new Uint8Array(c4Bytes));
+      } catch (e) {
+        c4Out.textContent = "DECODE FAILED";
+      }
+    }
+  }
+
+  [c1Input, c1Type, c2Input, c2Type, c3H, c3M, c3S, c4Input, c4Type].forEach((el) => {
+    el.addEventListener("input", updateCursed);
+    el.addEventListener("change", updateCursed);
+  });
+
+  /* ============================================================
+     Bitwise lab
+     ============================================================ */
+  const bwA = $("bw-a"), bwOp = $("bw-op"), bwB = $("bw-b");
+  const bwDec = $("bw-out-dec"), bwBin = $("bw-out-bin"), bwHex = $("bw-out-hex");
+
+  function updateBitwise() {
+    const a = parseInt(bwA.value, 10);
+    const b = parseInt(bwB.value, 10);
+    const op = bwOp.value;
+
+    if (isNaN(a) || (op !== "NOT" && isNaN(b))) {
+      bwDec.textContent = "INVALID";
+      bwBin.textContent = "INVALID";
+      bwHex.textContent = "INVALID";
+      return;
+    }
+
+    let res;
+    switch (op) {
+      case "AND": res = a & b; break;
+      case "OR":  res = a | b; break;
+      case "XOR": res = a ^ b; break;
+      case "NOT": res = ~a;    break;
+      case "SHL": res = a << b; break;
+      case "SHR": res = a >> b; break;
+      default: res = 0;
+    }
+
+    const unsigned = res >>> 0;
+    bwDec.textContent = res.toString(10);
+    bwBin.textContent = unsigned.toString(2);
+    bwHex.textContent = unsigned.toString(16).toUpperCase();
+  }
+
+  [bwA, bwOp, bwB].forEach((el) => {
+    el.addEventListener("input", updateBitwise);
+    el.addEventListener("change", updateBitwise);
+  });
+
+  /* ============================================================
+     Copy helpers
+     ============================================================ */
+  function copyText(text, btn) {
+    const original = btn.textContent;
+    const onSuccess = () => {
+      btn.textContent = "✓ Copied";
+      btn.classList.add("copied");
+      window.setTimeout(() => {
+        btn.textContent = original;
+        btn.classList.remove("copied");
+      }, 1300);
+    };
+
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) onSuccess();
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onSuccess, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // Delegated copy buttons
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const target = $(btn.getAttribute("data-copy"));
+    if (target) copyText(target.textContent, btn);
+  });
+
+  /* ============================================================
+     History
+     ============================================================ */
+  const historyContainer = $("history-container");
+  const btnClearHistory = $("btn-clear-history");
+  const btnCopyAll = $("btn-copy-all");
+
+  function addHistory(input, output, type) {
+    if (historyList.length &&
+        historyList[0].input === input &&
+        historyList[0].type === type) return;
+
+    historyList.unshift({ input: input, output: output, type: type });
+    if (historyList.length > 10) historyList.length = 10;
+    renderHistory();
+  }
+
+  function renderHistory() {
+    historyContainer.innerHTML = "";
+    if (!historyList.length) {
+      const span = document.createElement("span");
+      span.className = "empty-note";
+      span.textContent = "No recent conversions.";
+      historyContainer.appendChild(span);
+      return;
+    }
+
+    historyList.forEach((entry) => {
+      const row = document.createElement("div");
+      row.className = "history-item";
+      row.title = "Click to restore";
+
+      const inp = document.createElement("span");
+      inp.className = "h-input";
+      inp.textContent = entry.input;
+
+      const arrow = document.createElement("span");
+      arrow.className = "h-arrow";
+      arrow.textContent = "→";
+
+      const outp = document.createElement("span");
+      outp.className = "h-output";
+      outp.textContent = entry.output;
+
+      const typ = document.createElement("span");
+      typ.className = "h-type";
+      typ.textContent = entry.type;
+
+      row.appendChild(inp);
+      row.appendChild(arrow);
+      row.appendChild(outp);
+      row.appendChild(typ);
+
+      row.addEventListener("click", () => {
+        mainInput.value = entry.input;
+        mainBase.value = entry.type;
+        updateMainConverter(false);
+      });
+
+      historyContainer.appendChild(row);
+    });
+  }
+
+  btnClearHistory.addEventListener("click", () => {
+    historyList = [];
+    renderHistory();
+  });
+
+  /* ============================================================
+     Copy all results
+     ============================================================ */
+  btnCopyAll.addEventListener("click", () => {
+    const report = [
+      "KAITC // 010 — CONVERSION REPORT",
+      "================================",
+      "",
+      "INPUT:",
+      mainInput.value + "  (" + mainBase.value + ")",
+      "",
+      "BINARY:",
+      outBin.textContent,
+      "",
+      "OCTAL:",
+      outOct.textContent,
+      "",
+      "DECIMAL:",
+      outDec.textContent,
+      "",
+      "HEXADECIMAL:",
+      outHex.textContent,
+      "",
+      "32-BIT REPRESENTATION:",
+      bit32.textContent,
+      "",
+      "ASCII TERMINAL:",
+      "  " + lblAscii1.textContent + ": " + outAscii1.textContent,
+      "  " + lblAscii2.textContent + ": " + outAscii2.textContent,
+      "  " + lblAscii3.textContent + ": " + outAscii3.textContent,
+      "",
+      "STATUS:",
+      "Conversion complete."
+    ].join("\n");
+
+    copyText(report, btnCopyAll);
+  });
+
+  /* ============================================================
+     Random / Cursed / Why
+     ============================================================ */
+  const btnRand = $("btn-rand");
+  const btnRandCursed = $("btn-rand-cursed");
+  const btnWhy = $("btn-why");
+  const curiosityBox = $("curiosity-box");
+
+  btnRand.addEventListener("click", () => {
+    const v = Math.floor(Math.random() * 65536);
+    mainInput.value = v.toString(10);
+    mainBase.value = "DEC";
+    updateMainConverter(true);
+  });
+
+  btnRandCursed.addEventListener("click", () => {
+    const options = [
+      { value: 3600,              base: "DEC" },
+      { value: 86400,             base: "DEC" },
+      { value: 1700000000,        base: "DEC" },
+      { value: 0xDEADBEEF,        base: "HEX" },
+      { value: 0xCAFEBABE,        base: "HEX" },
+      { value: 0x48656C6C6F,      base: "HEX" },
+      { value: 0x4B41495443,      base: "HEX" }
+    ];
+    const pick = options[Math.floor(Math.random() * options.length)];
+    mainInput.value = toBaseString(BigInt(pick.value), pick.base);
+    mainBase.value = pick.base;
+    updateMainConverter(true);
+  });
+
+  btnWhy.addEventListener("click", () => {
+    const q = WHY_QUOTES[Math.floor(Math.random() * WHY_QUOTES.length)];
+    curiosityBox.textContent = '"' + q + '"';
+    curiosityBox.classList.add("show");
+  });
+
+  /* ============================================================
+     Init
+     ============================================================ */
+  function init() {
+    initTheme();
+    renderPresets();
+    updateMainConverter(false);
+    updateAsciiTerminal();
+    updateCursed();
+    updateBitwise();
+    renderHistory();
+
+    // Main converter events
+    mainInput.addEventListener("input", () => updateMainConverter(true));
+    mainBase.addEventListener("change", () => updateMainConverter(true));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

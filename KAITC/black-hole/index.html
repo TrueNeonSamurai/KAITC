@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KAITC // 028 – SINGULARITY RESEARCH</title>
+    <style>
+        :root {
+            --bg-deep: #020208;
+            --bg-panel: rgba(8, 12, 28, 0.78);
+            --bg-panel-hover: rgba(12, 18, 40, 0.85);
+            --border-subtle: rgba(100, 140, 200, 0.12);
+            --border-active: rgba(120, 170, 230, 0.35);
+            --text-primary: #d0d8e8;
+            --text-secondary: #8899b8;
+            --text-dim: #556688;
+            --accent-blue: #4a7dc9;
+            --accent-violet: #7b5cb8;
+            --accent-cyan: #5ac8d8;
+            --accent-warm: #d4884a;
+            --accent-alert: #c95555;
+            --accent-success: #6abf6a;
+            --font-mono: "SF Mono", "Cascadia Code", "JetBrains Mono", "Consolas", "Ubuntu Mono", monospace;
+            --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --glow-subtle: 0 0 20px rgba(74, 125, 201, 0.15);
+            --panel-radius: 6px;
+            --transition-speed: 0.3s;
+        }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-deep);
+            font-family: var(--font-sans);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-deep);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+            pointer-events: none;
+        }
+        #loading-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        #loading-overlay .load-ring {
+            width: 48px;
+            height: 48px;
+            border: 2px solid rgba(74, 125, 201, 0.2);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        #loading-overlay .load-text {
+            margin-top: 20px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            animation: pulse-text 1.8s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        @keyframes pulse-text {
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            position: relative;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            min-height: 44px;
+        }
+        .header-left,
+        .header-right {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-left {
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+        .header-center {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--text-primary);
+            font-weight: 500;
+            text-align: center;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .header-right {
+            gap: 8px;
+        }
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-success);
+            animation: blink-dot 2.4s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+        @keyframes blink-dot {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+        .fullscreen-btn {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 1px;
+            padding: 5px 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .fullscreen-btn:hover {
+            background: rgba(74, 125, 201, 0.1);
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+        .fullscreen-btn:active {
+            background: rgba(74, 125, 201, 0.2);
+        }
+        .fullscreen-btn svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+        }
+        main {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            gap: 10px;
+            padding: 10px;
+        }
+        #observation-container {
+            flex: 1;
+            position: relative;
+            min-width: 0;
+            min-height: 0;
+            border-radius: var(--panel-radius);
+            overflow: hidden;
+            background: radial-gradient(ellipse at center, #080818 0%, #020208 80%);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--glow-subtle);
+            transition: all 0.25s ease;
+        }
+        #observation-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+            touch-action: none;
+        }
+        #observation-canvas:active {
+            cursor: grabbing;
+        }
+        #mode-selector {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            flex-wrap: nowrap;
+            z-index: 5;
+            background: rgba(4, 6, 16, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 5px;
+            max-width: calc(100% - 20px);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .mode-btn {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 1.2px;
+            padding: 7px 12px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-speed) ease;
+            white-space: nowrap;
+            text-transform: uppercase;
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mode-btn:hover {
+            background: rgba(74, 125, 201, 0.1);
+            border-color: rgba(74, 125, 201, 0.25);
+            color: var(--text-primary);
+        }
+        .mode-btn.active {
+            background: rgba(74, 125, 201, 0.2);
+            border-color: var(--accent-blue);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(74, 125, 201, 0.3);
+        }
+        .mode-btn:focus-visible {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: 2px;
+        }
+        .fullscreen-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 20;
+            background: rgba(4, 6, 16, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 5px;
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            line-height: 1;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .fullscreen-close:hover {
+            background: rgba(74, 125, 201, 0.15);
+            border-color: var(--accent-blue);
+        }
+        #telemetry-panel {
+            width: 280px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            padding: 4px;
+            min-height: 0;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(100, 140, 200, 0.25) transparent;
+        }
+        .telemetry-section {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--panel-radius);
+            padding: 12px 14px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            flex-shrink: 0;
+        }
+        .telemetry-section h3 {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 2.5px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .telemetry-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.8px;
+        }
+        .telemetry-label {
+            color: var(--text-secondary);
+        }
+        .telemetry-value {
+            color: var(--text-primary);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        .telemetry-value.highlight {
+            color: var(--accent-cyan);
+        }
+        .telemetry-value.warn {
+            color: var(--accent-warm);
+        }
+        .telemetry-value.alert {
+            color: var(--accent-alert);
+        }
+        .telemetry-bar {
+            height: 2px;
+            background: rgba(100, 140, 200, 0.15);
+            border-radius: 1px;
+            margin-top: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        .telemetry-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet));
+            border-radius: 1px;
+            transition: width 1.2s ease;
+        }
+        .telemetry-bar-fill.warn {
+            background: linear-gradient(90deg, var(--accent-warm), #e0a050);
+        }
+        .telemetry-bar-fill.alert {
+            background: linear-gradient(90deg, #c04040, var(--accent-alert));
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border: 1px solid;
+            white-space: nowrap;
+        }
+        .status-badge.active {
+            color: var(--accent-success);
+            border-color: rgba(106, 191, 106, 0.4);
+            background: rgba(106, 191, 106, 0.08);
+        }
+        .status-badge.detected {
+            color: var(--accent-cyan);
+            border-color: rgba(90, 200, 216, 0.4);
+            background: rgba(90, 200, 216, 0.08);
+        }
+        .status-badge.unresolved {
+            color: var(--accent-warm);
+            border-color: rgba(212, 136, 74, 0.4);
+            background: rgba(212, 136, 74, 0.08);
+        }
+        .status-badge.high {
+            color: var(--accent-blue);
+            border-color: rgba(74, 125, 201, 0.4);
+            background: rgba(74, 125, 201, 0.08);
+        }
+        #timeline-section {
+            flex-shrink: 0;
+            padding: 8px 14px 10px;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border-subtle);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 5;
+            overflow-x: auto;
+        }
+        #timeline-section h4 {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 2.5px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 500;
+            text-align: center;
+        }
+        #timeline-track {
+            display: flex;
+            align-items: flex-end;
+            gap: 0;
+            position: relative;
+            min-width: 540px;
+            padding: 4px 0;
+            justify-content: center;
+        }
+        #timeline-track::before {
+            content: '';
+            position: absolute;
+            bottom: 14px;
+            left: 8%;
+            right: 8%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(100, 140, 200, 0.3), rgba(212, 136, 74, 0.5), rgba(201, 85, 85, 0.7), transparent);
+            border-radius: 1px;
+        }
+        .timeline-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+            position: relative;
+            cursor: default;
+            transition: all 0.3s ease;
+            padding: 0 6px;
+        }
+        .timeline-stage .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--bg-deep);
+            border: 2px solid var(--text-dim);
+            z-index: 2;
+            transition: all 0.4s ease;
+            margin-bottom: 5px;
+        }
+        .timeline-stage .dot.active {
+            border-color: var(--accent-warm);
+            background: var(--accent-warm);
+            box-shadow: 0 0 14px rgba(212, 136, 74, 0.6);
+        }
+        .timeline-stage .dot.past {
+            border-color: var(--accent-blue);
+            background: var(--accent-blue);
+            opacity: 0.6;
+        }
+        .timeline-stage .dot.critical {
+            border-color: var(--accent-alert);
+            background: var(--accent-alert);
+            box-shadow: 0 0 18px rgba(201, 85, 85, 0.7);
+            animation: pulse-dot 1.6s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.4);
+            }
+        }
+        .timeline-stage .stage-label {
+            font-family: var(--font-mono);
+            font-size: 7px;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            text-align: center;
+            text-transform: uppercase;
+            white-space: nowrap;
+            transition: color 0.3s ease;
+            max-width: 80px;
+            line-height: 1.3;
+        }
+        .timeline-stage:hover .stage-label {
+            color: var(--text-secondary);
+        }
+        .timeline-stage:hover .dot {
+            border-color: var(--text-primary);
+        }
+        footer {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 18px;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border-subtle);
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 1.5px;
+            color: var(--text-dim);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 5;
+            gap: 10px;
+            flex-wrap: wrap;
+            min-height: 30px;
+        }
+        .footer-left,
+        .footer-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            white-space: nowrap;
+        }
+        .footer-right {
+            gap: 8px;
+        }
+
+        /* FULLSCREEN MODE */
+        body.fullscreen-mode {
+            overflow: hidden;
+        }
+        body.fullscreen-mode header,
+        body.fullscreen-mode #telemetry-panel,
+        body.fullscreen-mode #timeline-section,
+        body.fullscreen-mode footer {
+            display: none !important;
+        }
+        body.fullscreen-mode main {
+            padding: 0;
+            gap: 0;
+            display: block;
+            height: 100%;
+        }
+        body.fullscreen-mode #observation-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            border-radius: 0;
+            border: none;
+            box-shadow: none;
+        }
+        body.fullscreen-mode .fullscreen-close {
+            display: flex;
+        }
+        body.fullscreen-mode #mode-selector {
+            bottom: 20px;
+        }
+
+        @media (max-width: 820px) {
+            main {
+                flex-direction: column;
+                padding: 6px;
+                gap: 6px;
+            }
+            #telemetry-panel {
+                width: 100%;
+                flex-direction: column;
+                flex-wrap: nowrap;
+                gap: 6px;
+                overflow-y: auto;
+                max-height: 42vh;
+                min-height: 120px;
+                padding: 2px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .telemetry-section {
+                flex-shrink: 0;
+                padding: 8px 10px;
+                min-width: 100%;
+            }
+            header {
+                padding: 8px 10px;
+                min-height: 38px;
+            }
+            .header-center {
+                font-size: 9px;
+                letter-spacing: 2px;
+            }
+            .header-left,
+            .header-right {
+                font-size: 8px;
+                letter-spacing: 1px;
+            }
+            #mode-selector {
+                bottom: 6px;
+                gap: 4px;
+                padding: 4px;
+            }
+            .mode-btn {
+                font-size: 8px;
+                padding: 6px 9px;
+                letter-spacing: 0.8px;
+            }
+            #timeline-section {
+                padding: 6px 8px 8px;
+            }
+            footer {
+                font-size: 7px;
+                padding: 5px 10px;
+                gap: 6px;
+            }
+            .footer-left,
+            .footer-right {
+                gap: 6px;
+            }
+        }
+        @media (max-width: 480px) {
+            #telemetry-panel {
+                max-height: 50vh;
+            }
+            .telemetry-section {
+                padding: 6px 8px;
+            }
+            .telemetry-section h3 {
+                font-size: 8px;
+                margin-bottom: 6px;
+            }
+            .telemetry-row {
+                font-size: 9px;
+                padding: 2px 0;
+            }
+            .header-center {
+                font-size: 8px;
+                letter-spacing: 1.5px;
+            }
+            .mode-btn {
+                font-size: 7px;
+                padding: 5px 7px;
+                letter-spacing: 0.5px;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            #loading-overlay {
+                display: none !important;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 3px;
+            height: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 140, 200, 0.25);
+            border-radius: 2px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 140, 200, 0.4);
+        }
+
+        /* ============ FREDOKA FONT ============ */
+
+        @font-face {
+          font-family: "Fredoka";
+          src: url("./Fredoka.ttf") format("truetype");
+          font-style: normal;
+          font-weight: 300 700;
+          font-display: swap;
+        }
+
+        body {
+          font-family: "Fredoka", "Segoe UI", sans-serif;
+        }
+
+        /* Prevent cramped headings */
+        h1 {
+          letter-spacing: -1px;
+          line-height: 0.95;
+        }
+
+        .logo,
+        .section-head h2,
+        .featured-body h3,
+        .card h3,
+        .about h2,
+        .patch-title {
+          letter-spacing: normal;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-overlay" role="status" aria-label="Loading">
+        <div class="load-ring" aria-hidden="true"></div>
+        <div class="load-text">Initializing Observation System…</div>
+    </div>
+
+    <div id="app">
+        <header>
+            <div class="header-left">KAITC // 028</div>
+            <div class="header-center">SINGULARITY RESEARCH</div>
+            <div class="header-right">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>OBSERVATION ACTIVE</span>
+                <button id="fullscreen-toggle" class="fullscreen-btn" aria-label="Toggle fullscreen observation">
+                    <svg viewBox="0 0 24 24" width="12" height="12"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                    <span class="fullscreen-label">FULL</span>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <div id="observation-container">
+                <canvas id="observation-canvas" aria-label="Singularity observation visualization"></canvas>
+                <button id="fullscreen-close" class="fullscreen-close" aria-label="Exit fullscreen">✕</button>
+                <div id="mode-selector" role="tablist" aria-label="Observation modes">
+                    <button class="mode-btn active" data-mode="visible" role="tab" aria-selected="true">VISIBLE</button>
+                    <button class="mode-btn" data-mode="gravitational" role="tab" aria-selected="false">GRAVITATIONAL</button>
+                    <button class="mode-btn" data-mode="particle" role="tab" aria-selected="false">PARTICLE</button>
+                    <button class="mode-btn" data-mode="horizon" role="tab" aria-selected="false">EVENT HORIZON</button>
+                    <button class="mode-btn" data-mode="spectral" role="tab" aria-selected="false">SPECTRAL</button>
+                </div>
+            </div>
+
+            <aside id="telemetry-panel" aria-label="Research telemetry">
+                <div class="telemetry-section">
+                    <h3>Observation Status</h3>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">STATUS</span>
+                        <span class="status-badge active">ACTIVE</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">SIGNAL INTEGRITY</span>
+                        <span class="telemetry-value" id="sig-integrity">98.7%</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">MODEL COHERENCE</span>
+                        <span class="status-badge high">HIGH</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">RECURSIVE ACTIVITY</span>
+                        <span class="status-badge detected">DETECTED</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">CRITICALITY</span>
+                        <span class="status-badge unresolved">UNRESOLVED</span>
+                    </div>
+                </div>
+                <div class="telemetry-section">
+                    <h3>Core Metrics</h3>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">SINGULARITY PROB.</span>
+                        <span class="telemetry-value" id="metric-prob">87.4%</span>
+                    </div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-prob" style="width:87.4%"></div></div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">INTELLIGENCE GROWTH</span>
+                        <span class="telemetry-value highlight" id="metric-growth">1.94×</span>
+                    </div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-growth" style="width:64.5%;background:linear-gradient(90deg,#5ac8d8,#7b5cb8)"></div></div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">RECURSIVE RATE</span>
+                        <span class="telemetry-value" id="metric-recursive">0.73</span>
+                    </div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-recursive" style="width:73%"></div></div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">COMPUTE DENSITY</span>
+                        <span class="telemetry-value" id="metric-compute">412 TF</span>
+                    </div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-compute" style="width:41.2%;background:linear-gradient(90deg,#7b5cb8,#d4884a)"></div></div>
+                </div>
+                <div class="telemetry-section">
+                    <h3>Critical Indicators</h3>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">SYSTEM COMPLEXITY</span>
+                        <span class="telemetry-value warn" id="metric-complexity">9.2×10⁶</span>
+                    </div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill warn" id="bar-complexity" style="width:82%"></div></div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">EMERGENCE INDEX</span>
+                        <span class="telemetry-value warn" id="metric-emergence">0.61</span>
+                    </div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill warn" id="bar-emergence" style="width:61%"></div></div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">TIME TO CRITICALITY</span>
+                        <span class="telemetry-value alert" id="metric-ttc">—:—:—</span>
+                    </div>
+                    <div class="telemetry-row">
+                        <span class="telemetry-label">ENERGY DEMAND</span>
+                        <span class="telemetry-value" id="metric-energy">3.8 TW</span>
+                    </div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-energy" style="width:38%;background:linear-gradient(90deg,#d4884a,#c95555)"></div></div>
+                </div>
+                <div class="telemetry-section" style="padding:8px 12px;font-size:8px;color:var(--text-dim);text-align:center;letter-spacing:1px;border-style:dashed;">
+                    SIMULATION / HYPOTHETICAL DATA — NOT REAL MEASUREMENTS
+                </div>
+            </aside>
+        </main>
+
+        <section id="timeline-section" aria-label="Singularity timeline">
+            <h4>Hypothetical Progression</h4>
+            <div id="timeline-track">
+                <div class="timeline-stage" data-stage="0"><span class="dot past"></span><span class="stage-label">PRE-SINGULARITY</span></div>
+                <div class="timeline-stage" data-stage="1"><span class="dot past"></span><span class="stage-label">RECURSIVE IMPROVEMENT</span></div>
+                <div class="timeline-stage" data-stage="2"><span class="dot past"></span><span class="stage-label">INTELLIGENCE ACCELERATION</span></div>
+                <div class="timeline-stage" data-stage="3"><span class="dot active"></span><span class="stage-label">CRITICAL THRESHOLD</span></div>
+                <div class="timeline-stage" data-stage="4"><span class="dot"></span><span class="stage-label">INTELLIGENCE EXPLOSION</span></div>
+                <div class="timeline-stage" data-stage="5"><span class="dot critical"></span><span class="stage-label">POST-SINGULARITY</span></div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-left">
+                <span>SIMULATION RUNNING</span>
+                <span>FRAME: <span id="frame-counter">0</span></span>
+            </div>
+            <div class="footer-right">
+                <span>MODE: <span id="footer-mode">VISIBLE</span></span>
+                <span>DRAG TO ROTATE</span>
+                <span>SCROLL TO ZOOM</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            const CONFIG = {
+                maxParticlesDesktop: 420,
+                maxParticlesMobile: 200,
+                maxStarsDesktop: 350,
+                maxStarsMobile: 180,
+                maxStreamParticles: 60,
+                maxDpr: 2,
+                diskInnerRadius: 0.16,
+                diskOuterRadius: 0.48,
+                diskTiltDefault: 0.35,
+                rotationSpeedIdle: 0.08,
+                zoomMin: 0.6,
+                zoomMax: 2.4,
+                zoomDefault: 1.0,
+                lensingStrengthDefault: 0.75,
+                modeLensing: {
+                    visible: 0.75,
+                    gravitational: 1.9,
+                    particle: 0.45,
+                    horizon: 0.55,
+                    spectral: 0.85,
+                },
+                modeBrightness: {
+                    visible: 1.0,
+                    gravitational: 0.7,
+                    particle: 1.15,
+                    horizon: 0.45,
+                    spectral: 0.9,
+                },
+                modeParticleMultiplier: {
+                    visible: 1.0,
+                    gravitational: 0.6,
+                    particle: 2.0,
+                    horizon: 0.4,
+                    spectral: 1.2,
+                },
+                modeTrails: {
+                    visible: false,
+                    gravitational: false,
+                    particle: true,
+                    horizon: false,
+                    spectral: false,
+                },
+                modeRipples: {
+                    visible: false,
+                    gravitational: true,
+                    particle: false,
+                    horizon: false,
+                    spectral: false,
+                },
+                modeSpectral: {
+                    visible: false,
+                    gravitational: false,
+                    particle: false,
+                    horizon: false,
+                    spectral: true,
+                },
+                modeDarkenBg: {
+                    visible: 0.0,
+                    gravitational: 0.25,
+                    particle: 0.0,
+                    horizon: 0.65,
+                    spectral: 0.15,
+                },
+                diskLensingStrength: {
+                    visible: 0.8,
+                    gravitational: 2.0,
+                    particle: 0.5,
+                    horizon: 0.6,
+                    spectral: 0.9,
+                }
+            };
+
+            const state = {
+                mode: 'visible',
+                azimuth: 0.7,
+                tilt: CONFIG.diskTiltDefault,
+                zoom: CONFIG.zoomDefault,
+                targetZoom: CONFIG.zoomDefault,
+                width: 0,
+                height: 0,
+                dpr: 1,
+                centerX: 0,
+                centerY: 0,
+                minDim: 0,
+                time: 0,
+                frameCount: 0,
+                isDragging: false,
+                lastPointerX: 0,
+                lastPointerY: 0,
+                parallaxX: 0,
+                parallaxY: 0,
+                targetParallaxX: 0,
+                targetParallaxY: 0,
+                isMobile: false,
+                reducedMotion: false,
+                rippleTime: 0,
+                telemetry: {
+                    probability: 87.4,
+                    growth: 1.94,
+                    recursive: 0.73,
+                    compute: 412,
+                    complexity: 9.2e6,
+                    emergence: 0.61,
+                    energy: 3.8,
+                    signalIntegrity: 98.7,
+                },
+                telemetryTargets: {
+                    probability: 87.4,
+                    growth: 1.94,
+                    recursive: 0.73,
+                    compute: 412,
+                    complexity: 9.2e6,
+                    emergence: 0.61,
+                    energy: 3.8,
+                    signalIntegrity: 98.7,
+                },
+            };
+
+            const canvas = document.getElementById('observation-canvas');
+            const ctx = canvas.getContext('2d');
+            const container = document.getElementById('observation-container');
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const footerMode = document.getElementById('footer-mode');
+            const frameCounter = document.getElementById('frame-counter');
+            const loadingOverlay = document.getElementById('loading-overlay');
+            const timelineStages = document.querySelectorAll('.timeline-stage');
+            const fullscreenToggle = document.getElementById('fullscreen-toggle');
+            const fullscreenClose = document.getElementById('fullscreen-close');
+
+            const telemetryRefs = {
+                'sig-integrity': document.getElementById('sig-integrity'),
+                'metric-prob': document.getElementById('metric-prob'),
+                'bar-prob': document.getElementById('bar-prob'),
+                'metric-growth': document.getElementById('metric-growth'),
+                'bar-growth': document.getElementById('bar-growth'),
+                'metric-recursive': document.getElementById('metric-recursive'),
+                'bar-recursive': document.getElementById('bar-recursive'),
+                'metric-compute': document.getElementById('metric-compute'),
+                'bar-compute': document.getElementById('bar-compute'),
+                'metric-complexity': document.getElementById('metric-complexity'),
+                'bar-complexity': document.getElementById('bar-complexity'),
+                'metric-emergence': document.getElementById('metric-emergence'),
+                'bar-emergence': document.getElementById('bar-emergence'),
+                'metric-ttc': document.getElementById('metric-ttc'),
+                'metric-energy': document.getElementById('metric-energy'),
+                'bar-energy': document.getElementById('bar-energy'),
+            };
+
+            let stars = [];
+            let diskParticles = [];
+            let streamParticles = [];
+            let ripples = [];
+
+            function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+            function lerp(a, b, t) { return a + (b - a) * t; }
+
+            function rand(min, max) { return min + Math.random() * (max - min); }
+
+            function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+
+            function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+            function hexToRgb(hex) {
+                const r = parseInt(hex.slice(1, 3), 16);
+                const g = parseInt(hex.slice(3, 5), 16);
+                const b = parseInt(hex.slice(5, 7), 16);
+                return [r, g, b];
+            }
+
+            function mixColor(c1, c2, t) {
+                const a = hexToRgb(c1);
+                const b = hexToRgb(c2);
+                return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`;
+            }
+
+            function diskColorFromRadius(ratio) {
+                if (ratio < 0.12) return '#f8f4f0';
+                if (ratio < 0.25) return '#c8d8f0';
+                if (ratio < 0.45) return '#d4c8b8';
+                if (ratio < 0.65) return '#d4a070';
+                if (ratio < 0.85) return '#b86050';
+                return '#804040';
+            }
+
+            function resizeCanvas() {
+                const rect = container.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
+                state.dpr = dpr;
+                state.width = rect.width;
+                state.height = rect.height;
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+                canvas.style.width = rect.width + 'px';
+                canvas.style.height = rect.height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                state.centerX = rect.width / 2;
+                state.centerY = rect.height / 2;
+                state.minDim = Math.min(rect.width, rect.height);
+                state.isMobile = rect.width < 820 || ('ontouchstart' in window && rect.width < 1024);
+                generateStars();
+                generateDiskParticles();
+                generateStreamParticles();
+            }
+
+            function generateStars() {
+                const count = state.isMobile ? CONFIG.maxStarsMobile : CONFIG.maxStarsDesktop;
+                stars = [];
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: rand(-2.5, 2.5),
+                        y: rand(-2.5, 2.5),
+                        z: rand(-2.5, 2.5),
+                        size: rand(0.3, 1.8),
+                        brightness: rand(0.3, 1.0),
+                        twinkleSpeed: rand(0.3, 2.2),
+                        twinklePhase: rand(0, Math.PI * 2),
+                        color: Math.random() < 0.72 ? '#ffffff' :
+                            (Math.random() < 0.5 ? '#c8d4f0' : '#f0d8c8'),
+                    });
+                }
+            }
+
+            function generateDiskParticles() {
+                const baseCount = state.isMobile ? CONFIG.maxParticlesMobile : CONFIG.maxParticlesDesktop;
+                const multiplier = CONFIG.modeParticleMultiplier[state.mode] || 1;
+                const count = Math.round(baseCount * multiplier);
+                const innerR = CONFIG.diskInnerRadius * state.minDim;
+                const outerR = CONFIG.diskOuterRadius * state.minDim;
+                diskParticles = [];
+                for (let i = 0; i < count; i++) {
+                    const rRatio = Math.random();
+                    const r = innerR + rRatio * (outerR - innerR);
+                    const theta = rand(0, Math.PI * 2);
+                    const thickness = rand(-0.006, 0.006) * state.minDim * (1 - rRatio * 0.5);
+                    const speedFactor = Math.pow(r / innerR, -0.55);
+                    diskParticles.push({
+                        r: r,
+                        theta: theta,
+                        z: thickness,
+                        rRatio: rRatio,
+                        speed: speedFactor * rand(0.85, 1.15),
+                        size: rand(0.7, 2.0) * (0.8 + 0.7 * (1 - rRatio)),
+                        color: diskColorFromRadius(rRatio),
+                        alpha: rand(0.55, 0.95),
+                        trailPositions: [],
+                    });
+                }
+                diskParticles.sort((a, b) => b.r - a.r);
+            }
+
+            function generateStreamParticles() {
+                const count = state.isMobile ? 20 : CONFIG.maxStreamParticles;
+                streamParticles = [];
+                const innerR = CONFIG.diskInnerRadius * state.minDim;
+                const outerR = CONFIG.diskOuterRadius * state.minDim;
+                for (let i = 0; i < count; i++) {
+                    streamParticles.push({
+                        r: rand(innerR * 1.1, outerR * 1.25),
+                        theta: rand(0, Math.PI * 2),
+                        z: rand(-0.004, 0.004) * state.minDim,
+                        speed: rand(0.2, 0.6),
+                        rMin: innerR * rand(0.85, 0.98),
+                        size: rand(0.5, 1.3),
+                        color: Math.random() < 0.5 ? '#d4c8b8' : '#b8d4f0',
+                        alpha: rand(0.35, 0.75),
+                        active: true,
+                        life: 0,
+                    });
+                }
+            }
+
+            function spawnRipple() {
+                if (!CONFIG.modeRipples[state.mode]) return;
+                ripples.push({
+                    radius: CONFIG.diskInnerRadius * state.minDim * 1.3,
+                    maxRadius: state.minDim * 0.85,
+                    speed: state.minDim * 0.4,
+                    alpha: 0.55,
+                    width: 1.5,
+                });
+            }
+
+            function project3D(x, y, z, azimuth, tilt, scale) {
+                const cosA = Math.cos(azimuth);
+                const sinA = Math.sin(azimuth);
+                const cosT = Math.cos(tilt);
+                const sinT = Math.sin(tilt);
+                const x1 = x * cosA - y * sinA;
+                const y1 = x * sinA + y * cosA;
+                const z1 = z;
+                const y2 = y1 * cosT - z1 * sinT;
+                const z2 = y1 * sinT + z1 * cosT;
+                const sx = state.centerX + x1 * scale;
+                const sy = state.centerY + y2 * scale;
+                const depth = z2;
+                return { sx, sy, depth, x3: x1, y3: y2, z3: z2 };
+            }
+
+            function applyStarLensing(px, py, strength) {
+                const dx = px - state.centerX;
+                const dy = py - state.centerY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const rHorizon = CONFIG.diskInnerRadius * state.minDim * 0.75;
+                if (dist < rHorizon * 0.4) return { px, py, distorted: false };
+                const bend = strength * Math.max(0, 1 - dist / (state.minDim * 0.8));
+                const shift = bend * rHorizon * 3.0 * (1 / (1 + dist / rHorizon));
+                const angle = Math.atan2(dy, dx);
+                const newDx = dx + Math.cos(angle) * shift;
+                const newDy = dy + Math.sin(angle) * shift;
+                return { px: state.centerX + newDx, py: state.centerY + newDy, distorted: true };
+            }
+
+            function applyDiskLensing(projected, lensingStrength) {
+                const { sx, sy, depth, x3, y3, z3 } = projected;
+                const dx = sx - state.centerX;
+                const dy = sy - state.centerY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
+
+                if (depth < 0 && dist < innerR * 3.0) {
+                    const depthFactor = clamp(1 + depth / (innerR * 2.5), 0.15, 1);
+                    const bendAmount = lensingStrength * depthFactor * innerR * 0.7;
+                    if (bendAmount > 0.1) {
+                        const angle = Math.atan2(dy, dx);
+                        const newDist = dist + bendAmount * (1 - dist / (innerR * 3.5));
+                        return {
+                            sx: state.centerX + Math.cos(angle) * newDist,
+                            sy: state.centerY + Math.sin(angle) * newDist,
+                            lensed: true
+                        };
+                    }
+                }
+                return { sx, sy, lensed: false };
+            }
+
+            function renderBackground(time) {
+                const darken = CONFIG.modeDarkenBg[state.mode] || 0;
+                const baseAlpha = 1 - darken;
+                const grad = ctx.createRadialGradient(state.centerX, state.centerY, 0, state.centerX, state.centerY,
+                    state.minDim * 1.3);
+                grad.addColorStop(0, `rgba(10,12,30,${baseAlpha})`);
+                grad.addColorStop(0.5, `rgba(4,6,18,${baseAlpha * 0.85})`);
+                grad.addColorStop(1, `rgba(2,2,8,${baseAlpha})`);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, state.width, state.height);
+            }
+
+            function renderStars(time, lensingStrength) {
+                const darken = CONFIG.modeDarkenBg[state.mode] || 0;
+                const starAlpha = 1 - darken * 0.7;
+                for (const star of stars) {
+                    const twinkle = 0.7 + 0.3 * Math.sin(time * star.twinkleSpeed + star.twinklePhase);
+                    const alpha = star.brightness * twinkle * starAlpha;
+                    const scale = state.minDim * (1.5 + star.z * 0.15);
+                    let sx = state.centerX + star.x * scale;
+                    let sy = state.centerY + star.y * scale;
+                    const lensed = applyStarLensing(sx, sy, lensingStrength);
+                    if (lensed.distorted) {
+                        sx = lensed.px;
+                        sy = lensed.py;
+                        const brighten = 1 + lensingStrength * 0.35;
+                        const size = star.size * brighten;
+                        ctx.fillStyle = star.color;
+                        ctx.globalAlpha = clamp(alpha * brighten, 0, 1);
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, size, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = star.color;
+                        ctx.globalAlpha = alpha;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, star.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function renderDiskGlow(time, lensingStrength) {
+                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
+                const outerR = CONFIG.diskOuterRadius * state.minDim * state.zoom;
+                const brightness = CONFIG.modeBrightness[state.mode] || 1;
+                const spectralMode = CONFIG.modeSpectral[state.mode];
+                const diskLensing = CONFIG.diskLensingStrength[state.mode] || 0.8;
+
+                const glowGrad = ctx.createRadialGradient(state.centerX, state.centerY, innerR, state.centerX, state
+                    .centerY, outerR * 1.1);
+                if (spectralMode) {
+                    glowGrad.addColorStop(0, `rgba(90,200,216,${0.15 * brightness})`);
+                    glowGrad.addColorStop(0.4, `rgba(120,160,220,${0.1 * brightness})`);
+                    glowGrad.addColorStop(1, `rgba(0,0,0,0)`);
+                } else {
+                    glowGrad.addColorStop(0, `rgba(200,180,160,${0.18 * brightness})`);
+                    glowGrad.addColorStop(0.5, `rgba(150,120,100,${0.1 * brightness})`);
+                    glowGrad.addColorStop(1, `rgba(0,0,0,0)`);
+                }
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(state.centerX, state.centerY, outerR * 1.1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function renderEventHorizon(time) {
+                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
+                const brightness = CONFIG.modeBrightness[state.mode] || 1;
+                const horizonMode = state.mode === 'horizon';
+
+                const shadowGrad = ctx.createRadialGradient(state.centerX, state.centerY, 0, state.centerX, state.centerY,
+                    innerR);
+                shadowGrad.addColorStop(0, '#000000');
+                shadowGrad.addColorStop(0.65, '#050510');
+                shadowGrad.addColorStop(1, '#0d0d1c');
+                ctx.fillStyle = shadowGrad;
+                ctx.beginPath();
+                ctx.arc(state.centerX, state.centerY, innerR, 0, Math.PI * 2);
+                ctx.fill();
+
+                const ringR = innerR * 1.04;
+                const ringAlpha = horizonMode ? 0.95 : 0.65;
+                const ringWidth = horizonMode ? 2.2 : 1.4;
+                ctx.globalAlpha = ringAlpha * brightness;
+                ctx.strokeStyle = '#f0f0ff';
+                ctx.lineWidth = ringWidth;
+                ctx.beginPath();
+                ctx.arc(state.centerX, state.centerY, ringR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const glowGrad = ctx.createRadialGradient(state.centerX, state.centerY, ringR * 0.9, state.centerX, state
+                    .centerY, ringR * 1.6);
+                glowGrad.addColorStop(0, `rgba(200,180,255,${0.3 * brightness})`);
+                glowGrad.addColorStop(0.4, `rgba(120,100,200,${0.12 * brightness})`);
+                glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(state.centerX, state.centerY, ringR * 1.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (horizonMode) {
+                    const redGlow = ctx.createRadialGradient(state.centerX - innerR * 0.35, state.centerY, 0, state
+                        .centerX - innerR * 0.35, state.centerY, innerR * 0.7);
+                    redGlow.addColorStop(0, 'rgba(180,50,50,0.3)');
+                    redGlow.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = redGlow;
+                    ctx.beginPath();
+                    ctx.arc(state.centerX - innerR * 0.35, state.centerY, innerR * 0.7, 0, Math.PI * 2);
+                    ctx.fill();
+                    const blueGlow = ctx.createRadialGradient(state.centerX + innerR * 0.35, state.centerY, 0, state
+                        .centerX + innerR * 0.35, state.centerY, innerR * 0.7);
+                    blueGlow.addColorStop(0, 'rgba(50,80,160,0.3)');
+                    blueGlow.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = blueGlow;
+                    ctx.beginPath();
+                    ctx.arc(state.centerX + innerR * 0.35, state.centerY, innerR * 0.7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function drawDiskParticle(p, brightness, spectralMode, trailsEnabled, lensingStrength) {
+                let { sx, sy, depth } = p.projected;
+                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
+                const outerR = CONFIG.diskOuterRadius * state.minDim * state.zoom;
+
+                const lensed = applyDiskLensing(p.projected, lensingStrength);
+                sx = lensed.sx;
+                sy = lensed.sy;
+
+                const distFromCenter = Math.sqrt((sx - state.centerX) ** 2 + (sy - state.centerY) ** 2);
+                if (distFromCenter > state.minDim * 0.9) return;
+
+                let color = p.color;
+                let alpha = p.alpha * brightness;
+
+                if (spectralMode) {
+                    const velocityRatio = 1 - clamp((p.r - innerR) / (outerR - innerR), 0, 1);
+                    color = velocityRatio > 0.65 ? '#5ac8d8' :
+                        velocityRatio > 0.35 ? '#7b9cd8' :
+                        velocityRatio > 0.15 ? '#c8a0b0' : '#d4884a';
+                    alpha = p.alpha * brightness * 0.85;
+                }
+
+                const size = p.size * state.zoom * (0.9 + 0.5 * (1 - p.rRatio));
+
+                if (trailsEnabled && p.trailPositions.length > 1) {
+                    ctx.globalAlpha = alpha * 0.35;
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = size * 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(p.trailPositions[0].x, p.trailPositions[0].y);
+                    for (let i = 1; i < p.trailPositions.length; i++) {
+                        ctx.lineTo(p.trailPositions[i].x, p.trailPositions[i].y);
+                    }
+                    ctx.stroke();
+                }
+
+                ctx.globalAlpha = clamp(alpha, 0, 1);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(sx, sy, size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            function renderAccretionDisk(time, lensingStrength, trailsEnabled, brightness, spectralMode, diskLensing) {
+                const backParticles = [];
+                for (const p of diskParticles) {
+                    const effTheta = p.theta + time * p.speed * (state.mode === 'particle' ? 1.6 : 1.0);
+                    const x = Math.cos(effTheta) * p.r;
+                    const y = Math.sin(effTheta) * p.r;
+                    const z = p.z;
+                    const projected = project3D(x, y, z, state.azimuth, state.tilt, state.zoom);
+                    if (projected.depth < 0) {
+                        backParticles.push({ ...p, projected });
+                    }
+                }
+                for (const p of backParticles) {
+                    drawDiskParticle(p, brightness, spectralMode, trailsEnabled, diskLensing);
+                }
+            }
+
+            function renderFrontDisk(time, brightness, spectralMode, trailsEnabled, diskLensing) {
+                const frontParticles = [];
+                for (const p of diskParticles) {
+                    const effTheta = p.theta + time * p.speed * (state.mode === 'particle' ? 1.6 : 1.0);
+                    const x = Math.cos(effTheta) * p.r;
+                    const y = Math.sin(effTheta) * p.r;
+                    const z = p.z;
+                    const projected = project3D(x, y, z, state.azimuth, state.tilt, state.zoom);
+                    if (projected.depth > 0) {
+                        frontParticles.push({ ...p, projected });
+                    }
+                }
+                for (const p of frontParticles) {
+                    drawDiskParticle(p, brightness, spectralMode, trailsEnabled, diskLensing);
+                }
+            }
+
+            function renderStreams(time) {
+                const brightness = CONFIG.modeBrightness[state.mode] || 1;
+                for (const sp of streamParticles) {
+                    sp.r -= sp.speed * state.minDim * 0.001 * (state.mode === 'particle' ? 2.2 : 1.0);
+                    sp.theta += 0.025 * (state.mode === 'particle' ? 2.8 : 1.0);
+                    if (sp.r < sp.rMin) {
+                        sp.r = CONFIG.diskOuterRadius * state.minDim * rand(1.1, 1.4);
+                        sp.theta = rand(0, Math.PI * 2);
+                        sp.alpha = rand(0.25, 0.6);
+                    }
+                    const x = Math.cos(sp.theta) * sp.r;
+                    const y = Math.sin(sp.theta) * sp.r;
+                    const z = sp.z;
+                    const projected = project3D(x, y, z, state.azimuth, state.tilt, state.zoom);
+                    const { sx, sy } = projected;
+                    const dist = Math.sqrt((sx - state.centerX) ** 2 + (sy - state.centerY) ** 2);
+                    if (dist > state.minDim * 0.7) continue;
+                    const alpha = sp.alpha * brightness * (state.mode === 'particle' ? 1.3 : 0.65);
+                    ctx.globalAlpha = clamp(alpha, 0, 1);
+                    ctx.fillStyle = sp.color;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, sp.size * state.zoom, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function renderRipples(time, dt) {
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const r = ripples[i];
+                    r.radius += r.speed * dt;
+                    r.alpha *= 0.985;
+                    if (r.radius > r.maxRadius || r.alpha < 0.02) {
+                        ripples.splice(i, 1);
+                        continue;
+                    }
+                    ctx.globalAlpha = r.alpha;
+                    ctx.strokeStyle = 'rgba(120,170,230,0.7)';
+                    ctx.lineWidth = r.width;
+                    ctx.beginPath();
+                    ctx.arc(state.centerX, state.centerY, r.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function renderSpectralOverlay(time) {
+                if (!CONFIG.modeSpectral[state.mode]) return;
+                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
+                const outerR = CONFIG.diskOuterRadius * state.minDim * state.zoom;
+                const bands = 10;
+                for (let i = 0; i < bands; i++) {
+                    const ratio = i / (bands - 1);
+                    const r = innerR + ratio * (outerR - innerR);
+                    const alpha = 0.18 + 0.08 * Math.sin(time * 1.8 + i * 0.9);
+                    const hue = ratio * 220 + 200;
+                    ctx.globalAlpha = alpha;
+                    ctx.strokeStyle = `hsl(${hue}, 70%, 65%)`;
+                    ctx.lineWidth = 0.7;
+                    ctx.beginPath();
+                    ctx.arc(state.centerX, state.centerY, r, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+                ctx.font = '7px monospace';
+                ctx.fillStyle = 'rgba(180,200,230,0.6)';
+                ctx.textAlign = 'center';
+                ctx.fillText('VELOCITY SPECTRUM', state.centerX, state.centerY - outerR - 12);
+                ctx.fillText('BLUE-SHIFT → RED-SHIFT', state.centerX, state.centerY + outerR + 18);
+            }
+
+            function render(timestamp, dt) {
+                const time = timestamp / 1000;
+                const lensingStrength = CONFIG.modeLensing[state.mode] || 1;
+                const diskLensing = CONFIG.diskLensingStrength[state.mode] || 0.8;
+                const brightness = CONFIG.modeBrightness[state.mode] || 1;
+                const spectralMode = CONFIG.modeSpectral[state.mode];
+                const trailsEnabled = CONFIG.modeTrails[state.mode];
+
+                ctx.clearRect(0, 0, state.width, state.height);
+                renderBackground(time);
+                renderStars(time, lensingStrength);
+                renderDiskGlow(time, diskLensing);
+                renderAccretionDisk(time, lensingStrength, trailsEnabled, brightness, spectralMode, diskLensing);
+                renderEventHorizon(time);
+                renderFrontDisk(time, brightness, spectralMode, trailsEnabled, diskLensing);
+                if (state.mode === 'particle' || state.mode === 'visible') {
+                    renderStreams(time);
+                }
+                if (CONFIG.modeRipples[state.mode]) {
+                    renderRipples(time, dt);
+                }
+                if (spectralMode) {
+                    renderSpectralOverlay(time);
+                }
+
+                const vignette = ctx.createRadialGradient(state.centerX, state.centerY, state.minDim * 0.3, state.centerX,
+                    state.centerY, state.minDim * 0.85);
+                vignette.addColorStop(0, 'rgba(0,0,0,0)');
+                vignette.addColorStop(1, 'rgba(0,0,10,0.5)');
+                ctx.fillStyle = vignette;
+                ctx.fillRect(0, 0, state.width, state.height);
+
+                state.frameCount++;
+                frameCounter.textContent = state.frameCount;
+            }
+
+            let lastTimestamp = 0;
+            let lastRippleTime = 0;
+
+            function animationLoop(timestamp) {
+                if (lastTimestamp === 0) lastTimestamp = timestamp;
+                const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+                lastTimestamp = timestamp;
+                state.time = timestamp / 1000;
+
+                if (!state.isDragging) {
+                    state.azimuth += CONFIG.rotationSpeedIdle * dt * 0.3;
+                }
+                state.parallaxX = lerp(state.parallaxX, state.targetParallaxX, 0.06);
+                state.parallaxY = lerp(state.parallaxY, state.targetParallaxY, 0.06);
+                state.zoom = lerp(state.zoom, state.targetZoom, 0.08);
+
+                if (CONFIG.modeRipples[state.mode] && timestamp - lastRippleTime > 2000) {
+                    lastRippleTime = timestamp;
+                    spawnRipple();
+                }
+
+                updateTelemetry(dt);
+                render(timestamp, dt);
+                requestAnimationFrame(animationLoop);
+            }
+
+            function updateTelemetry(dt) {
+                const t = state.telemetry;
+                const targets = state.telemetryTargets;
+                const drift = (key, amount, min, max) => {
+                    const target = clamp(targets[key] + rand(-amount, amount), min, max);
+                    targets[key] = target;
+                    t[key] = lerp(t[key], target, 0.05);
+                };
+                drift('probability', 0.12, 70, 96);
+                drift('growth', 0.018, 1.2, 3.5);
+                drift('recursive', 0.007, 0.3, 0.95);
+                drift('compute', 2.2, 200, 650);
+                drift('complexity', 0.07e6, 5e6, 15e6);
+                drift('emergence', 0.004, 0.25, 0.85);
+                drift('energy', 0.05, 1.5, 6.5);
+                drift('signalIntegrity', 0.05, 94, 99.5);
+
+                if (telemetryRefs['sig-integrity']) {
+                    telemetryRefs['sig-integrity'].textContent = t.signalIntegrity.toFixed(1) + '%';
+                }
+                if (telemetryRefs['metric-prob']) {
+                    telemetryRefs['metric-prob'].textContent = t.probability.toFixed(1) + '%';
+                    telemetryRefs['bar-prob'].style.width = t.probability.toFixed(1) + '%';
+                }
+                if (telemetryRefs['metric-growth']) {
+                    telemetryRefs['metric-growth'].textContent = t.growth.toFixed(2) + '×';
+                    const gPct = clamp((t.growth - 1) / 2.5 * 100, 5, 100);
+                    telemetryRefs['bar-growth'].style.width = gPct + '%';
+                }
+                if (telemetryRefs['metric-recursive']) {
+                    telemetryRefs['metric-recursive'].textContent = t.recursive.toFixed(2);
+                    telemetryRefs['bar-recursive'].style.width = (t.recursive * 100) + '%';
+                }
+                if (telemetryRefs['metric-compute']) {
+                    telemetryRefs['metric-compute'].textContent = Math.round(t.compute) + ' TF';
+                    telemetryRefs['bar-compute'].style.width = (t.compute / 650 * 100) + '%';
+                }
+                if (telemetryRefs['metric-complexity']) {
+                    telemetryRefs['metric-complexity'].textContent = (t.complexity / 1e6).toFixed(1) + '×10⁶';
+                    telemetryRefs['bar-complexity'].style.width = (t.complexity / 15e6 * 100) + '%';
+                }
+                if (telemetryRefs['metric-emergence']) {
+                    telemetryRefs['metric-emergence'].textContent = t.emergence.toFixed(2);
+                    telemetryRefs['bar-emergence'].style.width = (t.emergence * 100) + '%';
+                }
+                if (telemetryRefs['metric-energy']) {
+                    telemetryRefs['metric-energy'].textContent = t.energy.toFixed(1) + ' TW';
+                    telemetryRefs['bar-energy'].style.width = (t.energy / 6.5 * 100) + '%';
+                }
+                if (telemetryRefs['metric-ttc']) {
+                    if (t.probability > 92) {
+                        const cd = 42.7 - (state.time * 0.01) % 30;
+                        telemetryRefs['metric-ttc'].textContent = cd.toFixed(1) + 's';
+                    } else {
+                        telemetryRefs['metric-ttc'].textContent = '—:—:—';
+                    }
+                }
+            }
+
+            function handlePointerDown(e) {
+                e.preventDefault();
+                state.isDragging = true;
+                const point = getPointerPoint(e);
+                state.lastPointerX = point.x;
+                state.lastPointerY = point.y;
+                canvas.style.cursor = 'grabbing';
+            }
+
+            function handlePointerMove(e) {
+                const point = getPointerPoint(e);
+                state.targetParallaxX = (point.x / state.width - 0.5) * 2;
+                state.targetParallaxY = (point.y / state.height - 0.5) * 2;
+                if (state.isDragging) {
+                    const dx = point.x - state.lastPointerX;
+                    const dy = point.y - state.lastPointerY;
+                    state.azimuth += dx * 0.008;
+                    state.tilt = clamp(state.tilt + dy * 0.005, 0.06, 1.3);
+                    state.lastPointerX = point.x;
+                    state.lastPointerY = point.y;
+                }
+            }
+
+            function handlePointerUp() {
+                state.isDragging = false;
+                canvas.style.cursor = 'grab';
+            }
+
+            function handleWheel(e) {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? -0.08 : 0.08;
+                state.targetZoom = clamp(state.targetZoom + delta, CONFIG.zoomMin, CONFIG.zoomMax);
+            }
+
+            function getPointerPoint(e) {
+                const rect = canvas.getBoundingClientRect();
+                if (e.touches && e.touches.length > 0) {
+                    return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+                }
+                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            }
+
+            function setMode(mode) {
+                if (state.mode === mode) return;
+                state.mode = mode;
+                modeButtons.forEach(btn => {
+                    const isActive = btn.dataset.mode === mode;
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                });
+                footerMode.textContent = mode.toUpperCase();
+                generateDiskParticles();
+                generateStreamParticles();
+                ripples = [];
+                if (CONFIG.modeRipples[mode]) {
+                    spawnRipple();
+                }
+            }
+
+            function updateTimeline() {
+                timelineStages.forEach(stage => {
+                    stage.addEventListener('click', () => {
+                        const idx = parseInt(stage.dataset.stage);
+                        timelineStages.forEach(s => {
+                            const si = parseInt(s.dataset.stage);
+                            const dot = s.querySelector('.dot');
+                            dot.className = 'dot';
+                            if (si < idx) dot.classList.add('past');
+                            else if (si === idx) dot.classList.add('active');
+                            else if (si === 5) dot.classList.add('critical');
+                        });
+                    });
+                });
+            }
+
+            function toggleFullscreen() {
+                const isFullscreen = document.body.classList.toggle('fullscreen-mode');
+                fullscreenClose.style.display = isFullscreen ? 'flex' : 'none';
+                fullscreenToggle.querySelector('.fullscreen-label').textContent = isFullscreen ? 'EXIT' : 'FULL';
+                // Resize canvas after transition
+                setTimeout(() => {
+                    resizeCanvas();
+                }, 50);
+            }
+
+            function init() {
+                state.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                resizeCanvas();
+                canvas.style.cursor = 'grab';
+
+                modeButtons.forEach(btn => {
+                    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+                    btn.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        setMode(btn.dataset.mode);
+                    }, { passive: false });
+                });
+
+                canvas.addEventListener('mousedown', handlePointerDown);
+                canvas.addEventListener('mousemove', handlePointerMove);
+                canvas.addEventListener('mouseup', handlePointerUp);
+                canvas.addEventListener('mouseleave', handlePointerUp);
+                canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+                canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
+                canvas.addEventListener('touchend', handlePointerUp);
+                canvas.addEventListener('wheel', handleWheel, { passive: false });
+
+                fullscreenToggle.addEventListener('click', toggleFullscreen);
+                fullscreenClose.addEventListener('click', toggleFullscreen);
+
+                window.addEventListener('resize', () => {
+                    resizeCanvas();
+                });
+
+                updateTimeline();
+
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                }, state.reducedMotion ? 50 : 1200);
+
+                requestAnimationFrame(animationLoop);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>

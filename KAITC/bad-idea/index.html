@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050805">
+<meta name="description" content="KAITC // 006 — BAD IDEA GENERATOR">
+<title>KAITC // 006 — BAD IDEA GENERATOR</title>
+<style>
+:root{
+  --bg:#050805;
+  --bg2:#020402;
+  --card:#0B110B;
+  --green:#19FF5B;
+  --green2:#32ED66;
+  --text:#E0FFE0;
+  --muted:#79A879;
+  --border:#175E2C;
+  --shadow:#073B18;
+  --danger:#b9ffca;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(25,255,91,.06), transparent 32rem),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed; inset:0; pointer-events:none; opacity:.045;
+  background-image:linear-gradient(rgba(25,255,91,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(25,255,91,.5) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:linear-gradient(to bottom,black,transparent 80%);
+}
+button{font:inherit}
+button:focus-visible{outline:3px solid var(--green2);outline-offset:4px}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto}
+header{
+  min-height:70px; display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid rgba(23,94,44,.7);
+}
+.brand{font-weight:900;letter-spacing:.08em;color:var(--green);font-size:.95rem}
+.brand span{color:var(--text);font-weight:700}
+.warning{
+  color:var(--muted);font-size:.72rem;letter-spacing:.14em;font-weight:800;
+  border:1px solid var(--border);border-radius:999px;padding:7px 11px;
+  background:rgba(11,17,11,.7)
+}
+.hero{text-align:center;padding:76px 0 42px}
+.eyebrow{
+  display:inline-block;color:var(--green);font-size:.72rem;font-weight:900;
+  letter-spacing:.18em;border:1px solid var(--border);border-radius:999px;
+  padding:7px 12px;background:#071007;box-shadow:0 0 18px rgba(25,255,91,.08)
+}
+h1{
+  margin:20px 0 10px;font-size:clamp(2.5rem,8vw,6rem);line-height:.94;
+  letter-spacing:-.055em;font-weight:1000;color:var(--green);
+  text-shadow:0 0 10px rgba(25,255,91,.45),0 0 34px rgba(25,255,91,.18);
+  animation:flicker 4s ease-in-out infinite;
+}
+.subtitle{margin:0 auto;color:var(--muted);font-size:clamp(.95rem,2vw,1.1rem);max-width:620px}
+@keyframes flicker{0%,100%{text-shadow:0 0 10px rgba(25,255,91,.45),0 0 34px rgba(25,255,91,.18)}50%{text-shadow:0 0 14px rgba(25,255,91,.6),0 0 44px rgba(25,255,91,.25)}}
+.generator{
+  background:linear-gradient(180deg,#0d160d,#091009);
+  border:2px solid var(--border);border-radius:var(--radius);padding:24px;
+  box-shadow:0 18px 60px rgba(0,0,0,.45),0 0 35px rgba(7,59,24,.22);
+}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.label{font-size:.78rem;font-weight:950;letter-spacing:.16em;color:var(--muted)}
+.signal{display:flex;gap:5px;align-items:center}
+.signal i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.output{
+  min-height:210px;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:34px 28px;border:2px dashed #236d36;border-radius:14px;background:#050a05;
+  position:relative;overflow:hidden;
+}
+.output:before{
+  content:"BAD_IDEA://006";position:absolute;top:12px;left:14px;
+  font-size:.62rem;letter-spacing:.12em;color:#39663f
+}
+.idea{font-size:clamp(1.3rem,3vw,2.25rem);font-weight:850;line-height:1.2;max-width:820px}
+.idea.placeholder{color:#638d68;font-weight:600;font-size:clamp(1rem,2vw,1.35rem)}
+.idea.reveal{animation:reveal .35s ease}
+@keyframes reveal{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
+.status{text-align:center;color:var(--muted);font-size:.76rem;font-weight:800;letter-spacing:.1em;min-height:22px;margin:13px 0 20px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{
+  border:2px solid var(--border);border-radius:12px;min-height:58px;padding:13px 18px;
+  cursor:pointer;font-weight:950;letter-spacing:.05em;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.primary{background:var(--green);color:#031006;border-color:var(--green);box-shadow:0 0 22px rgba(25,255,91,.2)}
+.primary:hover{box-shadow:0 0 30px rgba(25,255,91,.38);background:var(--green2)}
+.secondary{background:#0a130a;color:var(--green2)}
+.secondary:hover{background:#101b10;box-shadow:0 0 20px rgba(25,255,91,.13)}
+.utility{margin-top:12px;width:100%;background:transparent;color:var(--text);border:1px solid #244d2d;min-height:46px}
+.utility:hover{border-color:var(--green);color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.stat{border:1px solid var(--border);border-radius:14px;background:#071007;padding:16px}
+.stat-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.7rem;font-weight:900;letter-spacing:.12em}
+.stat-value{font-size:2rem;color:var(--green);font-weight:950;margin-top:3px}
+.meter{height:4px;background:#142016;border-radius:99px;overflow:hidden;margin-top:9px}
+.meter span{display:block;height:100%;width:0;background:var(--green);box-shadow:0 0 8px rgba(25,255,91,.5);transition:width .5s ease}
+.notice{margin-top:18px;text-align:center;color:#4f744f;font-size:.7rem;letter-spacing:.08em}
+footer{padding:42px 0 28px;text-align:center;color:#527052;font-size:.72rem;border-top:1px solid rgba(23,94,44,.4);margin-top:60px}
+.loading .idea{color:var(--muted);font-size:1rem;letter-spacing:.08em}
+@media(max-width:600px){
+  .wrap{width:min(100% - 20px,1080px)}
+  header{min-height:62px}.brand{font-size:.8rem}.warning{font-size:.6rem;padding:6px 8px}
+  .hero{padding:52px 0 30px}
+  .generator{padding:14px;border-radius:15px}
+  .output{min-height:235px;padding:38px 16px 28px}
+  .actions{grid-template-columns:1fr}
+  .btn{min-height:56px}
+  .stats{grid-template-columns:1fr;gap:9px}
+  .stat{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .stat .meter{grid-column:1/-1}
+  .stat-value{font-size:1.6rem}
+}
+@media(min-width:601px) and (max-width:800px){.output{min-height:230px}}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}
+}
+
+/* Light / dark theme */
+html[data-theme="light"]{
+  --bg:#edf7ee;
+  --bg2:#e3f0e4;
+  --card:#f8fff8;
+  --green:#087a2c;
+  --green2:#0b9e3d;
+  --text:#071b0b;
+  --muted:#416b49;
+  --border:#62a66f;
+  --shadow:#a8d1ae;
+}
+html[data-theme="light"] body{
+  background:var(--bg);
+  color:var(--text);
+}
+html[data-theme="light"] body:before{
+  opacity:.025;
+  background-image:
+    linear-gradient(rgba(8,122,44,.45) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(8,122,44,.45) 1px,transparent 1px);
+}
+html[data-theme="light"] header{border-bottom-color:rgba(50,120,65,.25)}
+html[data-theme="light"] .brand{color:#087a2c}
+html[data-theme="light"] .brand span{color:#071b0b}
+html[data-theme="light"] .warning{
+  color:#416b49;background:#f5fff5;border-color:#62a66f
+}
+html[data-theme="light"] .theme-toggle{
+  background:#f5fff5;color:#071b0b;border-color:#62a66f
+}
+html[data-theme="light"] .theme-toggle:hover{
+  background:#e8f7e9;border-color:#087a2c
+}
+html[data-theme="light"] .eyebrow{
+  color:#087a2c;background:#f3fff3;border-color:#62a66f
+}
+html[data-theme="light"] h1{
+  color:#087a2c;
+  text-shadow:0 0 10px rgba(8,122,44,.25),0 0 32px rgba(8,122,44,.1)
+}
+html[data-theme="light"] .subtitle{color:#416b49}
+html[data-theme="light"] .generator{
+  background:#f8fff8;border-color:#62a66f;
+  box-shadow:0 18px 55px rgba(30,80,40,.13)
+}
+html[data-theme="light"] .label{color:#416b49}
+html[data-theme="light"] .signal i{
+  background:#087a2c;box-shadow:0 0 8px rgba(8,122,44,.45)
+}
+html[data-theme="light"] .output{
+  background:#f1faf2;border-color:#62a66f
+}
+html[data-theme="light"] .output:before{color:#6b9673}
+html[data-theme="light"] .idea{color:#071b0b}
+html[data-theme="light"] .idea.placeholder{color:#64866a}
+html[data-theme="light"] .status{color:#416b49}
+html[data-theme="light"] .primary{
+  background:#087a2c;color:#fff;border-color:#087a2c;
+  box-shadow:0 0 20px rgba(8,122,44,.16)
+}
+html[data-theme="light"] .primary:hover{
+  background:#0b9e3d;border-color:#0b9e3d;
+  box-shadow:0 0 28px rgba(8,122,44,.25)
+}
+html[data-theme="light"] .secondary{
+  background:#e6f5e8;color:#087a2c;border-color:#62a66f
+}
+html[data-theme="light"] .secondary:hover{
+  background:#d9efdc;box-shadow:0 0 18px rgba(8,122,44,.12)
+}
+html[data-theme="light"] .utility{
+  background:transparent;color:#071b0b;border-color:#7eaa85
+}
+html[data-theme="light"] .utility:hover{
+  background:#edf9ee;border-color:#087a2c;color:#087a2c
+}
+html[data-theme="light"] .stat{
+  background:#eef9ef;border-color:#62a66f
+}
+html[data-theme="light"] .stat-head{color:#416b49}
+html[data-theme="light"] .stat-value{color:#087a2c}
+html[data-theme="light"] .meter{background:#d3e8d6}
+html[data-theme="light"] .meter span{
+  background:#087a2c;box-shadow:0 0 8px rgba(8,122,44,.35)
+}
+html[data-theme="light"] .notice{color:#638368}
+html[data-theme="light"] footer{
+  color:#52745a;border-top-color:rgba(50,120,65,.25)
+}
+
+.theme-toggle{
+  background:#f5fff5;
+  color:#071b0b;
+  border-color:#62a66f;
+}
+body.light .theme-toggle:hover{
+  background:#e8f7e9;
+  border-color:#087a2c;
+}
+body.light .eyebrow{
+  color:#087a2c;
+  background:#f3fff3;
+  border-color:#62a66f;
+}
+body.light h1{
+  color:#087a2c;
+  text-shadow:0 0 10px rgba(8,122,44,.25),0 0 32px rgba(8,122,44,.1);
+}
+body.light .subtitle{
+  color:#416b49;
+}
+body.light .generator{
+  background:#f8fff8;
+  border-color:#62a66f;
+  box-shadow:0 18px 55px rgba(30,80,40,.13);
+}
+body.light .label{
+  color:#416b49;
+}
+body.light .signal i{
+  background:#087a2c;
+  box-shadow:0 0 8px rgba(8,122,44,.45);
+}
+body.light .output{
+  background:#f1faf2;
+  border-color:#62a66f;
+}
+body.light .output:before{
+  color:#6b9673;
+}
+body.light .idea{
+  color:#071b0b;
+}
+body.light .idea.placeholder{
+  color:#64866a;
+}
+body.light .status{
+  color:#416b49;
+}
+body.light .primary{
+  background:#087a2c;
+  color:#fff;
+  border-color:#087a2c;
+  box-shadow:0 0 20px rgba(8,122,44,.16);
+}
+body.light .primary:hover{
+  background:#0b9e3d;
+  border-color:#0b9e3d;
+  box-shadow:0 0 28px rgba(8,122,44,.25);
+}
+body.light .secondary{
+  background:#e6f5e8;
+  color:#087a2c;
+  border-color:#62a66f;
+}
+body.light .secondary:hover{
+  background:#d9efdc;
+  box-shadow:0 0 18px rgba(8,122,44,.12);
+}
+body.light .utility{
+  background:transparent;
+  color:#071b0b;
+  border-color:#7eaa85;
+}
+body.light .utility:hover{
+  background:#edf9ee;
+  border-color:#087a2c;
+  color:#087a2c;
+}
+body.light .stat{
+  background:#eef9ef;
+  border-color:#62a66f;
+}
+body.light .stat-head{
+  color:#416b49;
+}
+body.light .stat-value{
+  color:#087a2c;
+}
+body.light .meter{
+  background:#d3e8d6;
+}
+body.light .meter span{
+  background:#087a2c;
+  box-shadow:0 0 8px rgba(8,122,44,.35);
+}
+body.light .notice{
+  color:#638368;
+}
+body.light footer{
+  color:#52745a;
+  border-top-color:rgba(50,120,65,.25);
+}
+.theme-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  min-height:38px;
+  padding:7px 11px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:#071007;
+  color:var(--text);
+  cursor:pointer;
+  font-size:.72rem;
+  font-weight:900;
+  letter-spacing:.08em;
+  transition:transform .15s ease,background .15s ease,border-color .15s ease;
+}
+.theme-toggle:hover{transform:translateY(-1px);border-color:var(--green);background:#0c180c}
+body.light .theme-toggle{background:#f3fff3}
+.theme-toggle:active{transform:translateY(1px)}
+.theme-icon{font-size:1rem;line-height:1}
+@media(max-width:600px){
+  .theme-toggle .theme-text{display:none}
+  .theme-toggle{padding:7px 9px}
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<header class="wrap" aria-label="Site header">
+  <div class="brand">KAITC <span>// 006</span></div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="warning">⚠️ BAD IDEA GENERATOR</div>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" aria-pressed="false">
+      <span class="theme-icon" id="themeIcon">☀</span>
+      <span class="theme-text" id="themeText">LIGHT</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="eyebrow">⚠ COMMON SENSE DISABLED ⚠</div>
+    <h1 id="page-title">BAD IDEA<br>GENERATOR</h1>
+    <p class="subtitle">Because apparently the internet didn't have enough terrible ideas already.</p>
+  </section>
+
+  <section class="generator" aria-label="Bad idea generator">
+    <div class="card-top">
+      <div class="label">YOUR NEXT MISTAKE</div>
+      <div class="signal" aria-label="System online"><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="output" id="output" aria-live="polite" aria-atomic="true">
+      <div class="idea placeholder" id="idea">«Click the button. You know you want to.»</div>
+    </div>
+    <div class="status" id="status">AWAITING POOR DECISIONS.</div>
+
+    <div class="actions">
+      <button class="btn primary" id="generate" type="button">💀 GENERATE BAD IDEA</button>
+      <button class="btn secondary" id="worse" type="button">MAKE IT WORSE</button>
+    </div>
+    <button class="btn utility" id="copy" type="button">📋 COPY IDEA</button>
+
+    <div class="stats" aria-label="Idea statistics">
+      <div class="stat">
+        <div class="stat-head"><span>BADNESS</span><span id="badnessLabel">94%</span></div>
+        <div class="stat-value" id="badness">94%</div>
+        <div class="meter"><span id="badnessMeter" style="width:94%"></span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><span>PRACTICALITY</span><span id="practicalityLabel">3%</span></div>
+        <div class="stat-value" id="practicality">3%</div>
+        <div class="meter"><span id="practicalityMeter" style="width:3%"></span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-head"><span>REGRET</span><span id="regretLabel">97%</span></div>
+        <div class="stat-value" id="regret">97%</div>
+        <div class="meter"><span id="regretMeter" style="width:97%"></span></div>
+      </div>
+    </div>
+    <div class="notice">LOCAL GENERATOR // NO DATA LEAVES THIS DEVICE</div>
+  </section>
+</main>
+
+<footer class="wrap">KAITC does not accept responsibility for anything you build after using this website.</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const ideas = [
+    "Build a website that measures how fast your Wi-Fi feels.",
+    "Create a calculator that gets offended when you press equals.",
+    "Make a weather app that only predicts yesterday.",
+    "Build a CAPTCHA where every answer is wrong.",
+    "Create a button that generates another button.",
+    "Make a stopwatch that starts at 47 minutes.",
+    "Build a password generator that immediately forgets the password.",
+    "Create a website that tells you whether your chair approves of you.",
+    "Make an alarm clock that apologizes instead of ringing.",
+    "Build a speed test that measures internet speed in potatoes per second.",
+    "Create a to-do list that adds three tasks whenever you complete one.",
+    "Make a calculator that refuses to calculate numbers it doesn't like.",
+    "Build a social network exclusively for people who forgot why they opened it.",
+    "Create a music player that only plays the sound of someone pressing play.",
+    "Make a map that gives directions to places that no longer exist.",
+    "Build a search engine that searches your search history for things you already found.",
+    "Create a calendar that schedules appointments exclusively at inconvenient times.",
+    "Make a fitness tracker that counts every time you think about exercising.",
+    "Build a news site that reports what happened five minutes ago.",
+    "Create a vending machine interface that asks you to prove you deserve snacks.",
+    "Make a desktop clock that displays the time in emotional units.",
+    "Build a note-taking app that randomly reorganizes your notes every hour.",
+    "Create a budgeting app that congratulates you for spending more money.",
+    "Make a QR code that links to a QR code generator.",
+    "Build an online store that sells empty boxes containing smaller empty boxes.",
+    "Create a keyboard that replaces every typo with a completely different word.",
+    "Make a navigation app that says 'probably left' at every intersection.",
+    "Build a recipe generator that recommends ingredients you don't have.",
+    "Create a portfolio site whose only project is the portfolio site.",
+    "Make a login page that asks why you are trying to get in.",
+    "Build a calculator that rounds every answer to 'probably'.",
+    "Create a browser extension that reminds you that you are still browsing.",
+    "Make a photo editor that improves pictures by making them slightly darker.",
+    "Build a timer that refuses to stop until you say something nice about it.",
+    "Create a productivity app whose main feature is scheduling breaks from productivity apps.",
+    "Make a chatbot that replies to every question with 'interesting'.",
+    "Build an app that tracks how often you open the app that tracks how often you open the app.",
+    "Create a website that asks for your password, then says 'cool' and does nothing.",
+    "Make an email client that sorts messages by how suspicious they look.",
+    "Build a dashboard showing real-time statistics about absolutely nothing.",
+    "Create a search bar that searches only for the word 'search'.",
+    "Make a digital assistant that reminds you to ask your digital assistant.",
+    "Build a button that says 'do not press' and then congratulates you for pressing it.",
+    "Create a meeting scheduler that only offers meetings during other meetings.",
+    "Make a file manager that renames every file 'final_final_REALLY_FINAL'.",
+    "Build a website that calculates the exact amount of time you have wasted on websites.",
+    "Create a loading screen that loads a loading screen.",
+    "Make a notification system that sends notifications reminding you to check notifications.",
+    "Build a weather station that determines the forecast by asking a random houseplant.",
+    "Create an app that turns every serious task into a poll.",
+    "Build a website that converts compliments into mildly confusing insults.",
+    "Create a printer that prints a receipt explaining why it refused to print.",
+    "Make a calculator that asks for your horoscope before doing multiplication.",
+    "Build a login system that requires you to remember a password you never created.",
+    "Create an app that gives you a notification every time you ignore a notification.",
+    "Make a file-sharing service that transfers files by describing them to another computer.",
+    "Build a calendar that celebrates the wrong holidays with extreme confidence.",
+    "Create a search engine that hides the most relevant result at the bottom.",
+    "Make a password manager that stores passwords alphabetically by how dramatic they sound.",
+    "Build a clock that gains one minute every time someone looks at it.",
+    "Create a productivity timer that pauses whenever you become productive.",
+    "Make a website that rates your internet connection based entirely on vibes.",
+    "Build a contact list that sorts people by how likely they are to answer your call.",
+    "Create a budgeting tool that rounds every expense up to a suspiciously large number.",
+    "Make a download button that first asks whether you are absolutely sure about downloading it.",
+    "Build an app that translates emails into increasingly formal versions of themselves.",
+    "Create a dashboard with twelve graphs that all measure the same thing.",
+    "Make a calculator that displays a drumroll before revealing the answer.",
+    "Build a website that asks for your username and then suggests a worse one.",
+    "Create an app that turns unread messages into physical-looking warning labels.",
+    "Make a browser homepage that opens a new homepage every time you click home.",
+    "Build a weather app that gives forecasts in terms of sandwich conditions.",
+    "Create a to-do list that marks tasks complete when you look away from the screen.",
+    "Make an alarm that gets progressively more polite until you wake up.",
+    "Build a map app that gives you directions using landmarks that are only in your imagination.",
+    "Create a website where every button has the same label but performs a different action.",
+    "Make a music app that skips songs because it thinks you might not like them.",
+    "Build a password reset flow that requires you to remember your old password to reset it.",
+    "Create a note app that automatically adds 'URGENT' to everything you type.",
+    "Make a shopping cart that occasionally adds a completely unrelated item for atmosphere.",
+    "Build a timer that announces every remaining second like a sports commentator.",
+    "Create an expense tracker that categorizes coffee as 'strategic investment'.",
+    "Make a website that generates excuses for being late to the website.",
+    "Build an app that counts how many tabs you have open and judges you silently.",
+    "Create a form that asks for your favorite color and then refuses to use it.",
+    "Make a calculator that shows the answer only after you solve a riddle.",
+    "Build a website that gives every project a codename but never explains the codename.",
+    "Create a file backup system that makes three backups of the backup.",
+    "Make a notification that says 'notification' and nothing else.",
+    "Build a search tool that asks whether you tried searching before searching.",
+    "Create a calendar reminder for the exact moment you are already doing the thing.",
+    "Make a website that measures how intimidating your own inbox looks.",
+    "Build an app that recommends a meeting whenever two people are online.",
+    "Create a loading bar that reaches 99% and requests a performance review.",
+    "Make a browser extension that counts how often you open settings without changing anything.",
+    "Build a website that generates random corporate mission statements for household chores.",
+    "Create a stopwatch that records how long you spend deciding whether to start it.",
+    "Make an app that sends you a congratulatory certificate for closing a browser tab.",
+    "Build a keyboard shortcut that opens a confirmation dialog asking if you really meant to use the shortcut.",
+    "Create a website that gives your unfinished projects increasingly disappointed names."
+  ];
+
+  const modifiers = [
+    "Add blockchain for absolutely no reason.",
+    "Make it require a subscription.",
+    "Make it work only on Tuesdays.",
+    "Add a leaderboard nobody asked for.",
+    "Add AI that does absolutely nothing useful.",
+    "Require users to solve a CAPTCHA every 30 seconds.",
+    "Make the entire website depend on one button.",
+    "Send an email every time someone uses it.",
+    "Add a premium version that does exactly the same thing.",
+    "Make it compatible with a toaster.",
+    "Require a fax machine.",
+    "Make it legally unnecessary.",
+    "Give it a points system with no possible reward.",
+    "Require users to reboot their router before every use.",
+    "Add a dramatic loading screen that changes nothing.",
+    "Make it charge one cent every time someone clicks.",
+    "Add a meeting about how to use it.",
+    "Make the settings harder to understand than the actual product.",
+    "Require an approval signature from someone who doesn't exist.",
+    "Add a corporate dashboard that tracks the wrong metric.",
+    "Make the homepage explain the homepage before showing the homepage.",
+    "Add a dark mode that is slightly lighter.",
+    "Make every feature available only after completing a survey.",
+    "Give it an unnecessarily complicated loyalty program."
+  ];
+
+  const statusMessages = [
+    "COMMON SENSE HAS LEFT THE BUILDING.",
+    "THIS SHOULD NOT HAVE BEEN APPROVED.",
+    "QUESTIONABLE.",
+    "IDEA ACCEPTED AGAINST ALL LOGIC.",
+    "SOMEONE SHOULD STOP US.",
+    "THIS IS GETTING WORSE.",
+    "REGRET LEVEL INCREASING...",
+    "ENGINEERING HAS BEEN NOTIFIED. ENGINEERING IS UPSET.",
+    "NO REFUNDS. NO EXPLANATIONS.",
+    "WE HAVE MADE A MISTAKE."
+  ];
+
+  const loadingLines = [
+    "ANALYZING COMMON SENSE...",
+    "REMOVING LOGIC...",
+    "CONSULTING ABSOLUTELY NOBODY...",
+    "GENERATING..."
+  ];
+
+  const ideaEl = document.getElementById("idea");
+  const statusEl = document.getElementById("status");
+  const generateBtn = document.getElementById("generate");
+  const worseBtn = document.getElementById("worse");
+  const copyBtn = document.getElementById("copy");
+  const output = document.getElementById("output");
+
+
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeText = document.getElementById("themeText");
+
+  function setTheme(theme, save = true) {
+    const isLight = theme === "light";
+    root.setAttribute("data-theme", isLight ? "light" : "dark");
+    themeIcon.textContent = isLight ? "☾" : "☀";
+    themeText.textContent = isLight ? "DARK" : "LIGHT";
+    themeToggle.setAttribute("aria-pressed", String(isLight));
+    themeToggle.setAttribute(
+      "aria-label",
+      isLight ? "Switch to dark mode" : "Switch to light mode"
+    );
+    if (save) {
+      try { localStorage.setItem("kaitc-theme", isLight ? "light" : "dark"); } catch (e) {}
+    }
+  }
+
+  let initialTheme = "dark";
+  try {
+    const saved = localStorage.getItem("kaitc-theme");
+    if (saved === "light" || saved === "dark") initialTheme = saved;
+    else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) initialTheme = "light";
+  } catch (e) {}
+
+  setTheme(initialTheme, false);
+
+  themeToggle.addEventListener("click", function () {
+    const current = root.getAttribute("data-theme");
+    setTheme(current === "light" ? "dark" : "light");
+  });
+
+  let currentIdea = "";
+  let escalation = 0;
+  let busy = false;
+  let lastIndex = -1;
+
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  function setStat(name, value) {
+    document.getElementById(name).textContent = value + "%";
+    document.getElementById(name + "Label").textContent = value + "%";
+    document.getElementById(name + "Meter").style.width = value + "%";
+  }
+
+  function updateStats(level = 0) {
+    const bad = Math.min(100, rand(78, 99) + Math.min(1, level));
+    const practical = Math.max(1, rand(1, 18) - Math.min(10, level * 2));
+    const regret = Math.min(100, rand(82, 99));
+    setStat("badness", bad);
+    setStat("practicality", practical);
+    setStat("regret", regret);
+  }
+
+  function showIdea(text, status) {
+    ideaEl.textContent = text;
+    ideaEl.classList.remove("placeholder");
+    void ideaEl.offsetWidth;
+    ideaEl.classList.add("reveal");
+    statusEl.textContent = status;
+  }
+
+  async function generate() {
+    if (busy) return;
+    busy = true;
+    generateBtn.disabled = true;
+    worseBtn.disabled = true;
+    copyBtn.disabled = true;
+    output.classList.add("loading");
+
+    for (const line of loadingLines) {
+      ideaEl.textContent = line;
+      ideaEl.classList.add("placeholder");
+      await new Promise(r => setTimeout(r, 180));
+    }
+
+    let index;
+    do { index = rand(0, ideas.length - 1); } while (index === lastIndex && ideas.length > 1);
+    lastIndex = index;
+    currentIdea = ideas[index];
+    escalation = 0;
+    showIdea(currentIdea, pick(statusMessages));
+    updateStats(0);
+
+    output.classList.remove("loading");
+    busy = false;
+    generateBtn.disabled = false;
+    worseBtn.disabled = false;
+    copyBtn.disabled = false;
+  }
+
+  function makeWorse() {
+    if (busy) return;
+    if (!currentIdea) {
+      statusEl.textContent = "Generate your terrible idea first.";
+      ideaEl.classList.add("placeholder");
+      return;
+    }
+    const modifier = pick(modifiers);
+    escalation++;
+    currentIdea = currentIdea.replace(/[.!?]+$/, "") + ", but " + modifier.toLowerCase();
+    if (escalation >= 2) {
+      currentIdea += " Then add a second version that does exactly the same thing but with more paperwork.";
+    }
+    if (escalation >= 4) {
+      currentIdea += " It is now considered an enterprise solution.";
+    }
+    showIdea(currentIdea, escalation >= 3 ? "REGRET LEVEL INCREASING..." : "THIS IS GETTING WORSE.");
+    updateStats(escalation);
+  }
+
+  async function copyIdea() {
+    if (!currentIdea) {
+      statusEl.textContent = "Generate your terrible idea first.";
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(currentIdea);
+      statusEl.textContent = "COPIED. UNFORTUNATELY.";
+      copyBtn.textContent = "✓ COPIED. UNFORTUNATELY.";
+      setTimeout(() => { copyBtn.textContent = "📋 COPY IDEA"; }, 1500);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = currentIdea;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); statusEl.textContent = "COPIED. UNFORTUNATELY."; }
+      catch { statusEl.textContent = "COPY FAILED. YOUR IDEA IS STILL TERRIBLE."; }
+      area.remove();
+    }
+  }
+
+  generateBtn.addEventListener("click", generate);
+  worseBtn.addEventListener("click", makeWorse);
+  copyBtn.addEventListener("click", copyIdea);
+
+  updateStats(0);
+})();
+
+  // Defensive UI initialization: keep the generator controls active.
+  generateBtn.disabled = false;
+  worseBtn.disabled = false;
+  copyBtn.disabled = false;
+
+  // Prevent the theme control from ever affecting generator controls.
+  themeToggle.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.stopPropagation();
+    }
+  });
+
+</script>
+</body>
+</html>
