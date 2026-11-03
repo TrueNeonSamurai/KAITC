@@ -182,7 +182,14 @@ body.reduced-motion *,body.reduced-motion *::before,body.reduced-motion *::after
   text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.7);
   word-break:break-word;max-height:2.7em;overflow:hidden;pointer-events:none;
 }
-body.light .desk-icon .label{color:#0C1522;text-shadow:0 1px 3px rgba(255,255,255,.9)}
+body.light .desk-icon .label{
+  color:#0C1522;
+  text-shadow:none;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  padding:2px 6px;
+  border-radius:6px;
+}
 body.hide-labels .desk-icon .label{display:none}
 
 /* ---------- Windows ---------- */
@@ -236,18 +243,24 @@ body.hide-labels .desk-icon .label{display:none}
 /* ---------- Dock ---------- */
 #dock{
   position:fixed;z-index:900;display:flex;align-items:center;gap:4px;
-  padding:7px 9px;border-radius:16px;
-  background:var(--panel);border:1px solid var(--border);
-  box-shadow:var(--shadow-2);
-  backdrop-filter:blur(24px) saturate(160%);
-  -webkit-backdrop-filter:blur(24px) saturate(160%);
+  padding:0 12px;border-radius:0;
+  background:rgba(20,27,40,.72);
+  border-top:1px solid rgba(255,255,255,.08);
+  box-shadow:0 -4px 24px rgba(0,0,0,.35);
+  backdrop-filter:blur(32px) saturate(180%);
+  -webkit-backdrop-filter:blur(32px) saturate(180%);
   transition:transform var(--dur-slow) cubic-bezier(.2,.9,.25,1),opacity var(--dur);
-  max-width:calc(100vw - 16px);
+  max-width:100vw;
+  height:48px;
 }
-#dock.pos-bottom{left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
+body.light #dock{
+  background:rgba(240,246,255,.72);
+  border-top:1px solid rgba(0,0,0,.06);
+}
+#dock.pos-bottom{left:0;right:0;bottom:0;transform:none;justify-content:center}
 #dock.pos-left{left:calc(10px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);flex-direction:column}
 #dock.pos-right{right:calc(10px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);flex-direction:column}
-#dock.pos-bottom.hidden-autohide{transform:translate(-50%,calc(100% + 26px))}
+#dock.pos-bottom.hidden-autohide{transform:translateY(calc(100% + 4px))}
 #dock.pos-left.hidden-autohide{transform:translate(calc(-100% - 26px),-50%)}
 #dock.pos-right.hidden-autohide{transform:translate(calc(100% + 26px),-50%)}
 #dock.invisible{opacity:0;pointer-events:none}
@@ -272,6 +285,10 @@ body.hide-labels .desk-icon .label{display:none}
 }
 .dock-item.running .indicator{opacity:.75}
 .dock-item.active .indicator{opacity:1;width:16px;border-radius:3px;background:var(--accent)}
+#dock.pos-bottom .dock-sep{display:none}
+#dock.pos-bottom .dock-tray{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+#dock.pos-bottom .dock-tray .dock-item .tooltip,
+#dock.pos-bottom .dock-tray .dock-clock{transform:none}
 #dock.pos-left .dock-item .indicator,
 #dock.pos-right .dock-item .indicator{left:1px;bottom:50%;transform:translateY(50%)}
 #dock.pos-left .dock-item.active .indicator,
@@ -478,7 +495,7 @@ select.input{cursor:pointer;appearance:none;padding-right:26px;
 .notif-item .x svg{width:12px;height:12px}
 
 /* ---------- Toasts ---------- */
-#toasts{position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));
+#toasts{position:fixed;right:14px;bottom:calc(60px + env(safe-area-inset-bottom,0px));
   z-index:1300;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:330px}
 .toast{pointer-events:auto;background:var(--panel-2);border:1px solid var(--border);
   border-radius:12px;box-shadow:var(--shadow-2);padding:11px 13px;
@@ -765,6 +782,154 @@ body.no-blur #lock-screen{backdrop-filter:none !important;-webkit-backdrop-filte
 body.no-blur .window{background:var(--panel-2)}
 body.no-blur #dock,body.no-blur .popover{background:var(--panel-2)}
 
+/* ---------- Boot screen ---------- */
+#boot-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;
+  background:var(--bg);transition:opacity 450ms ease,visibility 450ms}
+#boot-screen.done{opacity:0;visibility:hidden;pointer-events:none}
+.boot-inner{text-align:center}
+.boot-logo{width:72px;height:72px;margin:0 auto 20px;color:var(--accent);
+  animation:bootPulse 1.4s ease-in-out infinite}
+.boot-logo svg{width:72px;height:72px}
+.boot-title{font-size:20px;letter-spacing:.32em;font-weight:600;color:var(--text);
+  margin-bottom:22px;padding-left:.32em}
+.boot-bar{width:180px;height:2px;background:rgba(var(--accent-rgb),.15);
+  border-radius:2px;margin:0 auto;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:30%;background:var(--accent);
+  animation:bootBar 1.2s ease-in-out infinite}
+@keyframes bootPulse{0%,100%{opacity:.7;transform:scale(.98)}50%{opacity:1;transform:scale(1)}}
+@keyframes bootBar{0%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
+
+/* ---------- Favicon icons ---------- */
+.desk-icon img.favicon-img,.dock-item img.favicon-img,
+.props-icon-btn img.favicon-img,.props-preview img.favicon-img{
+  object-fit:contain;pointer-events:none;border-radius:6px}
+.desk-icon img.favicon-img{width:var(--icon-svg,38px);height:var(--icon-svg,38px);
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+.dock-item img.favicon-img{width:24px;height:24px}
+
+/* ---------- Panel opacity variables ---------- */
+:root{--panel-alpha:.90;--win-bg-alpha:.94}
+body.light{--panel-alpha:.94;--win-bg-alpha:.96}
+body.op-solid{--panel-alpha:1;--win-bg-alpha:1}
+body.op-heavy{--panel-alpha:.70;--win-bg-alpha:.76}
+:root{
+  --panel:rgba(14,19,29,var(--panel-alpha));
+  --win-bg:rgba(15,21,32,var(--win-bg-alpha));
+}
+body.light{
+  --panel:rgba(248,251,255,var(--panel-alpha));
+  --win-bg:rgba(246,250,255,var(--win-bg-alpha));
+}
+body.no-blur{--panel-alpha:1;--win-bg-alpha:1}
+body.no-blur .window{background:#0F1520 !important}
+body.light.no-blur .window{background:#F6FAFF !important}
+body.no-blur #dock,body.no-blur .popover{background:#141b28 !important}
+body.light.no-blur #dock,body.light.no-blur .popover{background:#fff !important}
+
+/* ---------- Square corners ---------- */
+body.corners-square .window,
+body.corners-square .popover,
+body.corners-square #dock,
+body.corners-square .modal,
+body.corners-square .toast,
+body.corners-square .snap-preview,
+body.corners-square .desk-icon,
+body.corners-square .sm-app .ic,
+body.corners-square .sm-row .ic,
+body.corners-square .qs-tile,
+body.corners-square .btn,
+body.corners-square .input,
+body.corners-square .switch,
+body.corners-square .wc,
+body.corners-square .calc-key,
+body.corners-square .calc-display,
+body.corners-square .stat-card,
+body.corners-square .al-card,
+body.corners-square .wall-tile,
+body.corners-square .bm,
+body.corners-square .ts-item,
+body.corners-square .notif-item,
+body.corners-square .cm-item,
+body.corners-square .props-icon-btn,
+body.corners-square .props-preview,
+body.corners-square .props-preview .pv-icon,
+body.corners-square .swatch{border-radius:0 !important}
+
+/* ---------- macOS-style window controls ---------- */
+body.win-mac .titlebar{padding:0 10px 0 8px;gap:10px}
+body.win-mac .titlebar .win-controls{order:-1;gap:8px;margin-right:4px}
+body.win-mac .wc{width:12px;height:12px;border-radius:50%;background:var(--text-dim);
+  padding:0;position:relative;transition:background 120ms}
+body.win-mac .wc svg{display:none}
+body.win-mac .wc:hover{background:var(--text)}
+body.win-mac .wc.close{background:#ff5f57}
+body.win-mac .wc.close:hover{background:#ff3b30}
+body.win-mac .wc[data-act="min"]{background:#febc2e}
+body.win-mac .wc[data-act="min"]:hover{background:#ff9f0a}
+body.win-mac .wc[data-act="max"]{background:#28c840}
+body.win-mac .wc[data-act="max"]:hover{background:#1db934}
+
+/* ---------- Custom cursors ---------- */
+body.cursor-crosshair{cursor:crosshair}
+body.cursor-pointer{cursor:pointer}
+body.cursor-cell{cursor:cell}
+body.cursor-grab{cursor:grab}
+body.cursor-wait{cursor:wait}
+body.cursor-text{cursor:text}
+
+/* ---------- Store cards ---------- */
+.store-card{display:flex;gap:12px;padding:14px;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface);align-items:flex-start;
+  margin-bottom:10px}
+.store-card .ic{width:44px;height:44px;flex-shrink:0;border-radius:10px;
+  display:grid;place-items:center;background:rgba(var(--accent-rgb),.10);
+  border:1px solid rgba(var(--accent-rgb),.20);color:var(--accent);
+  overflow:hidden;position:relative}
+.store-card .ic svg{width:24px;height:24px}
+.store-card .ic img{width:32px;height:32px;object-fit:contain}
+.store-card .main{flex:1;min-width:0}
+.store-card .nm{font-size:13px;font-weight:600;margin-bottom:3px}
+.store-card .ds{font-size:11.5px;color:var(--text-dim);line-height:1.5;margin-bottom:9px;
+  word-break:break-word}
+.store-card .acts{display:flex;gap:6px;flex-wrap:wrap}
+.store-add-form{display:flex;flex-direction:column;gap:10px;padding:16px;
+  border:1px dashed var(--border-strong);border-radius:12px;
+  background:rgba(var(--accent-rgb),.03);margin-bottom:16px}
+.store-add-form h3{margin:0;font-size:13px;font-weight:600}
+.store-add-form .row{display:flex;gap:8px}
+.store-add-form .input{flex:1}
+
+/* ---------- Task manager ---------- */
+.tm-hint{font-size:11.5px;color:var(--text-dim);padding:8px 12px;
+  background:rgba(var(--accent-rgb),.06);border:1px solid rgba(var(--accent-rgb),.15);
+  border-radius:8px;margin-bottom:14px;line-height:1.5}
+.tm-table{width:100%;border-collapse:collapse;font-size:12px}
+.tm-table th{text-align:left;padding:8px 10px;font-size:10.5px;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--text-dim);font-weight:600;
+  border-bottom:1px solid var(--border)}
+.tm-table td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tm-table tr:hover td{background:var(--surface)}
+.tm-table .nm{font-weight:500}
+.tm-table .pid{font-family:monospace;font-size:11px;color:var(--text-dim)}
+.tm-table .ram{font-family:monospace;text-align:right}
+.tm-table .bar{height:4px;background:var(--surface-hi);border-radius:2px;overflow:hidden;
+  margin-top:5px;max-width:120px}
+.tm-table .bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+
+/* ---------- Credits links ---------- */
+.credits-list{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.credits-item{display:flex;gap:14px;padding:14px;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface)}
+.credits-item .avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);
+  border:1px solid rgba(var(--accent-rgb),.28);color:var(--accent)}
+.credits-item .avatar svg{width:20px;height:20px}
+.credits-item .info{flex:1;min-width:0}
+.credits-item .nm{font-size:13px;font-weight:600;margin-bottom:2px}
+.credits-item .role{font-size:11px;color:var(--text-dim);margin-bottom:6px}
+.credits-item a{font-size:12px;color:var(--accent);text-decoration:none}
+.credits-item a:hover{text-decoration:underline}
+
 /* ---------- Responsive ---------- */
 @media (max-width:820px){
   .app-side{width:150px}
@@ -777,6 +942,68 @@ body.no-blur #dock,body.no-blur .popover{background:var(--panel-2)}
   .dock-clock{padding:5px 7px}
   .dock-clock span{display:none}
   .sm-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+}
+
+/* --- WINDOWS 11 TASKBAR OVERRIDES --- */
+#dock, #dock.pos-bottom, body.light #dock {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 48px !important;
+  transform: none !important;
+  border-radius: 0 !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  background: rgba(15, 22, 35, 0.65) !important; /* Slightly darker, more transparent */
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+  border: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+body.light #dock {
+  background: rgba(240, 246, 255, 0.72) !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Force acrylic to work even if Transparency is turned off in Settings */
+body.no-blur #dock, body.no-blur #dock.pos-bottom {
+  background: rgba(15, 22, 35, 0.65) !important;
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+}
+body.light.no-blur #dock {
+  background: rgba(240, 246, 255, 0.65) !important;
+}
+
+#dock.pos-bottom.hidden-autohide {
+  transform: translateY(100%) !important;
+}
+
+/* Pin Start to left, Tray to right, center the rest */
+#dock .dock-item.start {
+  position: absolute !important;
+  left: 12px !important;
+}
+
+#dock .dock-tray {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+#dock .dock-sep {
+  display: none !important;
 }
 </style>
 </head>
@@ -802,6 +1029,19 @@ body.no-blur #dock,body.no-blur .popover{background:var(--panel-2)}
 <div id="lock-screen" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="modals"></div>
+
+<div id="boot-screen" aria-hidden="true">
+  <div class="boot-inner">
+    <div class="boot-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4 L20 20"/><path d="M4 4 L3 3"/>
+        <path d="M7 3 L3 7" stroke-width="1.2"/><path d="M19 17 L21 21 L17 19"/>
+      </svg>
+    </div>
+    <div class="boot-title">NEONICOS</div>
+    <div class="boot-bar"><i></i></div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -834,6 +1074,38 @@ function hexToRgb(hex) {
   if (h.length === 3) h = h.split('').map(c => c + c).join('');
   if (!/^[0-9a-f]{6}$/i.test(h)) return '157,220,255';
   return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
+}
+
+function mixWithWhite(hex, amount) {
+  const rgb = hexToRgb(hex).split(',').map(Number);
+  return '#' + [0,1,2].map(i =>
+    Math.round(rgb[i] + (255 - rgb[i]) * amount).toString(16).padStart(2,'0')).join('');
+}
+function applyFont() {
+  const d = Settings.d;
+  const r = document.documentElement;
+  const fam = d.font || 'system';
+  const presets = {
+    serif: 'Georgia,"Times New Roman",serif',
+    mono: '"Cascadia Mono",Consolas,"SF Mono",Menlo,"Courier New",monospace',
+    rounded: 'system-ui,-apple-system,"Segoe UI",sans-serif',
+    narrow: '"Arial Narrow","Segoe UI",sans-serif'
+  };
+  if (fam === 'system') {
+    r.style.setProperty('--font', '"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif');
+    return;
+  }
+  if (fam === 'custom' && d.customFont && d.customFont.id) {
+    DB.get('assets', d.customFont.id).then(a => {
+      if (!a || !a.data) { r.style.setProperty('--font', presets.rounded); return; }
+      let st = document.getElementById('neonic-custom-font');
+      if (!st) { st = document.createElement('style'); st.id = 'neonic-custom-font'; document.head.appendChild(st); }
+      st.textContent = '@font-face{font-family:"NeonicCustom";src:url("' + a.data + '") format("' + a.format + '");font-display:swap}';
+      r.style.setProperty('--font', '"NeonicCustom",' + presets.rounded);
+    }).catch(() => r.style.setProperty('--font', presets.rounded));
+    return;
+  }
+  r.style.setProperty('--font', presets[fam] || presets.rounded);
 }
 function bytes(n) {
   if (n == null || isNaN(n)) return '—';
@@ -916,7 +1188,8 @@ const I = {
   web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4" width="18.4" height="16" rx="2.2"/><path d="M2.8 8.6h18.4"/><circle cx="6" cy="6.3" r=".55" fill="currentColor" stroke="none"/><circle cx="8.4" cy="6.3" r=".55" fill="currentColor" stroke="none"/><path d="M8.5 12.4l-1.6 1.6 1.6 1.6M15.5 12.4l1.6 1.6-1.6 1.6M13.2 11.8l-2.4 4.6"/></svg>',
   code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5"/><path d="M15 7l5 5-5 5"/></svg>',
   minecraft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>',
-  draw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 7-9 10-6s5-1 8-4"/><path d="M3 21h18"/></svg>'
+  draw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-6 7-9 10-6s5-1 8-4"/><path d="M3 21h18"/></svg>',
+  academic: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="16" y="16" width="992" height="992" rx="210" fill="rgb(6,34,15)"/><g transform="translate(0.5 0.5)"><path d="M468 220L470 219L523 240L577 259L581 261L582 263L538 294L455 345L368 383L367 381L381 357L423 293Z M537 305L538 304L545 307L651 357L751 402L723 506L721 508L718 508L660 485L609 463L482 404L417 510L409 521L343 472L339 468L340 466L397 381L460 352Z M293 453L294 452L300 456L359 499L515 617L413 668L409 666L256 550Z M614 471L615 470L618 471L691 533L697 540L540 765L538 766L414 697L417 694L507 639Z" fill="rgb(4,8,5)" fill-rule="evenodd" stroke="rgb(4,8,5)" stroke-width="1"/><path d="M469 220L424 293L382 357L368 382L455 344L538 293L581 263L577 260L523 241Z M538 305L460 353L397 382L340 468L409 520L482 403L618 466L702 501L721 507L743 431L750 402L651 358Z M618 472L621 475L618 477L616 481L627 480Z M620 476L621 475L622 476Z" fill="rgb(31,248,97)" fill-rule="evenodd" stroke="rgb(31,248,97)" stroke-width="1"/><path d="M615 472L603 489L508 639L415 697L464 723L538 765L549 751L696 540L691 534L631 483L628 481L616 482L615 480L617 477L620 475L621 476Z" fill="rgb(31,248,97)" fill-rule="evenodd" stroke="rgb(31,248,97)" stroke-width="1"/><path d="M294 453L257 550L412 667L514 617L359 500Z" fill="rgb(32,248,97)" fill-rule="evenodd" stroke="rgb(32,248,97)" stroke-width="1"/><path d="M417 695L415 696L416 698L418 698L417 697Z" fill="rgb(23,209,75)" fill-rule="evenodd"/><path d="M407 519L409 521L410 519Z" fill="rgb(16,197,71)" fill-rule="evenodd"/><path d="M577 260L579 263L578 264L580 264L582 262Z" fill="rgb(19,207,74)" fill-rule="evenodd"/><path d="M696 538L695 538L696 539L695 541Z" fill="rgb(16,183,67)" fill-rule="evenodd"/><path d="M615 472L616 471L617 472L617 471Z" fill="rgb(19,212,85)" fill-rule="evenodd"/><path d="M512 615L511 615L512 616L511 618L514 618L514 616Z" fill="rgb(19,203,68)" fill-rule="evenodd"/><path d="M341 466L340 467L340 469L341 469Z" fill="rgb(19,186,66)" fill-rule="evenodd"/><path d="M295 453L294 453L294 455L295 454L297 455Z" fill="rgb(18,182,70)" fill-rule="evenodd"/><path d="M371 377L367 382L372 381L374 379L373 379Z" fill="rgb(23,211,80)" fill-rule="evenodd"/><path d="M750 402L749 403L751 403Z" fill="rgb(14,179,66)" fill-rule="evenodd"/><path d="M722 505L722 506L720 507L720 508L721 508Z" fill="rgb(12,170,57)" fill-rule="evenodd"/><path d="M618 466L617 466L618 468L617 469L617 471L619 472L618 471L619 469L620 468L622 469Z" fill="rgb(3,62,14)" fill-rule="evenodd"/></g></svg>'
 };
 
 /* =========================================================
@@ -959,13 +1232,14 @@ const DB = {
     return new Promise((resolve) => {
       if (!window.indexedDB) return resolve(false);
       let req;
-      try { req = indexedDB.open('neonicos', 1); }
+      try { req = indexedDB.open('neonicos', 2); }
       catch (e) { return resolve(false); }
       const done = (v) => { if (!req.__done) { req.__done = true; resolve(v); } };
       req.onupgradeneeded = (e) => {
         const d = e.target.result;
         if (!d.objectStoreNames.contains('files')) d.createObjectStore('files', { keyPath: 'path' });
         if (!d.objectStoreNames.contains('notes')) d.createObjectStore('notes', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('assets')) d.createObjectStore('assets', { keyPath: 'id' });
       };
       req.onsuccess = () => {
         this.db = req.result; this.ready = true;
@@ -1008,24 +1282,35 @@ const DB = {
 /* =========================================================
    4. SETTINGS
    ========================================================= */
-const DEFAULTS = {
-  theme: 'dark',
-  accent: '#9DDCFF',
-  animations: true,
-  transparency: true,
-  wallpaper: 'void',
-  wallpaperUrl: '',
-  wallpaperData: null,
-  labels: true,
-  iconSize: 'md',
-  dock: { position: 'bottom', size: 'md', magnify: true, autohide: false, visible: true },
-  pinned: ['terminal', 'browser', 'files', 'notes', 'calculator', 'settings'],
-  shortcuts: null,     // {appId: {x, y, label}}
-  showRecent: true,
-  notifyOnLaunch: false,
-  clock: { hours24: true, seconds: false },
-  term: { user: 'neon', fontSize: 13 }
-};
+   const DEFAULTS = {
+     theme: 'dark',
+     accent: '#9DDCFF',
+     animations: true,
+     transparency: true,
+     panelOpacity: 'subtle',
+     wallpaper: 'void',
+     wallpaperUrl: '',
+     wallpaperData: null,
+     labels: true,
+     iconSize: 'md',
+     corners: 'rounded',
+     windowControls: 'win',
+     font: 'system',
+     customFont: null,
+     cursor: 'system',
+     dock: {
+       position: 'bottom', size: 'md', magnify: true, autohide: false, visible: true,
+       autoSize: true, width: 600, maxPinned: 10
+     },
+     pinned: ['academic', 'files', 'terminal', 'settings'],
+     shortcuts: null,
+     showRecent: true,
+     notifyOnLaunch: false,
+     clock: { hours24: true, seconds: false },
+     term: { user: 'neon', fontSize: 13 },
+     installedWebapps: null,   // null => first run (auto-install catalog)
+     customWallpapers: []      // [{id,name}]
+   };
 const Settings = {
   d: null,
   listeners: [],
@@ -1044,6 +1329,7 @@ const Settings = {
       });
     }
     this.d = out;
+    if (this.d.dock) this.d.dock.position = 'bottom'; // Force bottom placement
     return out;
   },
   save() { Store.set('settings', this.d); },
@@ -1053,9 +1339,18 @@ const Settings = {
     document.body.classList.toggle('reduced-motion', !d.animations);
     document.body.classList.toggle('hide-labels', !d.labels);
     document.body.classList.toggle('no-blur', !d.transparency);
+    document.body.classList.toggle('corners-square', d.corners === 'square');
+    document.body.classList.toggle('win-mac', d.windowControls === 'mac');
+    document.body.classList.toggle('op-solid', d.panelOpacity === 'solid');
+    document.body.classList.toggle('op-heavy', d.panelOpacity === 'heavy');
+    ['crosshair','pointer','cell','grab','wait','text'].forEach(c =>
+      document.body.classList.remove('cursor-' + c));
+    if (d.cursor && d.cursor !== 'system') document.body.classList.add('cursor-' + d.cursor);
     const r = document.documentElement;
     r.style.setProperty('--accent', d.accent);
     r.style.setProperty('--accent-rgb', hexToRgb(d.accent));
+    r.style.setProperty('--accent-2', mixWithWhite(d.accent, 0.45));
+    applyFont();
     Wallpaper.apply();
     this.listeners.forEach(fn => { try { fn(d); } catch (e) {} });
   },
@@ -1110,12 +1405,37 @@ const WALLPAPERS = {
     css: 'repeating-linear-gradient(0deg, rgba(157,220,255,.045) 0, rgba(157,220,255,.045) 1px, transparent 1px, transparent 40px),' +
          'repeating-linear-gradient(90deg, rgba(157,220,255,.045) 0, rgba(157,220,255,.045) 1px, transparent 1px, transparent 40px),' +
          'linear-gradient(135deg, #08101c 0%, #0c1727 100%)'
-  }
+  },
+
+  // ── Your custom defaults ──
+  nimbus: {
+    name: 'Nimbus',
+    css: 'url("https://raw.githubusercontent.com/TrueNeonSamurai/Wallpapers-in-the-stone/main/Nimbus.png")'
+  },
+    ocean: {
+      name: 'Ocean',
+      css: 'url("wallpapers/ocean.jpg")'
+    },
+    neoncity: {
+      name: 'Neon City',
+      css: 'url("wallpapers/neon-city.png")'
+    }
 };
 const Wallpaper = {
-  apply() {
+  async apply() {
     const el = $('#wallpaper');
     const d = Settings.d;
+    if (d.wallpaper && String(d.wallpaper).indexOf('custom:') === 0) {
+      const id = d.wallpaper.slice(7);
+      try {
+        const w = DB.ready ? await DB.get('assets', id) : null;
+        if (w && w.data) {
+          el.style.backgroundImage = 'url("' + w.data.replace(/"/g, '%22') + '")';
+          el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center';
+          return;
+        }
+      } catch (e) {}
+    }
     if (d.wallpaperData) {
       el.style.backgroundImage = 'url("' + d.wallpaperData.replace(/"/g, '%22') + '")';
       el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center';
@@ -1138,14 +1458,19 @@ const Wallpaper = {
 const Modals = {
   host: null,
   _open(html, onReady) {
+    if (this.host.children.length > 0) return Promise.resolve(null);
     return new Promise((resolve) => {
       const wrap = el('div', 'modal');
       wrap.innerHTML = html;
       this.host.appendChild(wrap);
       let done = false;
+      const onBgClick = (e) => {
+        if (e.target === this.host) finish(null);
+      };
       const finish = (val) => {
         if (done) return; done = true;
         wrap.remove();
+        this.host.removeEventListener('mousedown', onBgClick);
         document.removeEventListener('keydown', onKey, true);
         resolve(val);
       };
@@ -1160,12 +1485,7 @@ const Modals = {
         const inp = wrap.querySelector('input,textarea');
         return inp ? inp.value : true;
       };
-      this.host.addEventListener('mousedown', function md(e) {
-        if (e.target === this.host) {
-          finish(null);
-          Modals.host.removeEventListener('mousedown', md);
-        }
-      });
+      this.host.addEventListener('mousedown', onBgClick);
       wrap.addEventListener('click', (e) => {
         const b = e.target.closest('[data-x]');
         if (!b) return;
@@ -1209,14 +1529,19 @@ const Modals = {
   },
 
   custom(html, pickFn, onReady) {
+    if (this.host.children.length > 0) return Promise.resolve(null);
     return new Promise((resolve) => {
       const wrap = el('div', 'modal props-modal');
       wrap.innerHTML = html;
       this.host.appendChild(wrap);
       let done = false;
+      const onBgClick = (e) => {
+        if (e.target === this.host) finish(null);
+      };
       const finish = (val) => {
         if (done) return; done = true;
         wrap.remove();
+        this.host.removeEventListener('mousedown', onBgClick);
         document.removeEventListener('keydown', onKey, true);
         resolve(val);
       };
@@ -1227,12 +1552,7 @@ const Modals = {
           if (b) { e.stopPropagation(); finish(pickFn ? pickFn(wrap) : true); }
         }
       };
-      this.host.addEventListener('mousedown', function md(e) {
-        if (e.target === this.host) {
-          finish(null);
-          Modals.host.removeEventListener('mousedown', md);
-        }
-      });
+      this.host.addEventListener('mousedown', onBgClick);
       wrap.addEventListener('click', (e) => {
         const b = e.target.closest('[data-x]');
         if (!b) return;
@@ -1422,7 +1742,10 @@ const WM = {
   get(id) { return this.wins.get(id) || null; },
   byApp(id) { return this.list().filter(w => w.appId === id); },
   active() { return this.activeId ? this.get(this.activeId) : null; },
-  workspace() { return { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight }; },
+  workspace() {
+    const h = window.innerHeight - (Settings.d.dock.visible ? 48 : 0);
+    return { x: 0, y: 0, w: window.innerWidth, h: h };
+  },
 
   open(appId) {
     const app = Apps.get(appId);
@@ -1469,7 +1792,8 @@ const WM = {
       bounds: { x, y, w: width, h: height },
       prevBounds: null,
       minW: app.minW, minH: app.minH,
-      onCloseFns: []
+      onCloseFns: [],
+      fakeRAM: 40 + Math.random() * 260
     };
     win.setTitle = (t) => {
       win.title = String(t || app.name);
@@ -1880,7 +2204,7 @@ const Desktop = {
   bounds() {
     const s = this.size();
     const reserve = (Settings.d.dock.position === 'bottom' && Settings.d.dock.visible)
-      ? 104 : 20;
+      ? 60 : 20;
     const minX = 16, minY = 16;
     const maxX = Math.max(minX, window.innerWidth  - s.w - 16);
     const maxY = Math.max(minY, window.innerHeight - s.h - reserve);
@@ -1889,26 +2213,35 @@ const Desktop = {
     const rows = Math.max(1, Math.floor((maxY - minY) / stepY) + 1);
     return {
       minX, minY, maxX, maxY, stepX, stepY, cols, rows,
-      maxSnapX: minX + (cols - 1) * stepX,
-      maxSnapY: minY + (rows - 1) * stepY
+      maxSnapX: cols > 1 ? maxX : minX,
+      maxSnapY: rows > 1 ? maxY : minY
     };
+  },
+  colX(col, b) {
+    b = b || this.bounds();
+    return b.minX + Math.max(0, Math.min(col, b.cols - 1)) * b.stepX;
+  },
+  rowY(row, b) {
+    b = b || this.bounds();
+    return b.minY + Math.max(0, Math.min(row, b.rows - 1)) * b.stepY;
   },
   snapX(x, b) {
     b = b || this.bounds();
+    if (b.cols <= 1) return b.minX;
     const col = clamp(Math.round((x - b.minX) / b.stepX), 0, b.cols - 1);
     return b.minX + col * b.stepX;
   },
   snapY(y, b) {
     b = b || this.bounds();
+    if (b.rows <= 1) return b.minY;
     const row = clamp(Math.round((y - b.minY) / b.stepY), 0, b.rows - 1);
     return b.minY + row * b.stepY;
   },
   cellOf(ic) {
     const b = this.bounds();
-    return {
-      col: clamp(Math.round((ic.x - b.minX) / b.stepX), 0, b.cols - 1),
-      row: clamp(Math.round((ic.y - b.minY) / b.stepY), 0, b.rows - 1)
-    };
+    const col = clamp(Math.round((ic.x - b.minX) / b.stepX), 0, b.cols - 1);
+    const row = clamp(Math.round((ic.y - b.minY) / b.stepY), 0, b.rows - 1);
+    return { col, row };
   },
 
   layout() {
@@ -1918,8 +2251,8 @@ const Desktop = {
       if (ic.x == null || ic.y == null) {
         const col = Math.floor(i / b.rows);
         const row = i % b.rows;
-        ic.x = clamp(b.minX + col * b.stepX, b.minX, b.maxSnapX);
-        ic.y = clamp(b.minY + row * b.stepY, b.minY, b.maxSnapY);
+        ic.x = this.colX(col, b);
+        ic.y = this.rowY(row, b);
         changed = true;
       }
     });
@@ -1935,8 +2268,37 @@ const Desktop = {
       const ny = this.snapY(clamp(ic.y, b.minY, b.maxY), b);
       if (nx !== ic.x || ny !== ic.y) { ic.x = nx; ic.y = ny; changed = true; }
     });
+    if (this.destack(b)) changed = true;
     if (changed) this.save();
     this.render();
+  },
+
+  destack(b) {
+    b = b || this.bounds();
+    const occupied = new Set();
+    const collisions = [];
+    this.icons.forEach(ic => {
+      const cell = this.cellOf(ic);
+      const k = cell.col + ',' + cell.row;
+      if (occupied.has(k)) collisions.push(ic);
+      else occupied.add(k);
+    });
+    if (!collisions.length) return false;
+    const free = [];
+    for (let r = 0; r < b.rows; r++) {
+      for (let c = 0; c < b.cols; c++) {
+        const k = c + ',' + r;
+        if (!occupied.has(k)) free.push({ c, r });
+      }
+    }
+    collisions.forEach(ic => {
+      const n = free.shift();
+      if (!n) return;
+      occupied.add(n.c + ',' + n.r);
+      ic.x = this.colX(n.c, b);
+      ic.y = this.rowY(n.r, b);
+    });
+    return true;
   },
 
   resetLayout() {
@@ -1946,6 +2308,22 @@ const Desktop = {
   },
 
   has(appId) { return this.icons.some(i => i.appId === appId); },
+
+  isCellOccupied(col, row, excludeId) {
+    return this.icons.some(ic => {
+      if (ic.id === excludeId) return false;
+      const c = this.cellOf(ic);
+      return c.col === col && c.row === row;
+    });
+  },
+
+  isCellOccupied(col, row, excludeId) {
+    return this.icons.some(ic => {
+      if (ic.id === excludeId) return false;
+      const c = this.cellOf(ic);
+      return c.col === col && c.row === row;
+    });
+  },
 
   add(appId, label) {
     const app = Apps.get(appId);
@@ -1957,9 +2335,8 @@ const Desktop = {
       return;
     }
     if (this.has(appId)) { Notifs.add('Already on desktop', app.name, { icon: 'info' }); return; }
-    const b = this.bounds();
     this.icons.push({ id: uid('icon'), appId, label: label || null,
-      x: b.minX, y: b.minY, icon: null });
+      x: null, y: null, icon: null });
     this.layout(); this.save();
     Notifs.add('Shortcut added', app.name, { icon: app.icon });
   },
@@ -2013,7 +2390,16 @@ const Desktop = {
 
       const ico = el('span');
       ico.style.display = 'contents';
-      ico.innerHTML = I[iconKey] || I.apps;
+      if (ic.icon && I[ic.icon]) {
+        ico.innerHTML = I[ic.icon];
+      } else if (app.iconUrl) {
+        const img = document.createElement('img');
+        img.src = app.iconUrl; img.alt = ''; img.className = 'favicon-img';
+        img.onerror = () => { img.remove(); ico.innerHTML = I[iconKey] || I.apps; };
+        ico.appendChild(img);
+      } else {
+        ico.innerHTML = I[iconKey] || I.apps;
+      }
       node.appendChild(ico);
       node.appendChild(el('div', 'label', ic.label || app.name));
 
@@ -2022,10 +2408,10 @@ const Desktop = {
         e.stopPropagation(); e.preventDefault(); this.openIcon(ic.id);
       });
       node.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); this.openIcon(ic.id); }
-        else if (e.key === 'F2') { e.preventDefault(); this.renameDialog(ic.id); }
-        else if (e.key === 'Delete') { e.preventDefault(); this.removeDialog(ic.id); }
-        else if (e.key === ' ') { e.preventDefault(); this.iconProperties(ic.id); }
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); this.openIcon(ic.id); }
+        else if (e.key === 'F2') { e.preventDefault(); e.stopPropagation(); this.renameDialog(ic.id); }
+        else if (e.key === 'Delete') { e.preventDefault(); e.stopPropagation(); this.removeDialog(ic.id); }
+        else if (e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.iconProperties(ic.id); }
       });
       node.addEventListener('contextmenu', (e) => {
         e.preventDefault(); e.stopPropagation();
@@ -2071,11 +2457,18 @@ const Desktop = {
         this.showGrid();
       }
       const b = this.bounds();
-      ic.x = clamp(ox + dx, b.minX, b.maxX);
-      ic.y = clamp(oy + dy, b.minY, b.maxY);
+      const nx = clamp(ox + dx, b.minX, b.maxX);
+      const ny = clamp(oy + dy, b.minY, b.maxY);
+
+      ic.x = nx; ic.y = ny;
       node.style.left = ic.x + 'px';
       node.style.top = ic.y + 'px';
-      this.highlightCell(ic.x, ic.y);
+
+      const col = clamp(Math.round((ic.x - b.minX) / b.stepX), 0, b.cols - 1);
+      const row = clamp(Math.round((ic.y - b.minY) / b.stepY), 0, b.rows - 1);
+      const occupied = this.isCellOccupied(col, row, ic.id);
+
+      this.highlightCell(ic.x, ic.y, !occupied);
     });
 
     const end = (e) => {
@@ -2085,8 +2478,19 @@ const Desktop = {
       this.hideGrid();
       if (wasMoved) {
         const b = this.bounds();
-        ic.x = this.snapX(ic.x, b);
-        ic.y = this.snapY(ic.y, b);
+        const tx = this.snapX(ic.x, b);
+        const ty = this.snapY(ic.y, b);
+        const col = clamp(Math.round((tx - b.minX) / b.stepX), 0, b.cols - 1);
+        const row = clamp(Math.round((ty - b.minY) / b.stepY), 0, b.rows - 1);
+
+        if (this.isCellOccupied(col, row, ic.id)) {
+          ic.x = this.snapX(ox, b);
+          ic.y = this.snapY(oy, b);
+        } else {
+          ic.x = tx;
+          ic.y = ty;
+        }
+
         node.style.left = ic.x + 'px';
         node.style.top = ic.y + 'px';
         this.save();
@@ -2120,7 +2524,7 @@ const Desktop = {
     const hl = $('#grid-highlight');
     if (hl) hl.classList.remove('on');
   },
-  highlightCell(x, y) {
+  highlightCell(x, y, valid) {
     const hl = $('#grid-highlight');
     if (!hl) return;
     const b = this.bounds();
@@ -2130,6 +2534,13 @@ const Desktop = {
     hl.style.width = s.w + 'px';
     hl.style.height = s.h + 'px';
     hl.classList.add('on');
+    if (valid === false) {
+      hl.style.borderColor = 'rgba(229,72,77,.8)';
+      hl.style.background = 'rgba(229,72,77,.15)';
+    } else {
+      hl.style.borderColor = 'rgba(var(--accent-rgb),.55)';
+      hl.style.background = 'rgba(var(--accent-rgb),.07)';
+    }
   },
 
   async renameDialog(id) {
@@ -2311,8 +2722,14 @@ const Desktop = {
       { label: 'Files', icon: 'files', action: () => WM.open('files') },
       { sep: true },
       { label: 'Personalize', icon: 'palette', action: () => openSettings('appearance') },
+      { label: 'Wallpaper', icon: 'image', action: () => openSettings('wallpaper') },
       { label: 'Icon size', icon: 'grid', action: () => openSettings('desktop') },
-      { label: 'Dock settings', icon: 'desktop', action: () => openSettings('dock') }
+      { label: 'Dock settings', icon: 'desktop', action: () => openSettings('dock') },
+      { sep: true },
+      { label: Settings.d.labels ? 'Hide icon labels' : 'Show icon labels',
+        icon: 'list', action: () => Settings.update({ labels: !Settings.d.labels }) },
+      { label: 'Neonic Store', icon: 'download', action: () => WM.open('store') },
+      { label: 'Task Manager', icon: 'activity', action: () => WM.open('taskmanager') }
     ], x, y);
   }
 };
@@ -2362,6 +2779,7 @@ const Dock = {
       (d.dock.autohide ? ' hidden-autohide' : '') +
       (d.dock.visible ? '' : ' invisible');
     dockEl.style.setProperty('--dock-icon', this.sizeVar());
+    dockEl.style.width = ''; dockEl.style.justifyContent = '';
     dockEl.innerHTML = '';
     this.map = new Map();
 
@@ -2384,9 +2802,33 @@ const Dock = {
     });
     dockEl.appendChild(start);
 
-    // Pinned apps
-    const pinned = (d.pinned || []).filter(id => Apps.get(id));
+    if (!d.pinned || d.pinned.length === 0) {
+      d.pinned = ['browser', 'files', 'terminal', 'settings'];
+      Settings.save();
+    }
+
+    // Pinned apps (respect maxPinned)
+    if (!d.pinned || d.pinned.length === 0) { d.pinned = ['browser', 'files', 'terminal', 'settings']; }
+    const allPinned = (d.pinned || []).filter(id => Apps.get(id));
+    const maxP = d.dock.maxPinned || 10;
+    const pinned = allPinned.slice(0, maxP);
+    const overflow = allPinned.slice(maxP);
     pinned.forEach(id => dockEl.appendChild(this.makeItem(id, true)));
+    if (overflow.length) {
+      const more = el('button', 'dock-item');
+      more.setAttribute('aria-label', 'More pinned apps');
+      more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>';
+      more.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const items = overflow.map(id => {
+          const a = Apps.get(id);
+          return { label: a ? a.name : id, icon: (a && a.icon) || 'apps',
+            action: () => WM.open(id) };
+        });
+        ContextMenu.show(items, e.clientX, e.clientY);
+      });
+      dockEl.appendChild(more);
+    }
 
     dockEl.appendChild(el('div', 'dock-sep'));
 
@@ -2442,7 +2884,14 @@ const Dock = {
     b.dataset.appId = appId;
     b.dataset.pinned = pinned ? '1' : '0';
     b.setAttribute('aria-label', app.name);
-    b.innerHTML = I[app.icon] || I.apps;
+    if (app.iconUrl) {
+      const img = document.createElement('img');
+      img.src = app.iconUrl; img.alt = ''; img.className = 'favicon-img';
+      img.onerror = () => { img.remove(); b.insertAdjacentHTML('afterbegin', I[app.icon] || I.apps); };
+      b.appendChild(img);
+    } else {
+      b.innerHTML = I[app.icon] || I.apps;
+    }
     b.appendChild(el('span', 'tooltip', app.name));
     b.appendChild(el('span', 'indicator'));
 
@@ -2822,7 +3271,7 @@ const Quick = {
   position() {
     const e = this.el;
     e.style.left = ''; e.style.right = '12px';
-    e.style.top = ''; e.style.bottom = (Settings.d.dock.position === 'bottom' ? 84 : 12) + 'px';
+    e.style.top = ''; e.style.bottom = (Settings.d.dock.position === 'bottom' ? 60 : 12) + 'px';
     if (Settings.d.dock.position === 'right') e.style.right = '96px';
     if (Settings.d.dock.position === 'left') { e.style.right = 'auto'; e.style.left = '96px'; }
   },
@@ -2896,7 +3345,7 @@ const NotifPanel = {
   show() {
     this.el.hidden = false;
     this.el.style.left = ''; this.el.style.right = '12px';
-    this.el.style.bottom = (Settings.d.dock.position === 'bottom' ? 84 : 12) + 'px';
+    this.el.style.bottom = (Settings.d.dock.position === 'bottom' ? 60 : 12) + 'px';
     if (Settings.d.dock.position === 'right') this.el.style.right = '96px';
     if (Settings.d.dock.position === 'left') { this.el.style.right = 'auto'; this.el.style.left = '96px'; }
     this.el.innerHTML =
@@ -2961,9 +3410,11 @@ const Shortcuts = {
     document.addEventListener('keyup', (e) => this.up(e), false);
   },
   down(e) {
+    if (Modals.host.children.length > 0) return;
     if (e.altKey && e.key === 'Tab') { e.preventDefault(); TaskSwitch.next(e.shiftKey ? -1 : 1); return; }
     if (e.ctrlKey && e.altKey && e.key === 'Tab') { e.preventDefault(); TaskSwitch.next(e.shiftKey ? -1 : 1); return; }
     if (isTyping(e.target)) return;
+    if (e.shiftKey && e.key === 'Escape') { e.preventDefault(); WM.open('taskmanager'); return; }
     if (e.ctrlKey && e.altKey) {
       switch (e.code) {
         case 'KeyT': e.preventDefault(); WM.open('browser'); return;
@@ -3009,9 +3460,8 @@ const BOOKMARKS = [
   { name: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Operating_system' },
   { name: 'Photopea', url: 'https://www.photopea.com/' },
   { name: 'Vectr', url: 'https://vectr.com/' },
-  { name: 'Scratch', url: 'https://scratch.mit.edu/' },
   { name: 'Eaglercraft', url: 'https://eaglercraft.com/' },
-  { name: 'Academic Journey', url: 'https://academic-journey-54f2d.web.app/' }
+  { name: 'KAITC', url: 'https://academic-journey-54f2d.web.app/' }
 ];
 
 /* Hosts that send X-Frame-Options / CSP frame-ancestors and therefore can
@@ -4177,20 +4627,22 @@ function openSettings(section) {
   if (w && section) launchSettings(w, section);
 }
 function launchSettings(win, section) {
-  const SECTIONS = [
-    { id: 'appearance', name: 'Appearance' },
-    { id: 'wallpaper', name: 'Wallpaper' },
-    { id: 'desktop', name: 'Desktop' },
-    { id: 'dock', name: 'Dock' },
-    { id: 'windows', name: 'Windows' },
-    { id: 'start', name: 'Start menu' },
-    { id: 'terminal', name: 'Terminal' },
-    { id: 'clock', name: 'Clock' },
-    { id: 'notifications', name: 'Notifications' },
-    { id: 'shortcuts', name: 'Shortcuts' },
-    { id: 'storage', name: 'Storage' },
-    { id: 'about', name: 'About' }
-  ];
+const SECTIONS = [
+  { id: 'appearance', name: 'Appearance' },
+  { id: 'wallpaper', name: 'Wallpaper' },
+  { id: 'desktop', name: 'Desktop' },
+  { id: 'dock', name: 'Taskbar' },
+  { id: 'windows', name: 'Windows' },
+  { id: 'font', name: 'Font & Cursor' },
+  { id: 'start', name: 'Start menu' },
+  { id: 'terminal', name: 'Terminal' },
+  { id: 'clock', name: 'Clock' },
+  { id: 'notifications', name: 'Notifications' },
+  { id: 'shortcuts', name: 'Shortcuts' },
+  { id: 'storage', name: 'Storage' },
+  { id: 'credits', name: 'Credits' },
+  { id: 'about', name: 'About' }
+];
   let cur = section || 'appearance';
   const body = win.body;
   body.innerHTML =
@@ -4269,6 +4721,15 @@ function launchSettings(win, section) {
         toggle(d.transparency, v => Settings.update({ transparency: v }))));
       s1.appendChild(row('Icon labels', 'Show names under desktop icons.',
         toggle(d.labels, v => Settings.update({ labels: v }))));
+      s1.appendChild(row('Corners', 'Rounded or square window corners.',
+        select([{value:'rounded',label:'Rounded'},{value:'square',label:'Square'}],
+          d.corners || 'rounded', v => Settings.update({ corners: v }))));
+      s1.appendChild(row('Window controls', 'Windows-style or macOS-style close/minimize/maximize buttons.',
+        select([{value:'win',label:'Windows'},{value:'mac',label:'macOS'}],
+          d.windowControls || 'win', v => Settings.update({ windowControls: v }))));
+      s1.appendChild(row('Panel opacity', 'How solid windows and menus appear.',
+        select([{value:'solid',label:'Solid'},{value:'subtle',label:'Subtle'},{value:'heavy',label:'Heavy (more transparent)'}],
+          d.panelOpacity || 'subtle', v => Settings.update({ panelOpacity: v }))));
       content.appendChild(s1);
 
       const s2 = sect('Accent colour');
@@ -4403,10 +4864,7 @@ function launchSettings(win, section) {
 
     /* ---------- Dock ---------- */
     if (cur === 'dock') {
-      const s1 = sect('Dock');
-      s1.appendChild(row('Position', 'Where the dock sits.',
-        select([{value:'bottom',label:'Bottom'},{value:'left',label:'Left'},{value:'right',label:'Right'}],
-          d.dock.position, v => Settings.update({ dock: { position: v } }))));
+      const s1 = sect('Taskbar');
       s1.appendChild(row('Icon size', '',
         select([{value:'sm',label:'Small'},{value:'md',label:'Medium'},{value:'lg',label:'Large'}],
           d.dock.size, v => Settings.update({ dock: { size: v } }))));
@@ -4414,8 +4872,13 @@ function launchSettings(win, section) {
         toggle(d.dock.magnify, v => Settings.update({ dock: { magnify: v } }))));
       s1.appendChild(row('Auto-hide', 'Retreat to the edge and reappear on approach.',
         toggle(d.dock.autohide, v => Settings.update({ dock: { autohide: v } }))));
-      s1.appendChild(row('Show dock', 'Hide the dock entirely.',
+      s1.appendChild(row('Show taskbar', 'Hide the taskbar entirely.',
         toggle(d.dock.visible, v => Settings.update({ dock: { visible: v } }))));
+      s1.appendChild(row('Max pinned apps', 'Show fewer pinned apps in the taskbar; extra ones go to a "…" menu.',
+        select([{value:'4',label:'4'},{value:'6',label:'6'},{value:'8',label:'8'},
+                {value:'10',label:'10'},{value:'15',label:'15'},{value:'99',label:'All'}],
+          String(d.dock.maxPinned || 10),
+          v => Settings.update({ dock: { maxPinned: parseInt(v, 10) } }))));
       content.appendChild(s1);
 
       const s2 = sect('Pinned apps');
@@ -4454,6 +4917,100 @@ function launchSettings(win, section) {
       note.style.marginTop = '20px';
       note.textContent = 'Maximized windows fill the entire workspace. The dock floats above the desktop and never reserves a strip. ' +
         'Drag a window to any screen edge to snap it; drag it to a corner for quarter-tiling.';
+      content.appendChild(note);
+    }
+
+    /* ---------- Font & Cursor ---------- */
+    if (cur === 'font') {
+      const s1 = sect('Interface font');
+      s1.appendChild(row('Font family', 'Applies to the entire interface.',
+        select([
+          {value:'system', label:'System (Segoe UI)'},
+          {value:'rounded', label:'Rounded'},
+          {value:'serif', label:'Serif'},
+          {value:'mono', label:'Monospace'},
+          {value:'narrow', label:'Narrow'},
+          {value:'custom', label:'Custom (upload below)'}
+        ], d.font || 'system', v => Settings.update({ font: v }))));
+      s1.appendChild(row('Upload font', 'Supported: .ttf, .otf, .woff, .woff2. Max 2 MB.',
+        (() => {
+          const wrap = el('div');
+          wrap.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap';
+          const f = el('input');
+          f.type = 'file'; f.accept = '.ttf,.otf,.woff,.woff2';
+          f.className = 'input'; f.style.cssText = 'padding:4px;height:30px;max-width:220px';
+          f.addEventListener('change', () => {
+            const file = f.files && f.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+              Notifs.add('Too large', 'Font files must be under 2 MB.', { icon: 'warning' });
+              return;
+            }
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            const fmtMap = { ttf: 'truetype', otf: 'opentype', woff: 'woff', woff2: 'woff2' };
+            const format = fmtMap[ext];
+            if (!format) {
+              Notifs.add('Unsupported font', 'Use .ttf, .otf, .woff or .woff2.', { icon: 'warning' });
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = async () => {
+              const id = 'font-' + Date.now().toString(36);
+              try {
+                await DB.put('assets', {
+                  id, name: file.name, kind: 'font',
+                  data: reader.result, format, created: Date.now()
+                });
+              } catch (e) {
+                Notifs.add('Upload failed', 'Storage is unavailable.', { icon: 'warning' });
+                return;
+              }
+              Settings.update({ font: 'custom', customFont: { id, name: file.name } });
+              Notifs.add('Font applied', file.name, { icon: 'check' });
+              render();
+            };
+            reader.onerror = () => Notifs.add('Upload failed', 'Could not read the file.', { icon: 'warning' });
+            reader.readAsDataURL(file);
+          });
+          wrap.appendChild(f);
+          if (d.customFont && d.customFont.name) {
+            const label = el('span', null, '✓ ' + d.customFont.name);
+            label.style.cssText = 'font-size:11.5px;color:var(--accent);max-width:160px;' +
+              'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+            wrap.appendChild(label);
+            const rm = el('button', 'btn', 'Remove');
+            rm.style.height = '26px';
+            rm.addEventListener('click', async () => {
+              if (d.customFont && d.customFont.id) {
+                try { await DB.del('assets', d.customFont.id); } catch (e) {}
+              }
+              Settings.update({ font: 'system', customFont: null });
+              render();
+              Notifs.add('Font removed', 'Reverted to system font.', { icon: 'check' });
+            });
+            wrap.appendChild(rm);
+          }
+          return wrap;
+        })()));
+      content.appendChild(s1);
+
+      const s2 = sect('Cursor');
+      s2.appendChild(row('Cursor style', 'Changes the mouse cursor across NEONICOS.',
+        select([
+          {value:'system', label:'System default'},
+          {value:'pointer', label:'Pointer'},
+          {value:'crosshair', label:'Crosshair'},
+          {value:'cell', label:'Cell'},
+          {value:'grab', label:'Grab'},
+          {value:'text', label:'Text'},
+          {value:'wait', label:'Wait'}
+        ], d.cursor || 'system', v => Settings.update({ cursor: v }))));
+      content.appendChild(s2);
+
+      const note = el('div', 'prose');
+      note.style.marginTop = '18px';
+      note.innerHTML = '<p>Custom cursors require a <strong>.cur</strong> or <strong>.png</strong> upload workflow that is not implemented in this version. ' +
+        'The presets above use the native CSS cursor property, so they always work without extra files.</p>';
       content.appendChild(note);
     }
 
@@ -4607,6 +5164,29 @@ function launchSettings(win, section) {
       content.appendChild(s2);
     }
 
+    /* ---------- Credits ---------- */
+    if (cur === 'credits') {
+      const s = sect('Credits');
+      const list = el('div', 'credits-list');
+
+      const c1 = el('div', 'credits-item');
+      c1.innerHTML = '<div class="avatar">' + I.image + '</div>' +
+        '<div class="info"><div class="nm">Kurzgesagt</div>' +
+        '<div class="role">Wallpapers</div>' +
+        '<a href="https://www.youtube.com/@kurzgesagt" target="_blank" rel="noopener">youtube.com/@kurzgesagt</a></div>';
+
+      const c2 = el('div', 'credits-item');
+      c2.innerHTML = '<div class="avatar">' + I.katana + '</div>' +
+        '<div class="info"><div class="nm">NeonSamurai</div>' +
+        '<div class="role">Main Man</div>' +
+        '<a href="https://x.com/TrueNeonSamurai" target="_blank" rel="noopener">x.com/TrueNeonSamurai</a></div>';
+
+      list.appendChild(c1);
+      list.appendChild(c2);
+      s.appendChild(list);
+      content.appendChild(s);
+    }
+
     /* ---------- About ---------- */
     if (cur === 'about') {
       const s = sect('About');
@@ -4711,7 +5291,7 @@ function launchAbout(win) {
         '<li>A working shell (nsh) wired into the virtual file system and the settings.</li>' +
         '<li>Settings persisted in localStorage, and virtual files and notes persisted in IndexedDB.</li>' +
         '<li>Applications: Browser, Files, Notes, Calculator, Terminal, Settings, App Library, System Monitor, My Computer.</li>' +
-        '<li>Web apps as first-class desktop icons: Photopea, Vectr, Eaglercraft, Scratch and more.</li>' +
+        '<li>Web apps as first-class desktop icons: Photopea, Vectr, Eaglercraft, KAITC and more.</li>' +
       '</ul>' +
       '<p><strong>Honest limitations.</strong> The embedded Browser can only display pages that permit being framed. ' +
       'Sites that send X-Frame-Options or a restrictive Content-Security-Policy will refuse to load — NEONICOS detects the ' +
@@ -5015,45 +5595,325 @@ Apps.register({
   icon: 'computer', width: 820, height: 600, minW: 380, minH: 300,
   launch: launchMyComputer
 });
+Apps.register({
+  id: 'store', name: 'Neonic Store', category: 'System',
+  description: 'Install, uninstall and add your own web applications.',
+  icon: 'download', width: 860, height: 620, minW: 420, minH: 320,
+  launch: launchStore
+});
+Apps.register({
+  id: 'taskmanager', name: 'Task Manager', category: 'System',
+  description: 'Processes, fake-RAM usage and window controls.',
+  icon: 'activity', width: 780, height: 560, minW: 400, minH: 300,
+  launch: launchTaskManager
+});
 
-/* ---------- Web apps (desktop icons that open a framed web service) ---------- */
+/* ---------- Web app catalog (installable via Store) ---------- */
 const WEB_APPS = [
-  /* Desktop-pinned web apps — these get shortcuts on first run */
+  // ---- Preinstalled by default ----
   { id: 'photopea', name: 'Photopea', url: 'https://www.photopea.com/', icon: 'image',
-    description: 'Free online image editor: PSD, XCF, Sketch, XD, Figma and more.' },
+    description: 'Free online image editor: PSD, XCF, Sketch, XD, Figma and more.', preinstall: true },
   { id: 'vectr', name: 'Vectr', url: 'https://vectr.com/', icon: 'edit',
-    description: 'Free vector graphics editor that runs entirely in the browser.' },
-  { id: 'academic', name: 'Academic Journey', url: 'https://academic-journey-54f2d.web.app/', icon: 'doc',
-    description: 'Academic Journey — a hosted web application.' },
-
-  /* Start-menu-only web apps — no desktop shortcut */
+    description: 'Free vector graphics editor that runs entirely in the browser.', preinstall: true },
+  { id: 'academic', name: 'KAITC', url: 'https://academic-journey-54f2d.web.app/', icon: 'academic',
+      iconUrl: 'https://academic-journey-54f2d.web.app/favicon.svg',
+      description: 'Krazy Absurd Insane Technological Chaos.', preinstall: false },
   { id: 'onecompiler', name: 'OneCompiler', url: 'https://onecompiler.com/', icon: 'code',
-    description: 'Online code editor and compiler supporting dozens of languages.',
-    noDesktop: true },
+    description: 'Online code editor and compiler supporting dozens of languages.', preinstall: false },
   { id: 'minecraftclassic', name: 'Minecraft Classic', url: 'https://classic.minecraft.net/', icon: 'minecraft',
-    description: 'The original Minecraft in your browser. Build with blocks.',
-    noDesktop: true },
+    description: 'The original Minecraft in your browser. Build with blocks.', preinstall: false },
   { id: 'excalidraw', name: 'Excalidraw', url: 'https://excalidraw.com/', icon: 'draw',
-    description: 'Hand-drawn style virtual whiteboard for sketching diagrams.',
-    noDesktop: true }
+    description: 'Hand-drawn style virtual whiteboard for sketching diagrams.', preinstall: true },
+
+  // ---- Available in the Store (install on demand) ----
+  { id: 'witeboard', name: 'Witeboard', url: 'https://witeboard.com/', icon: 'draw',
+    description: 'Minimal shared whiteboard. Just open and draw.', preinstall: false },
+  { id: 'squoosh', name: 'Squoosh', url: 'https://squoosh.app/', icon: 'image',
+    description: 'Image compressor by Google. Resize and convert photos locally.', preinstall: false },
+  { id: 'geogebra', name: 'GeoGebra', url: 'https://www.geogebra.org/calculator', icon: 'calculator',
+    description: 'Interactive graphing calculator for algebra, geometry and calculus.', preinstall: false },
+  { id: 'musiclab', name: 'Chrome Music Lab', url: 'https://musiclab.chromeexperiments.com/', icon: 'activity',
+    description: 'Hands-on experiments that make music and sound visible.', preinstall: false },
+  { id: 'dillinger', name: 'Dillinger', url: 'https://dillinger.io/', icon: 'doc',
+    description: 'Cloud-enabled Markdown editor with live preview and export.', preinstall: false },
+  { id: 'stellarium', name: 'Stellarium Web', url: 'https://stellarium-web.org/', icon: 'image',
+    description: 'Interactive planetarium showing the night sky from any location.', preinstall: false }
 ];
-WEB_APPS.forEach(a => Apps.register({
-  id: a.id, name: a.name, description: a.description,
-  category: 'Web Apps', icon: a.icon, url: a.url,
-  noDesktop: !!a.noDesktop,
-  width: 1020, height: 680, minW: 420, minH: 300,
-  multiple: false,
-  launch: (win) => launchWebApp(win, a.url, a.name)
-}));
+
+function buildWebappApp(spec) {
+  const host = hostOf(spec.url);
+  // Prefer an explicit favicon URL (e.g. KAITC) over the Google proxy.
+  const iconUrl = (typeof spec.iconUrl === 'string' && spec.iconUrl)
+    ? spec.iconUrl
+    : (host ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=128' : null);
+  return {
+    id: spec.id, name: spec.name, category: 'Web Apps',
+    description: spec.description || '',
+    icon: spec.icon || 'web',
+    iconUrl: iconUrl,          // <-- was: host ? google… : null
+    url: spec.url,
+    width: 1020, height: 680, minW: 420, minH: 300,
+    multiple: false,
+    launch: (win) => launchWebApp(win, spec.url, spec.name)
+  };
+}
+function installWebapp(spec) {
+  if (Apps.get(spec.id)) return Apps.get(spec.id);
+  const full = buildWebappApp(spec);
+  Apps.register(full);
+  if (!Desktop.has(spec.id)) Desktop.add(spec.id);
+  return full;
+}
+function uninstallWebapp(id) {
+  WM.byApp(id).forEach(w => WM.close(w.id));
+  Desktop.removeByApp(id);
+  const pinned = Settings.d.pinned.filter(x => x !== id);
+  if (pinned.length !== Settings.d.pinned.length) Settings.update({ pinned });
+  Apps.map.delete(id);
+  Dock.refresh();
+}
+function saveInstalledWebapps() {
+  Settings.d.installedWebapps = Apps.list()
+    .filter(a => a.category === 'Web Apps')
+    .map(a => ({ id: a.id, name: a.name, url: a.url, icon: a.icon, description: a.description }));
+  Settings.save();
+}
+function loadInstalledWebapps() {
+  const d = Settings.d;
+  if (d.installedWebapps == null) {
+    WEB_APPS.filter(spec => spec.preinstall !== false)
+      .forEach(spec => installWebapp(spec));
+    saveInstalledWebapps();
+  } else {
+    d.installedWebapps.forEach(saved => {
+      // Merge with the current catalog entry so metadata updates
+      // (like KAITC's iconUrl) reach already-installed apps.
+      const catalog = WEB_APPS.find(w => w.id === saved.id);
+      const spec = catalog ? Object.assign({}, catalog, saved) : saved;
+      installWebapp(spec);
+    });
+  }
+}
+
+/* =========================================================
+   23b. NEONIC STORE
+   ========================================================= */
+function launchStore(win) {
+  win.body.innerHTML = '<div class="app"><div class="app-scroll root"></div></div>';
+  const root = win.body.querySelector('.root');
+  let tab = 'all'; // all | installed | add
+
+  function cardHtml(spec, installed) {
+    const host = hostOf(spec.url);
+    const favicon = (typeof spec.iconUrl === 'string' && spec.iconUrl)
+      ? spec.iconUrl
+      : 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=128';
+    const ic = spec.iconUrl === null
+      ? (I[spec.icon] || I.web)
+      : (I[spec.icon] || I.web) +
+        '<img src="' + favicon + '" alt="" style="position:relative;width:100%;height:100%;object-fit:cover;border-radius:inherit;grid-area:1/1" onerror="this.remove()">';
+    return '<div class="store-card" data-id="' + esc(spec.id) + '">' +
+      '<div class="ic">' + ic + '</div>' +
+      '<div class="main">' +
+        '<div class="nm">' + esc(spec.name) + '</div>' +
+        '<div class="ds">' + esc(spec.description || spec.url) + '</div>' +
+        '<div class="acts">' +
+          (installed
+            ? '<button class="btn" data-act="open">Open</button>' +
+              '<button class="btn danger" data-act="uninstall">Uninstall</button>'
+            : '<button class="btn primary" data-act="install">Install</button>') +
+        '</div>' +
+      '</div></div>';
+  }
+
+  function render() {
+    root.innerHTML = '';
+    const head = el('div');
+    head.style.cssText = 'display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap';
+    head.appendChild(el('h2', null, 'Neonic Store')).style.cssText = 'margin:0;font-size:18px;font-weight:600;flex:1';
+    const tabs = el('div');
+    tabs.style.cssText = 'display:flex;gap:4px;border:1px solid var(--border);border-radius:10px;padding:3px;background:var(--surface)';
+    [['all','Catalog'],['installed','Installed'],['add','Add Your Website']].forEach(([k, l]) => {
+      const b = el('button', null, l);
+      b.style.cssText = 'padding:6px 12px;border-radius:7px;font-size:12px;' +
+        (tab === k ? 'background:rgba(var(--accent-rgb),.18);color:var(--accent)' : 'color:var(--text-dim)');
+      b.addEventListener('click', () => { tab = k; render(); });
+      tabs.appendChild(b);
+    });
+    head.appendChild(tabs);
+    root.appendChild(head);
+
+    if (tab === 'add') {
+      const form = el('div', 'store-add-form');
+      form.innerHTML =
+        '<h3>Add your website</h3>' +
+        '<div class="row"><input class="input" data-f="name" placeholder="App name (e.g. My Site)"></div>' +
+        '<div class="row"><input class="input" data-f="url" placeholder="https://example.com"></div>' +
+        '<div class="row"><input class="input" data-f="desc" placeholder="Short description (optional)"></div>' +
+        '<div class="row"><button class="btn primary" data-f="add">Install</button></div>';
+      root.appendChild(form);
+      form.querySelector('[data-f="add"]').addEventListener('click', () => {
+        const name = form.querySelector('[data-f="name"]').value.trim();
+        let url = form.querySelector('[data-f="url"]').value.trim();
+        const desc = form.querySelector('[data-f="desc"]').value.trim();
+        if (!name || !url) { Notifs.add('Missing info', 'Name and URL are required.', { icon: 'warning' }); return; }
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        try { new URL(url); } catch (e) { Notifs.add('Invalid URL', url, { icon: 'warning' }); return; }
+        const id = 'user-' + name.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 20) + '-' + Math.random().toString(36).slice(2, 6);
+        const spec = { id, name, url, description: desc || url, icon: 'web' };
+        installWebapp(spec);
+        saveInstalledWebapps();
+        Notifs.add('Installed', name, { icon: 'download' });
+        tab = 'installed'; render();
+      });
+      return;
+    }
+
+    let list = [];
+    if (tab === 'installed') {
+      list = Apps.list().filter(a => a.category === 'Web Apps')
+        .map(a => ({ id: a.id, name: a.name, url: a.url, icon: a.icon,
+                     description: a.description, iconUrl: a.iconUrl }));
+    } else {
+      list = WEB_APPS.slice();
+      // Append user-added webapps that are not in the catalog
+      Apps.list().filter(a => a.category === 'Web Apps').forEach(a => {
+        if (!list.some(x => x.id === a.id)) {
+          list.push({ id: a.id, name: a.name, url: a.url, icon: a.icon, description: a.description });
+        }
+      });
+    }
+    if (!list.length) {
+      const e = el('div', 'empty-state');
+      e.innerHTML = I.download;
+      e.appendChild(el('div', null, 'Nothing here yet.'));
+      root.appendChild(e);
+      return;
+    }
+    list.forEach(spec => {
+      const installed = !!Apps.get(spec.id);
+      const node = el('div');
+      node.innerHTML = cardHtml(spec, installed);
+      const card = node.firstChild;
+      card.querySelector('[data-act="install"]')?.addEventListener('click', () => {
+        installWebapp(spec); saveInstalledWebapps(); Dock.refresh();
+        Notifs.add('Installed', spec.name, { icon: 'download' }); render();
+      });
+      card.querySelector('[data-act="uninstall"]')?.addEventListener('click', async () => {
+        const ok = await Modals.confirm({
+          title: 'Uninstall ' + spec.name + '?',
+          message: 'This removes the app and its desktop shortcut. Any open windows will close.',
+          confirmText: 'Uninstall', danger: true
+        });
+        if (!ok) return;
+        uninstallWebapp(spec.id); saveInstalledWebapps(); render();
+        Notifs.add('Uninstalled', spec.name, { icon: 'trash' });
+      });
+      card.querySelector('[data-act="open"]')?.addEventListener('click', () => WM.open(spec.id));
+      root.appendChild(card);
+    });
+  }
+
+  win.setTitle('Neonic Store');
+  render();
+}
+
+/* =========================================================
+   23c. TASK MANAGER
+   ========================================================= */
+function launchTaskManager(win) {
+  win.body.innerHTML = '<div class="app"><div class="app-scroll root"></div></div>';
+  const root = win.body.querySelector('.root');
+  let timer = null;
+  function refresh() {
+    root.innerHTML = '';
+    const hint = el('div', 'tm-hint');
+    hint.textContent = "To view each app's RAM usage, press Shift + Esc.";
+    root.appendChild(hint);
+
+    const wins = WM.list().slice().sort((a, b) =>
+      parseInt(b.node.style.zIndex || 0, 10) - parseInt(a.node.style.zIndex || 0, 10));
+    const totalRAM = wins.reduce((s, w) => s + (w.fakeRAM || 0), 0);
+
+    const stats = el('div', 'stat-grid');
+    stats.style.marginBottom = '14px';
+    [
+      ['Processes', String(wins.length)],
+      ['Total RAM', totalRAM.toFixed(0) + ' MB'],
+      ['Active', WM.activeId ? (Apps.get(WM.active()?.appId) || {}).name || 'None' : 'None'],
+      ['Uptime', Math.floor(performance.now() / 1000) + 's']
+    ].forEach(([l, v]) => {
+      const c = el('div', 'stat-card');
+      c.appendChild(el('div', 'lbl', l));
+      c.appendChild(el('div', 'val', v));
+      stats.appendChild(c);
+    });
+    root.appendChild(stats);
+
+    if (!wins.length) {
+      const e = el('div', 'empty-state');
+      e.innerHTML = I.activity;
+      e.appendChild(el('div', null, 'No running processes.'));
+      root.appendChild(e);
+      return;
+    }
+
+    const table = el('table', 'tm-table');
+    table.innerHTML =
+      '<thead><tr><th>Process</th><th>PID</th><th>RAM</th><th>Status</th><th></th></tr></thead>';
+    const tbody = el('tbody');
+    wins.forEach(w => {
+      const app = Apps.get(w.appId);
+      const tr = el('tr');
+      const nameCell = el('td');
+      nameCell.className = 'nm';
+      nameCell.textContent = w.title || (app ? app.name : 'Window');
+      tr.appendChild(nameCell);
+      const pidCell = el('td');
+      pidCell.className = 'pid';
+      pidCell.textContent = w.id;
+      tr.appendChild(pidCell);
+      const ramCell = el('td', 'ram');
+      ramCell.innerHTML = (w.fakeRAM || 0).toFixed(0) + ' MB' +
+        '<div class="bar"><i style="width:' + Math.min(100, (w.fakeRAM || 0) / 4) + '%"></i></div>';
+      tr.appendChild(ramCell);
+      const st = el('td');
+      st.textContent = w.state === 'minimized' ? 'Minimized' :
+        (w.id === WM.activeId ? 'Active' : 'Running');
+      st.style.color = w.id === WM.activeId ? 'var(--accent)' : 'var(--text-dim)';
+      tr.appendChild(st);
+      const act = el('td');
+      act.style.textAlign = 'right';
+      const kill = el('button', 'btn danger', 'End');
+      kill.style.cssText = 'height:24px;padding:0 8px;font-size:11px';
+      kill.addEventListener('click', () => WM.close(w.id));
+      act.appendChild(kill);
+      tr.appendChild(act);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    root.appendChild(table);
+  }
+  win.setTitle('Task Manager');
+  refresh();
+  timer = setInterval(refresh, 1500);
+  win.onClose(() => { if (timer) clearInterval(timer); });
+}
 
 /* =========================================================
    24. BOOT
    ========================================================= */
-function boot() {
-  console.log('NEONICOS: booting');
+   function boot() {
+     console.log('NEONICOS: booting');
 
-  // Phase 1 — synchronous shell (must never depend on storage or async)
-  try {
+     // Dismiss boot screen no matter what happens below.
+     setTimeout(() => {
+       const bs = document.getElementById('boot-screen');
+       if (bs) bs.classList.add('done');
+     }, 1200);
+
+     // Phase 1 — synchronous shell (must never depend on storage or async)
+     try {
     Settings.load();
     Modals.host = $('#modals');
     Settings.apply();
@@ -5068,6 +5928,7 @@ function boot() {
     Lock.init();
     Notifs.init();
     Shortcuts.init();
+    loadInstalledWebapps();
     Desktop.load();
     Dock.build();
     console.log('NEONICOS: shell ready');
@@ -5083,6 +5944,8 @@ function boot() {
       await DB.open();
       await VFS.init();
       await Notes.init();
+      Wallpaper.apply();
+      applyFont();
       if (!DB.ready) Notifs.add('IndexedDB unavailable',
         'Files and notes will be stored in memory only and will be lost on reload.',
         { icon: 'warning', force: true });
