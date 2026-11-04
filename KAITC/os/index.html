@@ -787,16 +787,25 @@ body.no-blur #dock,body.no-blur .popover{background:var(--panel-2)}
   background:var(--bg);transition:opacity 450ms ease,visibility 450ms}
 #boot-screen.done{opacity:0;visibility:hidden;pointer-events:none}
 .boot-inner{text-align:center}
-.boot-logo{width:72px;height:72px;margin:0 auto 20px;color:var(--accent);
-  animation:bootPulse 1.4s ease-in-out infinite}
-.boot-logo svg{width:72px;height:72px}
+.boot-logo{width:112px;height:112px;margin:0 auto 24px;
+  filter:drop-shadow(0 0 22px rgba(var(--accent-rgb),.35))}
+.boot-logo svg{width:100%;height:100%;display:block;overflow:visible}
+.boot-logo .spin-1,
+.boot-logo .spin-2{
+  transform-box:view-box;
+  transform-origin:200px 200px;
+  animation:bootSpin 1s cubic-bezier(.74,.01,.21,.99) infinite;
+}
+.boot-logo .spin-1{fill:var(--accent)}
+.boot-logo .spin-2{fill:var(--accent);opacity:.55;animation-delay:.1s}
+.boot-logo .spin-core{fill:var(--accent-2)}
 .boot-title{font-size:20px;letter-spacing:.32em;font-weight:600;color:var(--text);
   margin-bottom:22px;padding-left:.32em}
 .boot-bar{width:180px;height:2px;background:rgba(var(--accent-rgb),.15);
   border-radius:2px;margin:0 auto;overflow:hidden}
 .boot-bar i{display:block;height:100%;width:30%;background:var(--accent);
   animation:bootBar 1.2s ease-in-out infinite}
-@keyframes bootPulse{0%,100%{opacity:.7;transform:scale(.98)}50%{opacity:1;transform:scale(1)}}
+@keyframes bootSpin{from{transform:rotate(0deg)}to{transform:rotate(-359deg)}}
 @keyframes bootBar{0%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
 
 /* ---------- Favicon icons ---------- */
@@ -1074,9 +1083,10 @@ body.light.no-blur #dock {
 <div id="boot-screen" aria-hidden="true">
   <div class="boot-inner">
     <div class="boot-logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 4 L20 20"/><path d="M4 4 L3 3"/>
-        <path d="M7 3 L3 7" stroke-width="1.2"/><path d="M19 17 L21 21 L17 19"/>
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <path class="spin-1" d="M320.5,200c0,13.8-2.3,27-6.6,39.4h-43.6c6.5-11.6,10.2-25.1,10.2-39.4c0-44.4-36-80.4-80.1-80.4 c-14.6,0-28.3,3.8-40.2,10.7V86.6c0.1,0,0.1-0.1,0.2-0.1V44.9c-0.1,0,0,0.1-0.2,0.1V4.1c13-2.6,26.4-4.1,40.2-4.1v79.8 C266.6,79.8,320.5,133.7,320.5,200z"/>
+        <path class="spin-2" d="M240.2,4v40.9c69,17.8,120,80.5,120,155.1c0,13.6-1.7,26.8-4.8,39.4h40.8c2.5-12.7,3.8-25.9,3.8-39.4 C400,103.3,331.4,22.4,240.2,4z"/>
+        <path class="spin-core" d="M240.2,200c0,19.8-14.4,36.2-33.1,39.4c-2.2,0.4-4.3,0.6-6.7,0.6c-2.4,0-4.4-0.1-6.7-0.6c-18.8-3.1-33.1-19.6-33.1-39.4 c0-22.1,17.9-40,39.8-40C222.3,160,240.2,178,240.2,200z"/>
       </svg>
     </div>
     <div class="boot-title">NEONICOS</div>
