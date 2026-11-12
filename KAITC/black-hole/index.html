@@ -6,35 +6,37 @@
     <title>KAITC // 028 – SINGULARITY RESEARCH</title>
     <style>
         :root {
-            --bg-deep: #020208;
-            --bg-panel: rgba(8, 12, 28, 0.78);
-            --bg-panel-hover: rgba(12, 18, 40, 0.85);
-            --border-subtle: rgba(100, 140, 200, 0.12);
-            --border-active: rgba(120, 170, 230, 0.35);
-            --text-primary: #d0d8e8;
-            --text-secondary: #8899b8;
-            --text-dim: #556688;
-            --accent-blue: #4a7dc9;
-            --accent-violet: #7b5cb8;
-            --accent-cyan: #5ac8d8;
+            /* KAITC GREEN PALETTE */
+            --bg-deep: #020402;
+            --bg-mid: #050805;
+            --bg-panel: rgba(11, 17, 11, 0.82);
+            --bg-panel-hover: rgba(13, 22, 13, 0.9);
+            --bg-card: #0B110B;
+            --bg-card-dark: #0D160D;
+            --border-subtle: rgba(25, 255, 91, 0.14);
+            --border-active: rgba(25, 255, 91, 0.5);
+            --text-primary: #d4e8d4;
+            --text-secondary: #8ba88b;
+            --text-dim: #4d664d;
+            --accent-green: #19FF5B;
+            --accent-green-bright: #32ED66;
+            --accent-green-dim: #10a838;
             --accent-warm: #d4884a;
-            --accent-alert: #c95555;
-            --accent-success: #6abf6a;
-            --font-mono: "SF Mono", "Cascadia Code", "JetBrains Mono", "Consolas", "Ubuntu Mono", monospace;
-            --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-            --glow-subtle: 0 0 20px rgba(74, 125, 201, 0.15);
-            --panel-radius: 6px;
+            --accent-alert: #ff5a5a;
+            --accent-cyan: #5ac8d8;
+            --font-mono: "Fredoka", "Segoe UI", sans-serif;
+            --font-sans: "Fredoka", "Segoe UI", sans-serif;
+            --glow-subtle: 0 0 24px rgba(25, 255, 91, 0.12);
+            --glow-strong: 0 0 40px rgba(25, 255, 91, 0.35);
+            --panel-radius: 8px;
             --transition-speed: 0.3s;
         }
-        *,
-        *::before,
-        *::after {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
-        html,
-        body {
+        html, body {
             height: 100%;
             overflow: hidden;
             background: var(--bg-deep);
@@ -47,329 +49,228 @@
             -webkit-tap-highlight-color: transparent;
         }
         #loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: var(--bg-deep);
             z-index: 10000;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
             transition: opacity 0.6s ease, visibility 0.6s ease;
             pointer-events: none;
         }
-        #loading-overlay.hidden {
-            opacity: 0;
-            visibility: hidden;
-        }
+        #loading-overlay.hidden { opacity: 0; visibility: hidden; }
         #loading-overlay .load-ring {
-            width: 48px;
-            height: 48px;
-            border: 2px solid rgba(74, 125, 201, 0.2);
-            border-top-color: var(--accent-blue);
+            width: 48px; height: 48px;
+            border: 2px solid rgba(25, 255, 91, 0.2);
+            border-top-color: var(--accent-green);
             border-radius: 50%;
             animation: spin 1s linear infinite;
         }
         #loading-overlay .load-text {
             margin-top: 20px;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            letter-spacing: 3px;
+            font-family: var(--font-sans);
+            font-size: 11px; letter-spacing: 3px;
             color: var(--text-secondary);
             text-transform: uppercase;
             animation: pulse-text 1.8s ease-in-out infinite;
         }
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-        @keyframes pulse-text {
-            0%,
-            100% {
-                opacity: 0.5;
-            }
-            50% {
-                opacity: 1;
-            }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse-text { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
         #app {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-            width: 100%;
+            display: flex; flex-direction: column;
+            height: 100%; width: 100%;
             position: relative;
         }
         header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            display: flex; align-items: center; justify-content: space-between;
             padding: 10px 18px;
             background: var(--bg-panel);
             border-bottom: 1px solid var(--border-subtle);
-            flex-shrink: 0;
-            z-index: 10;
+            flex-shrink: 0; z-index: 10;
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            min-height: 44px;
+            min-height: 46px;
         }
-        .header-left,
-        .header-right {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 2px;
+        .header-left, .header-right {
+            font-family: var(--font-sans);
+            font-size: 11px; letter-spacing: 2px;
             color: var(--text-secondary);
             white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            display: flex; align-items: center; gap: 8px;
         }
-        .header-left {
-            font-weight: 600;
-            color: var(--accent-blue);
-        }
+        .header-left { font-weight: 600; color: var(--accent-green); }
         .header-center {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            letter-spacing: 4px;
-            color: var(--text-primary);
-            font-weight: 500;
-            text-align: center;
-            flex: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .header-right {
-            gap: 8px;
+            font-family: var(--font-sans);
+            font-size: 12px; letter-spacing: 4px;
+            color: var(--text-primary); font-weight: 600;
+            text-align: center; flex: 1;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .status-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--accent-success);
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
             animation: blink-dot 2.4s ease-in-out infinite;
             flex-shrink: 0;
         }
         @keyframes blink-dot {
-            0%,
-            100% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.3;
-            }
+            0%,100% { opacity: 1; } 50% { opacity: 0.3; }
         }
         .fullscreen-btn {
             background: transparent;
             border: 1px solid var(--border-subtle);
-            border-radius: 4px;
+            border-radius: 5px;
             color: var(--text-secondary);
-            font-family: var(--font-mono);
-            font-size: 8px;
-            letter-spacing: 1px;
-            padding: 5px 10px;
+            font-family: var(--font-sans);
+            font-size: 10px; letter-spacing: 1px;
+            padding: 6px 10px;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            display: flex; align-items: center; gap: 5px;
             transition: all 0.2s ease;
             white-space: nowrap;
             -webkit-tap-highlight-color: transparent;
         }
         .fullscreen-btn:hover {
-            background: rgba(74, 125, 201, 0.1);
-            border-color: var(--accent-blue);
-            color: var(--text-primary);
+            background: rgba(25, 255, 91, 0.1);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
         }
-        .fullscreen-btn:active {
-            background: rgba(74, 125, 201, 0.2);
-        }
-        .fullscreen-btn svg {
-            width: 12px;
-            height: 12px;
-            fill: currentColor;
-        }
+        .fullscreen-btn:active { background: rgba(25, 255, 91, 0.2); }
+        .fullscreen-btn svg { width: 12px; height: 12px; fill: currentColor; }
         main {
-            display: flex;
-            flex: 1;
-            min-height: 0;
-            position: relative;
-            gap: 10px;
-            padding: 10px;
+            display: flex; flex: 1; min-height: 0;
+            position: relative; gap: 10px; padding: 10px;
         }
         #observation-container {
-            flex: 1;
-            position: relative;
-            min-width: 0;
-            min-height: 0;
+            flex: 1; position: relative;
+            min-width: 0; min-height: 0;
             border-radius: var(--panel-radius);
             overflow: hidden;
-            background: radial-gradient(ellipse at center, #080818 0%, #020208 80%);
+            background: radial-gradient(ellipse at center, #061006 0%, #020402 80%);
             border: 1px solid var(--border-subtle);
             box-shadow: var(--glow-subtle);
             transition: all 0.25s ease;
         }
         #observation-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
             display: block;
             cursor: grab;
             touch-action: none;
         }
-        #observation-canvas:active {
-            cursor: grabbing;
-        }
+        #observation-canvas:active { cursor: grabbing; }
         #mode-selector {
-            position: absolute;
-            bottom: 10px;
-            left: 50%;
+            position: absolute; bottom: 10px; left: 50%;
             transform: translateX(-50%);
-            display: flex;
-            gap: 6px;
-            flex-wrap: nowrap;
+            display: flex; gap: 6px; flex-wrap: nowrap;
             z-index: 5;
-            background: rgba(4, 6, 16, 0.75);
+            background: rgba(2, 4, 2, 0.82);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid var(--border-subtle);
-            border-radius: 8px;
-            padding: 5px;
+            border-radius: 10px; padding: 5px;
             max-width: calc(100% - 20px);
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
         }
+        #mode-selector::-webkit-scrollbar { height: 0; }
         .mode-btn {
-            font-family: var(--font-mono);
-            font-size: 9px;
-            letter-spacing: 1.2px;
-            padding: 7px 12px;
+            font-family: var(--font-sans);
+            font-size: 10px; letter-spacing: 1.2px;
+            padding: 8px 13px;
             background: transparent;
             border: 1px solid transparent;
-            border-radius: 4px;
+            border-radius: 6px;
             color: var(--text-secondary);
             cursor: pointer;
             transition: all var(--transition-speed) ease;
             white-space: nowrap;
             text-transform: uppercase;
             flex-shrink: 0;
+            font-weight: 500;
             -webkit-tap-highlight-color: transparent;
         }
         .mode-btn:hover {
-            background: rgba(74, 125, 201, 0.1);
-            border-color: rgba(74, 125, 201, 0.25);
+            background: rgba(25, 255, 91, 0.1);
+            border-color: rgba(25, 255, 91, 0.3);
             color: var(--text-primary);
         }
         .mode-btn.active {
-            background: rgba(74, 125, 201, 0.2);
-            border-color: var(--accent-blue);
-            color: #fff;
-            box-shadow: 0 0 12px rgba(74, 125, 201, 0.3);
+            background: rgba(25, 255, 91, 0.18);
+            border-color: var(--accent-green);
+            color: var(--accent-green-bright);
+            box-shadow: 0 0 14px rgba(25, 255, 91, 0.35);
         }
         .mode-btn:focus-visible {
-            outline: 2px solid var(--accent-blue);
+            outline: 2px solid var(--accent-green);
             outline-offset: 2px;
         }
         .fullscreen-close {
-            position: absolute;
-            top: 12px;
-            right: 12px;
+            position: absolute; top: 12px; right: 12px;
             z-index: 20;
-            background: rgba(4, 6, 16, 0.7);
+            background: rgba(2, 4, 2, 0.7);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border: 1px solid var(--border-subtle);
-            border-radius: 5px;
+            border-radius: 6px;
             color: var(--text-primary);
-            width: 36px;
-            height: 36px;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 20px;
-            line-height: 1;
+            width: 40px; height: 40px;
+            display: none; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 20px; line-height: 1;
             transition: all 0.2s ease;
             -webkit-tap-highlight-color: transparent;
         }
         .fullscreen-close:hover {
-            background: rgba(74, 125, 201, 0.15);
-            border-color: var(--accent-blue);
+            background: rgba(25, 255, 91, 0.15);
+            border-color: var(--accent-green);
         }
         #telemetry-panel {
-            width: 280px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            overflow-y: auto;
-            padding: 4px;
-            min-height: 0;
+            width: 300px; flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 8px;
+            overflow-y: auto; padding: 4px; min-height: 0;
             scrollbar-width: thin;
-            scrollbar-color: rgba(100, 140, 200, 0.25) transparent;
+            scrollbar-color: rgba(25, 255, 91, 0.3) transparent;
         }
         .telemetry-section {
             background: var(--bg-panel);
             border: 1px solid var(--border-subtle);
             border-radius: var(--panel-radius);
-            padding: 12px 14px;
+            padding: 13px 15px;
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             flex-shrink: 0;
         }
         .telemetry-section h3 {
-            font-family: var(--font-mono);
-            font-size: 9px;
-            letter-spacing: 2.5px;
+            font-family: var(--font-sans);
+            font-size: 10px; letter-spacing: 2.5px;
             color: var(--text-dim);
             text-transform: uppercase;
             margin-bottom: 10px;
-            font-weight: 500;
+            font-weight: 600;
         }
         .telemetry-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 3px 0;
-            font-family: var(--font-mono);
-            font-size: 10px;
-            letter-spacing: 0.8px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 4px 0;
+            font-family: var(--font-sans);
+            font-size: 11px; letter-spacing: 0.6px;
         }
-        .telemetry-label {
-            color: var(--text-secondary);
-        }
+        .telemetry-label { color: var(--text-secondary); }
         .telemetry-value {
             color: var(--text-primary);
             font-weight: 500;
             transition: color 0.3s ease;
         }
-        .telemetry-value.highlight {
-            color: var(--accent-cyan);
-        }
-        .telemetry-value.warn {
-            color: var(--accent-warm);
-        }
-        .telemetry-value.alert {
-            color: var(--accent-alert);
-        }
+        .telemetry-value.highlight { color: var(--accent-green-bright); }
+        .telemetry-value.warn { color: var(--accent-warm); }
+        .telemetry-value.alert { color: var(--accent-alert); }
         .telemetry-bar {
-            height: 2px;
-            background: rgba(100, 140, 200, 0.15);
-            border-radius: 1px;
-            margin-top: 4px;
-            overflow: hidden;
-            position: relative;
+            height: 3px;
+            background: rgba(25, 255, 91, 0.1);
+            border-radius: 2px;
+            margin-top: 4px; overflow: hidden; position: relative;
         }
         .telemetry-bar-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet));
-            border-radius: 1px;
+            background: linear-gradient(90deg, var(--accent-green-dim), var(--accent-green));
+            border-radius: 2px;
             transition: width 1.2s ease;
         }
         .telemetry-bar-fill.warn {
@@ -380,38 +281,36 @@
         }
         .status-badge {
             display: inline-block;
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-family: var(--font-mono);
-            font-size: 9px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            border: 1px solid;
-            white-space: nowrap;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-family: var(--font-sans);
+            font-size: 9px; letter-spacing: 1.2px;
+            text-transform: uppercase; font-weight: 600;
+            border: 1px solid; white-space: nowrap;
         }
         .status-badge.active {
-            color: var(--accent-success);
-            border-color: rgba(106, 191, 106, 0.4);
-            background: rgba(106, 191, 106, 0.08);
+            color: var(--accent-green-bright);
+            border-color: rgba(50, 237, 102, 0.45);
+            background: rgba(25, 255, 91, 0.08);
         }
         .status-badge.detected {
             color: var(--accent-cyan);
-            border-color: rgba(90, 200, 216, 0.4);
+            border-color: rgba(90, 200, 216, 0.45);
             background: rgba(90, 200, 216, 0.08);
         }
         .status-badge.unresolved {
             color: var(--accent-warm);
-            border-color: rgba(212, 136, 74, 0.4);
+            border-color: rgba(212, 136, 74, 0.45);
             background: rgba(212, 136, 74, 0.08);
         }
         .status-badge.high {
-            color: var(--accent-blue);
-            border-color: rgba(74, 125, 201, 0.4);
-            background: rgba(74, 125, 201, 0.08);
+            color: var(--accent-green);
+            border-color: rgba(25, 255, 91, 0.45);
+            background: rgba(25, 255, 91, 0.08);
         }
         #timeline-section {
             flex-shrink: 0;
-            padding: 8px 14px 10px;
+            padding: 9px 14px 12px;
             background: var(--bg-panel);
             border-top: 1px solid var(--border-subtle);
             backdrop-filter: blur(12px);
@@ -420,273 +319,148 @@
             overflow-x: auto;
         }
         #timeline-section h4 {
-            font-family: var(--font-mono);
-            font-size: 8px;
-            letter-spacing: 2.5px;
+            font-family: var(--font-sans);
+            font-size: 9px; letter-spacing: 2.5px;
             color: var(--text-dim);
             text-transform: uppercase;
-            margin-bottom: 6px;
-            font-weight: 500;
+            margin-bottom: 8px; font-weight: 600;
             text-align: center;
         }
         #timeline-track {
-            display: flex;
-            align-items: flex-end;
-            gap: 0;
-            position: relative;
-            min-width: 540px;
-            padding: 4px 0;
-            justify-content: center;
+            display: flex; align-items: flex-start; gap: 0;
+            position: relative; min-width: 720px;
+            padding: 4px 0; justify-content: center;
         }
         #timeline-track::before {
             content: '';
-            position: absolute;
-            bottom: 14px;
-            left: 8%;
-            right: 8%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(100, 140, 200, 0.3), rgba(212, 136, 74, 0.5), rgba(201, 85, 85, 0.7), transparent);
+            position: absolute; top: 12px;
+            left: 8%; right: 8%; height: 1px;
+            background: linear-gradient(90deg, transparent,
+                rgba(25, 255, 91, 0.35),
+                rgba(212, 136, 74, 0.55),
+                rgba(255, 90, 90, 0.7),
+                transparent);
             border-radius: 1px;
         }
         .timeline-stage {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex-shrink: 0;
-            position: relative;
-            cursor: default;
+            display: flex; flex-direction: column; align-items: center;
+            flex: 1; max-width: 120px; position: relative;
+            cursor: pointer;
             transition: all 0.3s ease;
-            padding: 0 6px;
+            padding: 4px 8px;
         }
         .timeline-stage .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
+            width: 9px; height: 9px; border-radius: 50%;
             background: var(--bg-deep);
             border: 2px solid var(--text-dim);
-            z-index: 2;
-            transition: all 0.4s ease;
-            margin-bottom: 5px;
-        }
-        .timeline-stage .dot.active {
-            border-color: var(--accent-warm);
-            background: var(--accent-warm);
-            box-shadow: 0 0 14px rgba(212, 136, 74, 0.6);
-        }
-        .timeline-stage .dot.past {
-            border-color: var(--accent-blue);
-            background: var(--accent-blue);
-            opacity: 0.6;
-        }
-        .timeline-stage .dot.critical {
-            border-color: var(--accent-alert);
-            background: var(--accent-alert);
-            box-shadow: 0 0 18px rgba(201, 85, 85, 0.7);
-            animation: pulse-dot 1.6s ease-in-out infinite;
-        }
-        @keyframes pulse-dot {
-            0%,
-            100% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.4);
-            }
+            z-index: 2; transition: all 0.4s ease;
+            margin-bottom: 6px;
         }
         .timeline-stage .stage-label {
-            font-family: var(--font-mono);
-            font-size: 7px;
-            letter-spacing: 1px;
+            font-family: var(--font-sans);
+            font-size: 9px; letter-spacing: 0.5px;
             color: var(--text-dim);
-            text-align: center;
-            text-transform: uppercase;
-            white-space: nowrap;
+            text-align: center; text-transform: uppercase;
             transition: color 0.3s ease;
-            max-width: 80px;
-            line-height: 1.3;
+            width: 100%; line-height: 1.3;
+            font-weight: 500;
         }
-        .timeline-stage:hover .stage-label {
-            color: var(--text-secondary);
-        }
-        .timeline-stage:hover .dot {
-            border-color: var(--text-primary);
-        }
+        .timeline-stage:hover .stage-label { color: var(--text-secondary); }
+        .timeline-stage:hover .dot { border-color: var(--text-primary); }
         footer {
             flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 7px 18px;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 18px;
             background: var(--bg-panel);
             border-top: 1px solid var(--border-subtle);
-            font-family: var(--font-mono);
-            font-size: 8px;
-            letter-spacing: 1.5px;
+            font-family: var(--font-sans);
+            font-size: 9px; letter-spacing: 1.5px;
             color: var(--text-dim);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            z-index: 5;
-            gap: 10px;
-            flex-wrap: wrap;
-            min-height: 30px;
+            z-index: 5; gap: 10px; flex-wrap: wrap;
+            min-height: 32px;
         }
-        .footer-left,
-        .footer-right {
-            display: flex;
-            gap: 12px;
-            align-items: center;
+        .footer-left, .footer-right {
+            display: flex; gap: 14px; align-items: center;
             white-space: nowrap;
         }
-        .footer-right {
-            gap: 8px;
-        }
-
-        /* FULLSCREEN MODE */
-        body.fullscreen-mode {
-            overflow: hidden;
-        }
+        body.fullscreen-mode { overflow: hidden; }
         body.fullscreen-mode header,
         body.fullscreen-mode #telemetry-panel,
         body.fullscreen-mode #timeline-section,
-        body.fullscreen-mode footer {
-            display: none !important;
-        }
+        body.fullscreen-mode footer { display: none !important; }
         body.fullscreen-mode main {
-            padding: 0;
-            gap: 0;
-            display: block;
-            height: 100%;
+            padding: 0; gap: 0; display: block; height: 100%;
         }
         body.fullscreen-mode #observation-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 9999;
-            border-radius: 0;
-            border: none;
-            box-shadow: none;
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 9999; border-radius: 0;
+            border: none; box-shadow: none;
         }
-        body.fullscreen-mode .fullscreen-close {
-            display: flex;
-        }
-        body.fullscreen-mode #mode-selector {
-            bottom: 20px;
-        }
+        body.fullscreen-mode .fullscreen-close { display: flex; }
+        body.fullscreen-mode #mode-selector { bottom: 20px; }
 
         @media (max-width: 820px) {
             main {
                 flex-direction: column;
-                padding: 6px;
-                gap: 6px;
+                padding: 6px; gap: 6px;
             }
             #telemetry-panel {
                 width: 100%;
-                flex-direction: column;
-                flex-wrap: nowrap;
-                gap: 6px;
-                overflow-y: auto;
-                max-height: 42vh;
-                min-height: 120px;
+                flex-direction: column; flex-wrap: nowrap;
+                gap: 6px; overflow-y: auto;
+                max-height: 40vh; min-height: 120px;
                 padding: 2px;
                 -webkit-overflow-scrolling: touch;
             }
             .telemetry-section {
                 flex-shrink: 0;
-                padding: 8px 10px;
+                padding: 10px 12px;
                 min-width: 100%;
             }
-            header {
-                padding: 8px 10px;
-                min-height: 38px;
-            }
-            .header-center {
-                font-size: 9px;
-                letter-spacing: 2px;
-            }
-            .header-left,
-            .header-right {
-                font-size: 8px;
-                letter-spacing: 1px;
-            }
-            #mode-selector {
-                bottom: 6px;
-                gap: 4px;
-                padding: 4px;
-            }
+            header { padding: 8px 12px; min-height: 40px; }
+            .header-center { font-size: 10px; letter-spacing: 2px; }
+            .header-left, .header-right { font-size: 9px; letter-spacing: 1px; }
+            #mode-selector { bottom: 6px; gap: 4px; padding: 4px; }
             .mode-btn {
-                font-size: 8px;
-                padding: 6px 9px;
-                letter-spacing: 0.8px;
+                font-size: 9px; padding: 8px 11px; letter-spacing: 0.6px;
+                min-height: 36px;
             }
-            #timeline-section {
-                padding: 6px 8px 8px;
-            }
-            footer {
-                font-size: 7px;
-                padding: 5px 10px;
-                gap: 6px;
-            }
-            .footer-left,
-            .footer-right {
-                gap: 6px;
-            }
+            #timeline-section { padding: 6px 8px 8px; }
+            footer { font-size: 8px; padding: 6px 12px; gap: 6px; }
+            .footer-left, .footer-right { gap: 8px; }
         }
         @media (max-width: 480px) {
-            #telemetry-panel {
-                max-height: 50vh;
-            }
-            .telemetry-section {
-                padding: 6px 8px;
-            }
-            .telemetry-section h3 {
-                font-size: 8px;
-                margin-bottom: 6px;
-            }
-            .telemetry-row {
-                font-size: 9px;
-                padding: 2px 0;
-            }
-            .header-center {
-                font-size: 8px;
-                letter-spacing: 1.5px;
-            }
-            .mode-btn {
-                font-size: 7px;
-                padding: 5px 7px;
-                letter-spacing: 0.5px;
-            }
+            #telemetry-panel { max-height: 44vh; }
+            .telemetry-section { padding: 8px 10px; }
+            .telemetry-section h3 { font-size: 9px; margin-bottom: 6px; }
+            .telemetry-row { font-size: 10px; padding: 3px 0; }
+            .header-center { font-size: 9px; letter-spacing: 1.5px; }
+            .header-left, .header-right { font-size: 8px; letter-spacing: 1px; }
+            .mode-btn { font-size: 8px; padding: 7px 9px; letter-spacing: 0.4px; }
+            .fullscreen-btn span.fullscreen-label { display: none; }
         }
         @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
+            *, *::before, *::after {
                 animation-duration: 0.01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
             }
-            #loading-overlay {
-                display: none !important;
-            }
+            #loading-overlay { display: none !important; }
         }
-        ::-webkit-scrollbar {
-            width: 3px;
-            height: 3px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
+        ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb {
-            background: rgba(100, 140, 200, 0.25);
+            background: rgba(25, 255, 91, 0.3);
             border-radius: 2px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(100, 140, 200, 0.4);
+            background: rgba(25, 255, 91, 0.5);
         }
 
         /* ============ FREDOKA FONT ============ */
-
         @font-face {
           font-family: "Fredoka";
           src: url("./Fredoka.ttf") format("truetype");
@@ -694,17 +468,13 @@
           font-weight: 300 700;
           font-display: swap;
         }
-
         body {
           font-family: "Fredoka", "Segoe UI", sans-serif;
         }
-
-        /* Prevent cramped headings */
         h1 {
           letter-spacing: -1px;
           line-height: 0.95;
         }
-
         .logo,
         .section-head h2,
         .featured-body h3,
@@ -718,7 +488,7 @@
 <body>
     <div id="loading-overlay" role="status" aria-label="Loading">
         <div class="load-ring" aria-hidden="true"></div>
-        <div class="load-text">Initializing Observation System…</div>
+        <div class="load-text">Initializing Singularity Research System…</div>
     </div>
 
     <div id="app">
@@ -727,7 +497,7 @@
             <div class="header-center">SINGULARITY RESEARCH</div>
             <div class="header-right">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>OBSERVATION ACTIVE</span>
+                <span>RESEARCH ACTIVE</span>
                 <button id="fullscreen-toggle" class="fullscreen-btn" aria-label="Toggle fullscreen observation">
                     <svg viewBox="0 0 24 24" width="12" height="12"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
                     <span class="fullscreen-label">FULL</span>
@@ -737,7 +507,7 @@
 
         <main>
             <div id="observation-container">
-                <canvas id="observation-canvas" aria-label="Singularity observation visualization"></canvas>
+                <canvas id="observation-canvas" aria-label="Singularity research 3D visualization"></canvas>
                 <button id="fullscreen-close" class="fullscreen-close" aria-label="Exit fullscreen">✕</button>
                 <div id="mode-selector" role="tablist" aria-label="Observation modes">
                     <button class="mode-btn active" data-mode="visible" role="tab" aria-selected="true">VISIBLE</button>
@@ -783,7 +553,7 @@
                         <span class="telemetry-label">INTELLIGENCE GROWTH</span>
                         <span class="telemetry-value highlight" id="metric-growth">1.94×</span>
                     </div>
-                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-growth" style="width:64.5%;background:linear-gradient(90deg,#5ac8d8,#7b5cb8)"></div></div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-growth" style="width:64.5%;background:linear-gradient(90deg,#32ED66,#19FF5B)"></div></div>
                     <div class="telemetry-row">
                         <span class="telemetry-label">RECURSIVE RATE</span>
                         <span class="telemetry-value" id="metric-recursive">0.73</span>
@@ -793,7 +563,7 @@
                         <span class="telemetry-label">COMPUTE DENSITY</span>
                         <span class="telemetry-value" id="metric-compute">412 TF</span>
                     </div>
-                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-compute" style="width:41.2%;background:linear-gradient(90deg,#7b5cb8,#d4884a)"></div></div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-compute" style="width:41.2%;background:linear-gradient(90deg,#19FF5B,#32ED66)"></div></div>
                 </div>
                 <div class="telemetry-section">
                     <h3>Critical Indicators</h3>
@@ -815,9 +585,9 @@
                         <span class="telemetry-label">ENERGY DEMAND</span>
                         <span class="telemetry-value" id="metric-energy">3.8 TW</span>
                     </div>
-                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-energy" style="width:38%;background:linear-gradient(90deg,#d4884a,#c95555)"></div></div>
+                    <div class="telemetry-bar"><div class="telemetry-bar-fill" id="bar-energy" style="width:38%;background:linear-gradient(90deg,#d4884a,#ff5a5a)"></div></div>
                 </div>
-                <div class="telemetry-section" style="padding:8px 12px;font-size:8px;color:var(--text-dim);text-align:center;letter-spacing:1px;border-style:dashed;">
+                <div class="telemetry-section" style="padding:8px 12px;font-size:9px;color:var(--text-dim);text-align:center;letter-spacing:1px;border-style:dashed;">
                     SIMULATION / HYPOTHETICAL DATA — NOT REAL MEASUREMENTS
                 </div>
             </aside>
@@ -842,137 +612,86 @@
             </div>
             <div class="footer-right">
                 <span>MODE: <span id="footer-mode">VISIBLE</span></span>
-                <span>DRAG TO ROTATE</span>
-                <span>SCROLL TO ZOOM</span>
+                <span>DRAG TO ORBIT</span>
+                <span>SCROLL / PINCH TO ZOOM</span>
             </div>
         </footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
     <script>
         (function() {
             'use strict';
 
             const CONFIG = {
-                maxParticlesDesktop: 420,
-                maxParticlesMobile: 200,
-                maxStarsDesktop: 350,
-                maxStarsMobile: 180,
-                maxStreamParticles: 60,
+                diskInner: 1.35,
+                diskOuter: 3.4,
+                horizonRadius: 1.0,
+                photonRingRadius: 1.045,
+                cameraDistanceDefault: 6.5,
+                cameraDistanceMin: 3.2,
+                cameraDistanceMax: 12.0,
+                cameraElevationDefault: 0.42,
+                cameraElevationMin: 0.06,
+                cameraElevationMax: 1.35,
+                cameraAzimuthDefault: 0.7,
+                starCountDesktop: 1800,
+                starCountMobile: 900,
+                diskParticleDesktop: 4200,
+                diskParticleMobile: 2000,
+                streamParticleDesktop: 120,
+                streamParticleMobile: 60,
                 maxDpr: 2,
-                diskInnerRadius: 0.16,
-                diskOuterRadius: 0.48,
-                diskTiltDefault: 0.35,
-                rotationSpeedIdle: 0.08,
-                zoomMin: 0.6,
-                zoomMax: 2.4,
-                zoomDefault: 1.0,
-                lensingStrengthDefault: 0.75,
-                modeLensing: {
-                    visible: 0.75,
-                    gravitational: 1.9,
-                    particle: 0.45,
-                    horizon: 0.55,
-                    spectral: 0.85,
+                modeIndex: {
+                    visible: 0,
+                    gravitational: 1,
+                    particle: 2,
+                    horizon: 3,
+                    spectral: 4,
                 },
-                modeBrightness: {
-                    visible: 1.0,
-                    gravitational: 0.7,
-                    particle: 1.15,
-                    horizon: 0.45,
-                    spectral: 0.9,
+                modeDiskBrightness: {
+                    visible: 1.0, gravitational: 0.55, particle: 1.15, horizon: 0.28, spectral: 0.9,
                 },
-                modeParticleMultiplier: {
-                    visible: 1.0,
-                    gravitational: 0.6,
-                    particle: 2.0,
-                    horizon: 0.4,
-                    spectral: 1.2,
+                modeRingOpacity: {
+                    visible: 0.75, gravitational: 0.45, particle: 0.7, horizon: 1.0, spectral: 0.6,
                 },
-                modeTrails: {
-                    visible: false,
-                    gravitational: false,
-                    particle: true,
-                    horizon: false,
-                    spectral: false,
+                modeStarOpacity: {
+                    visible: 1.0, gravitational: 0.85, particle: 0.8, horizon: 0.5, spectral: 0.9,
                 },
                 modeRipples: {
-                    visible: false,
-                    gravitational: true,
-                    particle: false,
-                    horizon: false,
-                    spectral: false,
+                    visible: false, gravitational: true, particle: false, horizon: false, spectral: false,
                 },
-                modeSpectral: {
-                    visible: false,
-                    gravitational: false,
-                    particle: false,
-                    horizon: false,
-                    spectral: true,
+                modeIdleRotation: {
+                    visible: 0.08, gravitational: 0.12, particle: 0.16, horizon: 0.04, spectral: 0.09,
                 },
-                modeDarkenBg: {
-                    visible: 0.0,
-                    gravitational: 0.25,
-                    particle: 0.0,
-                    horizon: 0.65,
-                    spectral: 0.15,
-                },
-                diskLensingStrength: {
-                    visible: 0.8,
-                    gravitational: 2.0,
-                    particle: 0.5,
-                    horizon: 0.6,
-                    spectral: 0.9,
-                }
             };
 
             const state = {
                 mode: 'visible',
-                azimuth: 0.7,
-                tilt: CONFIG.diskTiltDefault,
-                zoom: CONFIG.zoomDefault,
-                targetZoom: CONFIG.zoomDefault,
-                width: 0,
-                height: 0,
-                dpr: 1,
-                centerX: 0,
-                centerY: 0,
-                minDim: 0,
+                azimuth: CONFIG.cameraAzimuthDefault,
+                elevation: CONFIG.cameraElevationDefault,
+                cameraDistance: CONFIG.cameraDistanceDefault,
+                targetDistance: CONFIG.cameraDistanceDefault,
+                width: 1, height: 1,
                 time: 0,
                 frameCount: 0,
                 isDragging: false,
                 lastPointerX: 0,
                 lastPointerY: 0,
-                parallaxX: 0,
-                parallaxY: 0,
-                targetParallaxX: 0,
-                targetParallaxY: 0,
                 isMobile: false,
                 reducedMotion: false,
-                rippleTime: 0,
+                lastRippleTime: 0,
                 telemetry: {
-                    probability: 87.4,
-                    growth: 1.94,
-                    recursive: 0.73,
-                    compute: 412,
-                    complexity: 9.2e6,
-                    emergence: 0.61,
-                    energy: 3.8,
-                    signalIntegrity: 98.7,
+                    probability: 87.4, growth: 1.94, recursive: 0.73, compute: 412,
+                    complexity: 9.2e6, emergence: 0.61, energy: 3.8, signalIntegrity: 98.7,
                 },
                 telemetryTargets: {
-                    probability: 87.4,
-                    growth: 1.94,
-                    recursive: 0.73,
-                    compute: 412,
-                    complexity: 9.2e6,
-                    emergence: 0.61,
-                    energy: 3.8,
-                    signalIntegrity: 98.7,
+                    probability: 87.4, growth: 1.94, recursive: 0.73, compute: 412,
+                    complexity: 9.2e6, emergence: 0.61, energy: 3.8, signalIntegrity: 98.7,
                 },
             };
 
             const canvas = document.getElementById('observation-canvas');
-            const ctx = canvas.getContext('2d');
             const container = document.getElementById('observation-container');
             const modeButtons = document.querySelectorAll('.mode-btn');
             const footerMode = document.getElementById('footer-mode');
@@ -1001,530 +720,563 @@
                 'bar-energy': document.getElementById('bar-energy'),
             };
 
-            let stars = [];
-            let diskParticles = [];
-            let streamParticles = [];
+            // ---------- Three.js scene state ----------
+            let scene, camera, renderer;
+            let horizonMesh, photonRing, glowSprite;
+            let diskMesh, diskParticles, starField;
             let ripples = [];
 
-            function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+            const diskShaderUniforms = {
+                uTime: { value: 0 },
+                uBrightness: { value: 1.0 },
+                uMode: { value: 0 },
+                uInner: { value: CONFIG.diskInner },
+                uOuter: { value: CONFIG.diskOuter },
+            };
 
+            const particleShaderUniforms = {
+                uTime: { value: 0 },
+                uPixelRatio: { value: 1 },
+                uOpacity: { value: 1.0 },
+                uMode: { value: 0 },
+            };
+
+            // ---------- Helpers ----------
+            function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
             function lerp(a, b, t) { return a + (b - a) * t; }
+            function rand(a, b) { return a + Math.random() * (b - a); }
 
-            function rand(min, max) { return min + Math.random() * (max - min); }
+            // ---------- Build Three.js scene ----------
+            function initThree() {
+                scene = new THREE.Scene();
+                scene.fog = new THREE.FogExp2(0x020402, 0.02);
 
-            function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
+                camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
 
-            function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+                renderer = new THREE.WebGLRenderer({
+                    canvas: canvas,
+                    antialias: true,
+                    alpha: false,
+                    powerPreference: 'high-performance',
+                });
+                renderer.setClearColor(0x020402, 1);
 
-            function hexToRgb(hex) {
-                const r = parseInt(hex.slice(1, 3), 16);
-                const g = parseInt(hex.slice(3, 5), 16);
-                const b = parseInt(hex.slice(5, 7), 16);
-                return [r, g, b];
+                buildEventHorizon();
+                buildPhotonRing();
+                buildGlowSprite();
+                buildAccretionDisk();
+                buildDiskParticles();
+                buildStarField();
+
+                updateCamera();
+
+                // Fade out loading overlay once scene is up
+                setTimeout(() => {
+                    loadingOverlay.classList.add('hidden');
+                }, state.reducedMotion ? 100 : 900);
             }
 
-            function mixColor(c1, c2, t) {
-                const a = hexToRgb(c1);
-                const b = hexToRgb(c2);
-                return `rgb(${Math.round(lerp(a[0],b[0],t))},${Math.round(lerp(a[1],b[1],t))},${Math.round(lerp(a[2],b[2],t))})`;
+            function buildEventHorizon() {
+                const geo = new THREE.SphereGeometry(CONFIG.horizonRadius, 64, 64);
+                const mat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+                horizonMesh = new THREE.Mesh(geo, mat);
+                scene.add(horizonMesh);
             }
 
-            function diskColorFromRadius(ratio) {
-                if (ratio < 0.12) return '#f8f4f0';
-                if (ratio < 0.25) return '#c8d8f0';
-                if (ratio < 0.45) return '#d4c8b8';
-                if (ratio < 0.65) return '#d4a070';
-                if (ratio < 0.85) return '#b86050';
-                return '#804040';
+            function buildPhotonRing() {
+                const geo = new THREE.TorusGeometry(CONFIG.photonRingRadius, 0.016, 16, 220);
+                const mat = new THREE.MeshBasicMaterial({
+                    color: 0x19FF5B,
+                    transparent: true,
+                    opacity: 0.75,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                });
+                photonRing = new THREE.Mesh(geo, mat);
+                photonRing.rotation.x = Math.PI / 2;
+                scene.add(photonRing);
             }
 
-            function resizeCanvas() {
-                const rect = container.getBoundingClientRect();
-                const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
-                state.dpr = dpr;
-                state.width = rect.width;
-                state.height = rect.height;
-                canvas.width = Math.round(rect.width * dpr);
-                canvas.height = Math.round(rect.height * dpr);
-                canvas.style.width = rect.width + 'px';
-                canvas.style.height = rect.height + 'px';
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                state.centerX = rect.width / 2;
-                state.centerY = rect.height / 2;
-                state.minDim = Math.min(rect.width, rect.height);
-                state.isMobile = rect.width < 820 || ('ontouchstart' in window && rect.width < 1024);
-                generateStars();
-                generateDiskParticles();
-                generateStreamParticles();
+            function buildGlowSprite() {
+                const size = 256;
+                const c = document.createElement('canvas');
+                c.width = c.height = size;
+                const g = c.getContext('2d');
+                const grad = g.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+                grad.addColorStop(0,    'rgba(25, 255, 91, 0)');
+                grad.addColorStop(0.35, 'rgba(25, 255, 91, 0.10)');
+                grad.addColorStop(0.65, 'rgba(25, 255, 91, 0.03)');
+                grad.addColorStop(1,    'rgba(25, 255, 91, 0)');
+                g.fillStyle = grad;
+                g.fillRect(0, 0, size, size);
+
+                const tex = new THREE.CanvasTexture(c);
+                const mat = new THREE.SpriteMaterial({
+                    map: tex,
+                    transparent: true,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                });
+                glowSprite = new THREE.Sprite(mat);
+                glowSprite.scale.set(7, 7, 1);
+                scene.add(glowSprite);
             }
 
-            function generateStars() {
-                const count = state.isMobile ? CONFIG.maxStarsMobile : CONFIG.maxStarsDesktop;
-                stars = [];
+            function buildAccretionDisk() {
+                const geo = new THREE.RingGeometry(CONFIG.diskInner, CONFIG.diskOuter, 180, 40);
+                const mat = new THREE.ShaderMaterial({
+                    uniforms: diskShaderUniforms,
+                    vertexShader: `
+                        varying vec2 vPos;
+                        void main() {
+                            vPos = position.xy;
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                        }
+                    `,
+                    fragmentShader: `
+                        uniform float uTime;
+                        uniform float uBrightness;
+                        uniform int uMode;
+                        uniform float uInner;
+                        uniform float uOuter;
+                        varying vec2 vPos;
+
+                        float hash(vec2 p) {
+                            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+                        }
+                        float noise(vec2 p) {
+                            vec2 i = floor(p);
+                            vec2 f = fract(p);
+                            vec2 u = f * f * (3.0 - 2.0 * f);
+                            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                                       mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+                        }
+                        float fbm(vec2 p) {
+                            float v = 0.0;
+                            float a = 0.5;
+                            for (int i = 0; i < 4; i++) {
+                                v += a * noise(p);
+                                p *= 2.0;
+                                a *= 0.5;
+                            }
+                            return v;
+                        }
+
+                        void main() {
+                            float r = length(vPos);
+                            float angle = atan(vPos.y, vPos.x);
+
+                            // Keplerian-ish rotation: inner rotates faster
+                            float rotSpeed = 2.4 / pow(r, 1.4);
+                            float rotAngle = angle - uTime * rotSpeed;
+
+                            // Layered noise for turbulent disk
+                            float n = fbm(vec2(rotAngle * 3.0, r * 1.6));
+                            n += fbm(vec2(rotAngle * 6.0, r * 3.2)) * 0.5;
+                            n /= 1.5;
+
+                            // Gradient from inner (hot) to outer (cool)
+                            float t = (r - uInner) / (uOuter - uInner);
+                            vec3 col;
+                            if (uMode == 4) {
+                                // Spectral: blue (fast) -> white -> red (slow)
+                                vec3 c1 = vec3(0.45, 0.75, 1.0);
+                                vec3 c2 = vec3(0.95, 0.95, 0.85);
+                                vec3 c3 = vec3(1.0, 0.32, 0.22);
+                                if (t < 0.5) col = mix(c1, c2, t * 2.0);
+                                else col = mix(c2, c3, (t - 0.5) * 2.0);
+                            } else {
+                                vec3 c1 = vec3(1.0, 0.97, 0.88);
+                                vec3 c2 = vec3(1.0, 0.66, 0.32);
+                                vec3 c3 = vec3(0.72, 0.18, 0.10);
+                                if (t < 0.35) col = mix(c1, c2, t / 0.35);
+                                else col = mix(c2, c3, (t - 0.35) / 0.65);
+                            }
+
+                            // Apply noise + brightness
+                            col *= 0.55 + n * 0.9;
+                            col *= uBrightness;
+
+                            // Edge fade
+                            float alpha = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.85, t);
+                            alpha *= 0.75 + n * 0.25;
+                            alpha *= uBrightness;
+
+                            gl_FragColor = vec4(col, alpha);
+                        }
+                    `,
+                    transparent: true,
+                    side: THREE.DoubleSide,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                });
+                diskMesh = new THREE.Mesh(geo, mat);
+                diskMesh.rotation.x = -Math.PI / 2;
+                scene.add(diskMesh);
+            }
+
+            function buildDiskParticles() {
+                const count = state.isMobile ? CONFIG.diskParticleMobile : CONFIG.diskParticleDesktop;
+                const positions = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+                const sizes = new Float32Array(count);
+
                 for (let i = 0; i < count; i++) {
-                    stars.push({
-                        x: rand(-2.5, 2.5),
-                        y: rand(-2.5, 2.5),
-                        z: rand(-2.5, 2.5),
-                        size: rand(0.3, 1.8),
-                        brightness: rand(0.3, 1.0),
-                        twinkleSpeed: rand(0.3, 2.2),
-                        twinklePhase: rand(0, Math.PI * 2),
-                        color: Math.random() < 0.72 ? '#ffffff' :
-                            (Math.random() < 0.5 ? '#c8d4f0' : '#f0d8c8'),
-                    });
-                }
-            }
-
-            function generateDiskParticles() {
-                const baseCount = state.isMobile ? CONFIG.maxParticlesMobile : CONFIG.maxParticlesDesktop;
-                const multiplier = CONFIG.modeParticleMultiplier[state.mode] || 1;
-                const count = Math.round(baseCount * multiplier);
-                const innerR = CONFIG.diskInnerRadius * state.minDim;
-                const outerR = CONFIG.diskOuterRadius * state.minDim;
-                diskParticles = [];
-                for (let i = 0; i < count; i++) {
-                    const rRatio = Math.random();
-                    const r = innerR + rRatio * (outerR - innerR);
+                    const r = rand(CONFIG.diskInner * 1.02, CONFIG.diskOuter * 0.98);
                     const theta = rand(0, Math.PI * 2);
-                    const thickness = rand(-0.006, 0.006) * state.minDim * (1 - rRatio * 0.5);
-                    const speedFactor = Math.pow(r / innerR, -0.55);
-                    diskParticles.push({
-                        r: r,
-                        theta: theta,
-                        z: thickness,
-                        rRatio: rRatio,
-                        speed: speedFactor * rand(0.85, 1.15),
-                        size: rand(0.7, 2.0) * (0.8 + 0.7 * (1 - rRatio)),
-                        color: diskColorFromRadius(rRatio),
-                        alpha: rand(0.55, 0.95),
-                        trailPositions: [],
-                    });
+                    const yJitter = rand(-0.02, 0.02) * (1.0 - (r - CONFIG.diskInner) / (CONFIG.diskOuter - CONFIG.diskInner) * 0.6);
+                    positions[i*3]     = Math.cos(theta) * r;
+                    positions[i*3 + 1] = yJitter;
+                    positions[i*3 + 2] = Math.sin(theta) * r;
+
+                    const t = (r - CONFIG.diskInner) / (CONFIG.diskOuter - CONFIG.diskInner);
+                    let cr, cg, cb;
+                    if (t < 0.4) {
+                        const k = t / 0.4;
+                        cr = lerp(1.0, 1.0, k);
+                        cg = lerp(0.95, 0.55, k);
+                        cb = lerp(0.85, 0.25, k);
+                    } else {
+                        const k = (t - 0.4) / 0.6;
+                        cr = lerp(1.0, 0.65, k);
+                        cg = lerp(0.55, 0.18, k);
+                        cb = lerp(0.25, 0.10, k);
+                    }
+                    colors[i*3] = cr;
+                    colors[i*3 + 1] = cg;
+                    colors[i*3 + 2] = cb;
+
+                    sizes[i] = rand(0.025, 0.06) * (1.2 - t * 0.4);
                 }
-                diskParticles.sort((a, b) => b.r - a.r);
+
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+                const mat = new THREE.ShaderMaterial({
+                    uniforms: particleShaderUniforms,
+                    vertexShader: `
+                        attribute float size;
+                        attribute vec3 color;
+                        uniform float uTime;
+                        uniform float uPixelRatio;
+                        uniform float uOpacity;
+                        varying vec3 vColor;
+                        varying float vAlpha;
+
+                        void main() {
+                            vec3 p = position;
+                            float r = length(p.xz);
+                            // orbit
+                            float speed = 1.4 / pow(r, 1.3);
+                            float angle = uTime * speed;
+                            float cosA = cos(angle);
+                            float sinA = sin(angle);
+                            vec3 rotated = vec3(
+                                p.x * cosA - p.z * sinA,
+                                p.y,
+                                p.x * sinA + p.z * cosA
+                            );
+
+                            vec4 mvPos = modelViewMatrix * vec4(rotated, 1.0);
+                            gl_PointSize = size * uPixelRatio * (320.0 / -mvPos.z);
+                            gl_Position = projectionMatrix * mvPos;
+                            vColor = color;
+                            vAlpha = uOpacity;
+                        }
+                    `,
+                    fragmentShader: `
+                        varying vec3 vColor;
+                        varying float vAlpha;
+                        void main() {
+                            vec2 c = gl_PointCoord - 0.5;
+                            float d = length(c);
+                            if (d > 0.5) discard;
+                            float a = 1.0 - d * 2.0;
+                            a = pow(a, 1.6);
+                            gl_FragColor = vec4(vColor * 1.3, a * vAlpha);
+                        }
+                    `,
+                    transparent: true,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                });
+
+                diskParticles = new THREE.Points(geo, mat);
+                scene.add(diskParticles);
             }
 
-            function generateStreamParticles() {
-                const count = state.isMobile ? 20 : CONFIG.maxStreamParticles;
-                streamParticles = [];
-                const innerR = CONFIG.diskInnerRadius * state.minDim;
-                const outerR = CONFIG.diskOuterRadius * state.minDim;
+            function buildStarField() {
+                const count = state.isMobile ? CONFIG.starCountMobile : CONFIG.starCountDesktop;
+                const positions = new Float32Array(count * 3);
+                const colors = new Float32Array(count * 3);
+                const sizes = new Float32Array(count);
+
                 for (let i = 0; i < count; i++) {
-                    streamParticles.push({
-                        r: rand(innerR * 1.1, outerR * 1.25),
-                        theta: rand(0, Math.PI * 2),
-                        z: rand(-0.004, 0.004) * state.minDim,
-                        speed: rand(0.2, 0.6),
-                        rMin: innerR * rand(0.85, 0.98),
-                        size: rand(0.5, 1.3),
-                        color: Math.random() < 0.5 ? '#d4c8b8' : '#b8d4f0',
-                        alpha: rand(0.35, 0.75),
-                        active: true,
-                        life: 0,
-                    });
+                    // Distribute in a shell
+                    const r = rand(18, 60);
+                    const u = Math.random();
+                    const v = Math.random();
+                    const theta = 2 * Math.PI * u;
+                    const phi = Math.acos(2 * v - 1);
+                    positions[i*3]     = r * Math.sin(phi) * Math.cos(theta);
+                    positions[i*3 + 1] = r * Math.cos(phi);
+                    positions[i*3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+                    const tint = Math.random();
+                    let cr, cg, cb;
+                    if (tint < 0.7) { cr = 1.0; cg = 1.0; cb = 1.0; }
+                    else if (tint < 0.85) { cr = 0.75; cg = 0.9; cb = 1.0; }
+                    else { cr = 1.0; cg = 0.85; cb = 0.75; }
+                    colors[i*3] = cr;
+                    colors[i*3 + 1] = cg;
+                    colors[i*3 + 2] = cb;
+
+                    sizes[i] = rand(0.08, 0.35);
                 }
+
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+                const mat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uPixelRatio: { value: 1 },
+                        uOpacity: { value: 1.0 },
+                        uTime: { value: 0 },
+                    },
+                    vertexShader: `
+                        attribute float size;
+                        attribute vec3 color;
+                        uniform float uPixelRatio;
+                        uniform float uOpacity;
+                        uniform float uTime;
+                        varying vec3 vColor;
+                        varying float vAlpha;
+
+                        void main() {
+                            vec3 p = position;
+                            // Gravitational lensing approximation: push away from center
+                            float distToCenter = length(p);
+                            float lensing = 8.0 / (distToCenter * 0.6 + 1.0);
+                            p += normalize(p) * lensing * 0.15;
+
+                            vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+                            gl_PointSize = size * uPixelRatio * (280.0 / -mvPos.z);
+                            gl_Position = projectionMatrix * mvPos;
+                            vColor = color;
+                            // Twinkle
+                            float tw = 0.7 + 0.3 * sin(uTime * 1.4 + p.x * 0.3 + p.z * 0.2);
+                            vAlpha = uOpacity * tw;
+                        }
+                    `,
+                    fragmentShader: `
+                        varying vec3 vColor;
+                        varying float vAlpha;
+                        void main() {
+                            vec2 c = gl_PointCoord - 0.5;
+                            float d = length(c);
+                            if (d > 0.5) discard;
+                            float a = 1.0 - d * 2.0;
+                            a = pow(a, 1.4);
+                            gl_FragColor = vec4(vColor, a * vAlpha);
+                        }
+                    `,
+                    transparent: true,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                });
+
+                starField = new THREE.Points(geo, mat);
+                scene.add(starField);
             }
 
+            // ---------- Ripples (gravitational mode) ----------
             function spawnRipple() {
                 if (!CONFIG.modeRipples[state.mode]) return;
-                ripples.push({
-                    radius: CONFIG.diskInnerRadius * state.minDim * 1.3,
-                    maxRadius: state.minDim * 0.85,
-                    speed: state.minDim * 0.4,
-                    alpha: 0.55,
-                    width: 1.5,
+                const geo = new THREE.RingGeometry(0.985, 1.0, 80);
+                const mat = new THREE.MeshBasicMaterial({
+                    color: 0x19FF5B,
+                    transparent: true,
+                    opacity: 0.55,
+                    side: THREE.DoubleSide,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
                 });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.scale.set(CONFIG.horizonRadius * 1.1, CONFIG.horizonRadius * 1.1, 1);
+                mesh.userData.age = 0;
+                mesh.userData.maxAge = 5.0;
+                mesh.userData.speed = 1.6;
+                scene.add(mesh);
+                ripples.push(mesh);
             }
 
-            function project3D(x, y, z, azimuth, tilt, scale) {
-                const cosA = Math.cos(azimuth);
-                const sinA = Math.sin(azimuth);
-                const cosT = Math.cos(tilt);
-                const sinT = Math.sin(tilt);
-                const x1 = x * cosA - y * sinA;
-                const y1 = x * sinA + y * cosA;
-                const z1 = z;
-                const y2 = y1 * cosT - z1 * sinT;
-                const z2 = y1 * sinT + z1 * cosT;
-                const sx = state.centerX + x1 * scale;
-                const sy = state.centerY + y2 * scale;
-                const depth = z2;
-                return { sx, sy, depth, x3: x1, y3: y2, z3: z2 };
-            }
-
-            function applyStarLensing(px, py, strength) {
-                const dx = px - state.centerX;
-                const dy = py - state.centerY;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                const rHorizon = CONFIG.diskInnerRadius * state.minDim * 0.75;
-                if (dist < rHorizon * 0.4) return { px, py, distorted: false };
-                const bend = strength * Math.max(0, 1 - dist / (state.minDim * 0.8));
-                const shift = bend * rHorizon * 3.0 * (1 / (1 + dist / rHorizon));
-                const angle = Math.atan2(dy, dx);
-                const newDx = dx + Math.cos(angle) * shift;
-                const newDy = dy + Math.sin(angle) * shift;
-                return { px: state.centerX + newDx, py: state.centerY + newDy, distorted: true };
-            }
-
-            function applyDiskLensing(projected, lensingStrength) {
-                const { sx, sy, depth, x3, y3, z3 } = projected;
-                const dx = sx - state.centerX;
-                const dy = sy - state.centerY;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
-
-                if (depth < 0 && dist < innerR * 3.0) {
-                    const depthFactor = clamp(1 + depth / (innerR * 2.5), 0.15, 1);
-                    const bendAmount = lensingStrength * depthFactor * innerR * 0.7;
-                    if (bendAmount > 0.1) {
-                        const angle = Math.atan2(dy, dx);
-                        const newDist = dist + bendAmount * (1 - dist / (innerR * 3.5));
-                        return {
-                            sx: state.centerX + Math.cos(angle) * newDist,
-                            sy: state.centerY + Math.sin(angle) * newDist,
-                            lensed: true
-                        };
-                    }
-                }
-                return { sx, sy, lensed: false };
-            }
-
-            function renderBackground(time) {
-                const darken = CONFIG.modeDarkenBg[state.mode] || 0;
-                const baseAlpha = 1 - darken;
-                const grad = ctx.createRadialGradient(state.centerX, state.centerY, 0, state.centerX, state.centerY,
-                    state.minDim * 1.3);
-                grad.addColorStop(0, `rgba(10,12,30,${baseAlpha})`);
-                grad.addColorStop(0.5, `rgba(4,6,18,${baseAlpha * 0.85})`);
-                grad.addColorStop(1, `rgba(2,2,8,${baseAlpha})`);
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, state.width, state.height);
-            }
-
-            function renderStars(time, lensingStrength) {
-                const darken = CONFIG.modeDarkenBg[state.mode] || 0;
-                const starAlpha = 1 - darken * 0.7;
-                for (const star of stars) {
-                    const twinkle = 0.7 + 0.3 * Math.sin(time * star.twinkleSpeed + star.twinklePhase);
-                    const alpha = star.brightness * twinkle * starAlpha;
-                    const scale = state.minDim * (1.5 + star.z * 0.15);
-                    let sx = state.centerX + star.x * scale;
-                    let sy = state.centerY + star.y * scale;
-                    const lensed = applyStarLensing(sx, sy, lensingStrength);
-                    if (lensed.distorted) {
-                        sx = lensed.px;
-                        sy = lensed.py;
-                        const brighten = 1 + lensingStrength * 0.35;
-                        const size = star.size * brighten;
-                        ctx.fillStyle = star.color;
-                        ctx.globalAlpha = clamp(alpha * brighten, 0, 1);
-                        ctx.beginPath();
-                        ctx.arc(sx, sy, size, 0, Math.PI * 2);
-                        ctx.fill();
-                    } else {
-                        ctx.fillStyle = star.color;
-                        ctx.globalAlpha = alpha;
-                        ctx.beginPath();
-                        ctx.arc(sx, sy, star.size, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-                ctx.globalAlpha = 1;
-            }
-
-            function renderDiskGlow(time, lensingStrength) {
-                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
-                const outerR = CONFIG.diskOuterRadius * state.minDim * state.zoom;
-                const brightness = CONFIG.modeBrightness[state.mode] || 1;
-                const spectralMode = CONFIG.modeSpectral[state.mode];
-                const diskLensing = CONFIG.diskLensingStrength[state.mode] || 0.8;
-
-                const glowGrad = ctx.createRadialGradient(state.centerX, state.centerY, innerR, state.centerX, state
-                    .centerY, outerR * 1.1);
-                if (spectralMode) {
-                    glowGrad.addColorStop(0, `rgba(90,200,216,${0.15 * brightness})`);
-                    glowGrad.addColorStop(0.4, `rgba(120,160,220,${0.1 * brightness})`);
-                    glowGrad.addColorStop(1, `rgba(0,0,0,0)`);
-                } else {
-                    glowGrad.addColorStop(0, `rgba(200,180,160,${0.18 * brightness})`);
-                    glowGrad.addColorStop(0.5, `rgba(150,120,100,${0.1 * brightness})`);
-                    glowGrad.addColorStop(1, `rgba(0,0,0,0)`);
-                }
-                ctx.fillStyle = glowGrad;
-                ctx.beginPath();
-                ctx.arc(state.centerX, state.centerY, outerR * 1.1, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            function renderEventHorizon(time) {
-                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
-                const brightness = CONFIG.modeBrightness[state.mode] || 1;
-                const horizonMode = state.mode === 'horizon';
-
-                const shadowGrad = ctx.createRadialGradient(state.centerX, state.centerY, 0, state.centerX, state.centerY,
-                    innerR);
-                shadowGrad.addColorStop(0, '#000000');
-                shadowGrad.addColorStop(0.65, '#050510');
-                shadowGrad.addColorStop(1, '#0d0d1c');
-                ctx.fillStyle = shadowGrad;
-                ctx.beginPath();
-                ctx.arc(state.centerX, state.centerY, innerR, 0, Math.PI * 2);
-                ctx.fill();
-
-                const ringR = innerR * 1.04;
-                const ringAlpha = horizonMode ? 0.95 : 0.65;
-                const ringWidth = horizonMode ? 2.2 : 1.4;
-                ctx.globalAlpha = ringAlpha * brightness;
-                ctx.strokeStyle = '#f0f0ff';
-                ctx.lineWidth = ringWidth;
-                ctx.beginPath();
-                ctx.arc(state.centerX, state.centerY, ringR, 0, Math.PI * 2);
-                ctx.stroke();
-
-                const glowGrad = ctx.createRadialGradient(state.centerX, state.centerY, ringR * 0.9, state.centerX, state
-                    .centerY, ringR * 1.6);
-                glowGrad.addColorStop(0, `rgba(200,180,255,${0.3 * brightness})`);
-                glowGrad.addColorStop(0.4, `rgba(120,100,200,${0.12 * brightness})`);
-                glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
-                ctx.fillStyle = glowGrad;
-                ctx.beginPath();
-                ctx.arc(state.centerX, state.centerY, ringR * 1.6, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (horizonMode) {
-                    const redGlow = ctx.createRadialGradient(state.centerX - innerR * 0.35, state.centerY, 0, state
-                        .centerX - innerR * 0.35, state.centerY, innerR * 0.7);
-                    redGlow.addColorStop(0, 'rgba(180,50,50,0.3)');
-                    redGlow.addColorStop(1, 'rgba(0,0,0,0)');
-                    ctx.fillStyle = redGlow;
-                    ctx.beginPath();
-                    ctx.arc(state.centerX - innerR * 0.35, state.centerY, innerR * 0.7, 0, Math.PI * 2);
-                    ctx.fill();
-                    const blueGlow = ctx.createRadialGradient(state.centerX + innerR * 0.35, state.centerY, 0, state
-                        .centerX + innerR * 0.35, state.centerY, innerR * 0.7);
-                    blueGlow.addColorStop(0, 'rgba(50,80,160,0.3)');
-                    blueGlow.addColorStop(1, 'rgba(0,0,0,0)');
-                    ctx.fillStyle = blueGlow;
-                    ctx.beginPath();
-                    ctx.arc(state.centerX + innerR * 0.35, state.centerY, innerR * 0.7, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.globalAlpha = 1;
-            }
-
-            function drawDiskParticle(p, brightness, spectralMode, trailsEnabled, lensingStrength) {
-                let { sx, sy, depth } = p.projected;
-                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
-                const outerR = CONFIG.diskOuterRadius * state.minDim * state.zoom;
-
-                const lensed = applyDiskLensing(p.projected, lensingStrength);
-                sx = lensed.sx;
-                sy = lensed.sy;
-
-                const distFromCenter = Math.sqrt((sx - state.centerX) ** 2 + (sy - state.centerY) ** 2);
-                if (distFromCenter > state.minDim * 0.9) return;
-
-                let color = p.color;
-                let alpha = p.alpha * brightness;
-
-                if (spectralMode) {
-                    const velocityRatio = 1 - clamp((p.r - innerR) / (outerR - innerR), 0, 1);
-                    color = velocityRatio > 0.65 ? '#5ac8d8' :
-                        velocityRatio > 0.35 ? '#7b9cd8' :
-                        velocityRatio > 0.15 ? '#c8a0b0' : '#d4884a';
-                    alpha = p.alpha * brightness * 0.85;
-                }
-
-                const size = p.size * state.zoom * (0.9 + 0.5 * (1 - p.rRatio));
-
-                if (trailsEnabled && p.trailPositions.length > 1) {
-                    ctx.globalAlpha = alpha * 0.35;
-                    ctx.strokeStyle = color;
-                    ctx.lineWidth = size * 0.5;
-                    ctx.beginPath();
-                    ctx.moveTo(p.trailPositions[0].x, p.trailPositions[0].y);
-                    for (let i = 1; i < p.trailPositions.length; i++) {
-                        ctx.lineTo(p.trailPositions[i].x, p.trailPositions[i].y);
-                    }
-                    ctx.stroke();
-                }
-
-                ctx.globalAlpha = clamp(alpha, 0, 1);
-                ctx.fillStyle = color;
-                ctx.beginPath();
-                ctx.arc(sx, sy, size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.globalAlpha = 1;
-            }
-
-            function renderAccretionDisk(time, lensingStrength, trailsEnabled, brightness, spectralMode, diskLensing) {
-                const backParticles = [];
-                for (const p of diskParticles) {
-                    const effTheta = p.theta + time * p.speed * (state.mode === 'particle' ? 1.6 : 1.0);
-                    const x = Math.cos(effTheta) * p.r;
-                    const y = Math.sin(effTheta) * p.r;
-                    const z = p.z;
-                    const projected = project3D(x, y, z, state.azimuth, state.tilt, state.zoom);
-                    if (projected.depth < 0) {
-                        backParticles.push({ ...p, projected });
-                    }
-                }
-                for (const p of backParticles) {
-                    drawDiskParticle(p, brightness, spectralMode, trailsEnabled, diskLensing);
-                }
-            }
-
-            function renderFrontDisk(time, brightness, spectralMode, trailsEnabled, diskLensing) {
-                const frontParticles = [];
-                for (const p of diskParticles) {
-                    const effTheta = p.theta + time * p.speed * (state.mode === 'particle' ? 1.6 : 1.0);
-                    const x = Math.cos(effTheta) * p.r;
-                    const y = Math.sin(effTheta) * p.r;
-                    const z = p.z;
-                    const projected = project3D(x, y, z, state.azimuth, state.tilt, state.zoom);
-                    if (projected.depth > 0) {
-                        frontParticles.push({ ...p, projected });
-                    }
-                }
-                for (const p of frontParticles) {
-                    drawDiskParticle(p, brightness, spectralMode, trailsEnabled, diskLensing);
-                }
-            }
-
-            function renderStreams(time) {
-                const brightness = CONFIG.modeBrightness[state.mode] || 1;
-                for (const sp of streamParticles) {
-                    sp.r -= sp.speed * state.minDim * 0.001 * (state.mode === 'particle' ? 2.2 : 1.0);
-                    sp.theta += 0.025 * (state.mode === 'particle' ? 2.8 : 1.0);
-                    if (sp.r < sp.rMin) {
-                        sp.r = CONFIG.diskOuterRadius * state.minDim * rand(1.1, 1.4);
-                        sp.theta = rand(0, Math.PI * 2);
-                        sp.alpha = rand(0.25, 0.6);
-                    }
-                    const x = Math.cos(sp.theta) * sp.r;
-                    const y = Math.sin(sp.theta) * sp.r;
-                    const z = sp.z;
-                    const projected = project3D(x, y, z, state.azimuth, state.tilt, state.zoom);
-                    const { sx, sy } = projected;
-                    const dist = Math.sqrt((sx - state.centerX) ** 2 + (sy - state.centerY) ** 2);
-                    if (dist > state.minDim * 0.7) continue;
-                    const alpha = sp.alpha * brightness * (state.mode === 'particle' ? 1.3 : 0.65);
-                    ctx.globalAlpha = clamp(alpha, 0, 1);
-                    ctx.fillStyle = sp.color;
-                    ctx.beginPath();
-                    ctx.arc(sx, sy, sp.size * state.zoom, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.globalAlpha = 1;
-            }
-
-            function renderRipples(time, dt) {
+            function updateRipples(dt) {
                 for (let i = ripples.length - 1; i >= 0; i--) {
                     const r = ripples[i];
-                    r.radius += r.speed * dt;
-                    r.alpha *= 0.985;
-                    if (r.radius > r.maxRadius || r.alpha < 0.02) {
+                    r.userData.age += dt;
+                    const k = r.userData.age / r.userData.maxAge;
+                    const scale = CONFIG.horizonRadius * (1.1 + k * 6.5);
+                    r.scale.set(scale, scale, 1);
+                    r.material.opacity = 0.55 * (1 - k);
+                    if (k >= 1.0) {
+                        scene.remove(r);
+                        r.geometry.dispose();
+                        r.material.dispose();
                         ripples.splice(i, 1);
-                        continue;
                     }
-                    ctx.globalAlpha = r.alpha;
-                    ctx.strokeStyle = 'rgba(120,170,230,0.7)';
-                    ctx.lineWidth = r.width;
-                    ctx.beginPath();
-                    ctx.arc(state.centerX, state.centerY, r.radius, 0, Math.PI * 2);
-                    ctx.stroke();
                 }
-                ctx.globalAlpha = 1;
             }
 
-            function renderSpectralOverlay(time) {
-                if (!CONFIG.modeSpectral[state.mode]) return;
-                const innerR = CONFIG.diskInnerRadius * state.minDim * state.zoom;
-                const outerR = CONFIG.diskOuterRadius * state.minDim * state.zoom;
-                const bands = 10;
-                for (let i = 0; i < bands; i++) {
-                    const ratio = i / (bands - 1);
-                    const r = innerR + ratio * (outerR - innerR);
-                    const alpha = 0.18 + 0.08 * Math.sin(time * 1.8 + i * 0.9);
-                    const hue = ratio * 220 + 200;
-                    ctx.globalAlpha = alpha;
-                    ctx.strokeStyle = `hsl(${hue}, 70%, 65%)`;
-                    ctx.lineWidth = 0.7;
-                    ctx.beginPath();
-                    ctx.arc(state.centerX, state.centerY, r, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
-                ctx.globalAlpha = 1;
-                ctx.font = '7px monospace';
-                ctx.fillStyle = 'rgba(180,200,230,0.6)';
-                ctx.textAlign = 'center';
-                ctx.fillText('VELOCITY SPECTRUM', state.centerX, state.centerY - outerR - 12);
-                ctx.fillText('BLUE-SHIFT → RED-SHIFT', state.centerX, state.centerY + outerR + 18);
+            // ---------- Camera ----------
+            function updateCamera() {
+                const dist = state.cameraDistance;
+                const elev = state.elevation;
+                const az = state.azimuth;
+                camera.position.x = dist * Math.cos(elev) * Math.sin(az);
+                camera.position.y = dist * Math.sin(elev);
+                camera.position.z = dist * Math.cos(elev) * Math.cos(az);
+                camera.lookAt(0, 0, 0);
             }
 
-            function render(timestamp, dt) {
-                const time = timestamp / 1000;
-                const lensingStrength = CONFIG.modeLensing[state.mode] || 1;
-                const diskLensing = CONFIG.diskLensingStrength[state.mode] || 0.8;
-                const brightness = CONFIG.modeBrightness[state.mode] || 1;
-                const spectralMode = CONFIG.modeSpectral[state.mode];
-                const trailsEnabled = CONFIG.modeTrails[state.mode];
+            // ---------- Resize ----------
+            function resize() {
+                const rect = container.getBoundingClientRect();
+                const w = Math.max(rect.width, 1);
+                const h = Math.max(rect.height, 1);
+                state.width = w;
+                state.height = h;
+                state.isMobile = w < 820 || ('ontouchstart' in window && w < 1024);
 
-                ctx.clearRect(0, 0, state.width, state.height);
-                renderBackground(time);
-                renderStars(time, lensingStrength);
-                renderDiskGlow(time, diskLensing);
-                renderAccretionDisk(time, lensingStrength, trailsEnabled, brightness, spectralMode, diskLensing);
-                renderEventHorizon(time);
-                renderFrontDisk(time, brightness, spectralMode, trailsEnabled, diskLensing);
-                if (state.mode === 'particle' || state.mode === 'visible') {
-                    renderStreams(time);
+                const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
+                renderer.setPixelRatio(dpr);
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+                // Adjust FOV for narrow screens
+                if (w / h < 0.9) {
+                    camera.fov = 62;
+                } else {
+                    camera.fov = 50;
                 }
-                if (CONFIG.modeRipples[state.mode]) {
-                    renderRipples(time, dt);
-                }
-                if (spectralMode) {
-                    renderSpectralOverlay(time);
-                }
+                camera.updateProjectionMatrix();
 
-                const vignette = ctx.createRadialGradient(state.centerX, state.centerY, state.minDim * 0.3, state.centerX,
-                    state.centerY, state.minDim * 0.85);
-                vignette.addColorStop(0, 'rgba(0,0,0,0)');
-                vignette.addColorStop(1, 'rgba(0,0,10,0.5)');
-                ctx.fillStyle = vignette;
-                ctx.fillRect(0, 0, state.width, state.height);
-
-                state.frameCount++;
-                frameCounter.textContent = state.frameCount;
+                particleShaderUniforms.uPixelRatio.value = dpr;
+                if (starField) starField.material.uniforms.uPixelRatio.value = dpr;
             }
 
-            let lastTimestamp = 0;
-            let lastRippleTime = 0;
+            // ---------- Mode application ----------
+            function applyMode(mode) {
+                const idx = CONFIG.modeIndex[mode] ?? 0;
+                diskShaderUniforms.uMode.value = idx;
+                diskShaderUniforms.uBrightness.value = CONFIG.modeDiskBrightness[mode] ?? 1.0;
 
-            function animationLoop(timestamp) {
-                if (lastTimestamp === 0) lastTimestamp = timestamp;
-                const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
-                lastTimestamp = timestamp;
-                state.time = timestamp / 1000;
+                if (photonRing) photonRing.material.opacity = CONFIG.modeRingOpacity[mode] ?? 0.75;
+                if (starField) starField.material.uniforms.uOpacity.value = CONFIG.modeStarOpacity[mode] ?? 1.0;
 
-                if (!state.isDragging) {
-                    state.azimuth += CONFIG.rotationSpeedIdle * dt * 0.3;
-                }
-                state.parallaxX = lerp(state.parallaxX, state.targetParallaxX, 0.06);
-                state.parallaxY = lerp(state.parallaxY, state.targetParallaxY, 0.06);
-                state.zoom = lerp(state.zoom, state.targetZoom, 0.08);
-
-                if (CONFIG.modeRipples[state.mode] && timestamp - lastRippleTime > 2000) {
-                    lastRippleTime = timestamp;
-                    spawnRipple();
+                if (diskParticles) {
+                    particleShaderUniforms.uMode.value = idx;
+                    particleShaderUniforms.uOpacity.value =
+                        mode === 'particle' ? 1.5 :
+                        mode === 'horizon'  ? 0.35 :
+                        mode === 'gravitational' ? 0.7 : 1.0;
                 }
 
-                updateTelemetry(dt);
-                render(timestamp, dt);
-                requestAnimationFrame(animationLoop);
+                // Clear stale ripples when leaving gravitational mode
+                if (!CONFIG.modeRipples[mode]) {
+                    ripples.forEach(r => {
+                        scene.remove(r);
+                        r.geometry.dispose();
+                        r.material.dispose();
+                    });
+                    ripples = [];
+                }
             }
 
-            function updateTelemetry(dt) {
+            // ---------- Interaction ----------
+            function pointerDown(e) {
+                state.isDragging = true;
+                const p = getPoint(e);
+                state.lastPointerX = p.x;
+                state.lastPointerY = p.y;
+                canvas.style.cursor = 'grabbing';
+            }
+
+            function pointerMove(e) {
+                if (!state.isDragging) return;
+                const p = getPoint(e);
+                const dx = p.x - state.lastPointerX;
+                const dy = p.y - state.lastPointerY;
+                state.azimuth -= dx * 0.007;
+                state.elevation = clamp(state.elevation + dy * 0.006,
+                    CONFIG.cameraElevationMin, CONFIG.cameraElevationMax);
+                state.lastPointerX = p.x;
+                state.lastPointerY = p.y;
+                updateCamera();
+            }
+
+            function pointerUp() {
+                state.isDragging = false;
+                canvas.style.cursor = 'grab';
+            }
+
+            function wheel(e) {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? 0.55 : -0.55;
+                state.targetDistance = clamp(state.targetDistance + delta,
+                    CONFIG.cameraDistanceMin, CONFIG.cameraDistanceMax);
+            }
+
+            function getPoint(e) {
+                const rect = canvas.getBoundingClientRect();
+                if (e.touches && e.touches.length > 0) {
+                    return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+                }
+                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            }
+
+            // Pinch zoom
+            let pinchStartDist = 0;
+            let pinchStartCameraDist = 0;
+            function touchStart(e) {
+                if (e.touches.length === 2) {
+                    pinchStartDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    pinchStartCameraDist = state.targetDistance;
+                } else {
+                    pointerDown(e);
+                }
+            }
+            function touchMove(e) {
+                if (e.touches.length === 2) {
+                    e.preventDefault();
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    if (pinchStartDist > 0) {
+                        const ratio = pinchStartDist / dist;
+                        state.targetDistance = clamp(pinchStartCameraDist * ratio,
+                            CONFIG.cameraDistanceMin, CONFIG.cameraDistanceMax);
+                    }
+                } else {
+                    pointerMove(e);
+                }
+            }
+            function touchEnd(e) {
+                if (e.touches.length === 0) {
+                    pinchStartDist = 0;
+                }
+                pointerUp();
+            }
+
+            // ---------- Telemetry ----------
+            function updateTelemetry() {
                 const t = state.telemetry;
                 const targets = state.telemetryTargets;
                 const drift = (key, amount, min, max) => {
@@ -1541,17 +1293,14 @@
                 drift('energy', 0.05, 1.5, 6.5);
                 drift('signalIntegrity', 0.05, 94, 99.5);
 
-                if (telemetryRefs['sig-integrity']) {
-                    telemetryRefs['sig-integrity'].textContent = t.signalIntegrity.toFixed(1) + '%';
-                }
+                if (telemetryRefs['sig-integrity']) telemetryRefs['sig-integrity'].textContent = t.signalIntegrity.toFixed(1) + '%';
                 if (telemetryRefs['metric-prob']) {
                     telemetryRefs['metric-prob'].textContent = t.probability.toFixed(1) + '%';
                     telemetryRefs['bar-prob'].style.width = t.probability.toFixed(1) + '%';
                 }
                 if (telemetryRefs['metric-growth']) {
                     telemetryRefs['metric-growth'].textContent = t.growth.toFixed(2) + '×';
-                    const gPct = clamp((t.growth - 1) / 2.5 * 100, 5, 100);
-                    telemetryRefs['bar-growth'].style.width = gPct + '%';
+                    telemetryRefs['bar-growth'].style.width = clamp((t.growth - 1) / 2.5 * 100, 5, 100) + '%';
                 }
                 if (telemetryRefs['metric-recursive']) {
                     telemetryRefs['metric-recursive'].textContent = t.recursive.toFixed(2);
@@ -1583,66 +1332,21 @@
                 }
             }
 
-            function handlePointerDown(e) {
-                e.preventDefault();
-                state.isDragging = true;
-                const point = getPointerPoint(e);
-                state.lastPointerX = point.x;
-                state.lastPointerY = point.y;
-                canvas.style.cursor = 'grabbing';
-            }
-
-            function handlePointerMove(e) {
-                const point = getPointerPoint(e);
-                state.targetParallaxX = (point.x / state.width - 0.5) * 2;
-                state.targetParallaxY = (point.y / state.height - 0.5) * 2;
-                if (state.isDragging) {
-                    const dx = point.x - state.lastPointerX;
-                    const dy = point.y - state.lastPointerY;
-                    state.azimuth += dx * 0.008;
-                    state.tilt = clamp(state.tilt + dy * 0.005, 0.06, 1.3);
-                    state.lastPointerX = point.x;
-                    state.lastPointerY = point.y;
-                }
-            }
-
-            function handlePointerUp() {
-                state.isDragging = false;
-                canvas.style.cursor = 'grab';
-            }
-
-            function handleWheel(e) {
-                e.preventDefault();
-                const delta = e.deltaY > 0 ? -0.08 : 0.08;
-                state.targetZoom = clamp(state.targetZoom + delta, CONFIG.zoomMin, CONFIG.zoomMax);
-            }
-
-            function getPointerPoint(e) {
-                const rect = canvas.getBoundingClientRect();
-                if (e.touches && e.touches.length > 0) {
-                    return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
-                }
-                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-            }
-
+            // ---------- Mode switching ----------
             function setMode(mode) {
                 if (state.mode === mode) return;
                 state.mode = mode;
                 modeButtons.forEach(btn => {
-                    const isActive = btn.dataset.mode === mode;
-                    btn.classList.toggle('active', isActive);
-                    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                    const active = btn.dataset.mode === mode;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-selected', active ? 'true' : 'false');
                 });
                 footerMode.textContent = mode.toUpperCase();
-                generateDiskParticles();
-                generateStreamParticles();
-                ripples = [];
-                if (CONFIG.modeRipples[mode]) {
-                    spawnRipple();
-                }
+                applyMode(mode);
             }
 
-            function updateTimeline() {
+            // ---------- Timeline ----------
+            function initTimeline() {
                 timelineStages.forEach(stage => {
                     stage.addEventListener('click', () => {
                         const idx = parseInt(stage.dataset.stage);
@@ -1658,52 +1362,91 @@
                 });
             }
 
+            // ---------- Fullscreen ----------
             function toggleFullscreen() {
-                const isFullscreen = document.body.classList.toggle('fullscreen-mode');
-                fullscreenClose.style.display = isFullscreen ? 'flex' : 'none';
-                fullscreenToggle.querySelector('.fullscreen-label').textContent = isFullscreen ? 'EXIT' : 'FULL';
-                // Resize canvas after transition
-                setTimeout(() => {
-                    resizeCanvas();
-                }, 50);
+                const isFull = document.body.classList.toggle('fullscreen-mode');
+                fullscreenClose.style.display = isFull ? 'flex' : 'none';
+                fullscreenToggle.querySelector('.fullscreen-label').textContent = isFull ? 'EXIT' : 'FULL';
+                setTimeout(resize, 50);
             }
 
+            // ---------- Animation loop ----------
+            let lastTimestamp = 0;
+            function animate(timestamp) {
+                if (lastTimestamp === 0) lastTimestamp = timestamp;
+                const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+                lastTimestamp = timestamp;
+                state.time += dt;
+                state.frameCount++;
+
+                // Idle rotation
+                if (!state.isDragging) {
+                    state.azimuth += CONFIG.modeIdleRotation[state.mode] * dt * 0.15;
+                }
+
+                // Smooth zoom
+                state.cameraDistance = lerp(state.cameraDistance, state.targetDistance, 0.09);
+                updateCamera();
+
+                // Update shader time
+                diskShaderUniforms.uTime.value = state.time;
+                particleShaderUniforms.uTime.value = state.time;
+                if (starField) starField.material.uniforms.uTime.value = state.time;
+
+                // Photon ring pulse
+                if (photonRing) {
+                    const pulse = 0.85 + 0.15 * Math.sin(state.time * 1.6);
+                    photonRing.scale.set(pulse, pulse, pulse);
+                }
+
+                // Spawn ripples periodically
+                if (CONFIG.modeRipples[state.mode] && timestamp - state.lastRippleTime > 1600) {
+                    state.lastRippleTime = timestamp;
+                    spawnRipple();
+                }
+                updateRipples(dt);
+
+                // Telemetry update
+                updateTelemetry();
+                frameCounter.textContent = state.frameCount;
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            }
+
+            // ---------- Init ----------
             function init() {
                 state.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                resizeCanvas();
-                canvas.style.cursor = 'grab';
+                initThree();
+                resize();
+                applyMode(state.mode);
+                initTimeline();
 
                 modeButtons.forEach(btn => {
                     btn.addEventListener('click', () => setMode(btn.dataset.mode));
-                    btn.addEventListener('touchstart', (e) => {
-                        e.preventDefault();
-                        setMode(btn.dataset.mode);
-                    }, { passive: false });
                 });
 
-                canvas.addEventListener('mousedown', handlePointerDown);
-                canvas.addEventListener('mousemove', handlePointerMove);
-                canvas.addEventListener('mouseup', handlePointerUp);
-                canvas.addEventListener('mouseleave', handlePointerUp);
-                canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
-                canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
-                canvas.addEventListener('touchend', handlePointerUp);
-                canvas.addEventListener('wheel', handleWheel, { passive: false });
+                canvas.addEventListener('mousedown', pointerDown);
+                canvas.addEventListener('mousemove', pointerMove);
+                canvas.addEventListener('mouseup', pointerUp);
+                canvas.addEventListener('mouseleave', pointerUp);
+                canvas.addEventListener('touchstart', touchStart, { passive: false });
+                canvas.addEventListener('touchmove', touchMove, { passive: false });
+                canvas.addEventListener('touchend', touchEnd);
+                canvas.addEventListener('wheel', wheel, { passive: false });
 
                 fullscreenToggle.addEventListener('click', toggleFullscreen);
                 fullscreenClose.addEventListener('click', toggleFullscreen);
 
-                window.addEventListener('resize', () => {
-                    resizeCanvas();
+                window.addEventListener('resize', resize);
+                window.addEventListener('orientationchange', () => setTimeout(resize, 100));
+
+                // Pause on hidden tab
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) lastTimestamp = 0;
                 });
 
-                updateTimeline();
-
-                setTimeout(() => {
-                    loadingOverlay.classList.add('hidden');
-                }, state.reducedMotion ? 50 : 1200);
-
-                requestAnimationFrame(animationLoop);
+                requestAnimationFrame(animate);
             }
 
             if (document.readyState === 'loading') {
