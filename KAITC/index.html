@@ -620,10 +620,10 @@ h1 {
     <div>
       <h2>What is KAITC?</h2>
       <p>KAITC stands for <strong>Krazy Absurd Insane Technological Chaos</strong>. It's the home for my projects — from genuinely useful tools to completely unnecessary experiments.</p>
-      <p>The goal is simple: build weird stuff, learn while doing it, and occasionally make something that is actually useful.</p>
+      <p>The goal is simple: build weird stuff, learn while doing it, and occasionally make something that is actually useful. Vibe coded, so expect bugs and stuff.</p>
     </div>
     <div class="badges">
-      <span class="badge">WEB</span><span class="badge">JAVASCRIPT</span><span class="badge">FIREBASE</span>
+      <span class="badge">WEB</span><span class="badge">JAVASCRIPT</span><span class="badge">NETLIFY</span>
       <span class="badge">AI</span><span class="badge">EXPERIMENTS</span><span class="badge">CHAOS</span>
     </div>
   </section>
@@ -679,6 +679,44 @@ h1 {
    ========================================================= */
 
    const PATCH_NOTES = [
+
+     {
+       version: "v1.13",
+       date: "November 9, 2026",
+
+       added: [
+         "Neon Requiem"
+       ],
+
+       tweaked: [
+         "Singularity Research"
+       ],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "I am not developing for some time so don't expect new projects anytime soon."
+     },
+
+     {
+       version: "v1.12",
+       date: "November 4, 2026",
+
+       added: [],
+
+       tweaked: [
+         "Neonic OS"
+       ],
+
+       fixed: [
+         "Neonic OS"
+       ],
+
+       removed: [],
+
+       devNote: "One of it's biggest updates is here."
+     },
 
      {
        version: "v1.11",
@@ -3738,6 +3776,212 @@ const SVG_KAITC_EXE = `
 </svg>
 `;
 
+const SVG_KAITC_NEON_REQUIEM = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="nrBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="48%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00a83b"/>
+    </linearGradient>
+
+    <linearGradient id="nrSymbol" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8ffe4"/>
+      <stop offset="38%" stop-color="#a5ffb8"/>
+      <stop offset="72%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00c943"/>
+    </linearGradient>
+
+    <linearGradient id="nrSurface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#08140b"/>
+      <stop offset="100%" stop-color="#020502"/>
+    </linearGradient>
+
+    <linearGradient id="nrMetalTop" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#33513c"/>
+      <stop offset="42%" stop-color="#1b3524"/>
+      <stop offset="100%" stop-color="#0b1c11"/>
+    </linearGradient>
+
+    <linearGradient id="nrMetalSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#172a1c"/>
+      <stop offset="100%" stop-color="#050d07"/>
+    </linearGradient>
+
+    <linearGradient id="nrEnergy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fff5"/>
+      <stop offset="30%" stop-color="#a5ffb8"/>
+      <stop offset="65%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00b843"/>
+    </linearGradient>
+
+    <filter id="nrGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feFlood flood-color="#19ff5b" flood-opacity="0.3" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="nrSoftGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer glow -->
+  <rect
+    x="24" y="23"
+    width="208" height="210"
+    rx="35"
+    fill="#19ff5b"
+    opacity="0.06"
+    filter="url(#nrGlow)"
+  />
+
+  <!-- Application window -->
+  <rect
+    x="24" y="23"
+    width="208" height="210"
+    rx="35"
+    fill="url(#nrSurface)"
+    stroke="url(#nrBorder)"
+    stroke-width="2.5"
+  />
+
+  <!-- Window title bar -->
+  <path
+    d="M25.5 68 V57
+       A32.5 32.5 0 0 1 58 24.5
+       H198 A32.5 32.5 0 0 1 230.5 57
+       V68 Z"
+    fill="#0b160d"
+  />
+
+  <!-- Window controls -->
+  <g>
+    <circle cx="49" cy="47" r="4" fill="#19ff5b" opacity="0.95"/>
+    <circle cx="64" cy="47" r="4" fill="#19ff5b" opacity="0.48"/>
+    <circle cx="79" cy="47" r="4" fill="#19ff5b" opacity="0.25"/>
+  </g>
+
+  <!-- Title bar separator -->
+  <path d="M25 69 H231" stroke="#19ff5b" stroke-opacity="0.3" stroke-width="1.5"/>
+
+  <!-- Ambient glow behind weapon -->
+  <ellipse cx="128" cy="152" rx="84" ry="44" fill="#19ff5b" opacity="0.055" filter="url(#nrGlow)"/>
+
+  <!-- HUD corner brackets -->
+  <g fill="none" stroke="#19ff5b" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round">
+    <path d="M44 100 V88 H56"/>
+    <path d="M212 100 V88 H200"/>
+    <path d="M44 202 V214 H56"/>
+    <path d="M212 202 V214 H200"/>
+  </g>
+
+  <!-- ===== ENERGY RIFLE ===== -->
+  <g>
+    <!-- stock -->
+    <path
+      d="M46 134 L62 126 V166 L46 156 Z"
+      fill="url(#nrMetalTop)"
+      stroke="#19ff5b" stroke-opacity="0.3" stroke-width="1.5" stroke-linejoin="round"
+    />
+
+    <!-- receiver -->
+    <path
+      d="M62 126 H148 L158 134 V156 L148 164 H62 Z"
+      fill="url(#nrMetalSide)"
+      stroke="#19ff5b" stroke-opacity="0.32" stroke-width="1.5" stroke-linejoin="round"
+    />
+
+    <!-- top rail -->
+    <path
+      d="M94 117 H146 V126 H94 Z"
+      fill="url(#nrMetalTop)"
+      stroke="#19ff5b" stroke-opacity="0.28" stroke-width="1.5" stroke-linejoin="round"
+    />
+
+    <!-- front sight -->
+    <path
+      d="M134 106 H146 V117 H134 Z"
+      fill="url(#nrMetalTop)"
+      stroke="#19ff5b" stroke-opacity="0.28" stroke-width="1.5" stroke-linejoin="round"
+    />
+    <circle cx="140" cy="111.5" r="2.4" fill="url(#nrEnergy)" filter="url(#nrSoftGlow)"/>
+
+    <!-- barrel shroud -->
+    <path
+      d="M158 134 H196 V152 H158 Z"
+      fill="url(#nrMetalTop)"
+      stroke="#19ff5b" stroke-opacity="0.28" stroke-width="1.5" stroke-linejoin="round"
+    />
+
+    <!-- barrel energy slit -->
+    <rect x="164" y="140.5" width="26" height="5" rx="2.5"
+      fill="url(#nrEnergy)" filter="url(#nrSoftGlow)"/>
+
+    <!-- muzzle device -->
+    <path
+      d="M196 137 H210 V149 H196 Z"
+      fill="url(#nrMetalSide)"
+      stroke="#19ff5b" stroke-opacity="0.3" stroke-width="1.5" stroke-linejoin="round"
+    />
+    <rect x="204" y="140" width="7" height="6" rx="3"
+      fill="url(#nrEnergy)" filter="url(#nrSoftGlow)"/>
+
+    <!-- energy core window -->
+    <rect x="72" y="131" width="48" height="28" rx="6"
+      fill="#04120a" stroke="#19ff5b" stroke-opacity="0.5" stroke-width="1.5"/>
+    <rect x="77" y="136" width="38" height="18" rx="4"
+      fill="url(#nrEnergy)" opacity="0.92" filter="url(#nrSoftGlow)"/>
+    <rect x="77" y="136" width="38" height="6" rx="3"
+      fill="#ffffff" opacity="0.28"/>
+
+    <!-- under-barrel energy cell -->
+    <path
+      d="M126 164 H152 V184 A6 6 0 0 1 146 190 H132 A6 6 0 0 1 126 184 Z"
+      fill="url(#nrMetalSide)"
+      stroke="#19ff5b" stroke-opacity="0.3" stroke-width="1.5" stroke-linejoin="round"
+    />
+    <rect x="131" y="169" width="16" height="15" rx="3"
+      fill="url(#nrEnergy)" opacity="0.88" filter="url(#nrSoftGlow)"/>
+
+    <!-- trigger guard -->
+    <path d="M78 164 Q84 178 94 164"
+      fill="none" stroke="#19ff5b" stroke-opacity="0.45"
+      stroke-width="2" stroke-linecap="round"/>
+
+    <!-- grip -->
+    <path
+      d="M96 164 H114 L106 200 H88 Z"
+      fill="url(#nrMetalSide)"
+      stroke="#19ff5b" stroke-opacity="0.32" stroke-width="1.5" stroke-linejoin="round"
+    />
+    <g fill="none" stroke="#19ff5b" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round">
+      <path d="M95 174 H110"/>
+      <path d="M93 182 H108"/>
+      <path d="M91 190 H106"/>
+    </g>
+
+    <!-- top edge highlights (volume) -->
+    <path d="M64 127.5 H147 L156 135" fill="none"
+      stroke="#8dffb0" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M160 135.5 H194" fill="none"
+      stroke="#8dffb0" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Bottom accent -->
+  <path d="M100 218 H156"
+    stroke="url(#nrBorder)" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+</svg>
+`;
+
 
 
 /* =========================================================
@@ -3751,8 +3995,9 @@ const PROJECTS = [
     desc:"From nothing to creation, by Allah’s command the beginning of all beneath His mighty hand.",
     cta:"LEARN" },
 
-  { n:1,  title:"Academic Journey", href:"academic-journey/index.html", icon:SVG_ACADEMIC_JOURNEY,
+  { n:1,  title:"Academic Journey", href:"404.html", icon:SVG_ACADEMIC_JOURNEY,
     desc:"A serious academic tracker for subjects, grades and progress — with Firebase syncing and a Gemini assistant.",
+    warning:"NOT AVAILABLE.",
     cta:"OPEN PROJECT" },
 
   { n:2,  title:"Lying Internet Speed Test", href:"lying-speed-test/index.html", icon:SVG_INTERNET_SPEED,
@@ -3972,6 +4217,11 @@ const PROJECTS = [
   { n:53, title:"KAITC.EXE", href:"KAITC-APP/index.html", icon:SVG_KAITC_EXE,
     desc:"Get KAITC for your PC.",
     cta:"GET" },
+
+  { n:54, title:"Neon Requiem", href:"fps-game/index.html", icon:SVG_KAITC_NEON_REQUIEM,
+    desc:"KAITC's actual first person shooter game.",
+    warning:"⚠ PC ONLY & IN DEVELOPMENT.",
+    cta:"PLAY" },
 ];
 
 /* =========================================================
