@@ -519,7 +519,7 @@ h1 {
     </button>
 
     <div class="social-buttons">
-      <a class="social-btn" href="https://www.youtube.com/@neonsamurai0" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+      <a class="social-btn" href="https://www.youtube.com/@TrueNeonSamurai" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.9V8.1L16.4 12l-6.8 3.9Z"/>
         </svg>
@@ -3982,6 +3982,113 @@ const SVG_KAITC_NEON_REQUIEM = `
 </svg>
 `;
 
+const SVG_PI = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="piGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Pi glyph -->
+  <g
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="22"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#piGlow)"
+  >
+    <!-- Crossbar -->
+    <path d="M56 74H200" />
+
+    <!-- Left stem -->
+    <path d="M88 74V180" />
+
+    <!-- Right stem with curved foot -->
+    <path d="M166 74V130C166 162 176 186 198 186" />
+  </g>
+
+  <!-- Edge highlight -->
+  <path
+    d="M70 67H148"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="5"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+</svg>
+`;
+
+const SVG_TIMELESS = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="timelessGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Photo frame body -->
+  <rect
+    x="40"
+    y="52"
+    width="176"
+    height="152"
+    rx="14"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#timelessGlow)"
+  />
+
+  <!-- Inner mat / image area -->
+  <rect
+    x="58"
+    y="70"
+    width="140"
+    height="116"
+    rx="6"
+    fill="none"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- Infinity symbol (timelessness) -->
+  <path
+    d="M88 128
+       C88 108, 118 108, 128 128
+       C138 148, 168 148, 168 128
+       C168 108, 138 108, 128 128
+       C118 148, 88 148, 88 128
+       Z"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Corner highlight -->
+  <path
+    d="M54 66C50 70 48 76 48 84"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="4"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+</svg>
+`;
+
 
 
 /* =========================================================
@@ -4222,6 +4329,14 @@ const PROJECTS = [
     desc:"KAITC's actual first person shooter game.",
     warning:"⚠ PC ONLY & IN DEVELOPMENT.",
     cta:"PLAY" },
+
+  { n:55, title:"Pi Generator", href:"pi/index.html", icon:SVG_PI,
+    desc:"Pretty interesting generator that can generate up to 5,000,000 digits of pi.",
+    cta:"π" },
+
+  { n:56, title:"Timeless Images", href:"timless-images/index.html", icon:SVG_TIMELESS,
+    desc:"Infinite monkey theorem but with images.",
+    cta:"Watch" },
 ];
 
 /* =========================================================
