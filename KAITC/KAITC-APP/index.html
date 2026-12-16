@@ -92,6 +92,35 @@
     letter-spacing: 0.02em;
   }
 
+  /* ============ FREDOKA FONT ============ */
+
+          @font-face {
+            font-family: "Fredoka";
+            src: url("./Fredoka.ttf") format("truetype");
+            font-style: normal;
+            font-weight: 300 700;
+            font-display: swap;
+          }
+
+          body {
+            font-family: "Fredoka", "Segoe UI", sans-serif;
+          }
+
+          /* Prevent cramped headings */
+          h1 {
+            letter-spacing: -1px;
+            line-height: 0.95;
+          }
+
+          .logo,
+          .section-head h2,
+          .featured-body h3,
+          .card h3,
+          .about h2,
+          .patch-title {
+            letter-spacing: normal;
+          }
+
 </style>
 </head>
 <body>
@@ -123,7 +152,7 @@
   <a
     class="btn"
     id="download-btn"
-    href="https://github.com/TrueNeonSamurai/KAITC-DOWNLOAD/releases/download/v1/KAITC-Setup-1.0.1.exe"
+    href="KAITC-Setup.exe"
     rel="noopener"
   >
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
