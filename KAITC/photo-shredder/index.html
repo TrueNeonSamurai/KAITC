@@ -1,0 +1,2858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" id="themeColor" content="#050805">
+<title>KAITC // 057 — Photo Shredder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox=%220%200%20256%20256%22%20xmlns=%22http://www.w3.org/2000/svg%22%20aria-hidden=%22true%22%3E%3Cdefs%3E%3Cfilter%20id=%22psGlow%22%20x=%22-100%25%22%20y=%22-100%25%22%20width=%22300%25%22%20height=%22300%25%22%3E%3CfeGaussianBlur%20stdDeviation=%224%22%20result=%22blur%22/%3E%3CfeMerge%3E%3CfeMergeNode%20in=%22blur%22/%3E%3CfeMergeNode%20in=%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3CradialGradient%20id=%22psCore%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%23ffffff%22/%3E%3Cstop%20offset=%2235%25%22%20stop-color=%22%2319ff5b%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22%2319ff5b%22%20stop-opacity=%220%22/%3E%3C/radialGradient%3E%3ClinearGradient%20id=%22psStrip%22%20x1=%220%22%20y1=%220%22%20x2=%220%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%2332ed66%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%2319ff5b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a5c29%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle%20cx=%22128%22%20cy=%22128%22%20r=%2242%22%20fill=%22url(%23psCore)%22%20opacity=%220.9%22%20filter=%22url(%23psGlow)%22/%3E%3Crect%20x=%2240%22%20y=%2226%22%20width=%22176%22%20height=%22128%22%20rx=%2214%22%20fill=%22%23062d13%22%20stroke=%22%2319ff5b%22%20stroke-width=%227%22%20filter=%22url(%23psGlow)%22/%3E%3Crect%20x=%2258%22%20y=%2244%22%20width=%22140%22%20height=%2292%22%20rx=%226%22%20fill=%22%2303150a%22%20stroke=%22%230a5c29%22%20stroke-width=%223%22/%3E%3Cg%20fill=%22url(%23psStrip)%22%3E%3Crect%20x=%2264%22%20y=%2250%22%20width=%2220%22%20height=%2258%22%20rx=%222%22/%3E%3Crect%20x=%2291%22%20y=%2250%22%20width=%2220%22%20height=%22126%22%20rx=%222%22/%3E%3Crect%20x=%22118%22%20y=%2250%22%20width=%2220%22%20height=%2270%22%20rx=%222%22/%3E%3Crect%20x=%22145%22%20y=%2250%22%20width=%2220%22%20height=%22126%22%20rx=%222%22/%3E%3Crect%20x=%22172%22%20y=%2250%22%20width=%2220%22%20height=%2264%22%20rx=%222%22/%3E%3Crect%20x=%22118%22%20y=%22150%22%20width=%2220%22%20height=%2226%22%20rx=%222%22/%3E%3C/g%3E%3Crect%20x=%2244%22%20y=%22198%22%20width=%22168%22%20height=%2240%22%20rx=%2210%22%20fill=%22%23062d13%22%20stroke=%22%2319ff5b%22%20stroke-width=%226%22%20filter=%22url(%23psGlow)%22/%3E%3Cpath%20d=%22M56%20176%20H200%20L212%20198%20H44%20Z%22%20fill=%22%23062d13%22%20stroke=%22%2319ff5b%22%20stroke-width=%226%22%20stroke-linejoin=%22round%22%20filter=%22url(%23psGlow)%22/%3E%3Crect%20x=%2296%22%20y=%22170%22%20width=%2264%22%20height=%228%22%20rx=%224%22%20fill=%22%23041a0a%22%20stroke=%22%230a5c29%22%20stroke-width=%222%22/%3E%3Crect%20x=%2284%22%20y=%22210%22%20width=%2288%22%20height=%2220%22%20rx=%224%22%20fill=%22%2303150a%22%20stroke=%22%230a5c29%22%20stroke-width=%222%22/%3E%3Cg%20fill=%22%2319ff5b%22%20opacity=%22.65%22%3E%3Crect%20x=%2292%22%20y=%22216%22%20width=%227%22%20height=%2212%22%20rx=%221%22/%3E%3Crect%20x=%22103%22%20y=%22214%22%20width=%227%22%20height=%2214%22%20rx=%221%22/%3E%3Crect%20x=%22114%22%20y=%22217%22%20width=%227%22%20height=%2211%22%20rx=%221%22/%3E%3Crect%20x=%22125%22%20y=%22215%22%20width=%227%22%20height=%2213%22%20rx=%221%22/%3E%3Crect%20x=%22136%22%20y=%22216%22%20width=%227%22%20height=%2212%22%20rx=%221%22/%3E%3Crect%20x=%22147%22%20y=%22214%22%20width=%227%22%20height=%2214%22%20rx=%221%22/%3E%3C/g%3E%3Cg%20stroke=%22%2300AFFF%22%20stroke-width=%223%22%20stroke-linecap=%22round%22%20opacity=%220.7%22%20filter=%22url(%23psGlow)%22%3E%3Cpath%20d=%22M128%202V16%22/%3E%3Cpath%20d=%22M128%20242V254%22/%3E%3Cpath%20d=%22M8%20128H22%22/%3E%3Cpath%20d=%22M234%20128H248%22/%3E%3C/g%3E%3Ccircle%20cx=%2224%22%20cy=%2244%22%20r=%223%22%20fill=%22%2300AFFF%22/%3E%3Ccircle%20cx=%22232%22%20cy=%2244%22%20r=%223%22%20fill=%22%2300AFFF%22/%3E%3Ccircle%20cx=%2222%22%20cy=%22120%22%20r=%222.5%22%20fill=%22%2319ff5b%22/%3E%3Ccircle%20cx=%22234%22%20cy=%22120%22%20r=%222.5%22%20fill=%22%2319ff5b%22/%3E%3Ccircle%20cx=%2266%22%20cy=%22165%22%20r=%222%22%20fill=%22%23ffffff%22/%3E%3Ccircle%20cx=%22190%22%20cy=%22165%22%20r=%222%22%20fill=%22%23ffffff%22/%3E%3Cpath%20d=%22M54%2040C50%2044%2048%2050%2048%2058%22%20fill=%22none%22%20stroke=%22%238cffb1%22%20stroke-width=%224%22%20stroke-linecap=%22round%22%20opacity=%22.45%22/%3E%3C/svg%3E">
+
+<script>
+try {
+  var savedTheme = localStorage.getItem("kaitc057-theme");
+  document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "dark";
+} catch (e) {
+  document.documentElement.dataset.theme = "dark";
+}
+</script>
+
+<!-- Optional local Fredoka.ttf next to this file. Google Fonts fallback included. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+
+<style>
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+
+/* ============ THEME VARIABLES ============ */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #050805;
+  --page-glow:
+    radial-gradient(ellipse at 24% 0%, rgba(25, 255, 91, 0.08), transparent 42%),
+    radial-gradient(ellipse at 80% 80%, rgba(50, 237, 102, 0.04), transparent 40%);
+
+  --grid: rgba(25, 255, 91, 0.05);
+
+  --panel: #0B110B;
+  --panel-grad: linear-gradient(180deg, rgba(11, 17, 11, 0.92), rgba(5, 8, 5, 0.88));
+  --topbar-grad: linear-gradient(180deg, rgba(11, 17, 11, 0.9), rgba(5, 8, 5, 0.72));
+
+  --text: #E9F5EA;
+  --text-strong: #f2fff4;
+  --muted: #8FA795;
+
+  --green: #19FF5B;
+  --green-strong: #32ED66;
+  --accent-text: #19FF5B;
+
+  --line: rgba(25, 255, 91, 0.22);
+  --line-soft: rgba(25, 255, 91, 0.12);
+
+  --amber: #FFCF5C;
+  --danger: #FF5F5F;
+
+  --chip-bg: rgba(5, 8, 5, 0.6);
+  --readout-bg: rgba(3, 6, 3, 0.5);
+  --led-off: #3d5241;
+
+  --hover-tint: rgba(25, 255, 91, 0.09);
+
+  --primary-bg: #19FF5B;
+  --primary-bg-hover: #34ff70;
+  --primary-border: #7dffa3;
+  --primary-text: #031006;
+  --primary-shadow: 0 0 20px rgba(25, 255, 91, 0.25);
+  --primary-shadow-hover: 0 0 28px rgba(25, 255, 91, 0.4);
+  --primary-disabled-bg: #112014;
+  --primary-disabled-text: #4f6a56;
+
+  --stage-bg:
+    radial-gradient(ellipse at 35% 22%, rgba(25, 255, 91, 0.10), transparent 46%),
+    radial-gradient(ellipse at 75% 78%, rgba(50, 237, 102, 0.05), transparent 40%),
+    linear-gradient(180deg, #071007 0%, #040704 60%, #030503 100%);
+  --stage-shadow: inset 0 0 90px rgba(0, 0, 0, 0.65), 0 18px 40px rgba(0, 0, 0, 0.35);
+  --stage-stamp: rgba(143, 167, 149, 0.32);
+
+  --board-fill: #f6f6f0;
+  --board-bg: linear-gradient(135deg, #fffef8 0%, #f6f6f0 55%, #e6e8e0 100%);
+  --board-edge: rgba(196, 201, 190, 0.92);
+  --board-shadow:
+    9px 11px 0 var(--board-edge),
+    0 26px 45px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --board-ink: rgba(5, 8, 5, 0.48);
+  --board-ink-strong: rgba(5, 8, 5, 0.68);
+
+  --drag-ring: #19FF5B;
+  --drag-glow: rgba(25, 255, 91, 0.55);
+
+  --progress-track: rgba(5, 8, 5, 0.6);
+  --progress-glow: rgba(25, 255, 91, 0.35);
+
+  --danger-overlay:
+    radial-gradient(ellipse at 50% 46%, rgba(255, 95, 95, 0) 28%, rgba(255, 95, 95, 0.24) 100%);
+
+  --overlay-bg: rgba(2, 4, 2, 0.82);
+  --end-panel-bg: linear-gradient(180deg, rgba(11, 17, 11, 0.98), rgba(5, 8, 5, 0.98));
+  --end-grid: rgba(25, 255, 91, 0.045);
+  --end-sub: #b9cfbc;
+  --end-stat-bg: rgba(3, 6, 3, 0.55);
+
+  /* Fixed machine colors (machine stays dark graphite in both themes) */
+  --machine-green: #19FF5B;
+  --machine-amber: #FFCF5C;
+  --machine-line: rgba(25, 255, 91, 0.28);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #eef3ec;
+  --page-glow:
+    radial-gradient(ellipse at 24% 0%, rgba(12, 170, 70, 0.12), transparent 44%),
+    radial-gradient(ellipse at 80% 80%, rgba(12, 170, 70, 0.06), transparent 40%);
+
+  --grid: rgba(10, 90, 40, 0.08);
+
+  --panel: #ffffff;
+  --panel-grad: linear-gradient(180deg, #ffffff, #f3f8f3);
+  --topbar-grad: linear-gradient(180deg, #ffffff, #f1f6f1);
+
+  --text: #122117;
+  --text-strong: #08140c;
+  --muted: #4d6754;
+
+  --green: #0aa63f;
+  --green-strong: #0cbf49;
+  --accent-text: #0a8a34;
+
+  --line: rgba(10, 120, 50, 0.30);
+  --line-soft: rgba(10, 120, 50, 0.16);
+
+  --amber: #b8790a;
+  --danger: #c62828;
+
+  --chip-bg: #f1f6f1;
+  --readout-bg: #f5f9f5;
+  --led-off: #a7b9aa;
+
+  --hover-tint: rgba(10, 160, 70, 0.10);
+
+  --primary-bg: #0aa63f;
+  --primary-bg-hover: #0bbf48;
+  --primary-border: #0d8a38;
+  --primary-text: #031006;
+  --primary-shadow: 0 0 18px rgba(10, 160, 70, 0.22);
+  --primary-shadow-hover: 0 0 24px rgba(10, 160, 70, 0.32);
+  --primary-disabled-bg: #d5e0d6;
+  --primary-disabled-text: #7e9485;
+
+  --stage-bg:
+    radial-gradient(ellipse at 35% 22%, rgba(12, 180, 70, 0.14), transparent 46%),
+    radial-gradient(ellipse at 75% 78%, rgba(12, 180, 70, 0.06), transparent 40%),
+    linear-gradient(180deg, #e3ebe2 0%, #d3dfd2 60%, #c8d6c8 100%);
+  --stage-shadow: inset 0 0 70px rgba(20, 60, 30, 0.14), 0 18px 40px rgba(20, 50, 30, 0.16);
+  --stage-stamp: rgba(50, 80, 60, 0.38);
+
+  --board-fill: #fbfcf8;
+  --board-bg: linear-gradient(135deg, #ffffff 0%, #f8faf5 55%, #e9eee4 100%);
+  --board-edge: rgba(150, 165, 148, 0.85);
+  --board-shadow:
+    9px 11px 0 var(--board-edge),
+    0 24px 40px rgba(20, 50, 30, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --board-ink: rgba(15, 30, 18, 0.5);
+  --board-ink-strong: rgba(15, 30, 18, 0.7);
+
+  --drag-ring: #0aa63f;
+  --drag-glow: rgba(10, 170, 60, 0.45);
+
+  --progress-track: #e6eee6;
+  --progress-glow: rgba(10, 160, 70, 0.3);
+
+  --danger-overlay:
+    radial-gradient(ellipse at 50% 46%, rgba(198, 40, 40, 0) 28%, rgba(198, 40, 40, 0.20) 100%);
+
+  --overlay-bg: rgba(228, 236, 228, 0.82);
+  --end-panel-bg: linear-gradient(180deg, #ffffff, #f4f8f4);
+  --end-grid: rgba(10, 120, 50, 0.06);
+  --end-sub: #3f5a47;
+  --end-stat-bg: #f3f8f3;
+}
+
+/* ============ BASE ============ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--page-glow), var(--bg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+/* subtle page grid */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(circle at 50% 32%, #000 18%, transparent 80%);
+  mask-image: radial-gradient(circle at 50% 32%, #000 18%, transparent 80%);
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1600px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 18px clamp(12px, 2.2vw, 28px) 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ============ TOP BAR ============ */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--topbar-grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.brand-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent-text);
+  text-shadow: 0 0 10px rgba(25, 255, 91, 0.28);
+  white-space: nowrap;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--line);
+}
+
+.brand-title {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 26px);
+  font-weight: 600;
+  letter-spacing: -1px;
+  line-height: 0.95;
+  color: var(--text-strong);
+}
+
+.brand-sub {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sys-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--led-off);
+  box-shadow: 0 0 0 2px rgba(25, 255, 91, 0.06);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.sys-status[data-state="ready"] .led,
+.sys-status[data-state="loaded"] .led,
+.sys-status[data-state="complete"] .led {
+  background: var(--green);
+  box-shadow: 0 0 10px rgba(25, 255, 91, 0.7);
+}
+
+.sys-status[data-state="shredding"] {
+  color: #ffe9b0;
+  border-color: rgba(255, 207, 92, 0.4);
+}
+
+html[data-theme="light"] .sys-status[data-state="shredding"] {
+  color: #8a5b00;
+  border-color: rgba(184, 121, 10, 0.55);
+}
+
+.sys-status[data-state="shredding"] .led {
+  background: var(--machine-amber);
+  box-shadow: 0 0 12px rgba(255, 207, 92, 0.85);
+  animation: blink 0.4s steps(2) infinite;
+}
+
+.sys-status[data-state="error"] {
+  color: #ffc7c7;
+  border-color: rgba(255, 95, 95, 0.45);
+}
+
+html[data-theme="light"] .sys-status[data-state="error"] {
+  color: #9c1c1c;
+}
+
+.sys-status[data-state="error"] .led {
+  background: var(--danger);
+  box-shadow: 0 0 12px rgba(255, 95, 95, 0.7);
+}
+
+@keyframes blink {
+  50% { opacity: 0.35; }
+}
+
+/* icon buttons */
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--chip-bg);
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.12s;
+}
+
+.icon-btn:hover {
+  border-color: var(--line);
+  background: var(--hover-tint);
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* theme icon swap */
+html[data-theme="light"] .icon-sun { display: none; }
+html:not([data-theme="light"]) .icon-moon { display: none; }
+
+/* sound icon swap */
+#soundToggle[data-sound="on"] .icon-sound-off { display: none; }
+#soundToggle[data-sound="off"] .icon-sound-on { display: none; }
+#soundToggle[data-sound="off"] { color: var(--muted); }
+
+/* ============ WORKSPACE ============ */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 330px);
+  gap: 16px;
+  align-items: start;
+  flex: 1;
+}
+
+/* ============ STAGE ============ */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 640px;
+  padding: clamp(44px, 5vw, 54px) clamp(10px, 2vw, 24px) 26px;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  background: var(--stage-bg);
+  box-shadow: var(--stage-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 42px 42px;
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 10%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 40%, #000 10%, transparent 78%);
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--danger-overlay);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.stage.shredding::after {
+  opacity: 1;
+  animation: dangerPulse 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes dangerPulse {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+.stage-stamp {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  z-index: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  color: var(--stage-stamp);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.alert-ribbon {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  z-index: 4;
+  transform: translate(-50%, -10px);
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 207, 92, 0.7);
+  background: rgba(12, 10, 4, 0.86);
+  color: var(--machine-amber);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 0 26px rgba(255, 207, 92, 0.25);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.stage.shredding .alert-ribbon {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  animation: ribbonBlink 0.28s steps(2) infinite;
+}
+
+@keyframes ribbonBlink {
+  50% { opacity: 0.55; }
+}
+
+.machine {
+  position: relative;
+  z-index: 1;
+  width: clamp(236px, 74vw, 520px);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage.shredding .machine {
+  animation: machineShake 0.085s linear infinite;
+}
+
+@keyframes machineShake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  20%  { transform: translate(-1.8px, 0.9px) rotate(-0.2deg); }
+  40%  { transform: translate(1.6px, -1.1px) rotate(0.18deg); }
+  60%  { transform: translate(-1.2px, -0.7px) rotate(-0.12deg); }
+  80%  { transform: translate(1.5px, 0.8px) rotate(0.15deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+/* ============ FAUX-3D BOARD (THE ENTIRE SAMPLE) ============ */
+
+.board-persp {
+  width: 100%;
+  perspective: 1300px;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.board {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--board-bg);
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  transform: rotateY(-14deg) rotateX(5deg) rotateZ(-2.6deg);
+  transform-origin: center center;
+  box-shadow: var(--board-shadow);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.board:hover {
+  box-shadow:
+    9px 11px 0 var(--board-edge),
+    0 26px 45px rgba(0, 0, 0, 0.62),
+    0 0 0 2px rgba(25, 255, 91, 0.22);
+}
+
+html[data-theme="light"] .board:hover {
+  box-shadow:
+    9px 11px 0 var(--board-edge),
+    0 24px 40px rgba(20, 50, 30, 0.32),
+    0 0 0 2px rgba(10, 170, 60, 0.35);
+}
+
+.board:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 5px;
+}
+
+.board:disabled {
+  cursor: default;
+}
+
+.board.is-shredding {
+  visibility: hidden;
+}
+
+.board img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.board-mark {
+  position: absolute;
+  top: 7%;
+  z-index: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(5.5px, 0.75vw, 8px);
+  letter-spacing: 0.14em;
+  color: var(--board-ink);
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.board-mark.left { left: 7%; }
+.board-mark.right { right: 7%; }
+
+.board-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--board-ink-strong);
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.board-hint .plus {
+  font-size: clamp(22px, 4.4vw, 34px);
+  font-weight: 300;
+  line-height: 1;
+}
+
+.board-hint .txt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(6.5px, 1vw, 9px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.board.has-image .board-hint {
+  opacity: 0;
+}
+
+.board-replace {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: rgba(5, 8, 5, 0.78);
+  color: #dfffe7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(5.5px, 0.7vw, 8px);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.board.has-image:hover .board-replace,
+.board.has-image:focus-visible .board-replace {
+  opacity: 1;
+}
+
+.machine.drag-over .board {
+  box-shadow:
+    0 0 0 3px var(--drag-ring),
+    0 0 34px var(--drag-glow),
+    9px 11px 0 var(--board-edge);
+}
+
+/* ============ FAUX-3D SHREDDER ============ */
+
+.shredder {
+  width: 88%;
+  margin-top: clamp(18px, 2.4vw, 28px);
+  position: relative;
+  filter: drop-shadow(0 16px 16px rgba(0, 0, 0, 0.55));
+}
+
+.shredder-top {
+  position: relative;
+  height: clamp(28px, 4.4vw, 42px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #3b473b 0%, #1a221a 48%, #0b100b 100%);
+  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+  border-radius: 10px 10px 0 0;
+  border-top: 2px solid rgba(25, 255, 91, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.shredder-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08) 50%, transparent);
+  opacity: 0.5;
+}
+
+.slot {
+  position: relative;
+  z-index: 1;
+  width: 64%;
+  height: clamp(8px, 1.2vw, 12px);
+  border-radius: 999px;
+  background: #000;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 6px #000,
+    0 0 0 1px rgba(25, 255, 91, 0.28),
+    0 0 18px rgba(25, 255, 91, 0.18);
+  transition: box-shadow 0.18s ease;
+}
+
+.slot::before {
+  content: "";
+  position: absolute;
+  inset: 2px 6px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #1e2b1e 0 3px, #030503 3px 6px);
+  opacity: 0.95;
+}
+
+.shredder.active .slot {
+  box-shadow:
+    inset 0 2px 6px #000,
+    0 0 0 1px rgba(255, 207, 92, 0.85),
+    0 0 38px rgba(255, 207, 92, 0.65),
+    0 0 78px rgba(255, 207, 92, 0.35);
+}
+
+.shredder.active .slot::before {
+  animation: teethMove 0.12s linear infinite;
+}
+
+@keyframes teethMove {
+  from { background-position: 0 0; }
+  to { background-position: 6px 0; }
+}
+
+.shredder.active .shredder-top {
+  border-top-color: var(--machine-amber);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 24px rgba(255, 207, 92, 0.35);
+}
+
+.shredder-front {
+  position: relative;
+  height: clamp(96px, 15.5vw, 146px);
+  padding: clamp(10px, 1.6vw, 16px) clamp(12px, 2vw, 20px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border: 1px solid rgba(25, 255, 91, 0.28);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, #121a12 0%, #0a0f0a 44%, #050805 100%);
+  box-shadow:
+    inset 0 12px 20px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(25, 255, 91, 0.1),
+    0 18px 24px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.shredder-front::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent);
+}
+
+.shredder-front::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 14px;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.35), transparent);
+}
+
+.shredder.active .shredder-front {
+  border-color: rgba(255, 207, 92, 0.5);
+  box-shadow:
+    inset 0 12px 20px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 207, 92, 0.15),
+    0 0 30px rgba(255, 207, 92, 0.2),
+    0 18px 24px rgba(0, 0, 0, 0.4);
+}
+
+.front-mid {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.unit-plate {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--machine-line);
+  border-radius: 6px;
+  padding: 6px 9px;
+  background: rgba(5, 8, 5, 0.55);
+}
+
+.unit-plate .u1 {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(6px, 0.8vw, 8px);
+  letter-spacing: 0.16em;
+  color: var(--machine-green);
+}
+
+.unit-plate .u2 {
+  font-size: clamp(9px, 1.2vw, 12px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #dfffe7;
+  text-transform: uppercase;
+}
+
+.leds {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.led-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 6px;
+  letter-spacing: 0.1em;
+  color: #8FA795;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #243326;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
+.dot.on {
+  background: var(--machine-green);
+  box-shadow: 0 0 8px rgba(25, 255, 91, 0.7);
+}
+
+#feedDot.on {
+  background: var(--machine-amber);
+  box-shadow: 0 0 12px rgba(255, 207, 92, 0.9);
+  animation: blink 0.28s steps(2) infinite;
+}
+
+.front-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.vents {
+  width: 54px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0.75;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(25, 255, 91, 0.18) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+.front-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 6px;
+  letter-spacing: 0.12em;
+  color: rgba(143, 167, 149, 0.5);
+  white-space: nowrap;
+}
+
+.mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 58%;
+  height: 7px;
+  border-radius: 8px 8px 2px 2px;
+  background: #000;
+  box-shadow:
+    inset 0 2px 5px #000,
+    0 0 0 1px rgba(25, 255, 91, 0.18);
+}
+
+/* ============ OUTPUT TRAY ============ */
+
+.tray {
+  position: relative;
+  width: 80%;
+  height: clamp(64px, 11vw, 84px);
+  margin: 7px auto 0;
+  overflow: hidden;
+  border: 1px solid rgba(25, 255, 91, 0.18);
+  border-top-color: rgba(25, 255, 91, 0.3);
+  border-radius: 6px 6px 12px 12px;
+  background: linear-gradient(180deg, rgba(10, 17, 10, 0.86), rgba(4, 7, 4, 0.94));
+  box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.72);
+}
+
+.tray::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 12px,
+    rgba(25, 255, 91, 0.035) 12px 13px
+  );
+}
+
+.tray-label {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  z-index: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 6px;
+  letter-spacing: 0.12em;
+  color: rgba(143, 167, 149, 0.4);
+  pointer-events: none;
+}
+
+#trayOut {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tray-shred {
+  position: absolute;
+  top: 0;
+  border-radius: 1px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  will-change: transform;
+}
+
+/* ============ CONTROL DECK ============ */
+
+.control-deck {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--panel-grad);
+  box-shadow:
+    0 18px 35px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.deck-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.deck-kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--accent-text);
+}
+
+.status-chip {
+  padding: 5px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.status-chip[data-state="loaded"],
+.status-chip[data-state="complete"] {
+  color: var(--accent-text);
+  border-color: var(--line);
+}
+
+.status-chip[data-state="shredding"] {
+  color: #ffe9b0;
+  border-color: rgba(255, 207, 92, 0.55);
+}
+
+html[data-theme="light"] .status-chip[data-state="shredding"] {
+  color: #8a5b00;
+  border-color: rgba(184, 121, 10, 0.6);
+}
+
+.status-chip[data-state="error"] {
+  color: #ffc7c7;
+  border-color: rgba(255, 95, 95, 0.55);
+}
+
+html[data-theme="light"] .status-chip[data-state="error"] {
+  color: #9c1c1c;
+}
+
+.readouts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--readout-bg);
+}
+
+.readout span {
+  flex: 0 0 auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.readout strong {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  background: var(--progress-track);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--green), var(--green-strong));
+  box-shadow: 0 0 12px var(--progress-glow);
+  transition: width 0.12s linear;
+}
+
+.control-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s ease,
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.995);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  border: 1px solid var(--primary-border);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  box-shadow: var(--primary-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-bg-hover);
+  box-shadow: var(--primary-shadow-hover), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.btn-primary:disabled {
+  border-color: var(--line-soft);
+  background: var(--primary-disabled-bg);
+  color: var(--primary-disabled-text);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  border: 1px solid var(--line);
+  background: var(--chip-bg);
+  color: var(--text);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--green);
+  background: var(--hover-tint);
+}
+
+.btn-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  min-height: 42px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--line-soft);
+  background: var(--hover-tint);
+  color: var(--text);
+}
+
+.btn-ghost:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.deck-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ============ SHRED FX LAYER ============ */
+
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.feed-sheet {
+  position: fixed;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.feed-strip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background-repeat: no-repeat;
+  will-change: transform, clip-path;
+}
+
+.spark {
+  position: fixed;
+  z-index: 130;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.dust {
+  position: fixed;
+  z-index: 129;
+  border-radius: 1px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.stage-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 62%,
+    rgba(255, 255, 255, 0.92),
+    rgba(255, 207, 92, 0.5) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+}
+
+/* ============ END SCREEN ============ */
+
+.end-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.end-panel {
+  position: relative;
+  width: min(560px, 100%);
+  overflow: hidden;
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--end-panel-bg);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 30px 80px rgba(0, 0, 0, 0.7),
+    0 0 50px rgba(25, 255, 91, 0.08);
+  animation: endIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.end-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--end-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--end-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 80%);
+  mask-image: linear-gradient(180deg, #000, transparent 80%);
+}
+
+@keyframes endIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.end-kicker {
+  position: relative;
+  margin-bottom: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--accent-text);
+}
+
+.end-panel h2 {
+  position: relative;
+  margin: 0;
+  font-size: clamp(26px, 5vw, 40px);
+  font-weight: 600;
+  letter-spacing: -1px;
+  line-height: 0.95;
+  color: var(--text-strong);
+  text-shadow: 0 0 24px rgba(25, 255, 91, 0.16);
+}
+
+.end-sub {
+  position: relative;
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--end-sub);
+}
+
+.end-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.end-stat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 10px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--end-stat-bg);
+}
+
+.end-stat span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.end-stat strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(12px, 2vw, 15px);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.end-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.end-actions .btn {
+  flex: 1 1 160px;
+}
+
+/* ============ RESPONSIVE ============ */
+
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .control-deck {
+    position: static;
+  }
+
+  .stage {
+    min-height: 560px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app {
+    gap: 12px;
+    padding-top: 12px;
+  }
+
+  .topbar {
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-divider {
+    height: 22px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .sys-status {
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+
+  .stage {
+    min-height: 0;
+    padding: 42px 8px 22px;
+    border-radius: 14px;
+  }
+
+  .alert-ribbon {
+    font-size: 8px;
+    padding: 6px 9px;
+    letter-spacing: 0.12em;
+    top: 10px;
+  }
+
+  .control-deck {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .stage-stamp {
+    display: none;
+  }
+
+  .board-mark {
+    display: none;
+  }
+
+  .end-stats {
+    gap: 7px;
+  }
+
+  .end-stat {
+    padding: 9px 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-title {
+    font-size: 17px;
+  }
+
+  .sys-status {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .readout strong {
+    max-width: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .end-panel {
+    animation: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <span class="brand-id">KAITC // 057</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <div>
+        <h1 class="brand-title">PHOTO SHREDDER</h1>
+        <p class="brand-sub">Experimental destructive imaging unit</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="sys-status" id="sysStatus" data-state="ready" aria-live="polite">
+        <span class="led" aria-hidden="true"></span>
+        <span id="topStatus">SYSTEM READY</span>
+      </div>
+
+      <button
+        type="button"
+        class="icon-btn"
+        id="soundToggle"
+        data-sound="on"
+        aria-label="Mute shredding sound"
+        aria-pressed="true"
+        title="Sound: on"
+      >
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5v5h3.2l4.3 3.4V6.1L7.2 9.5H4Z"/>
+          <path d="M15.5 9a4.2 4.2 0 0 1 0 6"/>
+          <path d="M18 6.5a7.6 7.6 0 0 1 0 11"/>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5v5h3.2l4.3 3.4V6.1L7.2 9.5H4Z"/>
+          <path d="M16 9.5l5 5M21 9.5l-5 5"/>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn"
+        id="themeToggle"
+        aria-label="Switch to light mode"
+        aria-pressed="false"
+        title="Theme: dark"
+      >
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <!-- ============ EXPERIMENT STAGE ============ -->
+    <section class="stage" id="stage" aria-label="Photo shredder experiment">
+      <div class="stage-stamp" aria-hidden="true">EXP-057 / DESTRUCTIVE IMAGING BAY</div>
+      <div class="alert-ribbon" aria-hidden="true">⚠ SHREDDING ACTIVE // STAND CLEAR</div>
+
+      <div class="machine" id="machine">
+        <!-- faux-3D white board: the entire board is the sample -->
+        <div class="board-persp">
+          <button
+            type="button"
+            class="board"
+            id="board"
+            aria-label="Mount image: click or drop an image"
+          >
+            <span class="board-mark left" aria-hidden="true">KAITC // 057</span>
+            <span class="board-mark right" aria-hidden="true">OPTICAL MOUNT / 01</span>
+
+            <span class="board-hint" aria-hidden="true">
+              <span class="plus">+</span>
+              <span class="txt">CLICK OR DROP IMAGE</span>
+            </span>
+
+            <img id="boardImg" alt="" hidden>
+
+            <span class="board-replace" aria-hidden="true">CLICK TO REPLACE</span>
+          </button>
+        </div>
+
+        <!-- shredder -->
+        <div class="shredder" id="shredder" aria-hidden="true">
+          <div class="shredder-top">
+            <div class="slot" id="slot"></div>
+          </div>
+
+          <div class="shredder-front">
+            <div class="front-mid">
+              <div class="unit-plate">
+                <span class="u1">KAITC // 057</span>
+                <span class="u2">SHREDDER UNIT</span>
+              </div>
+
+              <div class="leds">
+                <div class="led-pill">
+                  <span class="dot on"></span>
+                  PWR
+                </div>
+                <div class="led-pill">
+                  <span class="dot" id="feedDot"></span>
+                  FEED
+                </div>
+              </div>
+            </div>
+
+            <div class="front-bottom">
+              <div class="vents"></div>
+              <div class="front-code">SERIES 05 / OPTICAL FEED</div>
+            </div>
+
+            <div class="mouth"></div>
+          </div>
+        </div>
+
+        <!-- output tray -->
+        <div class="tray" id="tray" aria-hidden="true">
+          <div id="trayOut"></div>
+          <div class="tray-label">OUTPUT / STRIPS</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTROL DECK ============ -->
+    <aside class="control-deck" aria-label="Controls">
+      <div class="deck-head">
+        <span class="deck-kicker">CONTROL DECK</span>
+        <span class="status-chip" id="statusChip" data-state="ready">READY</span>
+      </div>
+
+      <div class="readouts">
+        <div class="readout">
+          <span>STATUS</span>
+          <strong id="readStatus">READY</strong>
+        </div>
+        <div class="readout">
+          <span>SAMPLE</span>
+          <strong id="readSample">—</strong>
+        </div>
+        <div class="readout">
+          <span>OUTPUT</span>
+          <strong id="readOutput">—</strong>
+        </div>
+      </div>
+
+      <div
+        class="progress"
+        id="progress"
+        role="progressbar"
+        aria-label="Shredding progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="control-actions">
+        <button type="button" class="btn btn-outline" id="selectBtn">SELECT IMAGE</button>
+        <button type="button" class="btn btn-primary" id="shredBtn" disabled>SHRED IMAGE</button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">CLEAR / RESET</button>
+      </div>
+
+      <p class="deck-note">
+        Click the white sample board or drop an image onto the bay. SHRED lifts the entire board and destroys it in real time.
+      </p>
+    </aside>
+  </main>
+
+  <!-- full-screen shred FX layer -->
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+  <!-- ending screen -->
+  <div class="end-screen" id="endScreen" hidden>
+    <div class="end-panel" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+      <div class="end-kicker">KAITC // 057 // CYCLE COMPLETE</div>
+      <h2 id="endTitle">SHREDDING COMPLETE</h2>
+      <p class="end-sub" id="endSub">The sample has been destroyed and collected.</p>
+
+      <div class="end-stats">
+        <div class="end-stat">
+          <span>OUTPUT</span>
+          <strong id="endOut">—</strong>
+        </div>
+        <div class="end-stat">
+          <span>CYCLE</span>
+          <strong id="endTime">—</strong>
+        </div>
+        <div class="end-stat">
+          <span>SOURCE</span>
+          <strong id="endSource">—</strong>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button type="button" class="btn btn-primary" id="againBtn">SHRED ANOTHER</button>
+        <button type="button" class="btn btn-outline" id="closeEndBtn">RETURN TO UNIT</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" hidden>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ============ DOM ============ */
+  const html = document.documentElement;
+  const topbar = document.getElementById("topbar");
+  const workspace = document.getElementById("workspace");
+  const stage = document.getElementById("stage");
+  const machine = document.getElementById("machine");
+
+  const board = document.getElementById("board");
+  const boardImg = document.getElementById("boardImg");
+
+  const shredder = document.getElementById("shredder");
+  const slot = document.getElementById("slot");
+  const tray = document.getElementById("tray");
+  const trayOut = document.getElementById("trayOut");
+  const feedDot = document.getElementById("feedDot");
+
+  const selectBtn = document.getElementById("selectBtn");
+  const shredBtn = document.getElementById("shredBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const readStatus = document.getElementById("readStatus");
+  const readSample = document.getElementById("readSample");
+  const readOutput = document.getElementById("readOutput");
+  const statusChip = document.getElementById("statusChip");
+  const sysStatus = document.getElementById("sysStatus");
+  const topStatus = document.getElementById("topStatus");
+
+  const progress = document.getElementById("progress");
+  const progressFill = document.getElementById("progressFill");
+
+  const fxLayer = document.getElementById("fxLayer");
+
+  const endScreen = document.getElementById("endScreen");
+  const endSub = document.getElementById("endSub");
+  const endOut = document.getElementById("endOut");
+  const endTime = document.getElementById("endTime");
+  const endSource = document.getElementById("endSource");
+  const againBtn = document.getElementById("againBtn");
+  const closeEndBtn = document.getElementById("closeEndBtn");
+
+  const themeToggle = document.getElementById("themeToggle");
+  const soundToggle = document.getElementById("soundToggle");
+  const themeColor = document.getElementById("themeColor");
+
+  const fileInput = document.getElementById("fileInput");
+
+  /* ============ STATE ============ */
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const state = {
+    objectUrl: null,
+    image: null,
+    fileName: "",
+    width: 0,
+    height: 0,
+    hasImage: false,
+    loading: false,
+    shredding: false,
+  };
+
+  let loadToken = 0;
+  let statusTimer = null;
+  let feedRaf = null;
+  let soundEnabled = true;
+
+  try {
+    const s = localStorage.getItem("kaitc057-sound");
+    if (s === "0") soundEnabled = false;
+  } catch (e) {}
+
+  /* ============ AUDIO ENGINE ============ */
+  const Sound = (() => {
+    let ctx = null;
+    let noiseBuf = null;
+    let active = null;
+
+    function ensure() {
+      if (ctx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+
+      try {
+        ctx = new AC();
+        const len = Math.floor(ctx.sampleRate * 1.0);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return true;
+      } catch (e) {
+        ctx = null;
+        return false;
+      }
+    }
+
+    function prepare() {
+      if (!ensure()) return;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+    }
+
+    function start() {
+      if (!ensure()) return;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      if (active) stop(true);
+
+      const t = ctx.currentTime;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, t);
+      master.connect(ctx.destination);
+
+      // paper crunch noise
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+      noise.loop = true;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 1050;
+      bp.Q.value = 0.7;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 320;
+
+      const nGain = ctx.createGain();
+      nGain.gain.value = 0.16;
+
+      noise.connect(bp);
+      bp.connect(hp);
+      hp.connect(nGain);
+      nGain.connect(master);
+
+      // motor rumble
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.value = 58;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 200;
+
+      const mGain = ctx.createGain();
+      mGain.gain.value = 0.06;
+
+      const lfo = ctx.createOscillator();
+      lfo.type = "square";
+      lfo.frequency.value = 13;
+
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.035;
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(mGain.gain);
+
+      osc.connect(lp);
+      lp.connect(mGain);
+      mGain.connect(master);
+
+      master.gain.exponentialRampToValueAtTime(0.45, t + 0.06);
+
+      noise.start(t);
+      osc.start(t);
+      lfo.start(t);
+
+      active = { master, noise, osc, lfo };
+    }
+
+    function stop(immediate) {
+      if (!ctx || !active) return;
+      const { master, noise, osc, lfo } = active;
+      active = null;
+      const t = ctx.currentTime;
+
+      try {
+        master.gain.cancelScheduledValues(t);
+        const cur = Math.max(0.0001, master.gain.value);
+        master.gain.setValueAtTime(cur, t);
+        master.gain.exponentialRampToValueAtTime(0.0001, t + (immediate ? 0.03 : 0.25));
+        noise.stop(t + 0.3);
+        osc.stop(t + 0.3);
+        lfo.stop(t + 0.3);
+      } catch (e) {}
+    }
+
+    function blip() {
+      if (!ensure()) return;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(720, t);
+      o.frequency.exponentialRampToValueAtTime(300, t + 0.22);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.34);
+    }
+
+    return { prepare, start, stop, blip };
+  })();
+
+  /* ============ THEME ============ */
+  function setTheme(theme, persist) {
+    const isLight = theme === "light";
+    html.dataset.theme = isLight ? "light" : "dark";
+
+    themeToggle.setAttribute(
+      "aria-label",
+      isLight ? "Switch to dark mode" : "Switch to light mode"
+    );
+    themeToggle.setAttribute("aria-pressed", String(isLight));
+    themeToggle.title = isLight ? "Theme: light" : "Theme: dark";
+
+    if (themeColor) {
+      themeColor.setAttribute("content", isLight ? "#eef3ec" : "#050805");
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem("kaitc057-theme", isLight ? "light" : "dark");
+      } catch (e) {}
+    }
+  }
+
+  function setSound(enabled, persist) {
+    soundEnabled = !!enabled;
+    soundToggle.dataset.sound = soundEnabled ? "on" : "off";
+    soundToggle.setAttribute(
+      "aria-label",
+      soundEnabled ? "Mute shredding sound" : "Enable shredding sound"
+    );
+    soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+    soundToggle.title = soundEnabled ? "Sound: on" : "Sound: off";
+
+    if (!soundEnabled) {
+      Sound.stop(true);
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem("kaitc057-sound", soundEnabled ? "1" : "0");
+      } catch (e) {}
+    }
+  }
+
+  /* ============ STATUS ============ */
+  function setStatus(stateKey, customLabel) {
+    const map = {
+      ready: ["READY", "SYSTEM READY", "READY"],
+      loaded: ["IMAGE MOUNTED", "SAMPLE LOADED", "LOADED"],
+      shredding: ["SHREDDING", "SHREDDING ACTIVE", "SHREDDING"],
+      complete: ["COMPLETE", "CYCLE COMPLETE", "COMPLETE"],
+      error: [customLabel || "ERROR", "SYSTEM ERROR", "ERROR"],
+    };
+
+    const entry = map[stateKey] || [
+      customLabel || stateKey,
+      customLabel || stateKey,
+      stateKey,
+    ];
+
+    readStatus.textContent = customLabel || entry[0];
+    topStatus.textContent = entry[1];
+    statusChip.textContent = entry[2];
+    statusChip.dataset.state = stateKey;
+    sysStatus.dataset.state = stateKey;
+  }
+
+  function reportError(msg) {
+    clearTimeout(statusTimer);
+    setStatus("error", msg);
+
+    if (!state.hasImage) {
+      readSample.textContent = msg;
+    }
+
+    statusTimer = setTimeout(() => {
+      if (state.shredding) return;
+
+      if (state.hasImage) {
+        readSample.textContent = state.fileName || "SAMPLE";
+        readSample.title = state.fileName
+          ? `${state.fileName} — ${state.width}×${state.height}`
+          : "";
+        setStatus("loaded");
+      } else {
+        readSample.textContent = "—";
+        readSample.title = "";
+        setStatus("ready");
+      }
+
+      updateControls();
+    }, 2400);
+  }
+
+  /* ============ PROGRESS ============ */
+  function setProgress(pct) {
+    const v = Math.max(0, Math.min(100, pct));
+    progressFill.style.width = `${v}%`;
+    progress.setAttribute("aria-valuenow", String(Math.round(v)));
+  }
+
+  /* ============ CONTROLS ============ */
+  function updateControls() {
+    const busy = state.shredding || state.loading;
+
+    selectBtn.disabled = busy;
+    resetBtn.disabled = state.shredding;
+    shredBtn.disabled = busy || !state.hasImage;
+    board.disabled = busy;
+  }
+
+  function clearOutput() {
+    fxLayer.innerHTML = "";
+    trayOut.innerHTML = "";
+    shredder.classList.remove("active");
+    feedDot.classList.remove("on");
+    stage.classList.remove("shredding");
+    setProgress(0);
+    readOutput.textContent = "—";
+  }
+
+  /* ============ RESET ============ */
+  function resetState() {
+    clearTimeout(statusTimer);
+
+    if (feedRaf) {
+      cancelAnimationFrame(feedRaf);
+      feedRaf = null;
+    }
+
+    Sound.stop(true);
+
+    state.shredding = false;
+    state.loading = false;
+    state.hasImage = false;
+    state.image = null;
+    state.fileName = "";
+    state.width = 0;
+    state.height = 0;
+
+    if (state.objectUrl) {
+      URL.revokeObjectURL(state.objectUrl);
+      state.objectUrl = null;
+    }
+
+    loadToken++;
+
+    boardImg.hidden = true;
+    boardImg.removeAttribute("src");
+    board.classList.remove("has-image", "is-shredding");
+    board.setAttribute("aria-label", "Mount image: click or drop an image");
+
+    clearOutput();
+
+    document.querySelectorAll(".stage-flash").forEach((n) => n.remove());
+
+    machine.classList.remove("drag-over");
+    fileInput.value = "";
+
+    readSample.textContent = "—";
+    readSample.title = "";
+
+    setStatus("ready");
+    updateControls();
+  }
+
+  /* ============ FILE HANDLING ============ */
+  function looksLikeImage(file) {
+    if (file.type && file.type.startsWith("image/")) return true;
+    return /\.(png|jpe?g|gif|webp|bmp|avif|svg)$/i.test(file.name || "");
+  }
+
+  function handleFile(file) {
+    if (!file || state.shredding) return;
+
+    if (!looksLikeImage(file)) {
+      reportError("INVALID FILE");
+      updateControls();
+      return;
+    }
+
+    clearTimeout(statusTimer);
+
+    const token = ++loadToken;
+    state.loading = true;
+    updateControls();
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      if (token !== loadToken) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+
+      if (!img.naturalWidth || !img.naturalHeight) {
+        URL.revokeObjectURL(url);
+        state.loading = false;
+        reportError("UNREADABLE IMAGE");
+        updateControls();
+        return;
+      }
+
+      if (state.objectUrl) {
+        URL.revokeObjectURL(state.objectUrl);
+      }
+
+      clearOutput();
+
+      state.objectUrl = url;
+      state.image = img;
+      state.fileName = file.name || "sample";
+      state.width = img.naturalWidth;
+      state.height = img.naturalHeight;
+      state.hasImage = true;
+      state.loading = false;
+
+      boardImg.src = url;
+      boardImg.alt = `Mounted sample: ${state.fileName}`;
+      boardImg.hidden = false;
+
+      board.classList.add("has-image");
+      board.classList.remove("is-shredding");
+      board.setAttribute("aria-label", "Image mounted. Click to replace image.");
+
+      readSample.textContent = state.fileName;
+      readSample.title = `${state.fileName} — ${state.width}×${state.height}`;
+      readOutput.textContent = "—";
+
+      setStatus("loaded");
+      updateControls();
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+
+      if (token !== loadToken) return;
+
+      state.loading = false;
+      reportError("UNREADABLE IMAGE");
+      updateControls();
+    };
+
+    img.src = url;
+  }
+
+  /* ============ COVER CROP CANVAS ============ */
+  function createCoverData(img) {
+    const cw = 640;
+    const ch = 400;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = cw;
+    canvas.height = ch;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+
+    ctx.fillStyle = "#f6f6f0";
+    ctx.fillRect(0, 0, cw, ch);
+
+    const srcAspect = img.naturalWidth / img.naturalHeight;
+    const dstAspect = cw / ch;
+
+    let sw, sh, sx, sy;
+
+    if (srcAspect > dstAspect) {
+      sh = img.naturalHeight;
+      sw = sh * dstAspect;
+      sx = (img.naturalWidth - sw) / 2;
+      sy = 0;
+    } else {
+      sw = img.naturalWidth;
+      sh = sw / dstAspect;
+      sx = 0;
+      sy = (img.naturalHeight - sh) / 2;
+    }
+
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+
+    return {
+      url: canvas.toDataURL("image/jpeg", 0.9),
+      width: cw,
+      height: ch,
+    };
+  }
+
+  /* ============ SHREDDING ============ */
+  async function startShred() {
+    if (state.shredding || !state.hasImage || !state.image) return;
+
+    clearTimeout(statusTimer);
+
+    // Prepare audio inside the user gesture
+    Sound.prepare();
+
+    state.shredding = true;
+    state.loading = false;
+    updateControls();
+
+    setStatus("shredding");
+    readOutput.textContent = "PREPARING";
+    setProgress(0);
+
+    machine.classList.remove("drag-over");
+    fxLayer.innerHTML = "";
+    trayOut.innerHTML = "";
+    shredder.classList.remove("active");
+    feedDot.classList.remove("on");
+    stage.classList.remove("shredding");
+
+    const shredStartTime = performance.now();
+
+    let cover;
+    try {
+      cover = createCoverData(state.image);
+    } catch (err) {
+      console.error(err);
+      state.shredding = false;
+      reportError("CANNOT PROCESS IMAGE");
+      updateControls();
+      return;
+    }
+
+    const stripsCount = window.innerWidth < 640 ? 14 : 24;
+
+    const boardRect = board.getBoundingClientRect();
+    const startW = board.offsetWidth || boardRect.width;
+    const startH = board.offsetHeight || boardRect.height;
+    const startCenterX = boardRect.left + boardRect.width / 2;
+    const startCenterY = boardRect.top + boardRect.height / 2;
+    const startLeft = startCenterX - startW / 2;
+    const startTop = startCenterY - startH / 2;
+
+    const slotRect = slot.getBoundingClientRect();
+    const trayRect = tray.getBoundingClientRect();
+
+    const slotCenterX = slotRect.left + slotRect.width / 2;
+    const slotLine = slotRect.top + Math.min(4, slotRect.height * 0.35);
+
+    const targetW = Math.max(120, Math.min(320, slotRect.width * 0.72));
+    const targetH = targetW * (startH / startW);
+
+    const hoverGap = Math.max(10, targetW * 0.07);
+    const targetLeft = slotCenterX - targetW / 2;
+    const targetTop = slotRect.top - hoverGap - targetH;
+
+    // capture computed board shadow + fill before hiding the board
+    const boardShadow = getComputedStyle(board).boxShadow;
+    const boardFill =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--board-fill")
+        .trim() || "#f6f6f0";
+
+    // the ENTIRE board leaves its mount — no leftover rectangle
+    board.classList.add("is-shredding");
+    board.disabled = true;
+
+    // build the sheet
+    const sheet = document.createElement("div");
+    sheet.className = "feed-sheet";
+    sheet.style.left = `${startLeft}px`;
+    sheet.style.top = `${startTop}px`;
+    sheet.style.width = `${startW}px`;
+    sheet.style.height = `${startH}px`;
+    sheet.style.background = boardFill;
+    sheet.style.boxShadow = boardShadow;
+
+    const startStripW = startW / stripsCount;
+    const strips = [];
+
+    for (let i = 0; i < stripsCount; i++) {
+      const s = document.createElement("div");
+      s.className = "feed-strip";
+      s.style.left = `${i * startStripW}px`;
+      s.style.width = `${startStripW + 0.6}px`;
+      s.style.height = `${startH}px`;
+      s.style.backgroundImage = `url("${cover.url}")`;
+      s.style.backgroundSize = `${startW}px ${startH}px`;
+      s.style.backgroundPosition = `-${i * startStripW}px 0`;
+      sheet.appendChild(s);
+      strips.push(s);
+    }
+
+    fxLayer.appendChild(sheet);
+
+    // release the in-board preview image (sheet now owns the sample)
+    boardImg.hidden = true;
+    boardImg.removeAttribute("src");
+
+    if (state.objectUrl) {
+      URL.revokeObjectURL(state.objectUrl);
+      state.objectUrl = null;
+    }
+    state.image = null;
+
+    const dx = targetLeft + targetW / 2 - startCenterX;
+    const dy = targetTop + targetH / 2 - startCenterY;
+    const scale = targetW / startW;
+
+    const liftDur = reduceMotion ? 1 : 300;
+
+    const startTransform =
+      "perspective(1300px) rotateY(-14deg) rotateX(5deg) rotateZ(-2.6deg)";
+    const endTransform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+
+    if (liftDur > 1) {
+      const liftAnim = sheet.animate(
+        [
+          { transform: startTransform, boxShadow: boardShadow },
+          { transform: endTransform, boxShadow: "0 20px 36px rgba(0,0,0,0.5)" },
+        ],
+        {
+          duration: liftDur,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+          fill: "both",
+        }
+      );
+
+      try {
+        await liftAnim.finished;
+      } catch (_) {}
+
+      liftAnim.cancel();
+    }
+
+    // settle sheet flat above the slot
+    sheet.style.left = `${targetLeft}px`;
+    sheet.style.top = `${targetTop}px`;
+    sheet.style.width = `${targetW}px`;
+    sheet.style.height = `${targetH}px`;
+    sheet.style.transform = "none";
+    sheet.style.background = "transparent";
+    sheet.style.boxShadow = "none";
+
+    const targetStripW = targetW / stripsCount;
+
+    strips.forEach((s, i) => {
+      s.style.left = `${i * targetStripW}px`;
+      s.style.width = `${targetStripW + 0.5}px`;
+      s.style.height = `${targetH}px`;
+      s.style.backgroundSize = `${targetW}px ${targetH}px`;
+      s.style.backgroundPosition = `-${i * targetStripW}px 0`;
+    });
+
+    /* ---- dramatic entry flash + shake ---- */
+    const flash = document.createElement("div");
+    flash.className = "stage-flash";
+    stage.appendChild(flash);
+    flash
+      .animate(
+        [
+          { opacity: 0 },
+          { opacity: 0.85, offset: 0.25 },
+          { opacity: 0 },
+        ],
+        { duration: 320, easing: "ease-out" }
+      )
+      .addEventListener("finish", () => flash.remove());
+
+    stage.classList.add("shredding");
+    shredder.classList.add("active");
+    feedDot.classList.add("on");
+
+    if (soundEnabled) Sound.start();
+
+    const trayH = trayRect.height;
+    const outFullW = 160;
+    const outFullH = outFullW * (cover.height / cover.width);
+    const outStripW = Math.max(4, outFullW / stripsCount);
+
+    /* ---- particle helpers ---- */
+    function spawnSpark(x, y) {
+      const el = document.createElement("div");
+      el.className = "spark";
+
+      const size = 2 + Math.random() * 3;
+      el.style.width = `${size}px`;
+      el.style.height = `${size}px`;
+      el.style.left = `${x - size / 2}px`;
+      el.style.top = `${y - size / 2}px`;
+
+      const colors = ["#FFE08A", "#FFCF5C", "#FFF4D0", "#32ED66", "#FFB347"];
+      const c = colors[(Math.random() * colors.length) | 0];
+      el.style.background = c;
+      el.style.boxShadow = `0 0 8px ${c}`;
+
+      fxLayer.appendChild(el);
+
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
+      const dist = 24 + Math.random() * 90;
+      const sdx = Math.cos(ang) * dist;
+      const sdy = Math.sin(ang) * dist + 12;
+      const dur = 260 + Math.random() * 320;
+
+      const anim = el.animate(
+        [
+          { transform: "translate3d(0,0,0) scale(1)", opacity: 1 },
+          {
+            transform: `translate3d(${sdx}px, ${sdy}px, 0) scale(${0.4 + Math.random() * 0.4})`,
+            opacity: 0,
+          },
+        ],
+        { duration: dur, easing: "cubic-bezier(0.15, 0.7, 0.4, 1)" }
+      );
+
+      anim.onfinish = () => el.remove();
+      anim.oncancel = () => el.remove();
+    }
+
+    function spawnDust(x, y) {
+      const el = document.createElement("div");
+      el.className = "dust";
+
+      const w = 2 + Math.random() * 3;
+      const h = 3 + Math.random() * 4;
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      el.style.left = `${x + (Math.random() - 0.5) * 40}px`;
+      el.style.top = `${y}px`;
+      el.style.background = "rgba(245,245,240,0.85)";
+
+      fxLayer.appendChild(el);
+
+      const fall = trayRect.top + trayRect.height * 0.6 - y + Math.random() * 20;
+      const drift = (Math.random() - 0.5) * 40;
+      const rot = (Math.random() - 0.5) * 360;
+      const dur = 420 + Math.random() * 280;
+
+      const anim = el.animate(
+        [
+          { transform: "translate3d(0,0,0) rotate(0deg)", opacity: 0.9 },
+          {
+            transform: `translate3d(${drift}px, ${Math.max(40, fall)}px, 0) rotate(${rot}deg)`,
+            opacity: 0,
+          },
+        ],
+        { duration: dur, easing: "cubic-bezier(0.4, 0.1, 0.8, 0.6)" }
+      );
+
+      anim.onfinish = () => el.remove();
+      anim.oncancel = () => el.remove();
+    }
+
+    /* ---- output strips ---- */
+    const spawned = new Array(stripsCount).fill(false);
+    let spawnedCount = 0;
+
+    function spawnOutputStrip(index) {
+      spawnedCount++;
+      readOutput.textContent = `${spawnedCount} / ${stripsCount} STRIPS`;
+      setProgress((spawnedCount / stripsCount) * 100);
+
+      const el = document.createElement("div");
+      el.className = "tray-shred";
+
+      const h = 28 + Math.random() * 22;
+      const w = Math.max(5, outStripW + Math.random() * 0.8);
+
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      el.style.left = `${18 + Math.random() * 64}%`;
+      el.style.top = "0px";
+      el.style.backgroundImage = `url("${cover.url}")`;
+      el.style.backgroundSize = `${outFullW}px ${outFullH}px`;
+      el.style.backgroundPosition = `-${index * (outFullW / stripsCount)}px -${Math.random() * 12}px`;
+
+      trayOut.appendChild(el);
+
+      const finalY = Math.max(0, trayH - h - 4 - Math.random() * 6);
+      const rotStart = Math.random() * 16 - 8;
+      const rotEnd = Math.random() * 26 - 13;
+      const dur = reduceMotion ? 120 : 520 + Math.random() * 260;
+
+      el.animate(
+        [
+          {
+            transform: `translateY(-${h + 10}px) rotate(${rotStart}deg)`,
+            opacity: 0.2,
+          },
+          {
+            transform: `translateY(${finalY}px) rotate(${rotEnd}deg)`,
+            opacity: 1,
+          },
+        ],
+        {
+          duration: dur,
+          easing: "cubic-bezier(0.2, 0.9, 0.3, 1.15)",
+          fill: "forwards",
+        }
+      );
+    }
+
+    /* ---- real-time feed ---- */
+    const feedDur = reduceMotion ? 260 : 820;
+    const stagger = reduceMotion ? 0 : 26;
+
+    const maxSparks = reduceMotion
+      ? 0
+      : window.innerWidth < 640
+      ? 36
+      : 72;
+
+    await new Promise((resolve) => {
+      const feedStart = performance.now();
+      let lastSparkTime = 0;
+      let sparkCount = 0;
+
+      function tick(now) {
+        const t = now - feedStart;
+        let allDone = true;
+
+        for (let i = 0; i < stripsCount; i++) {
+          const localRaw = (t - i * stagger) / feedDur;
+          const local = Math.max(0, Math.min(1, localRaw));
+
+          if (localRaw < 1) allDone = false;
+
+          const ease =
+            local < 0.5
+              ? 2 * local * local
+              : 1 - Math.pow(-2 * local + 2, 2) / 2;
+
+          const y = ease * (targetH + 40);
+          const bottomScreen = targetTop + y + targetH;
+          const hidden = Math.max(0, Math.min(targetH, bottomScreen - slotLine));
+
+          const xWiggle =
+            Math.sin(local * 18 + i * 1.9) * 1.6 * (1 - local * 0.6);
+
+          const s = strips[i];
+          s.style.transform = `translate3d(${xWiggle}px, ${y}px, 0)`;
+          s.style.clipPath = `inset(0 0 ${hidden}px 0)`;
+
+          if (!spawned[i] && local > 0.26) {
+            spawned[i] = true;
+            spawnOutputStrip(i);
+          }
+
+          if (local >= 1) {
+            s.style.display = "none";
+          }
+        }
+
+        if (maxSparks && now - lastSparkTime > 44 && sparkCount < maxSparks) {
+          lastSparkTime = now;
+          const n = 1 + ((Math.random() * 2) | 0);
+          for (let k = 0; k < n && sparkCount < maxSparks; k++) {
+            sparkCount++;
+            spawnSpark(
+              slotCenterX + (Math.random() - 0.5) * slotRect.width * 0.5,
+              slotLine + (Math.random() - 0.5) * 4
+            );
+          }
+          if (Math.random() < 0.55) {
+            spawnDust(
+              slotCenterX + (Math.random() - 0.5) * slotRect.width * 0.35,
+              slotLine
+            );
+          }
+        }
+
+        if (!allDone) {
+          feedRaf = requestAnimationFrame(tick);
+        } else {
+          feedRaf = null;
+          resolve();
+        }
+      }
+
+      feedRaf = requestAnimationFrame(tick);
+    });
+
+    // brief hot cooldown
+    const linger = reduceMotion ? 60 : 280;
+    await new Promise((r) => setTimeout(r, linger));
+
+    shredder.classList.remove("active");
+    feedDot.classList.remove("on");
+    stage.classList.remove("shredding");
+
+    Sound.stop();
+    if (soundEnabled) Sound.blip();
+
+    const settle = reduceMotion ? 120 : 450;
+    await new Promise((r) => setTimeout(r, settle));
+
+    sheet.remove();
+
+    const elapsed = performance.now() - shredStartTime;
+
+    finishShred({
+      strips: stripsCount,
+      elapsed,
+      name: state.fileName || "sample",
+      width: state.width,
+      height: state.height,
+    });
+  }
+
+  function finishShred(run) {
+    state.shredding = false;
+    state.hasImage = false;
+    state.image = null;
+
+    boardImg.hidden = true;
+    boardImg.removeAttribute("src");
+
+    board.classList.remove("has-image", "is-shredding");
+    board.setAttribute("aria-label", "Mount image: click or drop an image");
+    board.disabled = false;
+
+    readSample.textContent = "DESTROYED";
+    readSample.title = `${run.name} — ${run.width}×${run.height}`;
+    readOutput.textContent = `${run.strips} STRIPS`;
+
+    setProgress(100);
+    setStatus("complete");
+    updateControls();
+
+    const seconds = (run.elapsed / 1000).toFixed(2);
+    const shortName =
+      run.name.length > 34 ? `${run.name.slice(0, 31)}…` : run.name;
+
+    endSub.textContent = `${shortName} was reduced to ${run.strips} strips and collected below.`;
+    endOut.textContent = `${run.strips} STRIPS`;
+    endTime.textContent = `${seconds}s`;
+    endSource.textContent = `${run.width}×${run.height}`;
+    endSource.title = run.name;
+
+    showEndScreen();
+  }
+
+  /* ============ END SCREEN ============ */
+  function showEndScreen() {
+    topbar.inert = true;
+    workspace.inert = true;
+    endScreen.hidden = false;
+
+    setTimeout(() => {
+      againBtn.focus();
+    }, 40);
+  }
+
+  function closeEndScreen({ reset = true, focusSelect = true } = {}) {
+    endScreen.hidden = true;
+    topbar.inert = false;
+    workspace.inert = false;
+
+    if (reset) {
+      resetState();
+    }
+
+    if (focusSelect) {
+      selectBtn.focus();
+    }
+  }
+
+  /* ============ EVENT WIRING ============ */
+  selectBtn.addEventListener("click", () => {
+    if (state.shredding || state.loading) return;
+    fileInput.click();
+  });
+
+  board.addEventListener("click", () => {
+    if (state.shredding || state.loading) return;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (file) handleFile(file);
+    fileInput.value = "";
+  });
+
+  shredBtn.addEventListener("click", startShred);
+
+  resetBtn.addEventListener("click", () => {
+    if (state.shredding) return;
+    resetState();
+  });
+
+  againBtn.addEventListener("click", () => {
+    closeEndScreen({ reset: true, focusSelect: false });
+    fileInput.click();
+  });
+
+  closeEndBtn.addEventListener("click", () => {
+    closeEndScreen({ reset: true, focusSelect: true });
+  });
+
+  endScreen.addEventListener("click", (e) => {
+    if (e.target === endScreen) {
+      closeEndScreen({ reset: true, focusSelect: true });
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !endScreen.hidden) {
+      closeEndScreen({ reset: true, focusSelect: true });
+    }
+  });
+
+  themeToggle.addEventListener("click", () => {
+    const next = html.dataset.theme === "light" ? "dark" : "light";
+    setTheme(next, true);
+  });
+
+  soundToggle.addEventListener("click", () => {
+    setSound(!soundEnabled, true);
+  });
+
+  /* ============ DRAG & DROP ============ */
+  function isFileDrag(e) {
+    if (!e.dataTransfer) return false;
+    const types = e.dataTransfer.types;
+    if (!types) return false;
+    for (let i = 0; i < types.length; i++) {
+      if (types[i] === "Files") return true;
+    }
+    return false;
+  }
+
+  stage.addEventListener("dragenter", (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+
+    if (state.shredding) return;
+    machine.classList.add("drag-over");
+  });
+
+  stage.addEventListener("dragover", (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = "copy";
+    }
+
+    if (!state.shredding) {
+      machine.classList.add("drag-over");
+    }
+  });
+
+  stage.addEventListener("dragleave", (e) => {
+    if (!stage.contains(e.relatedTarget)) {
+      machine.classList.remove("drag-over");
+    }
+  });
+
+  stage.addEventListener("drop", (e) => {
+    e.preventDefault();
+    machine.classList.remove("drag-over");
+
+    if (state.shredding) return;
+
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) {
+      handleFile(files[0]);
+    }
+  });
+
+  window.addEventListener("dragover", (e) => {
+    e.preventDefault();
+  });
+
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+  });
+
+  /* ============ BOOT ============ */
+  setTheme(html.dataset.theme === "light" ? "light" : "dark", false);
+  setSound(soundEnabled, false);
+  resetState();
+})();
+</script>
+</body>
+</html>
