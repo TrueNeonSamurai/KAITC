@@ -681,6 +681,23 @@ h1 {
    const PATCH_NOTES = [
 
      {
+       version: "v1.14",
+       date: "December 20, 2026",
+
+       added: [
+         "Photo Shredder"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "I guess I'm coming back to the KAITC development"
+     },
+
+     {
        version: "v1.13",
        date: "November 9, 2026",
 
@@ -4089,6 +4106,129 @@ const SVG_TIMELESS = `
 </svg>
 `;
 
+const SVG_PHOTO_SHREDDER = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="shredderGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="stripGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#32ed66"/>
+      <stop offset=".55" stop-color="#19ff5b"/>
+      <stop offset="1" stop-color="#0a5c29"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Photo frame body -->
+  <rect
+    x="40"
+    y="26"
+    width="176"
+    height="128"
+    rx="14"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#shredderGlow)"
+  />
+
+  <!-- Inner mat / image area -->
+  <rect
+    x="58"
+    y="44"
+    width="140"
+    height="92"
+    rx="6"
+    fill="#03150a"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- Photo strips: some still mounted, two feeding down -->
+  <g fill="url(#stripGrad)">
+    <rect x="64"  y="50" width="20" height="58"  rx="2"/>
+    <rect x="91"  y="50" width="20" height="126" rx="2"/>
+    <rect x="118" y="50" width="20" height="70"  rx="2"/>
+    <rect x="145" y="50" width="20" height="126" rx="2"/>
+    <rect x="172" y="50" width="20" height="64"  rx="2"/>
+    <!-- falling mid-air piece -->
+    <rect x="118" y="150" width="20" height="26" rx="2"/>
+  </g>
+
+  <!-- Shredder body -->
+  <rect
+    x="44"
+    y="198"
+    width="168"
+    height="40"
+    rx="10"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="6"
+    filter="url(#shredderGlow)"
+  />
+
+  <!-- Shredder head / top lip -->
+  <path
+    d="M56 176 H200 L212 198 H44 Z"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="6"
+    stroke-linejoin="round"
+    filter="url(#shredderGlow)"
+  />
+
+  <!-- Feed slot -->
+  <rect
+    x="96"
+    y="170"
+    width="64"
+    height="8"
+    rx="4"
+    fill="#041a0a"
+    stroke="#0a5c29"
+    stroke-width="2"
+  />
+
+  <!-- Output tray -->
+  <rect
+    x="84"
+    y="210"
+    width="88"
+    height="20"
+    rx="4"
+    fill="#03150a"
+    stroke="#0a5c29"
+    stroke-width="2"
+  />
+
+  <!-- Shredded output -->
+  <g fill="#19ff5b" opacity=".65">
+    <rect x="92"  y="216" width="7" height="12" rx="1"/>
+    <rect x="103" y="214" width="7" height="14" rx="1"/>
+    <rect x="114" y="217" width="7" height="11" rx="1"/>
+    <rect x="125" y="215" width="7" height="13" rx="1"/>
+    <rect x="136" y="216" width="7" height="12" rx="1"/>
+    <rect x="147" y="214" width="7" height="14" rx="1"/>
+  </g>
+
+  <!-- Corner highlight -->
+  <path
+    d="M54 40C50 44 48 50 48 58"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="4"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+</svg>
+`;
+
 
 
 /* =========================================================
@@ -4337,6 +4477,10 @@ const PROJECTS = [
   { n:56, title:"Timeless Images", href:"timless-images/index.html", icon:SVG_TIMELESS,
     desc:"Infinite monkey theorem but with images.",
     cta:"Watch" },
+
+  { n:57, title:"Photo Shredder", href:"photo-shredder/index.html", icon:SVG_PHOTO_SHREDDER,
+    desc:"Shred those photos that you don't like.",
+    cta:"Shred" },
 ];
 
 /* =========================================================
