@@ -4229,6 +4229,173 @@ const SVG_PHOTO_SHREDDER = `
 </svg>
 `;
 
+const SVG_CLOCK_PAST = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="clockGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="handGrad" gradientUnits="userSpaceOnUse" x1="96" y1="142" x2="172" y2="66">
+      <stop offset="0" stop-color="#32ed66"/>
+      <stop offset=".55" stop-color="#19ff5b"/>
+      <stop offset="1" stop-color="#0a5c29"/>
+    </linearGradient>
+
+    <linearGradient id="bobGrad" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="210">
+      <stop offset="0" stop-color="#8cffb1"/>
+      <stop offset=".5" stop-color="#19ff5b"/>
+      <stop offset="1" stop-color="#0a5c29"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Case body -->
+  <rect
+    x="46"
+    y="28"
+    width="164"
+    height="200"
+    rx="20"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#clockGlow)"
+  />
+
+  <!-- Pendulum window -->
+  <rect
+    x="100"
+    y="176"
+    width="56"
+    height="38"
+    rx="8"
+    fill="#03150a"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- Pendulum rod -->
+  <line
+    x1="128"
+    y1="178"
+    x2="128"
+    y2="196"
+    stroke="#32ed66"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+
+  <!-- Pendulum bob -->
+  <circle cx="128" cy="200" r="10" fill="url(#bobGrad)"/>
+
+  <!-- Dial rim -->
+  <circle
+    cx="128"
+    cy="108"
+    r="56"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#clockGlow)"
+  />
+
+  <!-- Dial face -->
+  <circle
+    cx="128"
+    cy="108"
+    r="48"
+    fill="#03150a"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- Cardinal ticks -->
+  <g stroke="#0a5c29" stroke-width="3" stroke-linecap="round">
+    <line x1="128" y1="68" x2="128" y2="62"/>
+    <line x1="168" y1="108" x2="174" y2="108"/>
+    <line x1="128" y1="148" x2="128" y2="154"/>
+    <line x1="88" y1="108" x2="82" y2="108"/>
+  </g>
+
+  <!-- Minor ticks -->
+  <g stroke="#0a5c29" stroke-width="2" stroke-linecap="round" opacity=".7">
+    <line x1="148" y1="73" x2="151" y2="68"/>
+    <line x1="163" y1="88" x2="168" y2="85"/>
+    <line x1="163" y1="128" x2="168" y2="131"/>
+    <line x1="148" y1="143" x2="151" y2="148"/>
+    <line x1="108" y1="143" x2="105" y2="148"/>
+    <line x1="93" y1="128" x2="88" y2="131"/>
+    <line x1="93" y1="88" x2="88" y2="85"/>
+    <line x1="108" y1="73" x2="105" y2="68"/>
+  </g>
+
+  <!-- Reverse (counter-clockwise) arc -->
+  <path
+    d="M185.2 75A66 66 0 0 0 70.8 75"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="5"
+    stroke-linecap="round"
+    filter="url(#clockGlow)"
+  />
+
+  <!-- Reverse arrow head -->
+  <path d="M65.8 83.7L76.9 78.5L64.7 71.5Z" fill="#19ff5b"/>
+
+  <!-- Hour hand -->
+  <line
+    x1="128"
+    y1="108"
+    x2="105.5"
+    y2="95"
+    stroke="url(#handGrad)"
+    stroke-width="8"
+    stroke-linecap="round"
+  />
+
+  <!-- Minute hand -->
+  <line
+    x1="128"
+    y1="108"
+    x2="161"
+    y2="89"
+    stroke="url(#handGrad)"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+
+  <!-- Second hand -->
+  <line
+    x1="137"
+    y1="99"
+    x2="96"
+    y2="140"
+    stroke="#32ed66"
+    stroke-width="2"
+    stroke-linecap="round"
+    opacity=".9"
+  />
+
+  <!-- Center hub -->
+  <circle cx="128" cy="108" r="6.5" fill="#19ff5b"/>
+  <circle cx="128" cy="108" r="2.5" fill="#03150a"/>
+
+  <!-- Corner highlight -->
+  <path
+    d="M64 40C56 44 52 52 52 62"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="4"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+</svg>
+`;
+
 
 
 /* =========================================================
@@ -4481,6 +4648,10 @@ const PROJECTS = [
   { n:57, title:"Photo Shredder", href:"photo-shredder/index.html", icon:SVG_PHOTO_SHREDDER,
     desc:"Shred those photos that you don't like.",
     cta:"Shred" },
+
+  { n:58, title:"Clocking to the Past", href:"clock/index.html", icon:SVG_CLOCK_PAST,
+    desc:"Just a simple clock that ticks in reverse.",
+    cta:"Tick" },
 ];
 
 /* =========================================================
