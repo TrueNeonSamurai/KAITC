@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAITC // 058 — Clocking to the Past</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox=%220%200%20256%20256%22%20xmlns=%22http://www.w3.org/2000/svg%22%20aria-hidden=%22true%22%3E%3Cdefs%3E%3Cfilter%20id=%22cpGlow%22%20x=%22-100%25%22%20y=%22-100%25%22%20width=%22300%25%22%20height=%22300%25%22%3E%3CfeGaussianBlur%20stdDeviation=%224%22%20result=%22blur%22/%3E%3CfeMerge%3E%3CfeMergeNode%20in=%22blur%22/%3E%3CfeMergeNode%20in=%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3ClinearGradient%20id=%22cpHand%22%20gradientUnits=%22userSpaceOnUse%22%20x1=%2296%22%20y1=%22142%22%20x2=%22172%22%20y2=%2266%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%2332ed66%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%2319ff5b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a5c29%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22cpBob%22%20gradientUnits=%22userSpaceOnUse%22%20x1=%220%22%20y1=%22190%22%20x2=%220%22%20y2=%22210%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%238cffb1%22/%3E%3Cstop%20offset=%22.5%22%20stop-color=%22%2319ff5b%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230a5c29%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x=%2246%22%20y=%2228%22%20width=%22164%22%20height=%22200%22%20rx=%2220%22%20fill=%22%23062d13%22%20stroke=%22%2319ff5b%22%20stroke-width=%227%22%20filter=%22url(%23cpGlow)%22/%3E%3Crect%20x=%22100%22%20y=%22176%22%20width=%2256%22%20height=%2238%22%20rx=%228%22%20fill=%22%2303150a%22%20stroke=%22%230a5c29%22%20stroke-width=%223%22/%3E%3Cline%20x1=%22128%22%20y1=%22178%22%20x2=%22128%22%20y2=%22196%22%20stroke=%22%2332ed66%22%20stroke-width=%224%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%22128%22%20cy=%22200%22%20r=%2210%22%20fill=%22url(%23cpBob)%22/%3E%3Ccircle%20cx=%22128%22%20cy=%22108%22%20r=%2256%22%20fill=%22%23062d13%22%20stroke=%22%2319ff5b%22%20stroke-width=%227%22%20filter=%22url(%23cpGlow)%22/%3E%3Ccircle%20cx=%22128%22%20cy=%22108%22%20r=%2248%22%20fill=%22%2303150a%22%20stroke=%22%230a5c29%22%20stroke-width=%223%22/%3E%3Cg%20stroke=%22%230a5c29%22%20stroke-width=%223%22%20stroke-linecap=%22round%22%3E%3Cline%20x1=%22128%22%20y1=%2268%22%20x2=%22128%22%20y2=%2262%22/%3E%3Cline%20x1=%22168%22%20y1=%22108%22%20x2=%22174%22%20y2=%22108%22/%3E%3Cline%20x1=%22128%22%20y1=%22148%22%20x2=%22128%22%20y2=%22154%22/%3E%3Cline%20x1=%2288%22%20y1=%22108%22%20x2=%2282%22%20y2=%22108%22/%3E%3C/g%3E%3Cg%20stroke=%22%230a5c29%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20opacity=%22.7%22%3E%3Cline%20x1=%22148%22%20y1=%2273%22%20x2=%22151%22%20y2=%2268%22/%3E%3Cline%20x1=%22163%22%20y1=%2288%22%20x2=%22168%22%20y2=%2285%22/%3E%3Cline%20x1=%22163%22%20y1=%22128%22%20x2=%22168%22%20y2=%22131%22/%3E%3Cline%20x1=%22148%22%20y1=%22143%22%20x2=%22151%22%20y2=%22148%22/%3E%3Cline%20x1=%22108%22%20y1=%22143%22%20x2=%22105%22%20y2=%22148%22/%3E%3Cline%20x1=%2293%22%20y1=%22128%22%20x2=%2288%22%20y2=%22131%22/%3E%3Cline%20x1=%2293%22%20y1=%2288%22%20x2=%2288%22%20y2=%2285%22/%3E%3Cline%20x1=%22108%22%20y1=%2273%22%20x2=%22105%22%20y2=%2268%22/%3E%3C/g%3E%3Cpath%20d=%22M185.2%2075A66%2066%200%200%200%2070.8%2075%22%20fill=%22none%22%20stroke=%22%2319ff5b%22%20stroke-width=%225%22%20stroke-linecap=%22round%22%20filter=%22url(%23cpGlow)%22/%3E%3Cpath%20d=%22M65.8%2083.7L76.9%2078.5L64.7%2071.5Z%22%20fill=%22%2319ff5b%22/%3E%3Cline%20x1=%22128%22%20y1=%22108%22%20x2=%22105.5%22%20y2=%2295%22%20stroke=%22url(%23cpHand)%22%20stroke-width=%228%22%20stroke-linecap=%22round%22/%3E%3Cline%20x1=%22128%22%20y1=%22108%22%20x2=%22161%22%20y2=%2289%22%20stroke=%22url(%23cpHand)%22%20stroke-width=%225%22%20stroke-linecap=%22round%22/%3E%3Cline%20x1=%22137%22%20y1=%2299%22%20x2=%2296%22%20y2=%22140%22%20stroke=%22%2332ed66%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20opacity=%22.9%22/%3E%3Ccircle%20cx=%22128%22%20cy=%22108%22%20r=%226.5%22%20fill=%22%2319ff5b%22/%3E%3Ccircle%20cx=%22128%22%20cy=%22108%22%20r=%222.5%22%20fill=%22%2303150a%22/%3E%3Cpath%20d=%22M64%2040C56%2044%2052%2052%2052%2062%22%20fill=%22none%22%20stroke=%22%238cffb1%22%20stroke-width=%224%22%20stroke-linecap=%22round%22%20opacity=%22.45%22/%3E%3Cg%20stroke=%22%2300AFFF%22%20stroke-width=%223%22%20stroke-linecap=%22round%22%20opacity=%220.7%22%20filter=%22url(%23cpGlow)%22%3E%3Cpath%20d=%22M128%202V16%22/%3E%3Cpath%20d=%22M128%20240V254%22/%3E%3Cpath%20d=%22M8%20128H22%22/%3E%3Cpath%20d=%22M234%20128H248%22/%3E%3C/g%3E%3Ccircle%20cx=%2224%22%20cy=%2244%22%20r=%223%22%20fill=%22%2300AFFF%22/%3E%3Ccircle%20cx=%22232%22%20cy=%2244%22%20r=%223%22%20fill=%22%2300AFFF%22/%3E%3Ccircle%20cx=%2222%22%20cy=%22120%22%20r=%222.5%22%20fill=%22%2319ff5b%22/%3E%3Ccircle%20cx=%22234%22%20cy=%22120%22%20r=%222.5%22%20fill=%22%2319ff5b%22/%3E%3Ccircle%20cx=%2266%22%20cy=%22170%22%20r=%222%22%20fill=%22%23ffffff%22/%3E%3Ccircle%20cx=%22190%22%20cy=%22170%22%20r=%222%22%20fill=%22%23ffffff%22/%3E%3C/svg%3E">
+<style>
+  /* ============ FREDOKA FONT ============ */
+
+  @font-face {
+    font-family: "Fredoka";
+    src: url("./Fredoka.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  body {
+    font-family: "Fredoka", "Segoe UI", sans-serif;
+  }
+
+  h1 {
+    letter-spacing: -1px;
+    line-height: 0.95;
+  }
+
+  .logo,
+  .section-head h2,
+  .featured-body h3,
+  .card h3,
+  .about h2,
+  .patch-title {
+    letter-spacing: normal;
+  }
+
+  /* ============ THEME TOKENS ============ */
+
+  :root,
+  html[data-theme="dark"] {
+    --bg: #050805;
+    --bg-2: #020402;
+    --panel: #0B110B;
+    --panel-deep: #071007;
+    --panel-elev: #0d160d;
+    --green: #19FF5B;
+    --green-bright: #32ED66;
+    --green-soft: rgba(25, 255, 91, 0.35);
+    --green-softer: rgba(25, 255, 91, 0.06);
+    --text: #e8f5e8;
+    --text-bright: #f3fff5;
+    --text-dim: #9bb8a2;
+    --text-faint: #7fae8a;
+    --text-mute: #7f9d87;
+    --border: rgba(25, 255, 91, 0.22);
+    --border-strong: rgba(25, 255, 91, 0.5);
+    --border-weak: rgba(25, 255, 91, 0.12);
+    --grid-line: rgba(25, 255, 91, 0.035);
+    --bg-glow-1: rgba(25, 255, 91, 0.08);
+    --bg-glow-2: rgba(25, 255, 91, 0.03);
+    --clock-bg-glow: rgba(25, 255, 91, 0.08);
+    --panel-shadow: rgba(0, 0, 0, 0.72);
+    --clock-shadow: rgba(0, 0, 0, 0.55);
+    --panel-inset: rgba(0, 0, 0, 0.5);
+  }
+
+  html[data-theme="light"] {
+    --bg: #f2efe6;
+    --bg-2: #e8e4d8;
+    --panel: #ffffff;
+    --panel-deep: #f7f4eb;
+    --panel-elev: #efece1;
+    --green: #0d8a3a;
+    --green-bright: #0a7a30;
+    --green-soft: rgba(13, 138, 58, 0.2);
+    --green-softer: rgba(13, 138, 58, 0.06);
+    --text: #1a2820;
+    --text-bright: #0d1a12;
+    --text-dim: #4a5a4f;
+    --text-faint: #7a8a7f;
+    --text-mute: #5a6a60;
+    --border: rgba(13, 138, 58, 0.3);
+    --border-strong: rgba(13, 138, 58, 0.65);
+    --border-weak: rgba(13, 138, 58, 0.15);
+    --grid-line: rgba(13, 138, 58, 0.06);
+    --bg-glow-1: rgba(13, 138, 58, 0.06);
+    --bg-glow-2: rgba(13, 138, 58, 0.02);
+    --clock-bg-glow: rgba(13, 138, 58, 0.07);
+    --panel-shadow: rgba(0, 0, 0, 0.14);
+    --clock-shadow: rgba(0, 0, 0, 0.18);
+    --panel-inset: rgba(0, 0, 0, 0.06);
+  }
+
+  /* ============ BASE ============ */
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 50% 10%, var(--bg-glow-1), transparent 44%),
+      radial-gradient(circle at 86% 72%, var(--bg-glow-2), transparent 38%),
+      var(--bg);
+    transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(circle at 50% 28%, black, transparent 78%);
+    mask-image: radial-gradient(circle at 50% 28%, black, transparent 78%);
+  }
+
+  button {
+    font: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ============ APP SHELL ============ */
+
+  .app {
+    width: 100%;
+    max-width: 1400px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: clamp(14px, 2vw, 28px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ============ ICONIC TOPBAR ============ */
+
+  .topbar {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 4px 0 18px;
+    margin-bottom: clamp(20px, 3vw, 34px);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 300px;
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .kaitc-id {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .project-name {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.8vw, 2rem);
+    font-weight: 600;
+    color: var(--text-bright);
+    letter-spacing: normal;
+    line-height: 1;
+  }
+
+  .project-subtitle {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.35;
+    color: var(--text-dim);
+  }
+
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text-dim);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green-soft);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  /* ============ ICONIC CONTROLS ============ */
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      background 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .icon-btn:hover {
+    color: var(--text-bright);
+    border-color: var(--border-strong);
+    background: var(--panel-elev);
+    box-shadow: 0 0 18px var(--green-softer);
+  }
+
+  .icon-btn:active {
+    transform: translateY(1px);
+  }
+
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  .icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  html[data-theme="dark"] .icon-moon { display: none; }
+  html[data-theme="dark"] .icon-sun { display: block; }
+  html[data-theme="light"] .icon-moon { display: block; }
+  html[data-theme="light"] .icon-sun { display: none; }
+
+  .appearance-toggle {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text-dim);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease,
+      background 160ms ease;
+  }
+
+  .appearance-toggle:hover {
+    color: var(--text-bright);
+    border-color: var(--border-strong);
+    background: var(--panel-elev);
+    box-shadow: 0 0 22px var(--green-softer);
+  }
+
+  .appearance-toggle:active {
+    transform: translateY(1px);
+  }
+
+  .appearance-toggle:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  /* ============ APPEARANCE PANEL ============ */
+
+  .appearance-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 50;
+    width: min(360px, calc(100vw - 28px));
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    padding: 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    background:
+      radial-gradient(circle at 100% 0%, var(--green-softer), transparent 45%),
+      var(--panel);
+    box-shadow:
+      0 24px 80px var(--panel-shadow),
+      0 0 40px var(--green-softer);
+  }
+
+  .appearance-panel[hidden] {
+    display: none;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .panel-title {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .close-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-weak);
+    border-radius: 50%;
+    background: var(--panel-deep);
+    color: var(--text-dim);
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+
+  .close-btn:hover {
+    color: var(--text-bright);
+    border-color: var(--border-strong);
+  }
+
+  .close-btn:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  .option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .option {
+    position: relative;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid var(--border-weak);
+    border-radius: 12px;
+    background: var(--panel-deep);
+    cursor: pointer;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+
+  .option:hover {
+    border-color: var(--border-strong);
+    background: var(--panel-elev);
+  }
+
+  .option:has(input:checked) {
+    border-color: var(--border-strong);
+    background: var(--green-softer);
+  }
+
+  .option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .radio {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--border-strong);
+    border-radius: 50%;
+  }
+
+  .radio::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green-soft);
+    transform: scale(0);
+    transition: transform 150ms ease;
+  }
+
+  .option input:checked + .radio::after {
+    transform: scale(1);
+  }
+
+  .option input:focus-visible + .radio {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  .option-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .option-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-bright);
+  }
+
+  .option-desc {
+    font-size: 0.76rem;
+    line-height: 1.3;
+    color: var(--text-dim);
+  }
+
+  .panel-action {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--green-softer);
+    color: var(--text-bright);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .panel-action:hover {
+    background: var(--green-soft);
+    border-color: var(--green);
+    box-shadow: 0 0 18px var(--green-softer);
+  }
+
+  .panel-action:active {
+    transform: translateY(1px);
+  }
+
+  .panel-action:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+  }
+
+  .panel-note {
+    margin: 12px 0 0;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--text-mute);
+  }
+
+  /* ============ STAGE ============ */
+
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 2.5vw, 30px);
+  }
+
+  .experiment {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+    gap: clamp(16px, 3vw, 32px);
+    align-items: center;
+  }
+
+  /* ============ CLOCK STAGE ============ */
+
+  .clock-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    aspect-ratio: 1 / 1;
+    justify-self: center;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 50% 34%, var(--clock-bg-glow), transparent 60%),
+      var(--panel);
+    box-shadow:
+      0 0 0 1px var(--panel-inset),
+      0 30px 80px var(--clock-shadow),
+      inset 0 0 60px var(--green-softer);
+    transition: background-color 300ms ease, border-color 300ms ease;
+  }
+
+  .clock-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    will-change: opacity;
+  }
+
+  #clockB {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ============ READOUT PANEL ============ */
+
+  .readout-panel {
+    min-width: 0;
+    padding: clamp(18px, 2.5vw, 28px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background:
+      radial-gradient(circle at 100% 0%, var(--green-softer), transparent 48%),
+      var(--panel);
+    box-shadow:
+      0 22px 60px var(--panel-shadow),
+      inset 0 0 40px var(--green-softer);
+    transition: background-color 300ms ease, border-color 300ms ease;
+  }
+
+  .panel-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .digital-time {
+    margin: 8px 0 18px;
+    color: var(--green);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-shadow: 0 0 18px var(--green-soft);
+  }
+
+  .readout-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border-weak);
+    font-size: 0.9rem;
+  }
+
+  .readout-row span:first-child {
+    color: var(--text-faint);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .readout-row span:last-child {
+    color: var(--text-bright);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.86rem;
+    text-align: right;
+  }
+
+  .hint {
+    margin: 18px 0 0;
+    color: var(--text-dim);
+    font-size: 0.86rem;
+    line-height: 1.48;
+  }
+
+  /* ============ RESPONSIVE ============ */
+
+  @media (max-width: 860px) {
+    .experiment {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .clock-wrap {
+      max-width: 480px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .topbar {
+      align-items: flex-start;
+    }
+
+    .brand {
+      flex: 1 1 100%;
+    }
+
+    .topbar-controls {
+      flex: 1 1 100%;
+      justify-content: flex-start;
+    }
+
+    .appearance-toggle {
+      padding: 9px 12px;
+      font-size: 0.7rem;
+    }
+
+    .clock-wrap {
+      border-radius: 22px;
+    }
+
+    .readout-panel {
+      border-radius: 20px;
+    }
+
+    .digital-time {
+      font-size: clamp(1.85rem, 10vw, 2.7rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status-dot {
+      animation: none;
+    }
+
+    * {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-top">
+        <span class="kaitc-id">KAITC // 058</span>
+        <span class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Reversing</span>
+        </span>
+      </div>
+      <h1 class="project-name">Clocking to the Past</h1>
+      <p class="project-subtitle">A reverse-running house clock anchored to your device time</p>
+    </div>
+
+    <div class="topbar-controls">
+      <button
+        class="icon-btn"
+        id="themeToggle"
+        type="button"
+        aria-label="Toggle light or dark theme"
+      >
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <button
+        class="appearance-toggle"
+        id="appearanceToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="appearancePanel"
+      >
+        <span aria-hidden="true">◈</span>
+        Appearance
+      </button>
+    </div>
+
+    <div
+      class="appearance-panel"
+      id="appearancePanel"
+      role="dialog"
+      aria-label="Appearance options"
+      hidden
+    >
+      <div class="panel-head">
+        <span class="panel-title">Appearance</span>
+        <button
+          class="close-btn"
+          id="closePanel"
+          type="button"
+          aria-label="Close appearance options"
+        >×</button>
+      </div>
+
+      <div class="option-list">
+        <label class="option">
+          <input type="radio" name="appearance" value="classic" checked>
+          <span class="radio" aria-hidden="true"></span>
+          <span class="option-copy">
+            <span class="option-title">Classic House Clock</span>
+            <span class="option-desc">Walnut case, brass pendulum, cream dial.</span>
+          </span>
+        </label>
+
+        <label class="option">
+          <input type="radio" name="appearance" value="roman">
+          <span class="radio" aria-hidden="true"></span>
+          <span class="option-copy">
+            <span class="option-title">Roman Numerals</span>
+            <span class="option-desc">Gothic arch case, gold trim, no pendulum.</span>
+          </span>
+        </label>
+
+        <label class="option">
+          <input type="radio" name="appearance" value="abstract">
+          <span class="radio" aria-hidden="true"></span>
+          <span class="option-copy">
+            <span class="option-title">Abstract Clock</span>
+            <span class="option-desc">No case, no numerals — neon arcs and orbiting light.</span>
+          </span>
+        </label>
+      </div>
+
+      <button class="panel-action" id="reanchorBtn" type="button">
+        Re-anchor to now
+      </button>
+
+      <p class="panel-note">
+        The clock begins at your device's current local time, then runs backward.
+      </p>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <section class="experiment" aria-label="Clock experiment">
+
+      <div class="clock-wrap" id="clockWrap">
+        <canvas id="clockA" class="clock-canvas" aria-label="Reverse-running clock"></canvas>
+        <canvas id="clockB" class="clock-canvas" aria-hidden="true"></canvas>
+      </div>
+
+      <aside class="readout-panel" aria-label="Temporal readout">
+        <div class="panel-label">Temporal readout</div>
+        <div class="digital-time" id="digitalTime">--:--:--</div>
+
+        <div class="readout-row">
+          <span>Anchor</span>
+          <span id="anchorTime">--:--:--</span>
+        </div>
+        <div class="readout-row">
+          <span>Direction</span>
+          <span>◀ Reverse</span>
+        </div>
+        <div class="readout-row">
+          <span>Elapsed</span>
+          <span id="elapsed">00:00:00</span>
+        </div>
+
+        <p class="hint">
+          Hands and arcs move counter-clockwise. The readout counts down from
+          the moment this page opened. Use Appearance to change the face, and
+          the sun/moon to switch the interface theme.
+        </p>
+      </aside>
+
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ================================================================
+     DOM
+  ================================================================ */
+
+  const clockWrap = document.getElementById("clockWrap");
+  const canvasA = document.getElementById("clockA");
+  const canvasB = document.getElementById("clockB");
+
+  const digitalTimeEl = document.getElementById("digitalTime");
+  const anchorTimeEl = document.getElementById("anchorTime");
+  const elapsedEl = document.getElementById("elapsed");
+
+  const appearanceToggle = document.getElementById("appearanceToggle");
+  const appearancePanel = document.getElementById("appearancePanel");
+  const closePanelBtn = document.getElementById("closePanel");
+  const reanchorBtn = document.getElementById("reanchorBtn");
+  const themeToggle = document.getElementById("themeToggle");
+  const radios = document.querySelectorAll('input[name="appearance"]');
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ================================================================
+     STATE
+  ================================================================ */
+
+  let anchorEpoch = Date.now();
+  const anchorDate = new Date(anchorEpoch);
+  anchorTimeEl.textContent = formatTime(anchorDate);
+
+  let frontCanvas = canvasA;
+  let backCanvas = canvasB;
+  frontCanvas._mode = "classic";
+  backCanvas._mode = null;
+
+  let currentMode = "classic";
+  let transitioning = false;
+
+  let lightMode = false;
+
+  let lastDigital = "";
+  let lastElapsed = "";
+
+  let staticCache = {};
+
+  /* ================================================================
+     HELPERS
+  ================================================================ */
+
+  function pad2(v) {
+    return String(v).padStart(2, "0");
+  }
+
+  function formatTime(d) {
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+  }
+
+  function formatElapsed(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return pad2(h) + ":" + pad2(m) + ":" + pad2(s);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  /* ================================================================
+     STATIC CACHE
+  ================================================================ */
+
+  function getStatic(mode, w, h) {
+    const key = mode + "@" + w + "x" + h + (lightMode ? "-L" : "-D");
+    if (staticCache[key]) return staticCache[key];
+
+    const off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    const ctx = off.getContext("2d");
+
+    const scale = Math.min(w, h) / 1000;
+    const ox = (w - 1000 * scale) / 2;
+    const oy = (h - 1000 * scale) / 2;
+    ctx.setTransform(scale, 0, 0, scale, ox, oy);
+
+    if (mode === "classic") drawStaticClassic(ctx);
+    else if (mode === "roman") drawStaticRoman(ctx);
+    else if (mode === "abstract") drawStaticAbstract(ctx);
+
+    staticCache[key] = off;
+    return off;
+  }
+
+  /* ================================================================
+     CLASSIC — WALNUT HOUSE CLOCK
+  ================================================================ */
+
+  function drawStaticClassic(ctx) {
+    const light = lightMode;
+
+    // Ambient glow
+    const glow = ctx.createRadialGradient(500, 400, 80, 500, 400, 620);
+    if (light) {
+      glow.addColorStop(0, "rgba(255, 200, 120, 0.28)");
+      glow.addColorStop(0.6, "rgba(255, 180, 100, 0.08)");
+      glow.addColorStop(1, "rgba(255, 180, 100, 0)");
+    } else {
+      glow.addColorStop(0, "rgba(255, 175, 80, 0.13)");
+      glow.addColorStop(0.6, "rgba(255, 160, 60, 0.04)");
+      glow.addColorStop(1, "rgba(255, 160, 60, 0)");
+    }
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1000, 1000);
+
+    // Top finial
+    ctx.beginPath();
+    ctx.arc(500, 18, 16, 0, Math.PI * 2);
+    const finialGrad = ctx.createRadialGradient(494, 12, 2, 500, 18, 18);
+    finialGrad.addColorStop(0, light ? "#8a5c38" : "#6b4a2d");
+    finialGrad.addColorStop(1, light ? "#3a2415" : "#2a1a0e");
+    ctx.fillStyle = finialGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#1a1008";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Wooden case
+    drawWoodCase(ctx, 190, 32, 620, 936, 46);
+
+    // Dial
+    drawClassicDial(ctx, 500, 360, 232);
+
+    // Pendulum window
+    const wx = 424, wy = 676, ww = 152, wh = 246;
+    roundRect(ctx, wx, wy, ww, wh, 18);
+    ctx.fillStyle = light ? "#1a120b" : "#020402";
+    ctx.fill();
+    ctx.strokeStyle = "#1a1008";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    roundRect(ctx, wx + 5, wy + 5, ww - 10, wh - 10, 14);
+    ctx.strokeStyle = "rgba(107, 74, 45, 0.7)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Glass sheen over pendulum window
+    const sheen = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+    sheen.addColorStop(0, "rgba(255,255,255,0.09)");
+    sheen.addColorStop(0.35, "rgba(255,255,255,0)");
+    sheen.addColorStop(1, "rgba(255,255,255,0.03)");
+    roundRect(ctx, wx + 5, wy + 5, ww - 10, wh - 10, 14);
+    ctx.fillStyle = sheen;
+    ctx.fill();
+
+    // Base trim
+    roundRect(ctx, 168, 958, 664, 34, 12);
+    const baseGrad = ctx.createLinearGradient(168, 958, 168, 992);
+    baseGrad.addColorStop(0, light ? "#4a2e1c" : "#3a2415");
+    baseGrad.addColorStop(1, light ? "#1c1008" : "#150c06");
+    ctx.fillStyle = baseGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#1a1008";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Vignette (dark mode only — light mode keeps the canvas clean)
+    if (!light) {
+      const vig = ctx.createRadialGradient(500, 500, 280, 500, 500, 720);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.55)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, 1000, 1000);
+    }
+  }
+
+  function drawWoodCase(ctx, x, y, w, h, r) {
+    const light = lightMode;
+    ctx.save();
+    roundRect(ctx, x, y, w, h, r);
+    ctx.clip();
+
+    // Base walnut gradient
+    const base = ctx.createLinearGradient(x, y, x + w, y + h);
+    if (light) {
+      base.addColorStop(0, "#8a5c38");
+      base.addColorStop(0.35, "#6a4224");
+      base.addColorStop(0.65, "#7a4e2a");
+      base.addColorStop(1, "#3a2415");
+    } else {
+      base.addColorStop(0, "#5a3820");
+      base.addColorStop(0.35, "#3a2415");
+      base.addColorStop(0.65, "#4a2e1c");
+      base.addColorStop(1, "#180f08");
+    }
+    ctx.fillStyle = base;
+    ctx.fillRect(x, y, w, h);
+
+    // Grain lines
+    const grainCount = 84;
+    for (let i = 0; i < grainCount; i++) {
+      const gx = x + (i / grainCount) * w;
+      const phase = i * 0.71;
+      const amp = 5 + (i % 5) * 2.4;
+      ctx.beginPath();
+      for (let yy = y; yy <= y + h; yy += 10) {
+        const ox =
+          Math.sin(yy * 0.014 + phase) * amp +
+          Math.sin(yy * 0.041 + phase * 2.3) * (amp * 0.32);
+        const px = gx + ox;
+        if (yy === y) ctx.moveTo(px, yy);
+        else ctx.lineTo(px, yy);
+      }
+      const alpha = 0.14 + (i % 5) * 0.045;
+      ctx.strokeStyle = `rgba(${20 + (i % 3) * 12}, ${12 + (i % 4) * 7}, ${6 + (i % 2) * 4}, ${alpha})`;
+      ctx.lineWidth = 1 + (i % 3) * 0.55;
+      ctx.stroke();
+    }
+
+    // Knots
+    for (let k = 0; k < 5; k++) {
+      const kx = x + 80 + (k * 173) % (w - 160);
+      const ky = y + 140 + (k * 211) % (h - 280);
+      const kr = 8 + (k % 3) * 5;
+      const knotGrad = ctx.createRadialGradient(kx, ky, 1, kx, ky, kr);
+      knotGrad.addColorStop(0, "rgba(20, 10, 4, 0.9)");
+      knotGrad.addColorStop(0.7, "rgba(40, 22, 10, 0.5)");
+      knotGrad.addColorStop(1, "rgba(40, 22, 10, 0)");
+      ctx.fillStyle = knotGrad;
+      ctx.beginPath();
+      ctx.arc(kx, ky, kr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Left bevel highlight
+    const hl = ctx.createLinearGradient(x, y, x + 44, y);
+    hl.addColorStop(0, light ? "rgba(255, 230, 180, 0.42)" : "rgba(255, 220, 160, 0.28)");
+    hl.addColorStop(1, "rgba(255, 220, 160, 0)");
+    ctx.fillStyle = hl;
+    ctx.fillRect(x, y, 44, h);
+
+    // Right bevel shadow
+    const sh = ctx.createLinearGradient(x + w - 44, y, x + w, y);
+    sh.addColorStop(0, "rgba(0,0,0,0)");
+    sh.addColorStop(1, "rgba(0,0,0,0.55)");
+    ctx.fillStyle = sh;
+    ctx.fillRect(x + w - 44, y, 44, h);
+
+    // Top bevel highlight
+    const hl2 = ctx.createLinearGradient(x, y, x, y + 30);
+    hl2.addColorStop(0, light ? "rgba(255, 230, 180, 0.35)" : "rgba(255, 220, 160, 0.22)");
+    hl2.addColorStop(1, "rgba(255, 220, 160, 0)");
+    ctx.fillStyle = hl2;
+    ctx.fillRect(x, y, w, 30);
+
+    // Inner recessed frame
+    roundRect(ctx, x + 22, y + 22, w - 44, h - 44, r - 14);
+    ctx.strokeStyle = "rgba(0,0,0,0.55)";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+
+    roundRect(ctx, x + 30, y + 30, w - 60, h - 60, r - 20);
+    ctx.strokeStyle = light ? "rgba(255, 220, 160, 0.18)" : "rgba(255, 200, 140, 0.08)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Outer edge stroke
+    roundRect(ctx, x, y, w, h, r);
+    ctx.strokeStyle = "rgba(0,0,0,0.7)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function drawClassicDial(ctx, cx, cy, r) {
+    const light = lightMode;
+
+    // Outer shadow
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 18, 0, Math.PI * 2);
+    ctx.fillStyle = "#0a0603";
+    ctx.fill();
+
+    // Brass rim
+    const brass = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    brass.addColorStop(0, "#7a5a1e");
+    brass.addColorStop(0.2, "#d4a84a");
+    brass.addColorStop(0.45, "#f4dc90");
+    brass.addColorStop(0.62, "#b8892f");
+    brass.addColorStop(0.82, "#e8c870");
+    brass.addColorStop(1, "#5a4010");
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+    ctx.fillStyle = brass;
+    ctx.fill();
+
+    // Brass inner shadow
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Cream dial
+    const cream = ctx.createRadialGradient(cx, cy - r * 0.32, r * 0.08, cx, cy, r);
+    if (light) {
+      cream.addColorStop(0, "#fffdf5");
+      cream.addColorStop(0.55, "#fbf6e4");
+      cream.addColorStop(1, "#e0d5b8");
+    } else {
+      cream.addColorStop(0, "#fdf8ea");
+      cream.addColorStop(0.55, "#f2ead2");
+      cream.addColorStop(1, "#cfc2a0");
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = cream;
+    ctx.fill();
+
+    // Aged spots
+    for (let i = 0; i < 14; i++) {
+      const a = (i * 137.5) * Math.PI / 180;
+      const rr = r * (0.35 + (i % 5) * 0.11);
+      const sx = cx + Math.cos(a) * rr;
+      const sy = cy + Math.sin(a) * rr;
+      const spot = ctx.createRadialGradient(sx, sy, 0, sx, sy, 18 + (i % 4) * 6);
+      spot.addColorStop(0, light ? "rgba(160, 130, 70, 0.12)" : "rgba(160, 130, 70, 0.16)");
+      spot.addColorStop(1, "rgba(160, 130, 70, 0)");
+      ctx.fillStyle = spot;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 24 + (i % 4) * 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Inner edge vignette
+    const vig = ctx.createRadialGradient(cx, cy, r * 0.68, cx, cy, r);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, light ? "rgba(120, 95, 50, 0.22)" : "rgba(120, 95, 50, 0.32)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = vig;
+    ctx.fill();
+
+    // Minute ticks
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6 - 90) * Math.PI / 180;
+      const isHour = i % 5 === 0;
+      const r1 = isHour ? r * 0.86 : r * 0.92;
+      const r2 = r * 0.965;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.strokeStyle = isHour ? "#1b1b16" : "#7a7a6a";
+      ctx.lineWidth = isHour ? 5.5 : 1.8;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    // Arabic numerals
+    const numR = r * 0.72;
+    ctx.font = `700 ${Math.round(r * 0.165)}px "Fredoka", "Segoe UI", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 1; i <= 12; i++) {
+      const a = (i * 30 - 90) * Math.PI / 180;
+      const nx = cx + Math.cos(a) * numR;
+      const ny = cy + Math.sin(a) * numR;
+
+      ctx.fillStyle = light ? "rgba(120, 90, 30, 0.35)" : "rgba(255, 240, 200, 0.55)";
+      ctx.fillText(String(i), nx + 1.5, ny + 1.5);
+
+      ctx.fillStyle = "#1b1b16";
+      ctx.fillText(String(i), nx, ny);
+    }
+
+    // Glass reflection on dial
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+    ctx.clip();
+
+    const refl = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r * 0.3);
+    refl.addColorStop(0, light ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.22)");
+    refl.addColorStop(0.3, "rgba(255,255,255,0.08)");
+    refl.addColorStop(0.55, "rgba(255,255,255,0)");
+    ctx.fillStyle = refl;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  function drawDynamicClassic(ctx, time, angles) {
+    const tSec = time / 1000;
+
+    // Pendulum
+    const swing = reduceMotion.matches
+      ? 0
+      : Math.sin(tSec * Math.PI) * 8 * Math.PI / 180;
+
+    ctx.save();
+    ctx.translate(500, 700);
+    ctx.rotate(swing);
+
+    // Rod
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 176);
+    ctx.strokeStyle = "#b98a4a";
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // Rod highlight
+    ctx.beginPath();
+    ctx.moveTo(-1, 0);
+    ctx.lineTo(-1, 170);
+    ctx.strokeStyle = "rgba(255, 220, 150, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Pivot
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#7a5a1e";
+    ctx.fill();
+
+    // Bob
+    const bobGrad = ctx.createRadialGradient(-7, 168, 2, 0, 178, 24);
+    bobGrad.addColorStop(0, "#fff0b0");
+    bobGrad.addColorStop(0.35, "#e8c870");
+    bobGrad.addColorStop(0.7, "#b8892f");
+    bobGrad.addColorStop(1, "#5a4010");
+    ctx.beginPath();
+    ctx.arc(0, 178, 22, 0, Math.PI * 2);
+    ctx.fillStyle = bobGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#3a2808";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Bob highlight
+    ctx.beginPath();
+    ctx.arc(-6, 171, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.fill();
+
+    ctx.restore();
+
+    // Hands
+    drawClassicHand(ctx, 500, 360, angles.hour, 126, 15, "spade", "#1b1b16");
+    drawClassicHand(ctx, 500, 360, angles.minute, 188, 10, "spade", "#1b1b16");
+    drawClassicHand(ctx, 500, 360, angles.second, 200, 3, "thin", "#c0392b");
+
+    // Center hub
+    const hubGrad = ctx.createRadialGradient(494, 354, 2, 500, 360, 17);
+    hubGrad.addColorStop(0, "#f4dc90");
+    hubGrad.addColorStop(0.55, "#d4a84a");
+    hubGrad.addColorStop(1, "#5a4010");
+    ctx.beginPath();
+    ctx.arc(500, 360, 15, 0, Math.PI * 2);
+    ctx.fillStyle = hubGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#2a1a0e";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Inner pinhole
+    ctx.beginPath();
+    ctx.arc(500, 360, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#1a1008";
+    ctx.fill();
+  }
+
+  function drawClassicHand(ctx, cx, cy, angle, length, width, style, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+
+    if (style === "spade") {
+      ctx.beginPath();
+      ctx.moveTo(-width / 2, 0);
+      ctx.lineTo(-width / 2, -length * 0.66);
+      ctx.lineTo(-width * 1.5, -length * 0.76);
+      ctx.lineTo(0, -length);
+      ctx.lineTo(width * 1.5, -length * 0.76);
+      ctx.lineTo(width / 2, -length * 0.66);
+      ctx.lineTo(width / 2, 0);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, length * 0.14, width * 0.75, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-width / 2, 0);
+      ctx.lineTo(0, -length);
+      ctx.lineTo(width / 2, 0);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-width / 2, 0);
+      ctx.lineTo(-width / 2, length * 0.18);
+      ctx.lineTo(width / 2, length * 0.18);
+      ctx.lineTo(width / 2, 0);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  /* ================================================================
+     ROMAN — OBSIDIAN / MARBLE GOTHIC ARCH
+  ================================================================ */
+
+  function buildGothicPath(ctx) {
+    ctx.beginPath();
+    ctx.moveTo(220, 950);
+    ctx.lineTo(220, 260);
+    ctx.quadraticCurveTo(220, 130, 350, 90);
+    ctx.quadraticCurveTo(430, 65, 500, 65);
+    ctx.quadraticCurveTo(570, 65, 650, 90);
+    ctx.quadraticCurveTo(780, 130, 780, 260);
+    ctx.lineTo(780, 950);
+    ctx.closePath();
+  }
+
+  function drawStaticRoman(ctx) {
+    const light = lightMode;
+
+    // Ambient glow — gold in both modes
+    const glow = ctx.createRadialGradient(500, 420, 100, 500, 420, 640);
+    if (light) {
+      glow.addColorStop(0, "rgba(212, 168, 74, 0.22)");
+      glow.addColorStop(0.55, "rgba(212, 168, 74, 0.06)");
+      glow.addColorStop(1, "rgba(212, 168, 74, 0)");
+    } else {
+      glow.addColorStop(0, "rgba(212, 168, 74, 0.16)");
+      glow.addColorStop(0.55, "rgba(212, 168, 74, 0.04)");
+      glow.addColorStop(1, "rgba(212, 168, 74, 0)");
+    }
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1000, 1000);
+
+    // Drop shadow under case in light mode
+    if (light) {
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
+      buildGothicPath(ctx);
+      ctx.fillStyle = "#c8bca0";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Crown ornament
+    ctx.beginPath();
+    ctx.moveTo(440, 78);
+    ctx.lineTo(424, 26);
+    ctx.lineTo(466, 52);
+    ctx.lineTo(500, 14);
+    ctx.lineTo(534, 52);
+    ctx.lineTo(576, 26);
+    ctx.lineTo(560, 78);
+    ctx.closePath();
+    const crownGrad = ctx.createLinearGradient(420, 10, 580, 80);
+    crownGrad.addColorStop(0, "#8a6520");
+    crownGrad.addColorStop(0.3, "#f4dc90");
+    crownGrad.addColorStop(0.55, "#d4a84a");
+    crownGrad.addColorStop(0.8, "#f0d080");
+    crownGrad.addColorStop(1, "#6a4a15");
+    ctx.fillStyle = crownGrad;
+    ctx.fill();
+    ctx.strokeStyle = "#2a1e08";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Gothic case — obsidian (dark) or marble (light)
+    buildGothicPath(ctx);
+    const caseFill = ctx.createLinearGradient(220, 65, 780, 950);
+    if (light) {
+      caseFill.addColorStop(0, "#f2ede2");
+      caseFill.addColorStop(0.35, "#e5ddd0");
+      caseFill.addColorStop(0.65, "#ece6d8");
+      caseFill.addColorStop(1, "#d4cbb8");
+    } else {
+      caseFill.addColorStop(0, "#1c1c22");
+      caseFill.addColorStop(0.35, "#0c0c11");
+      caseFill.addColorStop(0.65, "#16161c");
+      caseFill.addColorStop(1, "#050508");
+    }
+    ctx.fillStyle = caseFill;
+    ctx.fill();
+
+    // Gold veins (clipped)
+    ctx.save();
+    buildGothicPath(ctx);
+    ctx.clip();
+    drawGoldVeins(ctx);
+    ctx.restore();
+
+    // Gold trim
+    buildGothicPath(ctx);
+    const trimGrad = ctx.createLinearGradient(220, 65, 780, 950);
+    trimGrad.addColorStop(0, "#8a6520");
+    trimGrad.addColorStop(0.25, "#f4dc90");
+    trimGrad.addColorStop(0.5, "#d4a84a");
+    trimGrad.addColorStop(0.75, "#f0d080");
+    trimGrad.addColorStop(1, "#6a4a15");
+    ctx.strokeStyle = trimGrad;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Inner gold hairline
+    ctx.save();
+    buildGothicPath(ctx);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(246, 940);
+    ctx.lineTo(246, 268);
+    ctx.quadraticCurveTo(246, 152, 362, 116);
+    ctx.quadraticCurveTo(438, 94, 500, 94);
+    ctx.quadraticCurveTo(562, 94, 638, 116);
+    ctx.quadraticCurveTo(754, 152, 754, 268);
+    ctx.lineTo(754, 940);
+    ctx.strokeStyle = light ? "rgba(212, 168, 74, 0.55)" : "rgba(212, 168, 74, 0.4)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // Roman dial
+    drawRomanDial(ctx, 500, 400, 210);
+
+    // Bottom medallion
+    drawRomanMedallion(ctx, 500, 812, 92);
+
+    // Vignette (dark only)
+    if (!light) {
+      const vig = ctx.createRadialGradient(500, 500, 280, 500, 500, 760);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.7)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, 1000, 1000);
+    }
+  }
+
+  function drawGoldVeins(ctx) {
+    const veins = [
+      [[250, 120], [420, 260], [360, 560], [300, 920]],
+      [[610, 90], [560, 380], [660, 680], [720, 940]],
+      [[300, 480], [480, 540], [720, 430]],
+      [[420, 180], [470, 620], [380, 880]],
+      [[690, 180], [640, 520], [700, 820]],
+      [[260, 700], [450, 780], [620, 740]],
+    ];
+
+    for (let v = 0; v < veins.length; v++) {
+      const pts = veins[v];
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const cur = pts[i];
+        const midX = (prev[0] + cur[0]) / 2 + (i % 2 ? 18 : -18);
+        const midY = (prev[1] + cur[1]) / 2;
+        ctx.quadraticCurveTo(midX, midY, cur[0], cur[1]);
+      }
+      const grad = ctx.createLinearGradient(
+        pts[0][0], pts[0][1],
+        pts[pts.length - 1][0], pts[pts.length - 1][1]
+      );
+      grad.addColorStop(0, "rgba(212, 168, 74, 0.0)");
+      grad.addColorStop(0.3, "rgba(244, 220, 144, 0.35)");
+      grad.addColorStop(0.6, "rgba(212, 168, 74, 0.5)");
+      grad.addColorStop(1, "rgba(212, 168, 74, 0.0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  }
+
+  function drawRomanDial(ctx, cx, cy, r) {
+    const light = lightMode;
+
+    // Outer shadow
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 20, 0, Math.PI * 2);
+    ctx.fillStyle = light ? "#a89878" : "#020204";
+    ctx.fill();
+
+    // Gold outer ring
+    const goldRing = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    goldRing.addColorStop(0, "#6a4a15");
+    goldRing.addColorStop(0.2, "#d4a84a");
+    goldRing.addColorStop(0.42, "#f4dc90");
+    goldRing.addColorStop(0.58, "#b8892f");
+    goldRing.addColorStop(0.8, "#f0d080");
+    goldRing.addColorStop(1, "#5a4010");
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 12, 0, Math.PI * 2);
+    ctx.fillStyle = goldRing;
+    ctx.fill();
+
+    // Gold inner hairline
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(0,0,0,0.45)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Dial — obsidian (dark) or ivory (light)
+    const dialGrad = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.08, cx, cy, r);
+    if (light) {
+      dialGrad.addColorStop(0, "#faf6ea");
+      dialGrad.addColorStop(0.55, "#ebe3ce");
+      dialGrad.addColorStop(1, "#d4cbb0");
+    } else {
+      dialGrad.addColorStop(0, "#22222c");
+      dialGrad.addColorStop(0.55, "#0e0e14");
+      dialGrad.addColorStop(1, "#050508");
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = dialGrad;
+    ctx.fill();
+
+    // Subtle inner glow
+    const innerGlow = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r);
+    if (light) {
+      innerGlow.addColorStop(0, "rgba(180, 120, 60, 0.0)");
+      innerGlow.addColorStop(0.7, "rgba(180, 120, 60, 0.1)");
+      innerGlow.addColorStop(1, "rgba(180, 120, 60, 0)");
+    } else {
+      innerGlow.addColorStop(0, "rgba(80, 20, 30, 0.0)");
+      innerGlow.addColorStop(0.7, "rgba(80, 20, 30, 0.16)");
+      innerGlow.addColorStop(1, "rgba(80, 20, 30, 0)");
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = innerGlow;
+    ctx.fill();
+
+    // Surface sheen
+    const sheen = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    sheen.addColorStop(0, light ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.08)");
+    sheen.addColorStop(0.45, "rgba(255,255,255,0)");
+    sheen.addColorStop(1, "rgba(255,255,255,0.03)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = sheen;
+    ctx.fill();
+
+    // Filigree ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.83, 0, Math.PI * 2);
+    ctx.strokeStyle = light ? "rgba(90, 64, 16, 0.55)" : "rgba(212, 168, 74, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2);
+    ctx.strokeStyle = light ? "rgba(90, 64, 16, 0.25)" : "rgba(212, 168, 74, 0.2)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Ticks
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6 - 90) * Math.PI / 180;
+      const isHour = i % 5 === 0;
+      const r1 = isHour ? r * 0.87 : r * 0.93;
+      const r2 = r * 0.97;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      if (light) {
+        ctx.strokeStyle = isHour ? "#4a3518" : "rgba(74, 53, 24, 0.45)";
+      } else {
+        ctx.strokeStyle = isHour ? "#f4dc90" : "rgba(212, 168, 74, 0.5)";
+      }
+      ctx.lineWidth = isHour ? 4 : 1.5;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    // Roman numerals
+    const numerals = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+    const numR = r * 0.68;
+    ctx.font = `700 ${Math.round(r * 0.135)}px Georgia, "Times New Roman", serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let i = 0; i < 12; i++) {
+      const a = (i * 30 - 90) * Math.PI / 180;
+      const nx = cx + Math.cos(a) * numR;
+      const ny = cy + Math.sin(a) * numR;
+
+      // Emboss
+      ctx.fillStyle = light ? "rgba(160, 130, 70, 0.35)" : "rgba(0, 0, 0, 0.9)";
+      ctx.fillText(numerals[i], nx + 2, ny + 2.5);
+
+      ctx.fillStyle = light ? "rgba(255, 245, 220, 0.7)" : "rgba(255, 240, 200, 0.25)";
+      ctx.fillText(numerals[i], nx - 1.5, ny - 1.5);
+
+      const g = ctx.createLinearGradient(nx - 24, ny - 24, nx + 24, ny + 24);
+      if (light) {
+        g.addColorStop(0, "#8a6520");
+        g.addColorStop(0.5, "#5a4010");
+        g.addColorStop(1, "#3a2808");
+      } else {
+        g.addColorStop(0, "#f4dc90");
+        g.addColorStop(0.5, "#d4a84a");
+        g.addColorStop(1, "#8a6520");
+      }
+      ctx.fillStyle = g;
+      ctx.fillText(numerals[i], nx, ny);
+    }
+
+    // Corner stars
+    for (let i = 0; i < 4; i++) {
+      const a = (i * 90 - 90) * Math.PI / 180;
+      const sx = cx + Math.cos(a) * (r * 0.88);
+      const sy = cy + Math.sin(a) * (r * 0.88);
+      drawStar(ctx, sx, sy, 7, 3, light ? "#5a4010" : "#f4dc90");
+    }
+  }
+
+  function drawStar(ctx, cx, cy, outer, inner, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 === 0 ? outer : inner;
+      const a = (i * Math.PI / 4) - Math.PI / 2;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    if (!lightMode) {
+      ctx.shadowColor = "rgba(244, 220, 144, 0.6)";
+      ctx.shadowBlur = 6;
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRomanMedallion(ctx, cx, cy, r) {
+    const light = lightMode;
+
+    // Outer shadow
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+    ctx.fillStyle = light ? "#a89878" : "#020204";
+    ctx.fill();
+
+    // Gold ring
+    const ringGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    ringGrad.addColorStop(0, "#6a4a15");
+    ringGrad.addColorStop(0.3, "#f4dc90");
+    ringGrad.addColorStop(0.55, "#d4a84a");
+    ringGrad.addColorStop(0.8, "#f0d080");
+    ringGrad.addColorStop(1, "#5a4010");
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+    ctx.fillStyle = ringGrad;
+    ctx.fill();
+
+    // Center — obsidian or marble
+    const inner = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.05, cx, cy, r);
+    if (light) {
+      inner.addColorStop(0, "#faf6ea");
+      inner.addColorStop(0.6, "#ebe3ce");
+      inner.addColorStop(1, "#d4cbb0");
+    } else {
+      inner.addColorStop(0, "#22222c");
+      inner.addColorStop(0.6, "#0e0e14");
+      inner.addColorStop(1, "#050508");
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = inner;
+    ctx.fill();
+
+    // Inner filigree
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
+    ctx.strokeStyle = light ? "rgba(90, 64, 16, 0.55)" : "rgba(212, 168, 74, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Ornamental star / compass rose
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let i = 0; i < 8; i++) {
+      ctx.save();
+      ctx.rotate(i * Math.PI / 4);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-7, -r * 0.55);
+      ctx.lineTo(0, -r * 0.72);
+      ctx.lineTo(7, -r * 0.55);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, 0, 0, -r * 0.7);
+      if (light) {
+        g.addColorStop(0, "#5a4010");
+        g.addColorStop(1, "#8a6520");
+      } else {
+        g.addColorStop(0, "#8a6520");
+        g.addColorStop(1, "#f4dc90");
+      }
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Center gem
+    const gem = ctx.createRadialGradient(cx - 3, cy - 3, 1, cx, cy, 12);
+    gem.addColorStop(0, light ? "#4aff80" : "#6aff9a");
+    gem.addColorStop(0.6, "#19FF5B");
+    gem.addColorStop(1, "#0a4a1a");
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.fillStyle = gem;
+    if (!light) {
+      ctx.shadowColor = "#19FF5B";
+      ctx.shadowBlur = 12;
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  function drawDynamicRoman(ctx, time, angles) {
+    drawRomanHand(ctx, 500, 400, angles.hour, 112, 16, "hour");
+    drawRomanHand(ctx, 500, 400, angles.minute, 168, 10, "minute");
+    drawRomanHand(ctx, 500, 400, angles.second, 184, 3, "second");
+
+    // Center hub
+    const hub = ctx.createRadialGradient(495, 395, 2, 500, 400, 19);
+    hub.addColorStop(0, "#f4dc90");
+    hub.addColorStop(0.55, "#d4a84a");
+    hub.addColorStop(1, "#5a4010");
+    ctx.beginPath();
+    ctx.arc(500, 400, 17, 0, Math.PI * 2);
+    ctx.fillStyle = hub;
+    ctx.fill();
+    ctx.strokeStyle = "#2a1e08";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Inner gem
+    const gem = ctx.createRadialGradient(497, 397, 1, 500, 400, 7);
+    gem.addColorStop(0, lightMode ? "#4aff80" : "#6aff9a");
+    gem.addColorStop(0.6, "#19FF5B");
+    gem.addColorStop(1, "#0a4a1a");
+    ctx.beginPath();
+    ctx.arc(500, 400, 6, 0, Math.PI * 2);
+    ctx.fillStyle = gem;
+    if (!lightMode) {
+      ctx.shadowColor = "#19FF5B";
+      ctx.shadowBlur = 10;
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  function drawRomanHand(ctx, cx, cy, angle, length, width, style) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    ctx.shadowColor = lightMode ? "rgba(0,0,0,0.25)" : "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 3;
+
+    const gold = ctx.createLinearGradient(-width * 2, 0, width * 2, -length);
+    if (lightMode) {
+      gold.addColorStop(0, "#5a4010");
+      gold.addColorStop(0.35, "#8a6520");
+      gold.addColorStop(0.6, "#d4a84a");
+      gold.addColorStop(1, "#6a4a15");
+    } else {
+      gold.addColorStop(0, "#6a4a15");
+      gold.addColorStop(0.35, "#d4a84a");
+      gold.addColorStop(0.6, "#f4dc90");
+      gold.addColorStop(1, "#b8892f");
+    }
+
+    if (style === "hour") {
+      ctx.beginPath();
+      ctx.moveTo(-width / 2, 0);
+      ctx.lineTo(-width / 2, -length * 0.52);
+      ctx.quadraticCurveTo(-width * 2.4, -length * 0.7, -width * 0.6, -length * 0.9);
+      ctx.quadraticCurveTo(-width * 2.1, -length * 0.98, 0, -length);
+      ctx.quadraticCurveTo(width * 2.1, -length * 0.98, width * 0.6, -length * 0.9);
+      ctx.quadraticCurveTo(width * 2.4, -length * 0.7, width / 2, -length * 0.52);
+      ctx.lineTo(width / 2, 0);
+      ctx.closePath();
+      ctx.fillStyle = gold;
+      ctx.fill();
+      ctx.strokeStyle = lightMode ? "#3a2808" : "#2a1e08";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, length * 0.14, width * 0.85, 0, Math.PI * 2);
+      ctx.fillStyle = lightMode ? "#8a6520" : "#d4a84a";
+      ctx.fill();
+      ctx.strokeStyle = lightMode ? "#3a2808" : "#2a1e08";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else if (style === "minute") {
+      ctx.beginPath();
+      ctx.moveTo(-width / 2, 0);
+      ctx.lineTo(-width / 3, -length * 0.82);
+      ctx.lineTo(0, -length);
+      ctx.lineTo(width / 3, -length * 0.82);
+      ctx.lineTo(width / 2, 0);
+      ctx.closePath();
+      ctx.fillStyle = gold;
+      ctx.fill();
+      ctx.strokeStyle = lightMode ? "#3a2808" : "#2a1e08";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, length * 0.14, width * 0.7, 0, Math.PI * 2);
+      ctx.fillStyle = lightMode ? "#8a6520" : "#d4a84a";
+      ctx.fill();
+      ctx.strokeStyle = lightMode ? "#3a2808" : "#2a1e08";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-width / 2, 0);
+      ctx.lineTo(0, -length);
+      ctx.lineTo(width / 2, 0);
+      ctx.closePath();
+      ctx.fillStyle = lightMode ? "#8a6520" : "#f4dc90";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, length * 0.16, width * 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = lightMode ? "#8a6520" : "#d4a84a";
+      ctx.fill();
+      ctx.strokeStyle = lightMode ? "#3a2808" : "#2a1e08";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  /* ================================================================
+     ABSTRACT — NEON LAB INSTRUMENT / INK ON PAPER
+  ================================================================ */
+
+  const ABSTRACT_PALETTE = {
+    dark: {
+      ring: (a) => `rgba(25, 255, 91, ${a})`,
+      spoke: "rgba(25, 255, 91, 0.04)",
+      tick: "rgba(25, 255, 91, 0.85)",
+      tickDim: "rgba(25, 255, 91, 0.28)",
+      cardinal: "rgba(25, 255, 91, 0.92)",
+      cardinalGlow: "#19FF5B",
+      arcSecond: "#19FF5B",
+      arcMinute: "#32ED66",
+      arcHour: "rgba(25, 255, 91, 0.9)",
+      arcHighlight: "rgba(255, 255, 255, 0.75)",
+      glow: "#19FF5B",
+      core: "#19FF5B",
+      innerRing: "rgba(25, 255, 91, 0.18)",
+      innerRing2: "rgba(25, 255, 91, 0.08)",
+      dashedRing: "rgba(25, 255, 91, 0.22)"
+    },
+    light: {
+      ring: (a) => `rgba(13, 138, 58, ${a * 1.3})`,
+      spoke: "rgba(13, 138, 58, 0.07)",
+      tick: "rgba(13, 138, 58, 0.95)",
+      tickDim: "rgba(13, 138, 58, 0.4)",
+      cardinal: "#0d8a3a",
+      cardinalGlow: "rgba(13, 138, 58, 0.4)",
+      arcSecond: "#0d8a3a",
+      arcMinute: "#0a7a30",
+      arcHour: "#0a7a30",
+      arcHighlight: "rgba(255, 255, 255, 0.9)",
+      glow: "rgba(13, 138, 58, 0.4)",
+      core: "#0d8a3a",
+      innerRing: "rgba(13, 138, 58, 0.25)",
+      innerRing2: "rgba(13, 138, 58, 0.12)",
+      dashedRing: "rgba(13, 138, 58, 0.35)"
+    }
+  };
+
+  function getAbstractPalette() {
+    return lightMode ? ABSTRACT_PALETTE.light : ABSTRACT_PALETTE.dark;
+  }
+
+  function drawStaticAbstract(ctx) {
+    const p = getAbstractPalette();
+
+    // Concentric faint rings
+    for (let r = 80; r <= 480; r += 40) {
+      ctx.beginPath();
+      ctx.arc(500, 500, r, 0, Math.PI * 2);
+      ctx.strokeStyle = p.ring(0.025 + 0.025 * (r / 480));
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Radial spokes
+    for (let i = 0; i < 12; i++) {
+      const a = (i * 30 - 90) * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(500 + Math.cos(a) * 110, 500 + Math.sin(a) * 110);
+      ctx.lineTo(500 + Math.cos(a) * 470, 500 + Math.sin(a) * 470);
+      ctx.strokeStyle = p.spoke;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Outer tick ring
+    for (let i = 0; i < 60; i++) {
+      const a = (i * 6 - 90) * Math.PI / 180;
+      const isHour = i % 5 === 0;
+      const r1 = isHour ? 418 : 434;
+      const r2 = 450;
+      ctx.beginPath();
+      ctx.moveTo(500 + Math.cos(a) * r1, 500 + Math.sin(a) * r1);
+      ctx.lineTo(500 + Math.cos(a) * r2, 500 + Math.sin(a) * r2);
+      ctx.strokeStyle = isHour ? p.tick : p.tickDim;
+      ctx.lineWidth = isHour ? 4 : 1.5;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    // Cardinal triangles
+    for (let i = 0; i < 4; i++) {
+      const a = (i * 90 - 90) * Math.PI / 180;
+      const r = 472;
+      const cx = 500 + Math.cos(a) * r;
+      const cy = 500 + Math.sin(a) * r;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a + Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.lineTo(9, 9);
+      ctx.lineTo(-9, 9);
+      ctx.closePath();
+      ctx.fillStyle = p.cardinal;
+      if (!lightMode) {
+        ctx.shadowColor = p.cardinalGlow;
+        ctx.shadowBlur = 14;
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Inner rings
+    ctx.beginPath();
+    ctx.arc(500, 500, 120, 0, Math.PI * 2);
+    ctx.strokeStyle = p.innerRing;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(500, 500, 116, 0, Math.PI * 2);
+    ctx.strokeStyle = p.innerRing2;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  function drawDynamicAbstract(ctx, time, angles) {
+    const p = getAbstractPalette();
+
+    const canvasHour = angles.hour - Math.PI / 2;
+    const canvasMinute = angles.minute - Math.PI / 2;
+    const canvasSecond = angles.second - Math.PI / 2;
+
+    // Slow counter-rotating dashed ring
+    ctx.save();
+    ctx.translate(500, 500);
+    ctx.rotate(-time * 0.00028);
+    ctx.beginPath();
+    ctx.arc(0, 0, 388, 0, Math.PI * 2);
+    ctx.strokeStyle = p.dashedRing;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 26]);
+    ctx.stroke();
+    ctx.restore();
+
+    // Second arc
+    drawArc(ctx, 500, 500, 232, canvasSecond, 10, 3, p.arcSecond, 18, p.glow);
+
+    // Minute arc
+    drawArc(ctx, 500, 500, 286, canvasMinute, 16, 8, p.arcMinute, 14, p.glow);
+
+    // Hour arc
+    drawArc(ctx, 500, 500, 346, canvasHour, 34, 18, p.arcHour, 20, p.glow);
+
+    // Orbiting second dot
+    const dotR = 190;
+    const dx = 500 + Math.cos(canvasSecond) * dotR;
+    const dy = 500 + Math.sin(canvasSecond) * dotR;
+    ctx.save();
+    if (!lightMode) {
+      ctx.shadowColor = p.glow;
+      ctx.shadowBlur = 22;
+    }
+    ctx.beginPath();
+    ctx.arc(dx, dy, 9, 0, Math.PI * 2);
+    ctx.fillStyle = p.core;
+    ctx.fill();
+    ctx.restore();
+
+    // Inner pulse core
+    const pulse = 0.5 + 0.5 * Math.sin(time * 0.0024);
+    ctx.save();
+    if (!lightMode) {
+      ctx.shadowColor = p.glow;
+      ctx.shadowBlur = 28 + pulse * 22;
+    }
+    ctx.beginPath();
+    ctx.arc(500, 500, 11 + pulse * 5, 0, Math.PI * 2);
+    ctx.fillStyle = p.core;
+    ctx.fill();
+    ctx.restore();
+
+    // Core ring
+    ctx.beginPath();
+    ctx.arc(500, 500, 26 + pulse * 4, 0, Math.PI * 2);
+    ctx.strokeStyle = lightMode ? "rgba(13, 138, 58, 0.55)" : "rgba(25, 255, 91, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawArc(ctx, cx, cy, radius, centerAngle, spanDeg, lineWidth, color, glowRadius, glowColor) {
+    const span = spanDeg * Math.PI / 180;
+    const start = centerAngle - span / 2;
+    const end = centerAngle + span / 2;
+
+    ctx.save();
+    if (!lightMode && glowRadius) {
+      ctx.shadowColor = glowColor || color;
+      ctx.shadowBlur = glowRadius;
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, start, end);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.restore();
+
+    // Bright inner core
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, start, end);
+    ctx.strokeStyle = lightMode ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.75)";
+    ctx.lineWidth = Math.max(1, lineWidth * 0.22);
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  /* ================================================================
+     RENDER
+  ================================================================ */
+
+  function renderCanvas(canvas, mode, time, angles) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    if (w === 0 || h === 0) return;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const staticCanvas = getStatic(mode, w, h);
+    if (staticCanvas) {
+      ctx.drawImage(staticCanvas, 0, 0);
+    }
+
+    const scale = Math.min(w, h) / 1000;
+    const ox = (w - 1000 * scale) / 2;
+    const oy = (h - 1000 * scale) / 2;
+    ctx.setTransform(scale, 0, 0, scale, ox, oy);
+
+    if (mode === "classic") drawDynamicClassic(ctx, time, angles);
+    else if (mode === "roman") drawDynamicRoman(ctx, time, angles);
+    else if (mode === "abstract") drawDynamicAbstract(ctx, time, angles);
+  }
+
+  /* ================================================================
+     MODE SWITCH
+  ================================================================ */
+
+  function switchMode(newMode) {
+    if (transitioning || newMode === currentMode) return;
+
+    transitioning = true;
+
+    backCanvas._mode = newMode;
+    backCanvas.style.opacity = "0";
+
+    const start = performance.now();
+    const duration = 460;
+
+    function step(t) {
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      backCanvas.style.opacity = String(eased);
+
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        frontCanvas._mode = null;
+        frontCanvas.style.opacity = "0";
+        backCanvas.style.opacity = "1";
+
+        const tmp = frontCanvas;
+        frontCanvas = backCanvas;
+        backCanvas = tmp;
+
+        currentMode = newMode;
+        transitioning = false;
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  /* ================================================================
+     THEME
+  ================================================================ */
+
+  function applyTheme(theme) {
+    const isLight = theme === "light";
+    lightMode = isLight;
+    document.documentElement.dataset.theme = theme;
+    staticCache = {};
+
+    try {
+      localStorage.setItem("kaitc-058-theme", theme);
+    } catch (error) {
+      // ignore storage errors
+    }
+  }
+
+  themeToggle.addEventListener("click", () => {
+    const next = lightMode ? "dark" : "light";
+    applyTheme(next);
+  });
+
+  /* ================================================================
+     RESIZE
+  ================================================================ */
+
+  function resizeCanvases() {
+    const rect = clockWrap.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+
+    for (const c of [canvasA, canvasB]) {
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+    }
+
+    staticCache = {};
+  }
+
+  const ro = new ResizeObserver(resizeCanvases);
+  ro.observe(clockWrap);
+  window.addEventListener("resize", resizeCanvases);
+  resizeCanvases();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      staticCache = {};
+    });
+  }
+
+  /* ================================================================
+     MAIN LOOP
+  ================================================================ */
+
+  function loop() {
+    const now = performance.now();
+
+    const elapsed = Math.max(0, (Date.now() - anchorEpoch) / 1000);
+    const reverseDate = new Date(anchorEpoch - elapsed * 1000);
+
+    const h = reverseDate.getHours() % 12;
+    const m = reverseDate.getMinutes();
+    const s = reverseDate.getSeconds();
+    const ms = reverseDate.getMilliseconds();
+
+    const angles = {
+      hour: (h + m / 60 + s / 3600) * (Math.PI * 2 / 12),
+      minute: (m + s / 60) * (Math.PI * 2 / 60),
+      second: (s + ms / 1000) * (Math.PI * 2 / 60)
+    };
+
+    if (frontCanvas._mode) {
+      renderCanvas(frontCanvas, frontCanvas._mode, now, angles);
+    }
+    if (backCanvas._mode) {
+      renderCanvas(backCanvas, backCanvas._mode, now, angles);
+    }
+
+    const digital = formatTime(reverseDate);
+    if (digital !== lastDigital) {
+      digitalTimeEl.textContent = digital;
+      lastDigital = digital;
+    }
+
+    const elapsedStr = formatElapsed(elapsed);
+    if (elapsedStr !== lastElapsed) {
+      elapsedEl.textContent = elapsedStr;
+      lastElapsed = elapsedStr;
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  /* ================================================================
+     CONTROLS
+  ================================================================ */
+
+  function setPanel(open) {
+    appearancePanel.hidden = !open;
+    appearanceToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  appearanceToggle.addEventListener("click", () => {
+    setPanel(appearancePanel.hidden);
+  });
+
+  closePanelBtn.addEventListener("click", () => setPanel(false));
+
+  document.addEventListener("click", (event) => {
+    if (
+      !appearancePanel.hidden &&
+      !appearancePanel.contains(event.target) &&
+      !appearanceToggle.contains(event.target)
+    ) {
+      setPanel(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setPanel(false);
+  });
+
+  radios.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (radio.checked) {
+        switchMode(radio.value);
+        try {
+          localStorage.setItem("kaitc-058-appearance", radio.value);
+        } catch (error) {
+          // ignore storage errors
+        }
+      }
+    });
+  });
+
+  reanchorBtn.addEventListener("click", () => {
+    anchorEpoch = Date.now();
+    anchorTimeEl.textContent = formatTime(new Date(anchorEpoch));
+    lastDigital = "";
+    lastElapsed = "";
+  });
+
+  /* ================================================================
+     INITIAL STATE
+  ================================================================ */
+
+  let initialTheme = "dark";
+  try {
+    const saved = localStorage.getItem("kaitc-058-theme");
+    if (saved === "light" || saved === "dark") {
+      initialTheme = saved;
+    }
+  } catch (error) {
+    initialTheme = "dark";
+  }
+  applyTheme(initialTheme);
+
+  let initialMode = "classic";
+  try {
+    const saved = localStorage.getItem("kaitc-058-appearance");
+    if (saved === "classic" || saved === "roman" || saved === "abstract") {
+      initialMode = saved;
+    }
+  } catch (error) {
+    initialMode = "classic";
+  }
+
+  currentMode = initialMode;
+  frontCanvas._mode = initialMode;
+  radios.forEach((r) => { r.checked = r.value === initialMode; });
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
