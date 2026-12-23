@@ -1,167 +1,524 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>KAITC.EXE — Download for Windows</title>
-<meta name="description" content="Download the KAITC desktop app for Windows." />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>KAITC.EXE — Get the Desktop App</title>
+<meta name="description" content="Get KAITC for Windows. Download the desktop installer or PowerShell edition.">
+
 <style>
-  :root {
-    --bg: #020502;
-    --accent: #19ff5b;
-    --fg: #e6f2e9;
-    --muted: #6f8077;
-  }
+/* ============ FREDOKA FONT ============ */
 
-  * { box-sizing: border-box; }
+        @font-face {
+          font-family: "Fredoka";
+          src: url("./Fredoka.ttf") format("truetype");
+          font-style: normal;
+          font-weight: 300 700;
+          font-display: swap;
+        }
 
-  html, body { height: 100%; }
+        body {
+          font-family: "Fredoka", "Segoe UI", sans-serif;
+        }
 
+        /* Prevent cramped headings */
+        h1 {
+          letter-spacing: -1px;
+          line-height: 0.95;
+        }
+
+        .logo,
+        .section-head h2,
+        .featured-body h3,
+        .card h3,
+        .about h2,
+        .patch-title {
+          letter-spacing: normal;
+        }
+
+
+:root {
+  --bg: #020502;
+  --surface: #080e09;
+  --surface-hover: #0c160e;
+  --green: #19ff5b;
+  --green-soft: #a5ffb8;
+  --text: #e6f2e9;
+  --muted: #829187;
+  --border: rgba(165,255,184,.11);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(25,255,91,.085), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: Fredoka, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Background decoration */
+
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .15;
+  background-image:
+    linear-gradient(rgba(25,255,91,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25,255,91,.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.glow {
+  position: fixed;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: rgba(25,255,91,.055);
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+/* Main */
+
+main {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+}
+
+/* Branding */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+
+.brand-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(25,255,91,.3);
+  border-radius: 11px;
+  background: rgba(25,255,91,.08);
+  color: var(--green);
+  box-shadow: 0 0 25px rgba(25,255,91,.08);
+}
+
+.brand-icon svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -.3px;
+}
+
+.brand-tag {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+/* Heading */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 17px;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 19px;
+  height: 1px;
+  background: var(--green);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(48px, 10vw, 76px);
+  line-height: .95;
+  letter-spacing: -2.5px;
+  font-weight: 650;
+}
+
+h1 span {
+  color: var(--green);
+  text-shadow: 0 0 35px rgba(25,255,91,.18);
+}
+
+.description {
+  max-width: 440px;
+  margin: 20px 0 38px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* Download options */
+
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+  color: #a4b3a8;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: .7px;
+}
+
+.section-label span:last-child {
+  color: #607066;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.download-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 21px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: linear-gradient(120deg, rgba(12,22,14,.95), rgba(5,10,6,.95));
+  transition: border-color .2s, background .2s, transform .2s;
+}
+
+.download-card:hover {
+  border-color: rgba(25,255,91,.38);
+  background: var(--surface-hover);
+  transform: translateY(-2px);
+}
+
+.file-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(25,255,91,.09);
+  color: var(--green);
+}
+
+.file-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.file-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.file-title {
+  margin: 0 0 5px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.file-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.file-tag {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 7px;
+  border: 1px solid rgba(25,255,91,.16);
+  border-radius: 4px;
+  color: var(--green-soft);
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+
+.download-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 41px;
+  padding: 0 14px;
+  border: 1px solid rgba(25,255,91,.35);
+  border-radius: 7px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.download-link:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--bg);
+}
+
+.download-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Recommended installer */
+
+.download-card.primary {
+  border-color: rgba(25,255,91,.28);
+  background:
+    linear-gradient(115deg, rgba(25,255,91,.065), transparent 70%),
+    var(--surface);
+}
+
+.recommended {
+  position: absolute;
+  top: -9px;
+  right: 15px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: var(--green);
+  color: #020502;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+
+/* Footer */
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 35px;
+  padding-top: 19px;
+  border-top: 1px solid rgba(165,255,184,.09);
+  color: #657269;
+  font-size: 11px;
+}
+
+.footer strong {
+  color: #91a397;
+  font-weight: 500;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 9px var(--green);
+}
+
+/* Mobile */
+
+@media (max-width: 520px) {
   body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 32px 20px;
-    background: var(--bg);
-    color: var(--fg);
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-    -webkit-font-smoothing: antialiased;
+    padding: 35px 18px;
   }
 
-  .card {
-    width: 100%;
-    max-width: 560px;
+  .brand {
+    margin-bottom: 40px;
   }
 
-  .eyebrow {
-    margin: 0 0 18px;
-    font-size: 12px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--accent);
+  .download-card {
+    gap: 12px;
+    padding: 15px;
   }
 
-  .title {
-    margin: 0 0 14px;
-    font-size: clamp(28px, 7vw, 40px);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    font-weight: 700;
+  .file-icon {
+    width: 41px;
+    height: 41px;
   }
 
-  .desc {
-    margin: 0 0 28px;
+  .download-link {
+    width: 41px;
+    min-width: 41px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .download-link svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .file-title {
     font-size: 15px;
-    line-height: 1.6;
-    color: var(--muted);
-    max-width: 44ch;
   }
 
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 14px 26px;
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-    background: var(--accent);
-    color: var(--bg);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
+  .file-description {
+    font-size: 11px;
   }
 
-  .btn:hover { background: #0fe84b; border-color: #0fe84b; }
-
-  .btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
   }
+}
 
-  .btn svg { flex: none; }
-
-  .meta {
-    margin: 16px 0 0;
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 0.02em;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
   }
-
-  /* ============ FREDOKA FONT ============ */
-
-          @font-face {
-            font-family: "Fredoka";
-            src: url("./Fredoka.ttf") format("truetype");
-            font-style: normal;
-            font-weight: 300 700;
-            font-display: swap;
-          }
-
-          body {
-            font-family: "Fredoka", "Segoe UI", sans-serif;
-          }
-
-          /* Prevent cramped headings */
-          h1 {
-            letter-spacing: -1px;
-            line-height: 0.95;
-          }
-
-          .logo,
-          .section-head h2,
-          .featured-body h3,
-          .card h3,
-          .about h2,
-          .patch-title {
-            letter-spacing: normal;
-          }
-
+}
 </style>
 </head>
+
 <body>
 
-<main class="card">
-  <p class="eyebrow">KAITC // 053</p>
+<div class="grid-bg"></div>
+<div class="glow"></div>
 
-  <h1 class="title">KAITC.EXE</h1>
+<main>
 
-  <p class="desc">
-    The KAITC desktop client for Windows. Download the installer, run it,
-    and you're ready to go.
-  </p>
+  <header class="brand">
+    <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><title>Green Angular Logo Mark</title><desc>A bright green abstract geometric logo made of four angular shapes arranged in a square on a black background.</desc><rect x="16" y="16" width="992" height="992" rx="210" fill="rgb(6,34,15)"/><defs></defs><g transform="translate(0.5 0.5)"><path d="M468 220L470 219L523 240L577 259L581 261L582 263L538 294L455 345L368 383L367 381L381 357L423 293Z M537 305L538 304L545 307L651 357L751 402L723 506L721 508L718 508L660 485L609 463L482 404L417 510L409 521L343 472L339 468L340 466L397 381L460 352Z M293 453L294 452L300 456L359 499L515 617L413 668L409 666L256 550Z M614 471L615 470L618 471L691 533L697 540L540 765L538 766L414 697L417 694L507 639Z" fill="rgb(4,8,5)" fill-rule="evenodd" stroke="rgb(4,8,5)" stroke-width="1"/><path d="M469 220L424 293L382 357L368 382L455 344L538 293L581 263L577 260L523 241Z M538 305L460 353L397 382L340 468L409 520L482 403L618 466L702 501L721 507L743 431L750 402L651 358Z M618 472L621 475L618 477L616 481L627 480Z M620 476L621 475L622 476Z" fill="rgb(31,248,97)" fill-rule="evenodd" stroke="rgb(31,248,97)" stroke-width="1"/><path d="M615 472L603 489L508 639L415 697L464 723L538 765L549 751L696 540L691 534L631 483L628 481L616 482L615 480L617 477L620 475L621 476Z" fill="rgb(31,248,97)" fill-rule="evenodd" stroke="rgb(31,248,97)" stroke-width="1"/><path d="M294 453L257 550L412 667L514 617L359 500Z" fill="rgb(32,248,97)" fill-rule="evenodd" stroke="rgb(32,248,97)" stroke-width="1"/><path d="M417 695L415 696L416 698L418 698L417 697Z" fill="rgb(23,209,75)" fill-rule="evenodd"/><path d="M407 519L409 521L410 519Z" fill="rgb(16,197,71)" fill-rule="evenodd"/><path d="M577 260L579 263L578 264L580 264L582 262Z" fill="rgb(19,207,74)" fill-rule="evenodd"/><path d="M696 538L695 538L696 539L695 541Z" fill="rgb(16,183,67)" fill-rule="evenodd"/><path d="M615 472L616 471L617 472L617 471Z" fill="rgb(19,212,85)" fill-rule="evenodd"/><path d="M512 615L511 615L512 616L511 618L514 618L514 616Z" fill="rgb(19,203,68)" fill-rule="evenodd"/><path d="M341 466L340 467L340 469L341 469Z" fill="rgb(19,186,66)" fill-rule="evenodd"/><path d="M295 453L294 453L294 455L295 454L297 455Z" fill="rgb(18,182,70)" fill-rule="evenodd"/><path d="M371 377L367 382L372 381L374 379L373 379Z" fill="rgb(23,211,80)" fill-rule="evenodd"/><path d="M750 402L749 403L751 403Z" fill="rgb(14,179,66)" fill-rule="evenodd"/><path d="M722 505L722 506L720 507L720 508L721 508Z" fill="rgb(12,170,57)" fill-rule="evenodd"/><path d="M618 466L617 466L618 468L617 469L617 471L619 472L618 471L619 469L620 468L622 469Z" fill="rgb(3,62,14)" fill-rule="evenodd"/></g></svg>
 
-  <!--
-    ╔══════════════════════════════════════════════════════════════════╗
-    ║  ⚠️  INSERT THE REAL DOWNLOAD URL HERE                            ║
-    ║                                                                  ║
-    ║  Replace  REPLACE_WITH_REAL_KAITC_SETUP_URL  in the href below    ║
-    ║  with the direct, public URL of your existing KAITC-Setup.exe     ║
-    ║  (e.g. a CDN / release-asset link ending in /KAITC-Setup.exe).    ║
-    ║                                                                  ║
-    ║  The `download` attribute makes the browser save the file when    ║
-    ║  the URL is same-origin; for cross-origin URLs the server must    ║
-    ║  send Content-Type: application/octet-stream (or                ║
-    ║  Content-Disposition: attachment) for it to download.            ║
-    ╚══════════════════════════════════════════════════════════════════╝
-  -->
-  <a
-    class="btn"
-    id="download-btn"
-    href="KAITC-Setup.exe"
-    rel="noopener"
-  >
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-      <path d="M0 2.5 6.4 1.6v6.1H0V2.5Zm7.3-1L16 0v7.7H7.3V1.5ZM0 8.6h6.4v6.1L0 13.8V8.6Zm7.3 0H16V16l-8.7-1.2V8.6Z"/>
-    </svg>
-    Install for Windows
-  </a>
+    </div>
 
-  <p class="meta">KAITC-Setup.exe · Windows 10 / 11 (64-bit)</p>
+    <div class="brand-name">KAITC</div>
+    <div class="brand-tag">DOWNLOAD CENTER</div>
+  </header>
+
+  <section>
+    <p class="eyebrow">KAITC // 053 · WINDOWS</p>
+
+    <h1>Get <span>KAITC.</span></h1>
+
+    <p class="description">
+      My projects. Your preferred edition.
+      Get the KAITC desktop experience on Windows.
+    </p>
+  </section>
+
+  <section>
+
+    <div class="section-label">
+      <span>AVAILABLE DOWNLOADS</span>
+      <span>2 EDITIONS</span>
+    </div>
+
+    <!-- EXE INSTALLER -->
+
+    <article class="download-card primary">
+
+      <div class="recommended">Recommended</div>
+
+      <div class="file-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><title>Green Angular Logo Mark</title><desc>A bright green abstract geometric logo made of four angular shapes arranged in a square on a black background.</desc><rect x="16" y="16" width="992" height="992" rx="210" fill="rgb(6,34,15)"/><defs></defs><g transform="translate(0.5 0.5)"><path d="M468 220L470 219L523 240L577 259L581 261L582 263L538 294L455 345L368 383L367 381L381 357L423 293Z M537 305L538 304L545 307L651 357L751 402L723 506L721 508L718 508L660 485L609 463L482 404L417 510L409 521L343 472L339 468L340 466L397 381L460 352Z M293 453L294 452L300 456L359 499L515 617L413 668L409 666L256 550Z M614 471L615 470L618 471L691 533L697 540L540 765L538 766L414 697L417 694L507 639Z" fill="rgb(4,8,5)" fill-rule="evenodd" stroke="rgb(4,8,5)" stroke-width="1"/><path d="M469 220L424 293L382 357L368 382L455 344L538 293L581 263L577 260L523 241Z M538 305L460 353L397 382L340 468L409 520L482 403L618 466L702 501L721 507L743 431L750 402L651 358Z M618 472L621 475L618 477L616 481L627 480Z M620 476L621 475L622 476Z" fill="rgb(31,248,97)" fill-rule="evenodd" stroke="rgb(31,248,97)" stroke-width="1"/><path d="M615 472L603 489L508 639L415 697L464 723L538 765L549 751L696 540L691 534L631 483L628 481L616 482L615 480L617 477L620 475L621 476Z" fill="rgb(31,248,97)" fill-rule="evenodd" stroke="rgb(31,248,97)" stroke-width="1"/><path d="M294 453L257 550L412 667L514 617L359 500Z" fill="rgb(32,248,97)" fill-rule="evenodd" stroke="rgb(32,248,97)" stroke-width="1"/><path d="M417 695L415 696L416 698L418 698L417 697Z" fill="rgb(23,209,75)" fill-rule="evenodd"/><path d="M407 519L409 521L410 519Z" fill="rgb(16,197,71)" fill-rule="evenodd"/><path d="M577 260L579 263L578 264L580 264L582 262Z" fill="rgb(19,207,74)" fill-rule="evenodd"/><path d="M696 538L695 538L696 539L695 541Z" fill="rgb(16,183,67)" fill-rule="evenodd"/><path d="M615 472L616 471L617 472L617 471Z" fill="rgb(19,212,85)" fill-rule="evenodd"/><path d="M512 615L511 615L512 616L511 618L514 618L514 616Z" fill="rgb(19,203,68)" fill-rule="evenodd"/><path d="M341 466L340 467L340 469L341 469Z" fill="rgb(19,186,66)" fill-rule="evenodd"/><path d="M295 453L294 453L294 455L295 454L297 455Z" fill="rgb(18,182,70)" fill-rule="evenodd"/><path d="M371 377L367 382L372 381L374 379L373 379Z" fill="rgb(23,211,80)" fill-rule="evenodd"/><path d="M750 402L749 403L751 403Z" fill="rgb(14,179,66)" fill-rule="evenodd"/><path d="M722 505L722 506L720 507L720 508L721 508Z" fill="rgb(12,170,57)" fill-rule="evenodd"/><path d="M618 466L617 466L618 468L617 469L617 471L619 472L618 471L619 469L620 468L622 469Z" fill="rgb(3,62,14)" fill-rule="evenodd"/></g></svg>
+
+      </div>
+
+      <div class="file-info">
+        <h2 class="file-title">Windows Installer</h2>
+        <p class="file-description">
+          The standard KAITC desktop application. Download and install.
+        </p>
+        <span class="file-tag">.EXE · 64-BIT</span>
+      </div>
+
+      <a class="download-link" href="KAITC-Setup.exe" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v12m-5-5 5 5 5-5"/>
+            <path d="M5 17v3h14v-3"/>
+          </svg>
+        Download
+      </a>
+
+    </article>
+
+    <!-- POWERSHELL VERSION -->
+
+    <article class="download-card">
+
+      <div class="file-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/>
+          <path d="m7 9 4 3-4 3m6 0h4"/>
+        </svg>
+      </div>
+
+      <div class="file-info">
+        <h2 class="file-title">PowerShell Edition</h2>
+        <p class="file-description">
+          The standalone PowerShell script. Run it directly on Windows.
+        </p>
+        <span class="file-tag">.PS1 · WINDOWS</span>
+      </div>
+
+      <a
+        class="download-link"
+        href="KAITC.ps1"
+        download="KAITC.ps1"
+        rel="noopener"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v12m-5-5 5 5 5-5"/>
+          <path d="M5 17v3h14v-3"/>
+        </svg>
+        Download
+      </a>
+
+    </article>
+
+  </section>
+
+  <footer class="footer">
+    <span>KAITC — Krazy Absurd Insane Technological Chaos</span>
+
+    <span class="status">
+      <span class="status-dot"></span>
+      <strong>Download center</strong>
+    </span>
+  </footer>
 
 </main>
 
