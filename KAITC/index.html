@@ -3643,153 +3643,126 @@ const SVG_MATHEW = `
 </svg>
 `;
 
-const SVG_KAITC_EXE = `
-<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+const SVG_KAITC_LOGO = `
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
-    <linearGradient id="kaitcExeBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="kaitcLogoBackground" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06220f"/>
+      <stop offset="100%" stop-color="#020805"/>
+    </linearGradient>
+
+    <linearGradient id="kaitcLogoSymbol" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#a5ffb8"/>
-      <stop offset="48%" stop-color="#19ff5b"/>
+      <stop offset="48%" stop-color="#1ff861"/>
       <stop offset="100%" stop-color="#00a83b"/>
     </linearGradient>
 
-    <linearGradient id="kaitcExeSymbol" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#a5ffb8"/>
-      <stop offset="55%" stop-color="#19ff5b"/>
-      <stop offset="100%" stop-color="#00c943"/>
-    </linearGradient>
-
-    <linearGradient id="kaitcExeSurface" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#08140b"/>
-      <stop offset="100%" stop-color="#020502"/>
-    </linearGradient>
-
-    <filter id="kaitcExeGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="5" result="blur"/>
-      <feFlood flood-color="#19ff5b" flood-opacity="0.3" result="color"/>
+    <filter id="kaitcLogoGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feFlood flood-color="#19ff5b" flood-opacity="0.25" result="color"/>
       <feComposite in="color" in2="blur" operator="in" result="glow"/>
       <feMerge>
         <feMergeNode in="glow"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-
-    <filter id="kaitcExeSoftGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="2.5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
 
-  <!-- Outer glow -->
+  <!-- Background -->
   <rect
-    x="24" y="23"
-    width="208" height="210"
-    rx="35"
-    fill="#19ff5b"
-    opacity="0.06"
-    filter="url(#kaitcExeGlow)"
+    x="16" y="16"
+    width="992" height="992"
+    rx="210"
+    fill="url(#kaitcLogoBackground)"
   />
 
-  <!-- Desktop application window -->
-  <rect
-    x="24" y="23"
-    width="208" height="210"
-    rx="35"
-    fill="url(#kaitcExeSurface)"
-    stroke="url(#kaitcExeBorder)"
-    stroke-width="2.5"
-  />
-
-  <!-- Window title bar -->
-  <path
-    d="M25.5 68 V57
-       A32.5 32.5 0 0 1 58 24.5
-       H198 A32.5 32.5 0 0 1 230.5 57
-       V68 Z"
-    fill="#0b160d"
-  />
-
-  <!-- Window controls -->
-  <g>
-    <circle cx="49" cy="47" r="4" fill="#19ff5b" opacity="0.95"/>
-    <circle cx="64" cy="47" r="4" fill="#19ff5b" opacity="0.48"/>
-    <circle cx="79" cy="47" r="4" fill="#19ff5b" opacity="0.25"/>
-  </g>
-
-  <!-- Title bar separator -->
-  <path
-    d="M25 69 H231"
-    stroke="#19ff5b"
-    stroke-opacity="0.3"
-    stroke-width="1.5"
-  />
-
-  <!-- Subtle background details -->
+  <!-- Main geometric symbol -->
   <g
-    fill="none"
-    stroke="#19ff5b"
-    stroke-width="2.5"
-    stroke-linecap="round"
-    opacity="0.15"
+    transform="translate(0.5 0.5)"
+    fill="url(#kaitcLogoSymbol)"
+    fill-rule="evenodd"
+    stroke="#1ff861"
+    stroke-width="1"
+    filter="url(#kaitcLogoGlow)"
   >
-    <path d="M44 91 H58"/>
-    <path d="M44 101 H53"/>
-    <path d="M198 91 H212"/>
-    <path d="M198 101 H208"/>
-    <path d="M43 178 H57"/>
-    <path d="M43 188 H52"/>
+
+    <!-- Upper section -->
+    <path d="
+      M469 220 L424 293 L382 357 L368 382
+      L455 344 L538 293 L581 263
+      L577 260 L523 241 Z
+    "/>
+
+    <!-- Central section -->
+    <path d="
+      M538 305 L460 353 L397 382 L340 468
+      L409 520 L482 403 L618 466
+      L702 501 L721 507 L743 431
+      L750 402 L651 358 Z
+    "/>
+
+    <!-- Lower-right section -->
+    <path d="
+      M615 472 L603 489 L508 639 L415 697
+      L464 723 L538 765 L549 751
+      L696 540 L691 534 L631 483
+      L628 481 L616 482 L615 480
+      L617 477 L620 475 L621 476 Z
+    "/>
+
+    <!-- Lower-left section -->
+    <path d="
+      M294 453 L257 550 L412 667
+      L514 617 L359 500 Z
+    "/>
+
+    <!-- Small connecting details -->
+    <path d="M618 472 L621 475 L618 477 L616 481 L627 480 Z"/>
+    <path d="M620 476 L621 475 L622 476 Z"/>
+
   </g>
 
-  <!-- Main KAITC K symbol -->
-  <g
-    fill="none"
-    stroke="url(#kaitcExeSymbol)"
-    stroke-width="12"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    filter="url(#kaitcExeSoftGlow)"
-  >
-    <path d="M83 91 V174"/>
-    <path d="M83 135 L124 96"/>
-    <path d="M83 135 L124 173"/>
-  </g>
+  <!-- Subtle original edge details -->
+  <g fill="none" stroke-linecap="round" opacity="0.8">
 
-  <!-- Download badge -->
-  <g filter="url(#kaitcExeGlow)">
-    <circle
-      cx="177"
-      cy="166"
-      r="39"
-      fill="#020502"
-      stroke="url(#kaitcExeBorder)"
-      stroke-width="2.5"
-    />
-  </g>
+    <path d="M417 695 L415 696 L416 698 L418 698 L417 697"
+      stroke="#17d14b" stroke-width="2"/>
 
-  <!-- Download arrow -->
-  <g
-    fill="none"
-    stroke="url(#kaitcExeSymbol)"
-    stroke-width="7"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    filter="url(#kaitcExeSoftGlow)"
-  >
-    <path d="M177 143 V171"/>
-    <path d="M164 160 L177 174 L190 160"/>
-    <path d="M159 183 H195"/>
-  </g>
+    <path d="M407 519 L409 521 L410 519"
+      stroke="#10c547" stroke-width="2"/>
 
-  <!-- Bottom accent -->
-  <path
-    d="M81 207 H143"
-    stroke="url(#kaitcExeBorder)"
-    stroke-width="2.5"
-    stroke-linecap="round"
-    opacity="0.8"
-  />
+    <path d="M577 260 L579 263 L578 264 L580 264 L582 262"
+      stroke="#13cf4a" stroke-width="2"/>
+
+    <path d="M696 538 L695 538 L696 539 L695 541"
+      stroke="#10b743" stroke-width="2"/>
+
+    <path d="M615 472 L616 471 L617 472 L617 471"
+      stroke="#13d455" stroke-width="2"/>
+
+    <path d="M512 615 L511 615 L512 616 L511 618 L514 618 L514 616"
+      stroke="#13cb44" stroke-width="2"/>
+
+    <path d="M341 466 L340 467 L340 469 L341 469"
+      stroke="#13ba42" stroke-width="2"/>
+
+    <path d="M295 453 L294 453 L294 455 L295 454 L297 455"
+      stroke="#12b646" stroke-width="2"/>
+
+    <path d="M371 377 L367 382 L372 381 L374 379 L373 379"
+      stroke="#17d350" stroke-width="2"/>
+
+    <path d="M750 402 L749 403 L751 403"
+      stroke="#0eb342" stroke-width="2"/>
+
+    <path d="M722 505 L722 506 L720 507 L720 508 L721 508"
+      stroke="#0caa39" stroke-width="2"/>
+
+    <path d="M618 466 L617 466 L618 468 L617 469 L617 471
+      L619 472 L618 471 L619 469 L620 468 L622 469"
+      stroke="#033e0e" stroke-width="2"/>
+
+  </g>
 </svg>
 `;
 
@@ -4628,7 +4601,4831 @@ const PROJECTS = [
     desc:"A all-in-one calculator that actually explains what it did.",
     cta:"MATH" },
 
-  { n:53, title:"KAITC.EXE", href:"KAITC-APP/index.html", icon:SVG_KAITC_EXE,
+  { n:53, title:"KAITC.EXE", href:"KAITC-APP/index.html", icon:SVG_KAITC_LOGO,
+    desc:"Get KAITC for your PC.",
+    cta:"GET" },
+
+  { n:54, title:"Neon Requiem", href:"fps-game/index.html", icon:SVG_KAITC_NEON_REQUIEM,
+    desc:"KAITC's actual first person shooter game.",
+    warning:"⚠ PC ONLY & IN DEVELOPMENT.",
+    cta:"PLAY" },
+
+  { n:55, title:"Pi Generator", href:"pi/index.html", icon:SVG_PI,
+    desc:"Pretty interesting generator that can generate up to 5,000,000 digits of pi.",
+    cta:"π" },
+
+  { n:56, title:"Timeless Images", href:"timless-images/index.html", icon:SVG_TIMELESS,
+    desc:"Infinite monkey theorem but with images.",
+    cta:"Watch" },
+
+  { n:57, title:"Photo Shredder", href:"photo-shredder/index.html", icon:SVG_PHOTO_SHREDDER,
+    desc:"Shred those photos that you don't like.",
+    cta:"Shred" },
+
+  { n:58, title:"Clocking to the Past", href:"clock/index.html", icon:SVG_CLOCK_PAST,
+    desc:"Just a simple clock that ticks in reverse.",
+    cta:"Tick" },
+];
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const pad = (n) => String(n).padStart(3, "0");
+
+const featuredWrap = document.getElementById("featuredWrap");
+const recentGrid   = document.getElementById("recentGrid");
+const allGrid      = document.getElementById("allGrid");
+const recentCount  = document.getElementById("recentCount");
+const emptyMsg     = document.getElementById("emptyMsg");
+const searchInput  = document.getElementById("searchInput");
+const sortBtn      = document.getElementById("sortBtn");
+
+const NEWEST = PROJECTS[PROJECTS.length - 1];
+const RECENT = PROJECTS.slice(-6, -1).reverse(); // 5 most recent, excluding the featured one
+
+function cardHTML(p, i){
+  return `
+  <a class="card reveal" href="${p.href}" style="transition-delay:${Math.min(i * 30, 240)}ms">
+    <div class="card-head">
+      <span class="number">KAITC // ${pad(p.n)}</span>
+      ${p.warning ? '<span class="dot-warn" title="Heads up">!</span>' : ""}
+    </div>
+    <div class="icon">${p.icon}</div>
+    <h3>${p.title}</h3>
+    ${p.warning ? `<div class="warning">${p.warning}</div>` : ""}
+    <p>${p.desc}</p>
+    <span class="enter">${p.cta} →</span>
+  </a>`;
+}
+
+function featuredHTML(p){
+  return `
+  <a class="featured reveal" href="${p.href}">
+    <div class="featured-icon">${p.icon}</div>
+    <div class="featured-body">
+      <div class="pills">
+        <span class="pill new"><span class="pulse"></span>NEW</span>
+        <span class="pill">KAITC // ${pad(p.n)}</span>
+        ${p.warning ? `<span class="pill warn">${p.warning}</span>` : ""}
+      </div>
+      <h3>${p.title}</h3>
+      <p>${p.desc}</p>
+      <span class="cta small">${p.cta} →</span>
+    </div>
+  </a>`;
+}
+
+/* ---- reveal observer ---- */
+const io = ("IntersectionObserver" in window)
+  ? new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting){
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: "0px 0px -40px 0px" })
+  : null;
+
+function observeReveals(root){
+  const els = root.querySelectorAll(".reveal:not(.in)");
+  if (!io){ els.forEach((el) => el.classList.add("in")); return; }
+  els.forEach((el) => io.observe(el));
+}
+
+/* ---- featured ---- */
+featuredWrap.innerHTML = featuredHTML(NEWEST);
+observeReveals(featuredWrap);
+
+/* ---- recent ---- */
+recentGrid.innerHTML = RECENT.map(cardHTML).join("");
+observeReveals(recentGrid);
+recentCount.textContent = String(RECENT.length).padStart(2, "0") + " SHOWN";
+
+/* ---- all ---- */
+let reverseOrder = false;
+
+function renderAll(){
+  const q = searchInput.value.trim().toLowerCase();
+
+  let list = PROJECTS.filter((p) => {
+    if (!q) return true;
+    return (p.title + " " + p.desc).toLowerCase().includes(q);
+  });
+
+  if (reverseOrder) list = list.slice().reverse();
+
+  allGrid.innerHTML = list.map(cardHTML).join("");
+  emptyMsg.style.display = list.length ? "none" : "block";
+  observeReveals(allGrid);
+}
+
+sortBtn.addEventListener("click", () => {
+  reverseOrder = !reverseOrder;
+  sortBtn.textContent = reverseOrder ? "↑ NEW → OLD" : "↓ OLD → NEW";
+  renderAll();
+});
+
+searchInput.addEventListener("input", renderAll);
+
+renderAll();
+
+/* ---- dynamic counters ---- */
+const total = PROJECTS.length;
+document.getElementById("statProjects").textContent = total;
+document.querySelectorAll("[data-total]").forEach((el) => el.textContent = total + " PROJECTS");
+
+/* =========================================================
+   BACK TO TOP
+   ========================================================= */
+const toTop = document.getElementById("toTop");
+window.addEventListener("scroll", () => {
+  toTop.classList.toggle("show", window.scrollY > 600);
+}, { passive: true });
+toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+/* =========================================================
+   🥚 KAITC SECRET SYSTEM
+   ========================================================= */
+(() => {
+  const logo = document.querySelector(".logo");
+  const secretPanel = document.getElementById("secretPanel");
+
+  const secretKey = "kaitc-secret-unlocked";
+  let logoClicks = 0;
+  let clickTimer;
+
+  const isUnlocked = () => localStorage.getItem(secretKey) === "true";
+
+  const UNLOCK_MSG = [
+    "%cKAITC // ???\n%cSECRET ACCESS: GRANTED\n\n%c========================\nSYSTEM DIAGNOSTIC\n\nWhy are you looking here?\n\nThere is nothing useful.\nProbably.\n\n> SECRET STATUS: UNLOCKED",
+    "color:#19ff5b;font-family:monospace;font-weight:bold;font-size:16px;",
+    "color:#19ff5b;font-family:monospace;font-weight:bold;",
+    "color:#19ff5b;font-family:monospace;"
+  ];
+
+  function unlockSecret(){
+    localStorage.setItem(secretKey, "true");
+    secretPanel.classList.add("unlocked");
+    secretPanel.setAttribute("aria-hidden", "false");
+    logo.classList.add("secret-react");
+    console.log(...UNLOCK_MSG);
+  }
+
+  function revealIfUnlocked(){
+    if (isUnlocked()){
+      secretPanel.classList.add("unlocked");
+      secretPanel.setAttribute("aria-hidden", "false");
+      logo.classList.add("secret-react");
+    }
+  }
+
+  logo.addEventListener("click", (event) => {
+    event.preventDefault();
+
+    if (isUnlocked()) return;
+
+    logoClicks++;
+
+    if (logoClicks < 5){
+      logo.classList.add("secret-react");
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => logo.classList.remove("secret-react"), 180);
+      return;
+    }
+
+    if (logoClicks === 5){
+      logo.textContent = "KAITC // STOP.";
+      logo.classList.add("secret-react");
+      setTimeout(() => { logo.innerHTML = 'KAITC <span>//</span> LAB'; }, 700);
+      return;
+    }
+
+    if (logoClicks === 6){
+      logo.innerHTML = "KAITC // ???";
+      unlockSecret();
+    }
+  });
+
+  revealIfUnlocked();
+
+  if (!isUnlocked()){
+    console.log(
+      "%cKAITC // ???\n\n%cUnauthorized curiosity detected.\n\nNice try.",
+      "color:#19ff5b;font-family:monospace;font-weight:bold;font-size:16px;",
+      "color:#19ff5b;font-family:monospace;"
+    );
+  } else {
+    console.log(...UNLOCK_MSG);
+  }
+})();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAITC — Krazy Absurd Insane Technological Chaos</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#050805;--bg2:#091009;--panel:#0b110b;--panel2:#0e160e;
+  --text:#e7ffe9;--muted:#78a67f;--green:#19ff5b;--green2:#0ebd40;
+  --line:#155c29;--shadow:#062d13;--warning:#fbbf24;
+}
+body.light{
+  --bg:#eef5ee;--bg2:#f7fbf7;--panel:#fff;--panel2:#f0f7f1;
+  --text:#101810;--muted:#52705a;--green:#08a83b;--green2:#087f30;
+  --line:#a8c9af;--shadow:#b8d4bd;--warning:#b45309;
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 50% -10%,rgba(25,255,91,.10),transparent 38%),
+    var(--bg);
+  color:var(--text);
+  font-family:Segoe UI;
+  min-height:100vh;overflow-x:hidden;transition:background .25s,color .25s;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:20;
+  background:repeating-linear-gradient(0deg,rgba(25,255,91,.018) 0,rgba(25,255,91,.018) 1px,transparent 1px,transparent 4px);
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+
+/* ============ HEADER ============ */
+header{
+  position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:15px clamp(18px,5vw,65px);border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);
+}
+.logo{font-weight:1000;letter-spacing:-1px;font-size:21px;white-space:nowrap;cursor:pointer}
+.logo span{color:var(--green)}
+nav{display:flex;gap:22px;align-items:center;font-size:13px;font-weight:800;color:var(--muted)}
+nav a.navlink:hover{color:var(--green)}
+.theme{
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  border-radius:999px;padding:7px 11px;cursor:pointer;font-weight:900;white-space:nowrap;
+}
+
+/* ============ LAYOUT ============ */
+main{width:min(1160px,92vw);margin:auto}
+section{scroll-margin-top:96px}
+.section-head{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+  flex-wrap:wrap;margin:0 0 18px;
+}
+.section-head h2{font-size:30px;letter-spacing:-1.5px;margin:0}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.section-tag{color:var(--green);font-size:11px;font-weight:900;letter-spacing:1.5px}
+
+/* ============ HERO ============ */
+.hero{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;text-align:center;padding:70px 0 90px}
+.hero-inner{max-width:880px}
+.kicker{display:inline-block;color:var(--green);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:11px;font-weight:900;letter-spacing:1.7px;text-transform:uppercase;margin-bottom:22px}
+h1{font-size:clamp(55px,10vw,125px);line-height:.82;letter-spacing:-8px;margin:0;text-transform:uppercase}
+.glow{color:var(--green);text-shadow:0 0 35px rgba(25,255,91,.28)}
+.hero p{max-width:650px;margin:28px auto 30px;color:var(--muted);font-size:18px;line-height:1.6}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta{
+  display:inline-flex;align-items:center;gap:9px;background:var(--green);color:#001b07;
+  padding:13px 19px;border-radius:12px;font-weight:1000;border:1px solid var(--green);
+  box-shadow:0 0 25px rgba(25,255,91,.16);transition:.15s transform,.15s box-shadow;
+}
+.cta:hover{transform:translateY(-2px);box-shadow:0 0 35px rgba(25,255,91,.3)}
+.cta.ghost{background:transparent;color:var(--green);box-shadow:none}
+.cta.ghost:hover{background:color-mix(in srgb,var(--green) 10%,transparent)}
+.cta.small{padding:10px 15px;font-size:13px;border-radius:10px}
+
+.stats{display:flex;gap:34px;justify-content:center;margin-top:44px;flex-wrap:wrap}
+.stats div{display:flex;flex-direction:column;gap:2px}
+.stats b{font-size:26px;letter-spacing:-1px;color:var(--green)}
+.stats span{font-size:10px;font-weight:900;letter-spacing:1.6px;color:var(--muted)}
+
+/* ============ FEATURED / NEWEST ============ */
+.featured{
+  position:relative;display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:30px;
+  align-items:center;padding:30px;border:1px solid var(--line);border-radius:26px;
+  background:
+    radial-gradient(circle at 12% 50%,rgba(25,255,91,.12),transparent 58%),
+    var(--panel);
+  box-shadow:8px 8px 0 var(--shadow);overflow:hidden;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.featured:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:12px 12px 0 var(--shadow)}
+.featured-icon{
+  display:flex;align-items:center;justify-content:center;
+  min-height:200px;padding:18px;border:1px dashed var(--line);border-radius:20px;background:var(--panel2);
+}
+.featured-icon svg{width:140px;height:140px;display:block;overflow:visible}
+.featured-icon .emoji{font-size:100px;line-height:1}
+.featured-body h3{font-size:clamp(28px,4vw,42px);letter-spacing:-2px;margin:14px 0 10px}
+.featured-body p{color:var(--muted);line-height:1.6;font-size:15px;max-width:620px;margin:0 0 20px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:900;letter-spacing:1.4px;
+  border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted);background:var(--panel2);
+}
+.pill.new{color:#001b07;background:var(--green);border-color:var(--green)}
+.pill.warn{color:var(--warning);border-color:color-mix(in srgb,var(--warning) 45%,transparent)}
+.pulse{width:6px;height:6px;border-radius:50%;background:#001b07;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+
+/* ============ CARDS ============ */
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:18px}
+.card{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;
+  box-shadow:6px 6px 0 var(--shadow);min-height:270px;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.card:hover{transform:translateY(-5px);border-color:var(--green);box-shadow:9px 9px 0 var(--shadow)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.number{color:var(--green);font-size:11px;font-weight:1000;letter-spacing:2px}
+.dot-warn{
+  width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:1000;color:var(--warning);
+  border:1px solid color-mix(in srgb,var(--warning) 50%,transparent);
+}
+.card h3{font-size:24px;letter-spacing:-1.2px;margin:0 0 8px;line-height:1.1}
+.card p{color:var(--muted);line-height:1.5;font-size:13.5px;margin:0}
+.enter{
+  margin-top:auto;padding-top:16px;align-self:flex-start;
+  color:var(--green);font-size:12px;font-weight:1000;letter-spacing:.6px;
+  transition:transform .18s ease;
+}
+.card:hover .enter{transform:translateX(4px)}
+.card.locked{opacity:.55}
+.card.locked .enter{color:var(--muted)}
+
+.icon{height:76px;display:flex;align-items:center;margin:16px 0 10px}
+.icon svg{width:62px;height:62px;display:block;overflow:visible}
+.icon .emoji{font-size:50px;line-height:1}
+.icon-glow{filter:drop-shadow(0 0 5px rgba(25,255,91,.8)) drop-shadow(0 0 12px rgba(25,255,91,.5)) drop-shadow(0 0 22px rgba(25,255,91,.2))}
+
+.warning{color:var(--warning);font-weight:900;font-size:11px;letter-spacing:.4px;margin:0 0 8px}
+
+.empty{
+  display:none;text-align:center;color:var(--muted);font-size:13px;font-weight:800;
+  letter-spacing:1px;padding:50px 0;
+}
+
+/* ============ CONTROLS ============ */
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{
+  background:var(--panel);border:1px solid var(--line);color:var(--text);
+  border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;
+  min-width:210px;outline:none;transition:.18s;
+}
+.search:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(25,255,91,.1)}
+.search::placeholder{color:var(--muted)}
+.sort-btn{
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  border-radius:999px;padding:9px 13px;font-size:11px;font-weight:900;
+  letter-spacing:.8px;cursor:pointer;transition:.18s;white-space:nowrap;
+}
+.sort-btn:hover{color:var(--green);border-color:var(--green)}
+
+/* ============ ABOUT ============ */
+.about{
+  margin:80px 0 40px;border:1px solid var(--line);border-radius:22px;background:var(--panel);
+  padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:30px;
+}
+.about h2{font-size:34px;letter-spacing:-2px;margin:0}
+.about p{color:var(--muted);line-height:1.65}
+.badges{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
+.badge{border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-size:11px;font-weight:900;color:var(--green);background:var(--panel2)}
+
+footer{text-align:center;padding:35px 0 60px;color:var(--muted);font-size:11px}
+
+/* ============ SOCIAL BUTTONS ============ */
+.social-buttons{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.social-btn{
+  width:38px;height:38px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;flex-shrink:0;transition:.18s ease;
+}
+.social-btn svg{width:18px;height:18px;fill:currentColor;display:block}
+.social-btn:hover{color:var(--green);border-color:var(--green);box-shadow:0 0 15px rgba(25,255,91,.2);transform:translateY(-2px)}
+.social-btn:active{transform:scale(.94)}
+
+/* ============ BACK TO TOP ============ */
+.to-top{
+  position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;
+  border:1px solid var(--line);background:var(--panel);color:var(--green);
+  font-size:18px;font-weight:900;cursor:pointer;z-index:15;
+  opacity:0;pointer-events:none;transition:.22s ease;
+}
+.to-top.show{opacity:1;pointer-events:auto}
+.to-top:hover{border-color:var(--green);box-shadow:0 0 18px rgba(25,255,91,.25);transform:translateY(-3px)}
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:none}
+/* hover rules come after so they win */
+.card.reveal.in:hover{transform:translateY(-5px)}
+.featured.reveal.in:hover{transform:translateY(-4px)}
+
+/* ============ SECRET PANEL ============ */
+.secret-panel{
+  display:none;margin:30px 0 40px;padding:22px;background:var(--panel);
+  border:1px solid var(--green);border-radius:18px;
+  box-shadow:0 0 25px rgba(25,255,91,.12);
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  color:var(--green);
+}
+.secret-panel.unlocked{display:block;animation:secretReveal .35s ease-out}
+.secret-title{font-size:15px;font-weight:900;margin-bottom:18px;letter-spacing:1px}
+.secret-line{font-size:13px;line-height:1.8;color:var(--muted)}
+.secret-value{color:var(--green);font-weight:800}
+.secret-cursor{display:inline-block;animation:secretBlink 1s steps(1) infinite}
+@keyframes secretReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes secretBlink{50%{opacity:0}}
+.logo.secret-react{color:var(--green);text-shadow:0 0 18px rgba(25,255,91,.5)}
+
+/* ============ LIGHT MODE ICON TUNING ============ */
+body.light .icon svg,
+body.light .featured-icon svg{filter:brightness(.72) saturate(1.35)}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:860px){
+  .featured{grid-template-columns:1fr;gap:20px;padding:24px}
+  .featured-icon{min-height:150px}
+  .featured-icon svg{width:110px;height:110px}
+  .featured-icon .emoji{font-size:80px}
+}
+@media(max-width:720px){
+  header{padding:13px 18px}
+  nav{gap:12px}
+  nav a.navlink{display:none}
+  .hero{min-height:calc(100vh - 62px);padding:55px 0}
+  h1{font-size:clamp(52px,17vw,90px);letter-spacing:-5px}
+  .hero p{font-size:15px}
+  .stats{gap:24px;margin-top:34px}
+  .projects{grid-template-columns:1fr}
+  .card{min-height:0}
+  .about{grid-template-columns:1fr;margin-top:55px}
+  .social-btn{width:36px;height:36px}
+  .social-btn svg{width:17px;height:17px}
+  .search{min-width:0;width:100%}
+  .controls{width:100%}
+  .section-head{align-items:flex-start}
+}
+
+/* =========================================================
+   PATCH NOTES
+   ========================================================= */
+
+.patch-btn{
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--muted);
+  border-radius:999px;
+  padding:7px 11px;
+  cursor:pointer;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.6px;
+  white-space:nowrap;
+  transition:.18s ease;
+}
+
+.patch-btn:hover{
+  color:var(--green);
+  border-color:var(--green);
+  box-shadow:0 0 15px rgba(25,255,91,.15);
+  transform:translateY(-1px);
+}
+
+.patch-overlay{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.68);
+  backdrop-filter:blur(10px);
+}
+
+.patch-overlay.open{
+  display:flex;
+  animation:patchFade .18s ease-out;
+}
+
+.patch-modal{
+  width:min(720px,94vw);
+  max-height:85vh;
+  overflow:auto;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:24px;
+  box-shadow:12px 12px 0 var(--shadow),
+             0 0 50px rgba(25,255,91,.12);
+  padding:26px;
+  position:relative;
+}
+
+.patch-close{
+  position:absolute;
+  top:16px;
+  right:16px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--muted);
+  cursor:pointer;
+  font-size:18px;
+  font-weight:900;
+}
+
+.patch-close:hover{
+  color:var(--green);
+  border-color:var(--green);
+}
+
+.patch-header{
+  padding-right:45px;
+  margin-bottom:24px;
+}
+
+.patch-label{
+  color:var(--green);
+  font-size:10px;
+  font-weight:1000;
+  letter-spacing:2px;
+  margin-bottom:7px;
+}
+
+.patch-title{
+  margin:0;
+  font-size:32px;
+  letter-spacing:-1.5px;
+}
+
+.patch-subtitle{
+  margin:7px 0 0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.patch-release{
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:var(--panel2);
+  padding:20px;
+  margin-bottom:14px;
+}
+
+.patch-version{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+}
+
+.patch-version-name{
+  font-size:18px;
+  font-weight:1000;
+}
+
+.patch-date{
+  color:var(--muted);
+  font-size:11px;
+  font-weight:800;
+}
+
+.patch-section{
+  margin-top:14px;
+}
+
+.patch-section-title{
+  font-size:10px;
+  font-weight:1000;
+  letter-spacing:1.5px;
+  margin-bottom:7px;
+}
+
+.patch-section-title.added{
+  color:var(--green);
+}
+
+.patch-section-title.tweaked{
+  color:#60a5fa;
+}
+
+.patch-section-title.fixed{
+  color:#fbbf24;
+}
+
+.patch-section-title.removed{
+  color:#f87171;
+}
+
+.patch-list{
+  margin:0;
+  padding-left:20px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+}
+
+.dev-note{
+  margin-top:18px;
+  padding:16px 18px;
+  border:1px solid var(--line);
+  border-left:3px solid var(--green);
+  border-radius:14px;
+  background:var(--panel);
+}
+
+.dev-note-title{
+  color:var(--green);
+  font-size:10px;
+  font-weight:1000;
+  letter-spacing:1.5px;
+  margin-bottom:8px;
+}
+
+.dev-note-text{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.65;
+  white-space:pre-line;
+}
+
+@keyframes patchFade{
+  from{
+    opacity:0;
+    transform:scale(.97);
+  }
+
+  to{
+    opacity:1;
+    transform:scale(1);
+  }
+}
+
+@media(max-width:720px){
+  .patch-btn{
+    font-size:10px;
+    padding:7px 9px;
+  }
+
+  .patch-modal{
+    padding:20px;
+    border-radius:20px;
+  }
+
+  .patch-title{
+    font-size:27px;
+  }
+
+  .patch-version{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:4px;
+  }
+}
+
+/* ============ FREDOKA FONT ============ */
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./Fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+body {
+  font-family: "Fredoka", "Segoe UI", sans-serif;
+}
+
+/* Prevent cramped headings */
+h1 {
+  letter-spacing: -1px;
+  line-height: 0.95;
+}
+
+.logo,
+.section-head h2,
+.featured-body h3,
+.card h3,
+.about h2,
+.patch-title {
+  letter-spacing: normal;
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#">KAITC <span>//</span> LAB</a>
+
+  <nav>
+    <a class="navlink" href="#newest">NEW</a>
+    <a class="navlink" href="#recent">RECENT</a>
+    <a class="navlink" href="#all">ALL</a>
+    <a class="navlink" href="#about">ABOUT</a>
+
+    <button class="patch-btn" id="patchBtn" type="button">
+      PATCH NOTES
+    </button>
+
+    <div class="social-buttons">
+      <a class="social-btn" href="https://www.youtube.com/@TrueNeonSamurai" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.9V8.1L16.4 12l-6.8 3.9Z"/>
+        </svg>
+      </a>
+
+      <a class="social-btn" href="https://discord.gg/CF7SVwCySf" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.5 0h-15A4.5 4.5 0 0 0 0 4.5v15A4.5 4.5 0 0 0 4.5 24h15a4.5 4.5 0 0 0 4.5-4.5v-15A4.5 4.5 0 0 0 19.5 0ZM17.9 16.1s-1.3 1-2.4 1.5l-.6-.9c1.1-.4 1.5-.9 1.5-.9-.5.3-1 .6-1.5.8-.7.3-1.4.5-2.1.6-1.4.3-2.8.3-4.2 0-.7-.1-1.4-.3-2.1-.6-.5-.2-1-.5-1.5-.8 0 0 .4.5 1.5.9l-.6.9c-1.1-.5-2.4-1.5-2.4-1.5A11.2 11.2 0 0 1 4 6.8c1.2-.9 2.3-.9 2.3-.9l.8 1c-1.4.4-2 .9-2 .9s.2-.1.5-.3a9.6 9.6 0 0 1 2.5-.8c.2 0 .3.1.5.1.9-.1 1.9-.1 2.9-.1s2 0 2.9.1c.2 0 .3.1.5.1.9.1 1.7.4 2.5.8.3.2.5.3.5.3s-.6-.5-2-.9l.8-1s1.1 0 2.3.9c0 0 1.4 3.1 1.3 9.3ZM8.8 12.1c-.7 0-1.2.7-1.2 1.5s.6 1.5 1.2 1.5 1.2-.7 1.2-1.5-.5-1.5-1.2-1.5Zm6.4 0c-.7 0-1.2.7-1.2 1.5s.5 1.5 1.2 1.5 1.2-.7 1.2-1.5-.5-1.5-1.2-1.5Z"/>
+        </svg>
+      </a>
+    </div>
+
+    <button class="theme" id="themeBtn" aria-label="Toggle theme">☀️ LIGHT</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="kicker">Krazy Absurd Insane Technological Chaos</div>
+      <h1>Technology<br><span class="glow">Without</span><br>Adult Supervision.</h1>
+      <p>A collection of useful things, useless things, questionable experiments, and whatever happens when we give technology too much freedom.</p>
+      <div class="hero-actions">
+        <a class="cta" href="#newest">LATEST DROP ↓</a>
+        <a class="cta ghost" href="#all">BROWSE EVERYTHING</a>
+      </div>
+      <div class="stats">
+        <div><b id="statProjects">46</b><span>PROJECTS</span></div>
+        <div><b>1</b><span>SECRET</span></div>
+        <div><b>11</b><span>USEFUL</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= NEWEST ================= -->
+  <section id="newest">
+    <div class="section-head">
+      <div>
+        <h2>Newest</h2>
+        <p>Fresh out of the lab. This card updates itself automatically.</p>
+      </div>
+      <div class="section-tag">● LATEST BUILD</div>
+    </div>
+    <div id="featuredWrap"></div>
+  </section>
+
+  <!-- ================= RECENT ================= -->
+  <section id="recent" style="margin-top:70px">
+    <div class="section-head">
+      <div>
+        <h2>Recent</h2>
+        <p>The last five things we broke.</p>
+      </div>
+      <div class="section-tag" id="recentCount">05 SHOWN</div>
+    </div>
+    <div class="projects" id="recentGrid"></div>
+  </section>
+
+  <!-- ================= ALL ================= -->
+  <section id="all" style="margin-top:70px">
+    <div class="section-head">
+      <div>
+        <h2>All Projects</h2>
+        <p>Everything, from the first mistake to the latest.</p>
+      </div>
+      <div class="controls">
+        <input class="search" id="searchInput" type="search" placeholder="Search projects…" aria-label="Search projects">
+        <button class="sort-btn" id="sortBtn" type="button">↓ OLD → NEW</button>
+      </div>
+    </div>
+    <div class="projects" id="allGrid"></div>
+    <div class="empty" id="emptyMsg">NO RESULTS. THE CHAOS HAS LIMITS AFTER ALL.</div>
+  </section>
+
+  <!-- ================= SECRET ================= -->
+  <section class="secret-panel" id="secretPanel" aria-hidden="true">
+    <div class="secret-title">KAITC // ???</div>
+
+    <div class="secret-line">&gt; SYSTEM STATUS</div>
+    <div class="secret-line secret-value">ONLINE</div>
+    <br>
+    <div class="secret-line">&gt; SECRETS FOUND</div>
+    <div class="secret-line secret-value">1 / 1</div>
+    <br>
+    <div class="secret-line">&gt; PURPOSE</div>
+    <div class="secret-line secret-value">UNKNOWN</div>
+    <br>
+    <div class="secret-line">&gt; USEFULNESS</div>
+    <div class="secret-line secret-value">0%</div>
+    <br>
+    <div class="secret-line">&gt; WHY DOES THIS EXIST?</div>
+    <div class="secret-line secret-value">...<span class="secret-cursor">_</span></div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="about" id="about">
+    <div>
+      <h2>What is KAITC?</h2>
+      <p>KAITC stands for <strong>Krazy Absurd Insane Technological Chaos</strong>. It's the home for my projects — from genuinely useful tools to completely unnecessary experiments.</p>
+      <p>The goal is simple: build weird stuff, learn while doing it, and occasionally make something that is actually useful. Vibe coded, so expect bugs and stuff.</p>
+    </div>
+    <div class="badges">
+      <span class="badge">WEB</span><span class="badge">JAVASCRIPT</span><span class="badge">NETLIFY</span>
+      <span class="badge">AI</span><span class="badge">EXPERIMENTS</span><span class="badge">CHAOS</span>
+    </div>
+  </section>
+</main>
+
+<footer>KAITC // Built with questionable decisions and an unreasonable amount of JavaScript.</footer>
+
+<!-- =========================================================
+     PATCH NOTES POPUP
+     ========================================================= -->
+
+<div class="patch-overlay" id="patchOverlay" aria-hidden="true">
+
+  <div class="patch-modal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="patchTitle">
+
+    <button class="patch-close"
+            id="patchClose"
+            type="button"
+            aria-label="Close patch notes">
+      ×
+    </button>
+
+    <div class="patch-header">
+
+      <div class="patch-label">
+        KAITC // CHANGELOG
+      </div>
+
+      <h2 class="patch-title" id="patchTitle">
+        Patch Notes
+      </h2>
+
+      <p class="patch-subtitle">
+        What changed in the latest KAITC update.
+      </p>
+
+    </div>
+
+    <div id="patchNotesList"></div>
+
+  </div>
+
+</div>
+
+<button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+
+<script>
+/* =========================================================
+   PATCH NOTES SYSTEM
+   ========================================================= */
+
+   const PATCH_NOTES = [
+
+     {
+       version: "v1.14",
+       date: "December 20, 2026",
+
+       added: [
+         "Photo Shredder"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "I guess I'm coming back to the KAITC development"
+     },
+
+     {
+       version: "v1.13",
+       date: "November 9, 2026",
+
+       added: [
+         "Neon Requiem"
+       ],
+
+       tweaked: [
+         "Singularity Research"
+       ],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "I am not developing for some time so don't expect new projects anytime soon."
+     },
+
+     {
+       version: "v1.12",
+       date: "November 4, 2026",
+
+       added: [],
+
+       tweaked: [
+         "Neonic OS"
+       ],
+
+       fixed: [
+         "Neonic OS"
+       ],
+
+       removed: [],
+
+       devNote: "One of it's biggest updates is here."
+     },
+
+     {
+       version: "v1.11",
+       date: "October 29, 2026",
+
+       added: [
+         "The Mathew",
+         "KAITC.EXE"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "Learn math and get a executable program."
+     },
+
+     {
+       version: "v1.10",
+       date: "October 25, 2026",
+
+       added: [],
+
+       tweaked: [
+         "The homepage font to Fredoka."
+       ],
+
+       fixed: [
+         "Fredoka looking cluttered."
+       ],
+
+       removed: [],
+
+       devNote: "I like that cartoony feel. Soon making all projects main font Fredoka."
+     },
+
+     {
+       version: "v1.9",
+       date: "October 18, 2026",
+
+       added: [
+         "The Editor"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [
+         "The Switchboard"
+       ],
+
+       devNote: "Actually useful this time."
+     },
+
+     {
+       version: "v1.8",
+       date: "October 14, 2026",
+
+       added: [
+         "Neonic OS"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [
+         "The OS"
+       ],
+
+       devNote: "Working on a more useable browser based operating system. Its still project 048."
+     },
+
+     {
+       version: "v1.7",
+       date: "October 13, 2026",
+
+       added: [
+         "The Switchboard"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "IDK"
+     },
+
+     {
+       version: "v1.6",
+       date: "October 11, 2026",
+
+       added: [
+         "The Suprvisor"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "Go ahead and try to supervise the previous projects."
+     },
+
+     {
+       version: "v1.5",
+       date: "October 10, 2026",
+
+       added: [
+         "QR FORGE"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "Enjoy making rickroll QR codes straight from KAITC!"
+     },
+
+     {
+       version: "v1.4",
+       date: "September 30, 2026",
+
+       added: [],
+
+       tweaked: [
+         "Note Pad"
+       ],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "Now with markdown, even Discord exclusive ones!"
+     },
+
+     {
+       version: "v1.3",
+       date: "September 27, 2026",
+
+       added: [
+         "The OS"
+       ],
+
+       tweaked: [
+         "The Genesis"
+       ],
+
+       fixed: [
+         "The Genesis"
+       ],
+
+       removed: [],
+
+       devNote: "Literally added a operating system"
+     },
+
+     {
+       version: "v1.2",
+       date: "September 26, 2026",
+
+       added: [],
+
+       tweaked: [
+         "The Genesis"
+       ],
+
+       fixed: [],
+
+       removed: [
+         "Arabic text from The Genesis"
+       ],
+
+       devNote: "Found that Arabic texts had some mistakes so it was removed."
+     },
+
+     {
+       version: "v1.1",
+       date: "September 24, 2026",
+
+       added: [
+         "Draw a Perfect Square",
+         "The Genesis"
+       ],
+
+       tweaked: [],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "Neal.fun copy and an actually good project was added. Go check em out."
+     },
+
+     {
+       version: "v1.0",
+       date: "September 22, 2026",
+
+       added: [
+         "Patch Notes system",
+         "Automatic update notification"
+       ],
+
+       tweaked: [
+         "Changed some project icons from emojis to SVGs"
+       ],
+
+       fixed: [],
+
+       removed: [],
+
+       devNote: "KAITC finally has patch notes. Let's gooo!"
+     }
+
+   ];
+
+/* =========================================================
+   PATCH NOTES RENDERING
+   ========================================================= */
+
+const patchBtn = document.getElementById("patchBtn");
+const patchOverlay = document.getElementById("patchOverlay");
+const patchClose = document.getElementById("patchClose");
+const patchNotesList = document.getElementById("patchNotesList");
+
+function renderPatchNotes(){
+
+  patchNotesList.innerHTML = PATCH_NOTES.map(release => {
+
+    function section(title, type, items){
+
+      if (!items || items.length === 0){
+        return "";
+      }
+
+      return `
+        <div class="patch-section">
+
+          <div class="patch-section-title ${type}">
+            ${title.toUpperCase()}
+          </div>
+
+          <ul class="patch-list">
+
+            ${items.map(item => `
+              <li>${item}</li>
+            `).join("")}
+
+          </ul>
+
+        </div>
+      `;
+    }
+
+    return `
+      <div class="patch-release">
+
+        <div class="patch-version">
+
+          <div class="patch-version-name">
+            ${release.version}
+          </div>
+
+          <div class="patch-date">
+            ${release.date}
+          </div>
+
+        </div>
+
+        ${section("Added", "added", release.added)}
+        ${section("Tweaked", "tweaked", release.tweaked)}
+        ${section("Fixed", "fixed", release.fixed)}
+        ${section("Removed", "removed", release.removed)}
+
+        ${release.devNote ? `
+          <div class="dev-note">
+            <div class="dev-note-title">NOTE FROM HIM</div>
+            <div class="dev-note-text">${release.devNote}</div>
+          </div>
+        ` : ""}
+
+        </div>
+    `;
+
+  }).join("");
+}
+
+
+/* =========================================================
+   OPEN / CLOSE
+   ========================================================= */
+
+function openPatchNotes(){
+
+  patchOverlay.classList.add("open");
+
+  patchOverlay.setAttribute(
+    "aria-hidden",
+    "false"
+  );
+
+  document.body.style.overflow = "hidden";
+}
+
+
+function closePatchNotes(){
+
+  patchOverlay.classList.remove("open");
+
+  patchOverlay.setAttribute(
+    "aria-hidden",
+    "true"
+  );
+
+  document.body.style.overflow = "";
+}
+
+
+patchBtn.addEventListener(
+  "click",
+  openPatchNotes
+);
+
+
+patchClose.addEventListener(
+  "click",
+  closePatchNotes
+);
+
+
+/* Click outside the popup to close */
+
+patchOverlay.addEventListener(
+  "click",
+  (event) => {
+
+    if (event.target === patchOverlay){
+      closePatchNotes();
+    }
+
+  }
+);
+
+
+/* ESC closes it */
+
+document.addEventListener(
+  "keydown",
+  (event) => {
+
+    if (event.key === "Escape"){
+      closePatchNotes();
+    }
+
+  }
+);
+
+
+/* =========================================================
+   AUTOMATIC "NEW UPDATE" POPUP
+   ========================================================= */
+
+function checkForNewPatch(){
+
+  if (!PATCH_NOTES.length){
+    return;
+  }
+
+  const latestVersion = PATCH_NOTES[0].version;
+
+  const seenVersion =
+    localStorage.getItem("kaitc-last-seen-patch");
+
+  /*
+    If the visitor hasn't seen this version yet,
+    automatically open the Patch Notes.
+  */
+
+  if (seenVersion !== latestVersion){
+
+    setTimeout(() => {
+
+      openPatchNotes();
+
+      localStorage.setItem(
+        "kaitc-last-seen-patch",
+        latestVersion
+      );
+
+    }, 700);
+
+  }
+
+}
+
+
+/* =========================================================
+   START PATCH NOTES
+   ========================================================= */
+
+renderPatchNotes();
+checkForNewPatch();
+
+/* =========================================================
+   THEME
+   ========================================================= */
+const body = document.body;
+const themeBtn = document.getElementById("themeBtn");
+
+if (localStorage.getItem("kaitc-theme") === "light") body.classList.add("light");
+
+function updateThemeButton(){
+  themeBtn.textContent = body.classList.contains("light") ? "🌙 DARK" : "☀️ LIGHT";
+}
+updateThemeButton();
+
+themeBtn.onclick = () => {
+  body.classList.toggle("light");
+  localStorage.setItem("kaitc-theme", body.classList.contains("light") ? "light" : "dark");
+  updateThemeButton();
+};
+
+/* =========================================================
+   ICONS  (unchanged SVG artwork, just made reusable)
+   ========================================================= */
+const EMOJI = (c) => `<span class="emoji">${c}</span>`;
+
+const SVG_GENESIS = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="genesisGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <radialGradient id="genesisCore">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#19ff5b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Creation light -->
+  <circle
+    cx="128"
+    cy="128"
+    r="42"
+    fill="url(#genesisCore)"
+    opacity="0.9"
+    filter="url(#genesisGlow)"
+  />
+
+  <!-- Crescent -->
+  <path
+    d="M145 70
+       A58 58 0 1 0 187 151
+       A46 46 0 1 1 145 70Z"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="11"
+    stroke-linecap="round"
+    filter="url(#genesisGlow)"
+  />
+
+  <!-- Star -->
+  <path
+    d="M128 91
+       L132 103
+       L145 103
+       L135 111
+       L139 124
+       L128 116
+       L117 124
+       L121 111
+       L111 103
+       L124 103Z"
+    fill="#ffffff"
+    filter="url(#genesisGlow)"
+  />
+
+  <!-- Small creation stars -->
+  <circle cx="73" cy="82" r="3" fill="#00AFFF"/>
+  <circle cx="188" cy="78" r="3" fill="#00AFFF"/>
+  <circle cx="67" cy="154" r="2.5" fill="#19ff5b"/>
+  <circle cx="199" cy="163" r="2.5" fill="#19ff5b"/>
+  <circle cx="92" cy="190" r="2" fill="#ffffff"/>
+  <circle cx="170" cy="194" r="2" fill="#ffffff"/>
+
+  <!-- Subtle rays -->
+  <g
+    stroke="#00AFFF"
+    stroke-width="3"
+    stroke-linecap="round"
+    opacity="0.7"
+    filter="url(#genesisGlow)"
+  >
+    <path d="M128 42V55"/>
+    <path d="M128 201V214"/>
+    <path d="M42 128H55"/>
+    <path d="M201 128H214"/>
+  </g>
+</svg>
+`;
+
+const SVG_ACADEMIC_JOURNEY = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="gradGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <linearGradient id="gradFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#35ff78"/>
+      <stop offset="100%" stop-color="#0dbb42"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Graduation cap -->
+  <g stroke="#19ff5b"
+     stroke-width="8"
+     stroke-linejoin="round"
+     stroke-linecap="round"
+     filter="url(#gradGlow)">
+
+    <!-- Cap top -->
+    <path
+      d="M128 34L221 82L128 130L35 82Z"
+      fill="url(#gradFill)"
+    />
+
+    <!-- Cap base -->
+    <path
+      d="M68 105V145
+         Q68 166 128 181
+         Q188 166 188 145V105"
+      fill="none"
+    />
+
+    <!-- Front lower edge -->
+    <path
+      d="M68 145
+         Q72 169 128 184
+         Q184 169 188 145"
+      fill="none"
+    />
+
+    <!-- Tassel cord -->
+    <path d="M221 82V126"/>
+    <path d="M221 126Q221 139 210 145"/>
+
+    <!-- Tassel -->
+    <path d="M207 145L207 181"/>
+    <path d="M199 181H215"/>
+    <path d="M200 181V190"/>
+    <path d="M207 181V193"/>
+    <path d="M214 181V190"/>
+
+  </g>
+
+  <!-- Small center highlight -->
+  <circle
+    cx="128"
+    cy="82"
+    r="5"
+    fill="#061006"
+    filter="url(#gradGlow)"
+  />
+</svg>`;
+
+const SVG_INTERNET_SPEED = `
+<svg viewBox="0 0 377.13 377.13" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="orbitGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g filter="url(#orbitGlow)">
+    <polygon fill="#0b3d1c" points="287.815 343.64 287.815 372.13 35.825 372.13 35.825 343.64 66.575 343.64 165.715 343.64 257.065 343.64"/>
+
+    <path fill="#19ff5b" d="M190.075 156.22c49.9 49.89 111.55 69.32 138.52 43.89-31.98 31.49-75.71 43.65-116.27 36.33-16.38-2.94-32.25-9.07-46.61-18.4-7.34-4.74-14.28-10.33-20.7-16.75-4.71-4.71-8.98-9.71-12.79-14.93-36.78-50.34-31.97-122.01 13.96-168.65-25.43 26.97-6 88.61 43.89 138.51z"/>
+
+    <path fill="#073d18" d="M312.453 213.7c-29.71 21.28-66.04 28.89-100.13 22.74-16.38-2.94-32.25-9.07-46.61-18.4-7.34-4.74-14.28-10.33-20.7-16.75-4.71-4.71-8.98-9.71-12.79-14.93-32.76-44.84-32.52-106.59.38-152.51-10.48 42.3-2.59 87.89 23.79 123.99 4.41 6.04 9.35 11.82 14.8 17.27 7.43 7.43 15.46 13.9 23.95 19.38 16.61 10.8 34.97 17.89 53.93 21.29 20.93 3.78 42.56 3.08 63.4-2.07z"/>
+
+    <path fill="#8cffb1" d="M286.225 60.08c50.37 50.37 69.69 112.73 43.14 139.28-.26.26-.51.51-.77.75-26.97 25.43-88.62 6-138.52-43.89-49.89-49.9-69.32-111.54-43.89-138.51.24-.26.49-.51.75-.77 26.54-26.55 88.9-7.24 139.29 43.14zm-23.42 55.46c8.85-8.85 8.85-23.19 0-32.04-8.85-8.85-23.2-8.85-32.05 0s-8.85 23.19 0 32.04 23.2 8.85 32.05 0z"/>
+
+    <path fill="#0a5c29" d="M286.225 60.081c-50.38-50.38-112.74-69.69-139.29-43.14-.26.26-.51.51-.75.77-7.33 7.77-10.93 18.42-11.15 30.83 30.69-.56 72.17 19.51 107.7 55.04 35.52 35.52 55.6 77 55.04 107.68 12.41-.23 23.05-3.83 30.82-11.15.26-.24.51-.49.77-.75 26.54-26.55 7.22-88.91-43.14-139.28z"/>
+
+    <path fill="#123d22" d="M257.065 343.64h-91.35v-125.6c14.36 9.33 30.23 15.46 46.61 18.4l18.35 43.97 26.39 63.23z"/>
+
+    <path fill="#0a5c29" d="M165.715 218.05v125.59h-99.14l65.65-157.28c3.81 5.22 8.08 10.22 12.79 14.93 6.42 6.42 13.36 12.01 20.7 16.75z"/>
+
+    <path fill="#19ff5b" d="M262.805 83.5c8.85 8.85 8.85 23.19 0 32.04-8.85 8.85-23.2 8.85-32.05 0s-8.85-23.19 0-32.04 23.2-8.85 32.05 0z"/>
+
+    <path fill="#062d13" d="M296.42 216.314c-31.983 0-73.708-20.393-109.88-56.557-52.281-52.292-71.604-116.193-43.992-145.477 1.895-2.009 5.057-2.103 7.068-.208 2.009 1.894 2.102 5.059.207 7.068-11.008 11.675-12.845 31.462-5.171 55.718 8.016 25.337 25.403 52.266 48.959 75.827 23.56 23.555 50.49 40.942 75.831 48.958 24.257 7.675 44.049 5.838 55.724-5.17 2.01-1.894 5.174-1.802 7.067.208 1.895 2.009 1.802 5.174-.208 7.068-9.028 8.519-21.35 12.571-35.605 12.571z"/>
+
+    <path fill="#062d13" d="M329.365 204.36c-1.279 0-2.56-.488-3.535-1.464-1.953-1.953-1.953-5.119 0-7.071 11.464-11.464 13.607-31.243 6.034-55.692-7.912-25.544-25.376-52.718-49.174-76.516-23.802-23.801-50.979-41.267-76.525-49.178-24.448-7.571-44.227-5.428-55.694 6.038-1.951 1.952-5.119 1.952-7.07 0-1.953-1.953-1.953-5.119 0-7.071 14.215-14.216 37.557-17.243 65.723-8.519 27.071 8.384 55.709 26.73 80.638 51.659 24.927 24.926 43.271 53.561 51.656 80.629 8.724 28.166 5.7 51.506-8.517 65.722-.976.976-2.256 1.464-3.536 1.464z"/>
+
+    <path fill="#19ff5b" d="M235.39 243.503c-7.977 0-15.988-.705-23.953-2.142-17.424-3.127-33.726-9.563-48.446-19.127-7.685-4.962-14.926-10.822-21.511-17.407-4.834-4.834-9.307-10.055-13.294-15.519-18.605-25.465-27.479-57.09-24.982-89.049 2.517-32.215 16.496-62.755 39.368-86.005.259-.278.527-.548.807-.828 1.949-1.955 5.125-1.966 7.08-.016 1.954 1.951 1.966 5.107.016 7.062-.226.226-.426.425-.618.633-.035.038-.071.076-.108.113-21.251 21.579-34.239 49.926-36.574 79.818-2.311 29.579 5.89 58.834 23.089 82.374 3.685 5.049 7.818 9.875 12.288 14.344 6.087 6.087 12.774 11.499 19.877 16.085 13.608 8.842 28.671 14.787 44.781 17.679 40.403 7.292 82.232-5.781 111.879-34.972.038-.038.077-.075.117-.111.21-.194.411-.397.621-.608 1.95-1.955 5.117-1.958 7.071-.007s1.957 5.117.007 7.071c-.288.289-.567.566-.854.833-20.381 18.996-46.741 29.671-74.804 29.671z"/>
+
+    <path fill="#062d13" d="M246.78 127.165c-7.084 0-14.168-2.696-19.561-8.089-10.783-10.783-10.783-28.328 0-39.111 10.785-10.785 28.336-10.785 39.121 0 10.783 10.783 10.783 28.328 0 39.111-5.393 5.393-12.477 8.089-19.56 8.089zm0-45.294c-4.523 0-9.047 1.722-12.49 5.165-6.883 6.884-6.883 18.085 0 24.969 6.887 6.886 18.092 6.887 24.98 0 6.883-6.884 6.883-18.085 0-24.969-3.443-3.443-7.966-5.165-12.49-5.165z"/>
+
+    <path fill="#fff" d="M253.612 111.348c-1.28 0-2.56-.488-3.536-1.465-1.952-1.953-1.952-5.119.001-7.071.894-.893 1.365-2.031 1.365-3.291s-.473-2.399-1.365-3.292c-.894-.894-2.033-1.366-3.297-1.366-2.762 0-5-2.239-5-5s2.238-5 5-5c3.916 0 7.599 1.525 10.367 4.294 2.77 2.77 4.295 6.45 4.295 10.363 0 3.914-1.525 7.594-4.295 10.363-.976.976-2.256 1.465-3.535 1.465z"/>
+
+    <path fill="#0a5c29" d="M66.573 348.642c-.643 0-1.295-.125-1.924-.387-2.549-1.064-3.752-3.992-2.688-6.54l65.65-157.28c1.063-2.549 3.995-3.751 6.54-2.688 2.549 1.064 3.752 3.992 2.688 6.54l-65.65 157.28c-.801 1.919-2.659 3.076-4.616 3.076z"/>
+
+    <path fill="#0a5c29" d="M257.067 348.642c-1.957 0-3.815-1.157-4.616-3.076l-44.74-107.2c-1.063-2.548.14-5.477 2.688-6.54 2.547-1.063 5.477.141 6.54 2.688l44.74 107.2c1.063 2.548-.14 5.477-2.688 6.54-.629.262-1.282.386-1.924.386z"/>
+
+    <path fill="#0a5c29" d="M165.715 348.641c-2.762 0-5-2.239-5-5v-125.59c0-2.761 2.238-5 5-5s5 2.239 5 5v125.59c0 2.761-2.238 5-5 5z"/>
+
+    <path fill="#19ff5b" d="M287.815 377.13H35.825c-2.762 0-5-2.239-5-5v-28.49c0-2.761 2.238-5 5-5h251.99c2.762 0 5 2.239 5 5v28.49c0 2.762-2.238 5-5 5zM40.825 367.13h241.99v-18.49H40.825v18.49z"/>
+
+    <path fill="#19ff5b" d="M191.581 159.718c-1.279 0-2.56-.488-3.535-1.464-1.953-1.953-1.953-5.119 0-7.071l39.173-39.173c1.951-1.952 5.119-1.952 7.07 0 1.953 1.953 1.953 5.119 0 7.071l-39.173 39.173c-.975.975-2.255 1.464-3.535 1.464z"/>
+
+    <path fill="#19ff5b" d="M143.651 93.757c-2.624 0-4.826-2.044-4.986-4.699-.166-2.756 1.934-5.125 4.689-5.292l87.098-5.26c2.745-.178 5.127 1.933 5.293 4.689.166 2.756-1.934 5.125-4.689 5.292l-87.098 5.26c-.103.007-.205.01-.307.01z"/>
+
+    <path fill="#19ff5b" d="M257.546 207.643c-.102 0-.204-.003-.307-.009-2.756-.167-4.855-2.536-4.689-5.292l5.261-87.098c.166-2.756 2.546-4.865 5.293-4.689 2.756.167 4.855 2.536 4.689 5.292l-5.261 87.098c-.16 2.655-2.363 4.7-4.986 4.7z"/>
+
+    <rect x="195.571" y="343.64" width="92.244" height="28.49" fill="#0a5c29"/>
+
+    <path fill="#fff" d="M276.204 360.457c-1.319 0-2.609-.53-3.54-1.46-.229-.23-.439-.49-.619-.76-.181-.27-.341-.56-.46-.86-.131-.31-.221-.62-.29-.94-.061-.32-.091-.65-.091-.98 0-.32.03-.65.091-.97.069-.32.159-.64.29-.94.119-.3.279-.59.46-.86.18-.28.39-.53.619-.76 1.16-1.16 2.891-1.7 4.511-1.37.319.07.64.16.939.29.3.12.59.28.86.46.28.18.53.39.76.62.23.23.44.48.63.76.17.27.33.56.46.86.12.3.221.62.28.94.06.32.1.65.1.97 0 .33-.04.66-.1.98s-.16.63-.28.94c-.13.3-.279.59-.46.86-.189.27-.399.53-.63.76-.229.23-.479.44-.76.62-.271.18-.561.33-.86.46-.3.12-.62.22-.939.29-.32.061-.65.091-.97.091z"/>
+  </g>
+</svg>
+`;
+
+const SVG_EXCUSE = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="excuseGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g fill="none" stroke="#19ff5b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#excuseGlow)">
+    <path d="M42 45Q42 30 58 30h140q16 0 16 16v96q0 16-16 16h-82l-38 36 6-36H58q-16 0-16-16z"/>
+    <path d="M72 72l30 20M102 72 72 92"/>
+    <path d="M130 78q12-12 24 0t24 0"/>
+    <path d="M84 122q28-14 56 0 14 7 34-6"/>
+    <path d="M196 178q22 10 6 28"/>
+    <path d="M202 206l-10-8M202 206l6-12"/>
+  </g>
+
+  <g fill="#19ff5b" filter="url(#excuseGlow)">
+    <circle cx="28" cy="82" r="5"/>
+    <circle cx="226" cy="66" r="4"/>
+    <circle cx="220" cy="170" r="5"/>
+    <circle cx="54" cy="210" r="4"/>
+  </g>
+</svg>
+`;
+
+const SVG_CHAIR = `
+<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="chairGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="1.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g filter="url(#chairGlow)">
+    <path fill="#0a5c29" d="M12 20c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2s2-.9 2-2V22c0-1.1-.9-2-2-2zm18 0c-1.1 0-2 .9-2 2v10c0 1.1.9-2 2 2s2-.9 2-2V22c0-1.1-.9-2-2-2z"/>
+
+    <path fill="#19ff5b" d="M13 2h16v8H13z"/>
+
+    <path fill="#0a5c29" d="M16 9h2v13h-2zm4 0h2v13h-2zm4 0h2v13h-2zM7 23c-1.1 0-2 .9-2 2v9c0 1.1.9 2 2 2s2-.9 2-2v-9c0-1.1-.9-2-2-2z"/>
+
+    <path fill="#19ff5b" d="M25 21c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2s2-.9 2-2V23c0-1.1-.9-2-2-2zM12 0c-1.1 0-2 .9-2 2v20h4V2c0-1.1-.9-2-2-2zm18 0c-1.1 0-2 .9-2 2v20h4V2c0-1.1-.9-2-2-2z"/>
+
+    <path fill="#073d18" d="M14 2h1v8h-1zm14 8h-1V2h1z"/>
+
+    <path fill="#8cffb1" d="M30.769 20H10.341c-.223 0-.442.061-.633.175l-5.954 3.041s22.726 2.418 24.726 2.418l3.029-2.265c.309-.232.491-.597.491-.985v-1.153A1.23 1.23 0 0 0 30.769 20z"/>
+
+    <path fill="#073d18" d="M16 10h2v1h-2zM5 26h4v1H5zm18 0h4v1h-4zm-3-16h2v1h-2zm4 0h2v1h-2z"/>
+
+    <path fill="#19ff5b" d="M27.44 26H4.56C3.698 26 3 25.328 3 24.5S3.698 23 4.56 23h22.88c.862 0 1.56.672 1.56 1.5s-.698 1.5-1.56 1.5z"/>
+  </g>
+</svg>
+`;
+
+const SVG_TIMER = `
+<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="timerGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g filter="url(#timerGlow)">
+    <!-- Timer body -->
+    <circle
+      cx="24"
+      cy="28"
+      r="16"
+      fill="#0a5c29"
+      stroke="#19ff5b"
+      stroke-width="3"
+    />
+
+    <!-- Top button -->
+    <path
+      d="M28 4H20"
+      stroke="#19ff5b"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Stem -->
+    <path
+      d="M24 4V12"
+      stroke="#19ff5b"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Side button -->
+    <path
+      d="M35 16L38 13"
+      stroke="#19ff5b"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Timer hands -->
+    <path
+      d="M24 28V22"
+      stroke="#ffffff"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <path
+      d="M24 28H18"
+      stroke="#ffffff"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>
+`;
+
+const SVG_BULB = `
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="bulbCore" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="22%" stop-color="#caffdc"/>
+      <stop offset="48%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#0a5c29"/>
+    </radialGradient>
+
+    <filter id="bulbGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="12" result="blur1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer glow -->
+  <path
+    fill="#19ff5b"
+    opacity=".3"
+    filter="url(#bulbGlow)"
+    d="M256 10C166 10 94 82 94 172c0 43 17 82 44 110
+       c34 36 53 83 53 132v.1h129v-.1c0-49 19-96 52-131
+       c28-29 45-69 45-111C418 82 346 10 256 10z"
+  />
+
+  <!-- Main lit bulb -->
+  <path
+    fill="url(#bulbCore)"
+    stroke="#19ff5b"
+    stroke-width="8"
+    filter="url(#bulbGlow)"
+    d="M256 10C166 10 94 82 94 172c0 43 17 82 44 110
+       c34 36 53 83 53 132h129c0-49 19-96 52-131
+       c28-29 45-69 45-111C418 82 346 10 256 10z"
+  />
+
+  <!-- Hot central highlight -->
+  <ellipse
+    cx="256"
+    cy="145"
+    rx="68"
+    ry="84"
+    fill="#ffffff"
+    opacity=".22"
+    filter="url(#bulbGlow)"
+  />
+
+  <!-- Base -->
+  <path
+    fill="#0a5c29"
+    stroke="#19ff5b"
+    stroke-width="8"
+    d="M191 414h129v31c0 7-6 13-13 13H204c-7 0-13-6-13-13z"
+  />
+
+  <path
+    fill="#19ff5b"
+    stroke="#19ff5b"
+    stroke-width="6"
+    d="M224 458h64v30c0 7-6 13-13 13h-38c-7 0-13-6-13-13z"
+  />
+
+  <!-- Inner stem -->
+  <rect
+    x="234"
+    y="338"
+    width="44"
+    height="76"
+    rx="4"
+    fill="#062d13"
+  />
+
+  <!-- Filament -->
+  <path
+    d="M224 207
+       C234 215 244 218 256 218
+       C268 218 278 215 288 207
+       M224 207L256 328L288 207"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#bulbGlow)"
+  />
+
+  <!-- Filament green reflection -->
+  <path
+    d="M228 210L256 322L284 210"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="3"
+    stroke-linecap="round"
+    opacity=".8"
+  />
+
+  <!-- Top terminal -->
+  <path
+    d="M236 24H276"
+    stroke="#ffffff"
+    stroke-width="8"
+    stroke-linecap="round"
+    filter="url(#bulbGlow)"
+  />
+
+  <!-- Bright glass highlight -->
+  <path
+    d="M176 78C147 107 134 143 138 178"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="10"
+    stroke-linecap="round"
+    opacity=".7"
+  />
+
+  <!-- Small light particles -->
+  <g fill="#19ff5b" filter="url(#bulbGlow)">
+    <circle cx="116" cy="116" r="5"/>
+    <circle cx="396" cy="125" r="5"/>
+    <circle cx="134" cy="224" r="4"/>
+    <circle cx="382" cy="235" r="4"/>
+    <circle cx="256" cy="2" r="4"/>
+  </g>
+</svg>
+`;
+
+const SVG_AI_GIRLFRIEND = `
+<svg viewBox="0 0 511.999 511.999" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="aiGirlfriendGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g filter="url(#aiGirlfriendGlow)">
+    <!-- Main chat bubble -->
+    <path
+      fill="#19ff5b"
+      d="M159.308 490.576l8.725-103.568h-44.257c-47.166 0-85.539-38.373-85.539-85.539V85.539
+      C38.237 38.373 76.61 0 123.776 0h264.447c47.166 0 85.539 38.373 85.539 85.539v215.93
+      c0 47.166-38.373 85.539-85.539 85.539h-41.919L191.102 507.81C177.626 518.298 157.855 507.809 159.308 490.576z"
+    />
+
+    <!-- Darker right-side depth -->
+    <path
+      fill="#0a5c29"
+      d="M388.222 0H256v457.297l90.304-70.289h41.919c47.166 0 85.539-38.373 85.539-85.539V85.539
+      C473.762 38.373 435.39 0 388.222 0z"
+    />
+
+    <!-- Heart -->
+    <path
+      fill="#ffffff"
+      d="M256 301.902c-5.236 0-10.257-2.079-13.959-5.782l-83.639-83.639
+      c-29.161-29.161-29.164-76.357 0-105.52c26.137-26.137 67.893-29.323 97.604-6.892
+      c29.21-21.984 71.012-19.686 97.591 6.892c29.161 29.161 29.164 76.357 0 105.52
+      l-83.639 83.639C266.257 299.822 261.235 301.902 256 301.902z"
+    />
+
+    <!-- Heart depth -->
+    <path
+      fill="#8cffb1"
+      d="M353.597 106.961c-26.579-26.578-68.381-28.874-97.591-6.892
+      v201.834c5.236 0 10.257-2.081 13.959-5.782l83.639-83.64
+      c29.155-29.163 29.157-76.357-.007-105.52z"
+    />
+
+    <!-- Small neon heart highlight -->
+    <path
+      d="M196 139c-13 11-16 30-7 44"
+      fill="none"
+      stroke="#ffffff"
+      stroke-width="8"
+      stroke-linecap="round"
+      opacity=".8"
+    />
+  </g>
+</svg>
+`;
+
+const SVG_AURA = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="auraGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <radialGradient id="auraCore">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#caffdc"/>
+      <stop offset="55%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#0a5c29"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Outer aura -->
+  <g
+    fill="none"
+    stroke="#19ff5b"
+    stroke-linecap="round"
+    filter="url(#auraGlow)"
+  >
+    <circle cx="128" cy="128" r="105" stroke-width="3" opacity=".25"/>
+    <circle cx="128" cy="128" r="87" stroke-width="5" opacity=".4"/>
+    <circle cx="128" cy="128" r="68" stroke-width="7" opacity=".65"/>
+  </g>
+
+  <!-- Energy rays -->
+  <g
+    stroke="#19ff5b"
+    stroke-width="6"
+    stroke-linecap="round"
+    filter="url(#auraGlow)"
+  >
+    <path d="M128 12V34"/>
+    <path d="M128 222V244"/>
+    <path d="M12 128H34"/>
+    <path d="M222 128H244"/>
+
+    <path d="M46 46L61 61"/>
+    <path d="M195 195L210 210"/>
+    <path d="M210 46L195 61"/>
+    <path d="M61 195L46 210"/>
+  </g>
+
+  <!-- Central aura -->
+  <circle
+    cx="128"
+    cy="128"
+    r="43"
+    fill="url(#auraCore)"
+    stroke="#19ff5b"
+    stroke-width="5"
+    filter="url(#auraGlow)"
+  />
+
+  <!-- Inner energy -->
+  <circle
+    cx="128"
+    cy="128"
+    r="21"
+    fill="#ffffff"
+    opacity=".9"
+    filter="url(#auraGlow)"
+  />
+
+  <!-- Core -->
+  <circle
+    cx="128"
+    cy="128"
+    r="9"
+    fill="#19ff5b"
+  />
+
+  <!-- Floating particles -->
+  <g fill="#19ff5b" filter="url(#auraGlow)">
+    <circle cx="70" cy="87" r="4"/>
+    <circle cx="190" cy="88" r="3"/>
+    <circle cx="82" cy="181" r="3"/>
+    <circle cx="179" cy="177" r="4"/>
+    <circle cx="54" cy="138" r="2.5"/>
+    <circle cx="203" cy="137" r="2.5"/>
+  </g>
+</svg>
+`;
+
+const SVG_BASE_CONVERTER = `
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g fill="none" fill-rule="evenodd">
+
+    <!-- Center conversion core -->
+    <g transform="translate(32 32)">
+      <rect
+        x="-10"
+        y="-14"
+        width="20"
+        height="28"
+        rx="7"
+        fill="#062d13"
+        stroke="#19ff5b"
+        stroke-width="2"
+      />
+
+      <text
+        x="0"
+        y="-3"
+        text-anchor="middle"
+        fill="#ffffff"
+        font-family="monospace"
+        font-size="7"
+        font-weight="700"
+      >01</text>
+
+      <path
+        d="M-6 1H6"
+        stroke="#19ff5b"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+
+      <text
+        x="0"
+        y="9"
+        text-anchor="middle"
+        fill="#19ff5b"
+        font-family="monospace"
+        font-size="7"
+        font-weight="700"
+      >0x</text>
+    </g>
+
+    <!-- Circular conversion flow -->
+    <path
+      stroke="#19ff5b"
+      stroke-linecap="round"
+      stroke-width="4"
+      d="M43.141786 9.23575965
+         C40.1942055 8.01613058 36.9621354 7.34298689 33.5725063 7.34298689
+         C27.3827305 7.34298689 21.718353 9.58766078 17.3522935 13.3057467
+         C15.9918638 14.4642729 14.7574874 15.7658521 13.6725467 17.1871518
+         M8.57250628 32.2893733
+         C8.57250628 39.1781277 11.3707266 45.4147242 15.8948368 49.9291322
+         C18.197621 52.226978 20.9475552 54.0786328 24.0032265 55.3429869
+         M43.141786 55.3429869
+         C46.1974574 54.0786328 48.9473916 52.226978 51.2501758 49.9291322
+         C55.774286 45.4147242 58.5725063 39.1781277 58.5725063 32.2893733
+         C58.5725063 28.9070134 57.8979159 25.6818746 56.6756657 22.7406153"
+    />
+
+    <!-- Arrowheads -->
+    <polygon
+      fill="#19ff5b"
+      points="49.467,5.376 56.467,19.376 42.467,19.376"
+      transform="rotate(118 49.467 12.376)"
+    />
+
+    <polygon
+      fill="#19ff5b"
+      points="40.573,48.343 47.573,62.343 33.573,62.343"
+      transform="rotate(-105 40.573 55.343)"
+    />
+
+    <polygon
+      fill="#19ff5b"
+      points="8.573,21.343 15.573,35.343 1.573,35.343"
+    />
+
+  </g>
+</svg>
+`;
+
+const SVG_COLOR_LAB = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="colorLabGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Painter's palette -->
+  <path
+    d="M128 26
+       C71 26 30 67 30 116
+       C30 166 70 202 116 202
+       C129 202 136 195 136 184
+       C136 175 130 168 130 160
+       C130 148 140 140 153 140
+       H178
+       C205 140 226 120 226 94
+       C226 56 184 26 128 26Z"
+    fill="#0a5c29"
+    stroke="#19ff5b"
+    stroke-width="7"
+    stroke-linejoin="round"
+    filter="url(#colorLabGlow)"
+  />
+
+  <!-- Thumb hole -->
+  <ellipse
+    cx="177"
+    cy="92"
+    rx="18"
+    ry="14"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="5"
+  />
+
+  <!-- Paint blobs -->
+  <g filter="url(#colorLabGlow)">
+    <circle cx="83" cy="77" r="14" fill="#19ff5b"/>
+    <circle cx="118" cy="62" r="11" fill="#8cffb1"/>
+    <circle cx="151" cy="73" r="13" fill="#ffffff"/>
+    <circle cx="73" cy="113" r="10" fill="#8cffb1"/>
+    <circle cx="107" cy="105" r="13" fill="#19ff5b"/>
+    <circle cx="142" cy="112" r="9" fill="#ffffff"/>
+  </g>
+
+  <!-- Small paint streak -->
+  <path
+    d="M91 143
+       C102 136 116 137 124 146
+       C130 153 129 162 121 167"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="6"
+    stroke-linecap="round"
+    opacity=".8"
+  />
+
+  <!-- Highlight -->
+  <path
+    d="M55 104
+       C59 76 82 52 110 46"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="6"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+
+  <!-- Tiny palette particles -->
+  <g fill="#19ff5b">
+    <circle cx="47" cy="148" r="3"/>
+    <circle cx="163" cy="171" r="3"/>
+    <circle cx="196" cy="119" r="3"/>
+  </g>
+</svg>
+`;
+
+const SVG_MOUSE_TRACKER = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="mouseGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Office mouse body -->
+  <rect
+    x="67"
+    y="24"
+    width="122"
+    height="208"
+    rx="58"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#mouseGlow)"
+  />
+
+  <!-- Left / right button split -->
+  <path
+    d="M128 26V88"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+
+  <!-- Scroll wheel -->
+  <rect
+    x="116"
+    y="64"
+    width="24"
+    height="42"
+    rx="11"
+    fill="#0a5c29"
+    stroke="#19ff5b"
+    stroke-width="4"
+  />
+
+  <rect
+    x="122"
+    y="71"
+    width="12"
+    height="26"
+    rx="6"
+    fill="#ffffff"
+  />
+
+  <!-- Subtle body highlight -->
+  <path
+    d="M91 53C82 69 78 87 78 108"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="6"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+
+  <!-- Tracking indicator -->
+  <circle
+    cx="128"
+    cy="136"
+    r="5"
+    fill="#19ff5b"
+    filter="url(#mouseGlow)"
+  />
+</svg>
+`;
+
+const SVG_NOTEPAD = `
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+
+  <!-- Calendar body -->
+  <path
+    d="M5 2C3.895 2 3 2.895 3 4V20C3 21.105 3.895 22 5 22H19C20.105 22 21 21.105 21 20V4C21 2.895 20.105 2 19 2H15H5Z"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="1.5"
+  />
+
+  <!-- Calendar binding rings -->
+  <g
+    fill="#19ff5b"
+    stroke="#062d13"
+    stroke-width=".5"
+  >
+    <rect x="5" y="0" width="2" height="4" rx="1"/>
+    <rect x="9" y="0" width="2" height="4" rx="1"/>
+    <rect x="13" y="0" width="2" height="4" rx="1"/>
+    <rect x="17" y="0" width="2" height="4" rx="1"/>
+  </g>
+
+  <!-- Binding shadows -->
+  <g fill="#0a5c29">
+    <path d="M5 3C5 3.55 5.45 4 6 4C6.55 4 7 3.55 7 3H5Z"/>
+    <path d="M9 3C9 3.55 9.45 4 10 4C10.55 4 11 3.55 11 3H9Z"/>
+    <path d="M13 3C13 3.55 13.45 4 14 4C14.55 4 15 3.55 15 3H13Z"/>
+    <path d="M17 3C17 3.55 17.45 4 18 4C18.55 4 19 3.55 19 3H17Z"/>
+  </g>
+
+  <!-- Calendar divider -->
+  <path
+    d="M3 7H21"
+    stroke="#19ff5b"
+    stroke-width="1.5"
+  />
+
+  <!-- Calendar lines -->
+  <g
+    stroke="#8cffb1"
+    stroke-width="1"
+    stroke-linecap="round"
+  >
+    <path d="M6 10H18"/>
+    <path d="M6 13H18"/>
+    <path d="M6 16H14"/>
+    <path d="M6 19H10"/>
+  </g>
+
+  <!-- Pencil -->
+  <g transform="rotate(-45 17 17)">
+
+    <!-- Pencil body -->
+    <rect
+      x="14"
+      y="8"
+      width="4"
+      height="11"
+      fill="#19ff5b"
+      stroke="#062d13"
+      stroke-width=".7"
+    />
+
+    <!-- Pencil highlight -->
+    <rect
+      x="15"
+      y="8"
+      width="1"
+      height="11"
+      fill="#ffffff"
+      opacity=".65"
+    />
+
+    <!-- Pencil tip -->
+    <path
+      d="M14 19L16 21L18 19H14Z"
+      fill="#8cffb1"
+    />
+
+    <!-- Graphite -->
+    <path
+      d="M15.5 20.5L16 21L16.5 20.5L16 20L15.5 20.5Z"
+      fill="#ffffff"
+    />
+
+    <!-- Pencil end -->
+    <path
+      d="M14 8C14 7.448 14.448 7 15 7H17C17.552 7 18 7.448 18 8V9H14V8Z"
+      fill="#0a5c29"
+      stroke="#19ff5b"
+      stroke-width=".6"
+    />
+
+  </g>
+
+  <!-- Tiny KAITC glow point -->
+  <circle
+    cx="18.5"
+    cy="18.5"
+    r=".8"
+    fill="#19ff5b"
+  />
+
+</svg>
+`;
+
+const SVG_SYSTEM_DIAGNOSTICS = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="diagGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Monitor -->
+  <rect
+    x="32"
+    y="32"
+    width="192"
+    height="142"
+    rx="16"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#diagGlow)"
+  />
+
+  <!-- Diagnostic screen -->
+  <rect
+    x="50"
+    y="50"
+    width="156"
+    height="106"
+    rx="8"
+    fill="#020b05"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- System waveform -->
+  <path
+    d="M62 107H84
+       L94 107
+       L102 82
+       L112 130
+       L123 101
+       L133 101
+       L141 116
+       L151 116
+       L159 91
+       L169 121
+       L179 107
+       H194"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#diagGlow)"
+  />
+
+  <!-- Status indicators -->
+  <g fill="#19ff5b" filter="url(#diagGlow)">
+    <circle cx="66" cy="68" r="4"/>
+    <circle cx="80" cy="68" r="4"/>
+    <circle cx="94" cy="68" r="4"/>
+  </g>
+
+  <!-- Monitor stand -->
+  <path
+    d="M104 174V195H152V174"
+    fill="#0a5c29"
+    stroke="#19ff5b"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <path
+    d="M88 211H168"
+    stroke="#19ff5b"
+    stroke-width="7"
+    stroke-linecap="round"
+    filter="url(#diagGlow)"
+  />
+
+  <!-- Diagnostic gear -->
+  <g
+    transform="translate(174 163)"
+    filter="url(#diagGlow)"
+  >
+    <path
+      d="M32 17
+         L38 13
+         L35 7
+         L28 9
+         L24 4
+         L18 7
+         L19 14
+         L13 18
+         L9 13
+         L3 16
+         L5 23
+         L11 27
+         L10 34
+         L17 36
+         L21 30
+         L28 32
+         L32 38
+         L38 34
+         L35 27
+         L40 22
+         Z"
+      fill="#0a5c29"
+      stroke="#19ff5b"
+      stroke-width="4"
+      stroke-linejoin="round"
+    />
+
+    <circle
+      cx="23"
+      cy="21"
+      r="7"
+      fill="#062d13"
+      stroke="#ffffff"
+      stroke-width="3"
+    />
+  </g>
+</svg>
+`;
+
+const SVG_FAKE_LOADING = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="loadingGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Loading ring -->
+  <circle
+    cx="128"
+    cy="105"
+    r="52"
+    fill="#062d13"
+    stroke="#0a5c29"
+    stroke-width="10"
+  />
+
+  <path
+    d="M128 53
+       A52 52 0 0 1 180 105"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="10"
+    stroke-linecap="round"
+    filter="url(#loadingGlow)"
+  />
+
+  <!-- Center dots -->
+  <circle cx="114" cy="105" r="5" fill="#19ff5b"/>
+  <circle cx="128" cy="105" r="5" fill="#19ff5b"/>
+  <circle cx="142" cy="105" r="5" fill="#19ff5b"/>
+
+  <!-- Progress bar -->
+  <rect
+    x="52"
+    y="177"
+    width="152"
+    height="20"
+    rx="10"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="5"
+  />
+
+  <rect
+    x="61"
+    y="186"
+    width="92"
+    height="3"
+    rx="1.5"
+    fill="#19ff5b"
+    filter="url(#loadingGlow)"
+  />
+
+  <!-- Terminal cursor -->
+  <rect
+    x="161"
+    y="181"
+    width="7"
+    height="12"
+    rx="1"
+    fill="#ffffff"
+    filter="url(#loadingGlow)"
+  />
+</svg>
+`;
+
+const SVG_INTERNET_EXPLORER = `
+<svg viewBox="0 -6 313 313" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="ieCore" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="22%" stop-color="#8cffb1"/>
+      <stop offset="55%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#0a5c29"/>
+    </radialGradient>
+
+    <linearGradient id="ieOrbit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#062d13"/>
+      <stop offset="45%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#8cffb1"/>
+    </linearGradient>
+
+    <filter id="ieGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Main IE "e" -->
+  <path
+    d="M226.06 194.2
+       c-10.23 17.2-29.93 28.53-51.3 28.53
+       a56.08 56.08 0 0 1-56.28-56
+       v-2.2H298
+       a125.85 125.85 0 0 0 .77-13.88
+       A124.27 124.27 0 0 0 174.44 25.82
+       c-69.08 0-125.9 55.76-125.9 124.84
+       c0 22.48 6.47 43.56 16.7 61.75
+       c9.15 16.27 21.16 30.23 36.5 40.8
+       c20.22 13.92 45.5 21.58 72 21.58
+       c27.95 0 54.67-8.54 75.7-23.84
+       A122 122 0 0 0 292 194.19Z
+
+       M176.56 79
+       c30.52 0 53.3 24.3 54.13 54.6H118.2
+       c.97-30.3 27.8-54.6 58.37-54.6Z"
+    fill="url(#ieCore)"
+    stroke="#19ff5b"
+    stroke-width="5"
+    stroke-linejoin="round"
+    filter="url(#ieGlow)"
+  />
+
+  <!-- Orbit / swoosh -->
+  <path
+    d="M108.75 260.53
+       c-27.7 14.08-50 17.08-61.5 5.6
+       c-25-25 7.8-94.8 74.3-161.32
+       S257.86 5.5 282.9 30.52
+       c10.13 10.13 9 28.72-1.14 52
+       q2.1 3.34 4 6.82
+       c13.47-31.15 14.25-57.5-1.46-73.2
+       c-28.75-29.12-126.4 4.2-186.67 67.3
+       S-.16 242.8 27.74 271.4
+       c18.14 18.14 51.2 13.87 89.56-6.43
+       q-4.38-2.05-8.55-4.43Z"
+    fill="none"
+    stroke="url(#ieOrbit)"
+    stroke-width="12"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#ieGlow)"
+  />
+
+  <!-- Orbit highlight -->
+  <path
+    d="M42 254
+       C22 228 40 174 76 126
+       C116 73 181 31 232 18"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="4"
+    stroke-linecap="round"
+    opacity=".35"
+  />
+
+  <!-- Small terminal-style accent -->
+  <circle
+    cx="174"
+    cy="25"
+    r="4"
+    fill="#ffffff"
+    filter="url(#ieGlow)"
+  />
+</svg>
+`;
+
+const SVG_LIFE_DECISIONS = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="decisionGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Decision wheel -->
+  <circle
+    cx="128"
+    cy="128"
+    r="88"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="6"
+    filter="url(#decisionGlow)"
+  />
+
+  <!-- Wheel divisions -->
+  <g
+    stroke="#19ff5b"
+    stroke-width="4"
+    stroke-linecap="round"
+  >
+    <path d="M128 40V216"/>
+    <path d="M40 128H216"/>
+    <path d="M66 66L190 190"/>
+    <path d="M190 66L66 190"/>
+  </g>
+
+  <!-- Center hub -->
+  <circle
+    cx="128"
+    cy="128"
+    r="22"
+    fill="#0a5c29"
+    stroke="#19ff5b"
+    stroke-width="5"
+    filter="url(#decisionGlow)"
+  />
+
+  <circle
+    cx="128"
+    cy="128"
+    r="7"
+    fill="#ffffff"
+  />
+
+  <!-- Spinner pointer -->
+  <path
+    d="M128 18L116 43H140Z"
+    fill="#ffffff"
+    stroke="#19ff5b"
+    stroke-width="4"
+    stroke-linejoin="round"
+    filter="url(#decisionGlow)"
+  />
+
+  <!-- Tiny decision marks -->
+  <g fill="#8cffb1">
+    <circle cx="88" cy="88" r="4"/>
+    <circle cx="168" cy="88" r="4"/>
+    <circle cx="88" cy="168" r="4"/>
+    <circle cx="168" cy="168" r="4"/>
+  </g>
+</svg>
+`;
+
+const SVG_IP_LEAKER = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="ipGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Warning triangle -->
+  <path
+    d="M128 24L232 214Q238 226 225 226H31Q18 226 24 214L128 24Z"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="8"
+    stroke-linejoin="round"
+    filter="url(#ipGlow)"
+  />
+
+  <!-- Exclamation mark -->
+  <g filter="url(#ipGlow)">
+    <rect
+      x="119"
+      y="68"
+      width="18"
+      height="76"
+      rx="9"
+      fill="#ffffff"
+    />
+
+    <circle
+      cx="128"
+      cy="177"
+      r="10"
+      fill="#ffffff"
+    />
+  </g>
+
+  <!-- Leak signal -->
+  <g
+    fill="none"
+    stroke="#19ff5b"
+    stroke-linecap="round"
+    filter="url(#ipGlow)"
+  >
+    <path d="M55 96L40 86" stroke-width="4"/>
+    <path d="M201 96L216 86" stroke-width="4"/>
+    <path d="M57 174L41 182" stroke-width="4"/>
+    <path d="M199 174L215 182" stroke-width="4"/>
+  </g>
+</svg>
+`;
+
+const SVG_BUTTON = `
+<svg viewBox="0 0 1069 1069" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="power-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g fill="none" stroke="#19ff5b" stroke-linecap="round" stroke-linejoin="round" filter="url(#power-glow)">
+    <circle cx="534.5" cy="534.9" r="416.7" stroke-width="22"/>
+    <path d="M355.7 379.7 C330.3 407.9 317.4 448.1 317.4 491.9 C317.4 611.3 414.2 708.1 533.6 708.1" stroke-width="22"/>
+    <path d="M713.3 374.8 C737.7 402.4 751.5 438.8 751.5 480.9 C751.5 600.3 654.7 697.1 535.3 697.1" stroke-width="22"/>
+    <path d="M534.5 221.3 V534.9" stroke-width="26"/>
+  </g>
+  <path d="M534.5 238 V520" fill="none" stroke="#32ed66" stroke-width="8" stroke-linecap="round" filter="url(#power-glow)" opacity="0.9"/>
+  <circle cx="355.7" cy="379.7" r="3" fill="#19ff5b" filter="url(#power-glow)"/>
+  <circle cx="713.3" cy="374.8" r="3" fill="#19ff5b" filter="url(#power-glow)"/>
+</svg>`;
+
+const SVG_SIPHONOPHORE = `
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icon-glow">
+  <path d="M50 12 C42 18 43 28 48 34 C39 38 40 47 46 52 C38 58 40 67 47 71 C42 79 47 88 55 88 C61 94 70 89 69 82 C78 81 81 72 75 67 C83 60 80 51 74 47 C79 39 74 30 67 29 C68 19 59 10 50 12Z"
+    fill="none" stroke="#19ff5b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M49 31 C56 27 64 28 68 34" fill="none" stroke="#19ff5b" stroke-width="1.8"/>
+  <path d="M45 46 C54 41 67 42 74 48" fill="none" stroke="#19ff5b" stroke-width="1.8"/>
+  <path d="M43 61 C53 55 68 57 77 64" fill="none" stroke="#19ff5b" stroke-width="1.8"/>
+  <path d="M47 75 C55 70 67 72 72 78" fill="none" stroke="#19ff5b" stroke-width="1.8"/>
+  <path d="M45 41 C31 49 27 61 32 70 C36 78 28 87 20 92" fill="none" stroke="#19ff5b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M44 55 C29 61 22 72 25 80 C28 89 21 95 15 98" fill="none" stroke="#19ff5b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M73 42 C86 49 89 59 85 68 C81 77 88 87 96 91" fill="none" stroke="#19ff5b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M76 57 C89 61 94 71 91 79 C88 88 94 94 99 97" fill="none" stroke="#19ff5b" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="31" cy="70" r="2.5" fill="#19ff5b"/>
+  <circle cx="25" cy="80" r="2" fill="#19ff5b"/>
+  <circle cx="20" cy="92" r="2" fill="#19ff5b"/>
+  <circle cx="85" cy="68" r="2.5" fill="#19ff5b"/>
+  <circle cx="91" cy="79" r="2" fill="#19ff5b"/>
+  <circle cx="96" cy="91" r="2" fill="#19ff5b"/>
+  <path d="M49 17 C51 9 61 7 66 13 C70 19 65 24 59 23 C53 23 48 21 49 17Z" fill="none" stroke="#19ff5b" stroke-width="2.5"/>
+  <circle cx="25" cy="37" r="1.5" fill="#19ff5b"/>
+  <circle cx="82" cy="34" r="1.5" fill="#19ff5b"/>
+  <circle cx="18" cy="55" r="1.2" fill="#19ff5b"/>
+  <circle cx="88" cy="52" r="1.2" fill="#19ff5b"/>
+</svg>`;
+
+const SVG_BLACKHOLE = `
+<svg viewBox="0 0 446.204 446.204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g>
+    <circle fill="#20505B" cx="387.446" cy="360.897" r="17"/>
+    <path fill="#20505B" d="M121.517 193.247l199.248 66.818c-18.45 55.02-78.006 84.661-133.037 66.208C132.708 307.823 103.067 248.266 121.517 193.247z"/>
+    <circle fill="#20505B" cx="222.159" cy="227.533" r="74.443"/>
+    <circle fill="#092A2D" cx="222.159" cy="227.533" r="40.761"/>
+    <path fill="#20505B" d="M325.959 219.578L141.78 157.806c27.067-31.174 71.199-44.726 112.766-30.782 41.578 13.948 68.627 51.361 71.413 92.554z"/>
+    <path fill="#FCBC1D" d="M320.765 260.065l39.474 13.233c-25.766 76.816-108.925 118.204-185.744 92.449S56.298 256.837 82.042 180.014l39.474 13.233c-18.45 55.02 11.192 114.576 66.212 133.026 55.03 18.453 114.587-11.189 133.037-66.208z"/>
+    <path fill="#EAC16E" d="M437.687 286.375c3.285 1.593 4.052 4.786 3.166 7.44-.976 2.921-3.965 5.194-7.786 3.906l-72.828-24.422-39.474-13.233-199.248-66.818-39.474-13.233.004-.011L9.218 155.58c-7.28-2.431-4.382-13.335 3.148-11.837 17.643 3.501 35.537 2.463 52.211-2.638 16.692-5.083 32.16-14.217 44.928-26.881 41.167-40.815 103.296-57.453 162.002-37.76 58.71 19.682 98.252 70.413 106.485 127.801 5.1 35.597 27.318 66.439 59.695 82.11zM141.78 157.806l184.179 61.772c-2.786-41.193-29.835-78.606-71.413-92.554-41.567-13.944-85.7-.392-112.766 30.782z"/>
+    <path fill="#333" d="M221.133 394.221c-17.736 0-35.643-2.824-53.078-8.646l-.202-.068c-19.625-6.579-37.615-16.571-53.455-29.692-2.126-1.762-2.423-4.914-.661-7.04 1.761-2.126 4.913-2.423 7.04-.661 14.889 12.333 31.802 21.726 50.269 27.917l.163.055c59.916 20.009 125.794 2.368 167.845-44.939 1.835-2.063 4.994-2.25 7.06-.416 2.063 1.835 2.249 4.995.415 7.059-32.476 36.532-78.325 56.431-125.396 56.431z"/>
+    <path fill="#333" d="M99.357 339.27c-1.387 0-2.766-.573-3.754-1.696-32.037-36.38-46.851-84.661-40.643-132.461.355-2.738 2.868-4.667 5.603-4.314 2.738.356 4.67 2.864 4.314 5.603-5.837 44.944 8.097 90.346 38.23 124.565 1.825 2.072 1.625 5.231-.448 7.057-1.02.835-2.199 1.246-3.302 1.246z"/>
+    <path fill="#333" d="M356.782 321.263c-.946 0-1.903-.269-2.752-.83-2.304-1.522-2.937-4.625-1.414-6.928 3.395-5.135 6.518-10.53 9.283-16.035 1.24-2.467 4.246-3.463 6.712-2.223 2.468 1.239 3.463 4.245 2.224 6.712-2.942 5.857-6.266 11.597-9.877 17.061-.962 1.454-2.553 2.243-4.176 2.243z"/>
+    <path fill="#333" d="M425.648 264.844c-1.135 0-2.276-.384-3.214-1.172-18.309-15.385-30.279-37.03-33.707-60.949-.392-2.734 1.507-5.267 4.24-5.659 2.739-.393 5.267 1.508 5.658 4.24 3.078 21.481 13.818 40.911 30.242 54.711 2.114 1.776 2.388 4.931.611 7.045-.988 1.178-2.404 1.784-3.83 1.784z"/>
+    <path fill="#333" d="M388.104 181.724c-2.151 0-4.139-1.4-4.788-3.567-6.461-21.571-16.973-41.354-31.243-58.8-10.62-12.984-23.084-24.28-37.047-33.572-2.299-1.53-2.922-4.634-1.392-6.933 1.529-2.298 4.63-2.923 6.933-1.393 14.791 9.844 27.996 21.811 39.246 35.566 15.11 18.472 26.24 39.42 33.083 62.262.792 2.645-.71 5.432-3.355 6.224-.479.145-.962.213-1.437.213z"/>
+    <g>
+      <path fill="#FCBC1D" d="M52.446 60.614c-2.761 0-5-2.239-5-5V34.181c0-2.761 2.239-5 5-5s5 2.239 5 5v21.434c0 2.76-2.239 4.999-5 4.999z"/>
+      <path fill="#FCBC1D" d="M63.163 49.897H41.729c-2.761 0-5-2.239-5-5s2.239-5 5-5h21.433c2.761 0 5 2.239 5 5s-2.238 5-4.999 5z"/>
+    </g>
+    <g>
+      <path fill="#FCBC1D" d="M321.446 417.023c-2.762 0-5-2.239-5-5V390.59c0-2.761 2.238-5 5-5s5 2.239 5 5v21.433c0 2.762-2.238 5-5 5z"/>
+      <path fill="#FCBC1D" d="M332.163 406.307h-21.434c-2.762 0-5-2.239-5-5s2.238-5 5-5h21.434c2.762 0 5 2.239 5 5s-2.238 5-5 5z"/>
+    </g>
+    <circle fill="#20505B" cx="387.446" cy="360.897" r="17"/>
+    <circle fill="#333" cx="387.446" cy="360.897" r="22"/>
+    <circle fill="#20505B" cx="387.446" cy="360.897" r="17"/>
+  </g>
+</svg>`;
+
+const SVG_NETWORK = `
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="network-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g fill="none" stroke="#19ff5b" stroke-linecap="round" filter="url(#network-glow)">
+    <path d="M14 39 C33 18 67 18 86 39" stroke-width="6"/>
+    <path d="M25 51 C39 37 61 37 75 51" stroke-width="6"/>
+    <path d="M38 63 C45 56 55 56 62 63" stroke-width="6"/>
+  </g>
+  <circle cx="50" cy="76" r="5" fill="#19ff5b" filter="url(#network-glow)"/>
+</svg>`;
+
+const SVG_HOLOGRAM = `
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="hologram-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#hologram-glow)">
+    <path d="M50 13 L73 26 L73 52 L50 66 L27 52 L27 26 Z" fill="none" stroke="#19ff5b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 13 L50 40 M27 26 L50 40 L73 26 M50 40 L50 66" fill="none" stroke="#19ff5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M33 34 H67 M31 41 H69 M31 48 H69 M34 55 H66" fill="none" stroke="#19ff5b" stroke-width="1.3" stroke-linecap="round" opacity="0.75"/>
+    <path d="M39 65 L33 82 H67 L61 65" fill="none" stroke="#19ff5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+    <ellipse cx="50" cy="84" rx="24" ry="7" fill="none" stroke="#19ff5b" stroke-width="2.5"/>
+    <ellipse cx="50" cy="84" rx="14" ry="3" fill="none" stroke="#19ff5b" stroke-width="1.5"/>
+    <circle cx="21" cy="34" r="1.8" fill="#19ff5b"/>
+    <circle cx="79" cy="31" r="1.5" fill="#19ff5b"/>
+    <circle cx="17" cy="58" r="1.2" fill="#19ff5b"/>
+    <circle cx="83" cy="55" r="1.3" fill="#19ff5b"/>
+    <circle cx="25" cy="72" r="1.2" fill="#19ff5b"/>
+    <circle cx="76" cy="70" r="1.4" fill="#19ff5b"/>
+    <path d="M19 43 H25 M75 43 H81 M22 64 H28 M72 64 H78" fill="none" stroke="#19ff5b" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>`;
+
+const SVG_AUDIOLAB = `
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M14.3187 2.50498 C13.0514 2.35716 11.8489 3.10033 11.4144 4.29989 C11.3165 4.57023 11.2821 4.86251 11.266 5.16888 C11.2539 5.40001 11.2509 5.67552 11.2503 6 L11.25 6.45499 C11.25 6.4598 11.25 6.4646 11.25 6.46938 V14.5359 C10.4003 13.7384 9.25721 13.25 8 13.25 C5.37665 13.25 3.25 15.3766 3.25 18 C3.25 20.6234 5.37665 22.75 8 22.75 C10.6234 22.75 12.75 20.6234 12.75 18 V9.21059 C12.8548 9.26646 12.9683 9.32316 13.0927 9.38527 L15.8002 10.739 C16.2185 10.9481 16.5589 11.1183 16.8378 11.2399 C17.119 11.3625 17.3958 11.4625 17.6814 11.4958 C18.9486 11.6436 20.1511 10.9004 20.5856 9.70089 C20.6836 9.43055 20.7179 9.13826 20.7341 8.83189 C20.75 8.52806 20.75 8.14752 20.75 7.67988 L20.7501 7.59705 C20.7502 7.2493 20.7503 6.97726 20.701 6.71946 C20.574 6.05585 20.2071 5.46223 19.6704 5.05185 C19.4618 4.89242 19.2185 4.77088 18.9074 4.6155 L16.1999 3.26179 C15.7816 3.05264 15.4412 2.88244 15.1623 2.76086 C14.8811 2.63826 14.6041 2.53829 14.3187 2.50498Z" fill="#19ff5b"/>
+</svg>`;
+
+const SVG_ADS = `
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="adsGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="adsSoftGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="13" y="15" width="68" height="54" rx="10" fill="#0B110B" stroke="#19FF5B" stroke-width="3" filter="url(#adsGlow)"/>
+  <rect x="19" y="21" width="32" height="10" rx="5" fill="#0D160D" stroke="#19FF5B" stroke-width="1.5"/>
+  <text x="35" y="27.8" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="4.2" font-weight="700" fill="#32ED66">SPONSORED</text>
+  <text x="47" y="53" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="900" fill="#32ED66" letter-spacing="0.8" filter="url(#adsSoftGlow)">ADS</text>
+  <rect x="23" y="58" width="29" height="2.5" rx="1.25" fill="#19FF5B" opacity="0.7"/>
+  <rect x="23" y="63" width="19" height="2.5" rx="1.25" fill="#19FF5B" opacity="0.35"/>
+  <rect x="58" y="57" width="16" height="8" rx="4" fill="#19FF5B"/>
+  <text x="66" y="62.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="4.2" font-weight="800" fill="#050805">CLICK</text>
+  <path d="M66 68 L66 88 L71.5 82 L76 91 L80 89 L75.5 80 L83 80 Z" fill="#32ED66" stroke="#19FF5B" stroke-width="2" stroke-linejoin="round" filter="url(#adsGlow)"/>
+  <path d="M84 69 L88 66 M87 75 L93 75 M84 81 L88 84" fill="none" stroke="#32ED66" stroke-width="2" stroke-linecap="round" filter="url(#adsSoftGlow)"/>
+</svg>`;
+
+const SVG_TERMINAL = `
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="termGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="18" result="blur1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur2"/>
+      <feMerge><feMergeNode in="blur1"/><feMergeNode in="blur2"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g fill="none" stroke="#19ff5b" filter="url(#termGlow)">
+    <rect x="170" y="210" width="684" height="604" rx="54" stroke-width="28"/>
+    <path d="M170 330H854" stroke-width="20"/>
+    <g fill="#19ff5b" stroke="none">
+      <circle cx="225" cy="270" r="16"/>
+      <circle cx="275" cy="270" r="16"/>
+      <circle cx="325" cy="270" r="16"/>
+    </g>
+    <path d="M265 455 L355 535 L265 615" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M415 615H680" stroke-width="38" stroke-linecap="round"/>
+    <path d="M700 455H750 M720 490H785 M690 525H735" stroke-width="18" stroke-linecap="round"/>
+    <path d="M265 700H470 M505 700H560 M595 700H755" stroke-width="16" stroke-linecap="round"/>
+    <g stroke="#19ff5b">
+      <rect x="170" y="210" width="684" height="604" rx="54" stroke-width="8" opacity="0.9"/>
+    </g>
+  </g>
+</svg>`;
+
+const SVG_NOMACHINE = `
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <text x="256" y="315" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="190" font-weight="900" fill="#19ff5b" stroke="#19ff5b" stroke-width="4" paint-order="stroke">YES</text>
+  <path d="M82 105L430 407" fill="none" stroke="#19ff5b" stroke-width="34" stroke-linecap="round"/>
+  <path d="M430 105L82 407" fill="none" stroke="#19ff5b" stroke-width="34" stroke-linecap="round"/>
+</svg>`;
+
+const SVG_YOUTUBE = `
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <rect x="132" y="124" width="270" height="194" rx="44" fill="none" stroke="#0b7a32" stroke-width="20"/>
+  <rect x="108" y="98" width="270" height="194" rx="44" fill="#050805" stroke="#19ff5b" stroke-width="22"/>
+  <path d="M218 153 L218 237 L294 195 Z" fill="#19ff5b"/>
+  <path d="M156 332 H366" stroke="#19ff5b" stroke-width="12" stroke-linecap="round"/>
+  <path d="M180 358 H320" stroke="#19ff5b" stroke-width="9" stroke-linecap="round"/>
+</svg>`;
+
+const SVG_SEARCH = `
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="seNeonGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="18" result="blur1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur2"/>
+      <feMerge><feMergeNode in="blur1"/><feMergeNode in="blur2"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="seSoftGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+  </defs>
+  <g fill="none" stroke="#19ff5b" stroke-linecap="round" stroke-linejoin="round" opacity="0.22" filter="url(#seSoftGlow)">
+    <circle cx="440" cy="440" r="250" stroke-width="90"/>
+    <path d="M625 625 L850 850" stroke-width="100"/>
+  </g>
+  <g fill="none" stroke="#19ff5b" stroke-linecap="round" stroke-linejoin="round" filter="url(#seNeonGlow)">
+    <circle cx="440" cy="440" r="250" stroke-width="72"/>
+    <path d="M625 625 L850 850" stroke-width="82"/>
+    <path d="M305 470 L365 390 L430 455 L500 350 L565 420 L500 500 L430 430 L365 520" stroke-width="38"/>
+    <path d="M205 250 L285 250" stroke-width="24"/>
+    <path d="M180 305 L240 305" stroke-width="16"/>
+    <path d="M665 235 L735 235" stroke-width="20"/>
+    <circle cx="760" cy="315" r="12" fill="#19ff5b" stroke="none"/>
+  </g>
+</svg>`;
+
+const SVG_DEEPEQUATION = `
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="deNeonGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="18" result="blur1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur2"/>
+      <feMerge><feMergeNode in="blur1"/><feMergeNode in="blur2"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="deAmbientGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="32"/>
+    </filter>
+  </defs>
+  <g fill="none" stroke="#19ff5b" stroke-linecap="round" stroke-linejoin="round" opacity="0.22" filter="url(#deAmbientGlow)">
+    <path d="M190 340 C250 250 350 250 430 360 C510 470 610 470 690 360 C770 250 870 250 930 340 C870 430 770 430 690 320 C610 210 510 210 430 320 C350 430 250 430 190 340Z" stroke-width="45"/>
+    <path d="M270 560 H750" stroke-width="45"/>
+    <path d="M320 650 H700" stroke-width="45"/>
+    <path d="M512 710 L430 820 L512 900 L594 820 Z" stroke-width="40"/>
+  </g>
+  <g fill="none" stroke="#19ff5b" stroke-linecap="round" stroke-linejoin="round" filter="url(#deNeonGlow)">
+    <path d="M190 340 C250 250 350 250 430 360 C510 470 610 470 690 360 C770 250 870 250 930 340 C870 430 770 430 690 320 C610 210 510 210 430 320 C350 430 250 430 190 340Z" stroke-width="38"/>
+    <path d="M270 560 H750" stroke-width="36"/>
+    <path d="M320 650 H700" stroke-width="36"/>
+    <path d="M512 710 L430 820 L512 900 L594 820 Z" stroke-width="34"/>
+    <path d="M512 735 V875" stroke-width="20"/>
+    <path d="M170 520 L210 480 L250 520" stroke-width="18"/>
+    <path d="M770 500 L820 450" stroke-width="18"/>
+    <path d="M800 535 H875" stroke-width="14"/>
+    <circle cx="512" cy="820" r="14" fill="#19ff5b" stroke="none"/>
+  </g>
+</svg>`;
+
+const SVG_ORACLE = `
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="orGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="22" result="blur1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur2"/>
+      <feMerge><feMergeNode in="blur1"/><feMergeNode in="blur2"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="orSoftGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="45"/>
+    </filter>
+    <radialGradient id="oracleCore">
+      <stop offset="0%" stop-color="#19ff5b" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#19ff5b" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#19ff5b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="512" cy="510" r="300" fill="url(#oracleCore)" filter="url(#orSoftGlow)" opacity="0.55"/>
+  <g fill="none" stroke="#19ff5b" stroke-linecap="round" stroke-linejoin="round" filter="url(#orGlow)">
+    <path d="M330 220 L694 220 L790 320 L790 704 L694 804 L330 804 L234 704 L234 320 Z" stroke-width="30"/>
+    <rect x="320" y="340" width="384" height="300" rx="26" stroke-width="24"/>
+    <path d="M430 510 L510 430 L590 510 L510 590 Z" stroke-width="24"/>
+    <circle cx="510" cy="510" r="38" fill="#19ff5b" stroke="none"/>
+    <path d="M380 275 H470" stroke-width="14"/>
+    <path d="M554 275 H644" stroke-width="14"/>
+    <path d="M380 750 H450" stroke-width="14"/>
+    <path d="M574 750 H644" stroke-width="14"/>
+  </g>
+  <g stroke="#19ff5b" stroke-linecap="round" filter="url(#orGlow)">
+    <path d="M155 300 H205" stroke-width="12"/>
+    <path d="M819 300 H869" stroke-width="12"/>
+    <path d="M120 510 H185" stroke-width="14"/>
+    <path d="M839 510 H904" stroke-width="14"/>
+    <path d="M185 720 H235" stroke-width="11"/>
+    <path d="M789 720 H839" stroke-width="11"/>
+  </g>
+  <g fill="#19ff5b" filter="url(#orGlow)">
+    <circle cx="285" cy="190" r="7"/>
+    <circle cx="739" cy="190" r="7"/>
+    <circle cx="285" cy="835" r="6"/>
+    <circle cx="739" cy="835" r="6"/>
+  </g>
+</svg>`;
+
+const SVG_ARCHIVE = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="archGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g fill="none" stroke="#19ff5b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#archGlow)">
+    <path d="M52 82h152l-10 112H62L52 82z"/>
+    <path d="M44 82h168l-14-30H58L44 82z"/>
+    <path d="M92 126h72"/>
+    <path d="M128 126v32"/>
+    <path d="M92 166h72"/>
+  </g>
+</svg>`;
+
+const SVG_OBSERVER = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="obsGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g fill="#19ff5b" filter="url(#obsGlow)">
+    <circle cx="29" cy="87" r="2.5"/>
+    <circle cx="42" cy="59" r="1.8"/>
+    <circle cx="67" cy="39" r="2"/>
+    <circle cx="96" cy="27" r="1.6"/>
+    <circle cx="128" cy="22" r="2.4"/>
+    <circle cx="160" cy="27" r="1.7"/>
+    <circle cx="190" cy="40" r="2"/>
+    <circle cx="214" cy="61" r="1.8"/>
+    <circle cx="227" cy="89" r="2.6"/>
+    <circle cx="29" cy="169" r="1.8"/>
+    <circle cx="43" cy="197" r="2.4"/>
+    <circle cx="68" cy="217" r="1.6"/>
+    <circle cx="97" cy="230" r="2.2"/>
+    <circle cx="128" cy="235" r="1.6"/>
+    <circle cx="159" cy="230" r="2.4"/>
+    <circle cx="189" cy="216" r="1.7"/>
+    <circle cx="213" cy="196" r="2.2"/>
+    <circle cx="227" cy="168" r="1.8"/>
+    <path d="M54 91l3-3 3 3-3 3z"/>
+    <path d="M74 52l2-2 2 2-2 2z"/>
+    <path d="M198 91l3-3 3 3-3 3z"/>
+    <path d="M181 207l2-2 2 2-2 2z"/>
+    <path d="M51 174l2-2 2 2-2 2z"/>
+    <path d="M205 175l3-3 3 3-3 3z"/>
+  </g>
+  <g fill="none" stroke="#19ff5b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#obsGlow)">
+    <path d="M28 128 Q76 70 128 70 Q180 70 228 128 Q180 186 128 186 Q76 186 28 128Z"/>
+    <path d="M48 111 Q86 78 128 78 Q170 78 208 111"/>
+    <circle cx="128" cy="128" r="35"/>
+    <circle cx="128" cy="128" r="13" fill="#19ff5b"/>
+    <path d="M128 105v46"/>
+    <path d="M82 128h9"/>
+    <path d="M165 128h9"/>
+  </g>
+</svg>`;
+
+const SVG_DICE = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="diceGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <linearGradient id="diceTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#35ff78"/>
+      <stop offset="100%" stop-color="#12d94f"/>
+    </linearGradient>
+
+    <linearGradient id="diceLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#18e85a"/>
+      <stop offset="100%" stop-color="#079b39"/>
+    </linearGradient>
+
+    <linearGradient id="diceRight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#23f267"/>
+      <stop offset="100%" stop-color="#0ab843"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="#19ff5b" stroke-width="5" stroke-linejoin="round" filter="url(#diceGlow)">
+    <path d="M128 26L218 77L128 128L38 77Z" fill="url(#diceTop)"/>
+    <path d="M38 77L128 128V230L38 179Z" fill="url(#diceLeft)"/>
+    <path d="M218 77L128 128V230L218 179Z" fill="url(#diceRight)"/>
+    <path d="M128 26L218 77V179L128 230L38 179V77Z" fill="none"/>
+  </g>
+
+  <!-- Top face: 5 -->
+  <g fill="#061006" filter="url(#diceGlow)">
+    <ellipse cx="83" cy="65" rx="8.5" ry="5"/>
+    <ellipse cx="173" cy="65" rx="8.5" ry="5"/>
+    <ellipse cx="128" cy="77" rx="8.5" ry="5"/>
+    <ellipse cx="83" cy="89" rx="8.5" ry="5"/>
+    <ellipse cx="173" cy="89" rx="8.5" ry="5"/>
+  </g>
+
+  <!-- Left face: 4 -->
+  <g fill="#061006" filter="url(#diceGlow)">
+    <ellipse cx="62" cy="111" rx="6" ry="9" transform="rotate(-29 62 111)"/>
+    <ellipse cx="99" cy="132" rx="6" ry="9" transform="rotate(-29 99 132)"/>
+    <ellipse cx="62" cy="166" rx="6" ry="9" transform="rotate(-29 62 166)"/>
+    <ellipse cx="99" cy="187" rx="6" ry="9" transform="rotate(-29 99 187)"/>
+  </g>
+
+  <!-- Right face: 3 -->
+  <g fill="#061006" filter="url(#diceGlow)">
+    <ellipse cx="194" cy="111" rx="6" ry="9" transform="rotate(29 194 111)"/>
+    <ellipse cx="173" cy="154" rx="6" ry="9" transform="rotate(29 173 154)"/>
+    <ellipse cx="152" cy="187" rx="6" ry="9" transform="rotate(29 152 187)"/>
+  </g>
+</svg>`;
+
+const SVG_PERFECT_SQUARE = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="squareGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Perfect square -->
+  <rect
+    x="58"
+    y="58"
+    width="140"
+    height="140"
+    rx="8"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="10"
+    filter="url(#squareGlow)"
+  />
+
+  <!-- Inner precision marks -->
+  <path
+    d="M58 78V58H78
+       M178 58H198V78
+       M198 178V198H178
+       M78 198H58V178"
+    fill="none"
+    stroke="#00AFFF"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.9"
+  />
+
+  <!-- Center point -->
+  <circle
+    cx="128"
+    cy="128"
+    r="5"
+    fill="#ffffff"
+    filter="url(#squareGlow)"
+  />
+</svg>
+`;
+
+const SVG_NEONIC_OS = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="neonicOsGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="neonicOsGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#effaff"/>
+      <stop offset="55%" stop-color="#d9f1ff"/>
+      <stop offset="100%" stop-color="#b9e3ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Crossed katana hilt -->
+  <g
+    fill="none"
+    stroke="url(#neonicOsGrad)"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#neonicOsGlow)"
+  >
+    <path d="M61 65 L87 91"/>
+    <path d="M87 65 L61 91"/>
+  </g>
+
+  <!-- Diagonal katana blade -->
+  <path
+    d="M73 78 L157 162"
+    fill="none"
+    stroke="url(#neonicOsGrad)"
+    stroke-width="10"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#neonicOsGlow)"
+  />
+
+  <!-- Blade tip -->
+  <path
+    d="M147 149
+       L169 160
+       Q172 161 174 165
+       L184 185
+       Q186 190 181 188
+       L160 178
+       Q157 177 155 174
+       L145 153
+       Q143 149 147 149 Z"
+    fill="url(#neonicOsGrad)"
+    filter="url(#neonicOsGlow)"
+  />
+</svg>
+`;
+
+
+const SVG_QR_FORGE = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="qrForgeGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="qrForgeCore" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="48%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00a83b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer scanning frame -->
+  <g fill="none" stroke="#19ff5b" stroke-width="5"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 17H24Q17 17 17 24V46
+             M210 17H232Q239 17 239 24V46
+             M17 210V232Q17 239 24 239H46
+             M210 239H232Q239 239 239 232V210"
+          opacity=".65"/>
+  </g>
+
+  <!-- QR finder: top-left -->
+  <g fill="#19ff5b">
+    <path d="M39 35H91V87H39Z
+             M51 47V75H79V47Z
+             M59 55H71V67H59Z"
+          fill-rule="evenodd"/>
+  </g>
+
+  <!-- QR finder: top-right -->
+  <g fill="#19ff5b">
+    <path d="M165 35H217V87H165Z
+             M177 47V75H205V47Z
+             M185 55H197V67H185Z"
+          fill-rule="evenodd"/>
+  </g>
+
+  <!-- QR finder: bottom-left -->
+  <g fill="#19ff5b">
+    <path d="M39 161H91V213H39Z
+             M51 173V201H79V173Z
+             M59 181H71V193H59Z"
+          fill-rule="evenodd"/>
+  </g>
+
+  <!-- Encoded data modules -->
+  <g fill="#19ff5b">
+    <rect x="105" y="35" width="12" height="12" rx="2"/>
+    <rect x="129" y="35" width="12" height="12" rx="2"/>
+    <rect x="105" y="59" width="12" height="12" rx="2"/>
+    <rect x="117" y="71" width="12" height="12" rx="2"/>
+    <rect x="129" y="83" width="12" height="12" rx="2"/>
+
+    <rect x="35" y="105" width="12" height="12" rx="2"/>
+    <rect x="59" y="105" width="12" height="12" rx="2"/>
+    <rect x="83" y="105" width="12" height="12" rx="2"/>
+    <rect x="35" y="129" width="12" height="12" rx="2"/>
+    <rect x="71" y="129" width="12" height="12" rx="2"/>
+    <rect x="83" y="141" width="12" height="12" rx="2"/>
+
+    <rect x="105" y="105" width="12" height="12" rx="2"/>
+    <rect x="129" y="105" width="12" height="12" rx="2"/>
+    <rect x="153" y="105" width="12" height="12" rx="2"/>
+    <rect x="177" y="105" width="12" height="12" rx="2"/>
+    <rect x="201" y="105" width="12" height="12" rx="2"/>
+
+    <rect x="105" y="129" width="12" height="12" rx="2"/>
+    <rect x="153" y="129" width="12" height="12" rx="2"/>
+    <rect x="201" y="129" width="12" height="12" rx="2"/>
+
+    <rect x="105" y="153" width="12" height="12" rx="2"/>
+    <rect x="129" y="153" width="12" height="12" rx="2"/>
+    <rect x="153" y="153" width="12" height="12" rx="2"/>
+    <rect x="177" y="153" width="12" height="12" rx="2"/>
+    <rect x="201" y="153" width="12" height="12" rx="2"/>
+
+    <rect x="105" y="177" width="12" height="12" rx="2"/>
+    <rect x="129" y="177" width="12" height="12" rx="2"/>
+    <rect x="153" y="177" width="12" height="12" rx="2"/>
+    <rect x="177" y="177" width="12" height="12" rx="2"/>
+    <rect x="201" y="177" width="12" height="12" rx="2"/>
+
+    <rect x="105" y="201" width="12" height="12" rx="2"/>
+    <rect x="141" y="201" width="12" height="12" rx="2"/>
+    <rect x="165" y="201" width="12" height="12" rx="2"/>
+    <rect x="189" y="201" width="12" height="12" rx="2"/>
+    <rect x="213" y="201" width="12" height="12" rx="2"/>
+  </g>
+
+  <!-- Central forge core -->
+  <g filter="url(#qrForgeGlow)">
+    <path d="M128 94
+             L160 126
+             L128 158
+             L96 126Z"
+          fill="#19ff5b" opacity=".18"/>
+
+    <path d="M128 101
+             L153 126
+             L128 151
+             L103 126Z"
+          fill="#071109"
+          stroke="#19ff5b"
+          stroke-width="3.5"
+          stroke-linejoin="round"/>
+
+    <!-- Forged spark -->
+    <path d="M132 108
+             L116 129
+             H128
+             L124 144
+             L141 121
+             H130Z"
+          fill="url(#qrForgeCore)"
+          stroke="#baffc7"
+          stroke-width="1"
+          stroke-linejoin="round"/>
+
+    <!-- Spark rays -->
+    <g stroke="#a5ffb8" stroke-width="2.5" stroke-linecap="round">
+      <path d="M128 89V81"/>
+      <path d="M165 126H173"/>
+      <path d="M91 126H83"/>
+      <path d="M153 101L159 95"/>
+    </g>
+  </g>
+
+  <!-- Precision scan accents -->
+  <g fill="none" stroke="#19ff5b" stroke-width="2" opacity=".75">
+    <path d="M105 225H141"/>
+    <path d="M225 105V141"/>
+    <circle cx="225" cy="225" r="3" fill="#19ff5b" stroke="none"/>
+  </g>
+</svg>
+`;
+
+
+const SVG_SUPERVISOR = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="supervisorGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="supervisorCore" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="48%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00a83b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Command frame -->
+  <g fill="none" stroke="#19ff5b" stroke-width="5"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55 18H29Q18 18 18 29V55
+             M201 18H227Q238 18 238 29V55
+             M18 201V227Q18 238 29 238H55
+             M201 238H227Q238 238 238 227V201"
+          opacity=".65"/>
+  </g>
+
+  <!-- Side control rails -->
+  <g fill="#19ff5b" opacity=".8">
+    <rect x="30" y="91" width="7" height="22" rx="2"/>
+    <rect x="30" y="121" width="7" height="22" rx="2"/>
+    <rect x="30" y="151" width="7" height="22" rx="2"/>
+    <rect x="219" y="91" width="7" height="22" rx="2"/>
+    <rect x="219" y="121" width="7" height="22" rx="2"/>
+    <rect x="219" y="151" width="7" height="22" rx="2"/>
+  </g>
+
+  <!-- Supervisor command tower -->
+  <g filter="url(#supervisorGlow)">
+    <path d="M128 34L180 55V111
+             Q180 160 128 190
+             Q76 160 76 111V55Z"
+          fill="#071109"
+          stroke="#19ff5b"
+          stroke-width="4"
+          stroke-linejoin="round"/>
+
+    <!-- Inner shield -->
+    <path d="M128 48L166 64V110
+             Q166 146 128 170
+             Q90 146 90 110V64Z"
+          fill="#0b1b0e"
+          stroke="#00a83b"
+          stroke-width="2.5"
+          stroke-linejoin="round"/>
+
+    <!-- Command authority symbol -->
+    <path d="M108 82H148L158 94L148 106H108L98 94Z"
+          fill="url(#supervisorCore)"
+          stroke="#baffc7"
+          stroke-width="1.5"
+          stroke-linejoin="round"/>
+
+    <!-- Central command pillar -->
+    <path d="M119 76H137V112H119Z"
+          fill="#071109"
+          stroke="#19ff5b"
+          stroke-width="2.5"/>
+
+    <path d="M128 83V105"
+          stroke="#a5ffb8"
+          stroke-width="4"
+          stroke-linecap="round"/>
+
+    <!-- Authority bars -->
+    <path d="M107 126H149"
+          stroke="#19ff5b"
+          stroke-width="4"
+          stroke-linecap="round"/>
+    <path d="M115 138H141"
+          stroke="#19ff5b"
+          stroke-width="3"
+          stroke-linecap="round"
+          opacity=".7"/>
+  </g>
+
+  <!-- Top status indicator -->
+  <g filter="url(#supervisorGlow)">
+    <path d="M111 24H145"
+          stroke="#19ff5b"
+          stroke-width="3"
+          stroke-linecap="round"/>
+    <circle cx="128" cy="18" r="5" fill="#19ff5b"/>
+  </g>
+
+  <!-- Connected command nodes -->
+  <g fill="#19ff5b">
+    <circle cx="57" cy="76" r="4"/>
+    <circle cx="199" cy="76" r="4"/>
+    <circle cx="57" cy="180" r="4"/>
+    <circle cx="199" cy="180" r="4"/>
+  </g>
+
+  <g fill="none" stroke="#19ff5b" stroke-width="2.5" opacity=".8">
+    <path d="M57 76H72L83 87"/>
+    <path d="M199 76H184L173 87"/>
+    <path d="M57 180H75L91 164"/>
+    <path d="M199 180H181L165 164"/>
+  </g>
+
+  <!-- Bottom system status -->
+  <g fill="#19ff5b">
+    <rect x="79" y="207" width="12" height="5" rx="2"/>
+    <rect x="97" y="207" width="12" height="5" rx="2"/>
+    <rect x="115" y="207" width="26" height="5" rx="2"/>
+    <rect x="147" y="207" width="12" height="5" rx="2"/>
+    <rect x="165" y="207" width="12" height="5" rx="2"/>
+  </g>
+
+  <!-- Base brackets -->
+  <g fill="none" stroke="#19ff5b" stroke-width="2.5"
+     stroke-linecap="round">
+    <path d="M92 222H164"/>
+    <path d="M108 232H148"/>
+  </g>
+</svg>
+`;
+
+
+const SVG_THE_EDITOR = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="editorBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="48%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00a83b"/>
+    </linearGradient>
+
+    <linearGradient id="editorCode" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="55%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00c943"/>
+    </linearGradient>
+
+    <linearGradient id="editorSurface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#08140b"/>
+      <stop offset="100%" stop-color="#020502"/>
+    </linearGradient>
+
+    <filter id="editorGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feFlood flood-color="#19ff5b" flood-opacity="0.35" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="editorSoftGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer glow -->
+  <rect
+    x="30" y="27"
+    width="196" height="202"
+    rx="29"
+    fill="#19ff5b"
+    opacity="0.07"
+    filter="url(#editorGlow)"
+  />
+
+  <!-- Editor window -->
+  <rect
+    x="30" y="27"
+    width="196" height="202"
+    rx="29"
+    fill="url(#editorSurface)"
+    stroke="url(#editorBorder)"
+    stroke-width="2.5"
+  />
+
+  <!-- Window title bar -->
+  <path
+    d="M31.5 68 V56
+       A27.5 27.5 0 0 1 59 28.5
+       H197 A27.5 27.5 0 0 1 224.5 56
+       V68 Z"
+    fill="#0b160d"
+  />
+
+  <!-- Window controls -->
+  <circle cx="53" cy="49" r="4" fill="#19ff5b" opacity="0.95"/>
+  <circle cx="68" cy="49" r="4" fill="#19ff5b" opacity="0.48"/>
+  <circle cx="83" cy="49" r="4" fill="#19ff5b" opacity="0.25"/>
+
+  <!-- Title bar separator -->
+  <path
+    d="M31 69 H225"
+    stroke="#19ff5b"
+    stroke-opacity="0.3"
+    stroke-width="1.5"
+  />
+
+  <!-- Subtle code lines -->
+  <g
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="3"
+    stroke-linecap="round"
+    opacity="0.16"
+  >
+    <path d="M54 91 H67"/>
+    <path d="M54 158 H66"/>
+    <path d="M178 92 H197"/>
+    <path d="M183 158 H198"/>
+    <path d="M61 180 H91"/>
+    <path d="M162 180 H192"/>
+  </g>
+
+  <!-- Main code symbol -->
+  <g
+    fill="none"
+    stroke="url(#editorCode)"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#editorSoftGlow)"
+  >
+    <!-- Opening bracket -->
+    <path d="M95 91 L70 119 L95 147"/>
+
+    <!-- Forward slash -->
+    <path d="M132 84 L110 154"/>
+
+    <!-- Closing bracket -->
+    <path d="M143 91 L168 119 L143 147"/>
+  </g>
+
+  <!-- Live-preview indicator -->
+  <g filter="url(#editorSoftGlow)">
+    <circle
+      cx="190"
+      cy="186"
+      r="21"
+      fill="#020502"
+      stroke="url(#editorBorder)"
+      stroke-width="2"
+    />
+    <path
+      d="M185 176 L200 186 L185 196 Z"
+      fill="#19ff5b"
+    />
+  </g>
+
+  <!-- Bottom accent -->
+  <path
+    d="M93 213 H163"
+    stroke="url(#editorBorder)"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    opacity="0.85"
+  />
+</svg>
+`;
+
+const SVG_MATHEW = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="mathewBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="48%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00a83b"/>
+    </linearGradient>
+
+    <linearGradient id="mathewCode" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="55%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00c943"/>
+    </linearGradient>
+
+    <linearGradient id="mathewSurface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#08140b"/>
+      <stop offset="100%" stop-color="#020502"/>
+    </linearGradient>
+
+    <filter id="mathewGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feFlood flood-color="#19ff5b" flood-opacity="0.35" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="mathewSoftGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer glow -->
+  <rect
+    x="22" y="22"
+    width="212" height="212"
+    rx="39"
+    fill="#19ff5b"
+    opacity="0.07"
+    filter="url(#mathewGlow)"
+  />
+
+  <!-- Main icon surface -->
+  <rect
+    x="22" y="22"
+    width="212" height="212"
+    rx="39"
+    fill="url(#mathewSurface)"
+    stroke="url(#mathewBorder)"
+    stroke-width="2.5"
+  />
+
+  <!-- Subtle inner border -->
+  <rect
+    x="30" y="30"
+    width="196" height="196"
+    rx="32"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-opacity="0.10"
+    stroke-width="1.5"
+  />
+
+  <!-- Faint calculator-style details -->
+  <g
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    opacity="0.17"
+  >
+    <path d="M44 54 H60"/>
+    <path d="M44 64 H53"/>
+    <path d="M197 191 H212"/>
+    <path d="M197 201 H207"/>
+  </g>
+
+  <!-- Main M symbol -->
+  <g filter="url(#mathewSoftGlow)">
+    <path
+      d="M48 184
+         V91
+         Q48 79 60 79
+         H73
+         L108 121
+         L144 79
+         H157
+         Q169 79 169 91
+         V184
+         H145
+         V116
+         L108 158
+         L72 116
+         V184
+         Z"
+      fill="url(#mathewCode)"
+    />
+  </g>
+
+  <!-- M+ badge background -->
+  <circle
+    cx="190"
+    cy="67"
+    r="31"
+    fill="#020502"
+    stroke="url(#mathewBorder)"
+    stroke-width="2.5"
+    filter="url(#mathewGlow)"
+  />
+
+  <!-- Plus symbol -->
+  <g
+    fill="none"
+    stroke="url(#mathewCode)"
+    stroke-width="6"
+    stroke-linecap="round"
+    filter="url(#mathewSoftGlow)"
+  >
+    <path d="M190 53 V81"/>
+    <path d="M176 67 H204"/>
+  </g>
+
+  <!-- Bottom accent -->
+  <path
+    d="M83 207 H144"
+    stroke="url(#mathewBorder)"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    opacity="0.85"
+  />
+
+  <!-- Accent glow -->
+  <circle
+    cx="113.5"
+    cy="207"
+    r="3"
+    fill="#a5ffb8"
+    filter="url(#mathewSoftGlow)"
+  />
+</svg>
+`;
+
+const SVG_KAITC_LOGO = `
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="kaitcLogoBackground" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06220f"/>
+      <stop offset="100%" stop-color="#020805"/>
+    </linearGradient>
+
+    <linearGradient id="kaitcLogoSymbol" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="48%" stop-color="#1ff861"/>
+      <stop offset="100%" stop-color="#00a83b"/>
+    </linearGradient>
+
+    <filter id="kaitcLogoGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feFlood flood-color="#19ff5b" flood-opacity="0.25" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect
+    x="16" y="16"
+    width="992" height="992"
+    rx="210"
+    fill="url(#kaitcLogoBackground)"
+  />
+
+  <!-- Main geometric symbol -->
+  <g
+    transform="translate(0.5 0.5)"
+    fill="url(#kaitcLogoSymbol)"
+    fill-rule="evenodd"
+    stroke="#1ff861"
+    stroke-width="1"
+    filter="url(#kaitcLogoGlow)"
+  >
+
+    <!-- Upper section -->
+    <path d="
+      M469 220 L424 293 L382 357 L368 382
+      L455 344 L538 293 L581 263
+      L577 260 L523 241 Z
+    "/>
+
+    <!-- Central section -->
+    <path d="
+      M538 305 L460 353 L397 382 L340 468
+      L409 520 L482 403 L618 466
+      L702 501 L721 507 L743 431
+      L750 402 L651 358 Z
+    "/>
+
+    <!-- Lower-right section -->
+    <path d="
+      M615 472 L603 489 L508 639 L415 697
+      L464 723 L538 765 L549 751
+      L696 540 L691 534 L631 483
+      L628 481 L616 482 L615 480
+      L617 477 L620 475 L621 476 Z
+    "/>
+
+    <!-- Lower-left section -->
+    <path d="
+      M294 453 L257 550 L412 667
+      L514 617 L359 500 Z
+    "/>
+
+    <!-- Small connecting details -->
+    <path d="M618 472 L621 475 L618 477 L616 481 L627 480 Z"/>
+    <path d="M620 476 L621 475 L622 476 Z"/>
+
+  </g>
+
+  <!-- Subtle original edge details -->
+  <g fill="none" stroke-linecap="round" opacity="0.8">
+
+    <path d="M417 695 L415 696 L416 698 L418 698 L417 697"
+      stroke="#17d14b" stroke-width="2"/>
+
+    <path d="M407 519 L409 521 L410 519"
+      stroke="#10c547" stroke-width="2"/>
+
+    <path d="M577 260 L579 263 L578 264 L580 264 L582 262"
+      stroke="#13cf4a" stroke-width="2"/>
+
+    <path d="M696 538 L695 538 L696 539 L695 541"
+      stroke="#10b743" stroke-width="2"/>
+
+    <path d="M615 472 L616 471 L617 472 L617 471"
+      stroke="#13d455" stroke-width="2"/>
+
+    <path d="M512 615 L511 615 L512 616 L511 618 L514 618 L514 616"
+      stroke="#13cb44" stroke-width="2"/>
+
+    <path d="M341 466 L340 467 L340 469 L341 469"
+      stroke="#13ba42" stroke-width="2"/>
+
+    <path d="M295 453 L294 453 L294 455 L295 454 L297 455"
+      stroke="#12b646" stroke-width="2"/>
+
+    <path d="M371 377 L367 382 L372 381 L374 379 L373 379"
+      stroke="#17d350" stroke-width="2"/>
+
+    <path d="M750 402 L749 403 L751 403"
+      stroke="#0eb342" stroke-width="2"/>
+
+    <path d="M722 505 L722 506 L720 507 L720 508 L721 508"
+      stroke="#0caa39" stroke-width="2"/>
+
+    <path d="M618 466 L617 466 L618 468 L617 469 L617 471
+      L619 472 L618 471 L619 469 L620 468 L622 469"
+      stroke="#033e0e" stroke-width="2"/>
+
+  </g>
+</svg>
+`;
+
+const SVG_KAITC_NEON_REQUIEM = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="nrBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5ffb8"/>
+      <stop offset="48%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00a83b"/>
+    </linearGradient>
+
+    <linearGradient id="nrSymbol" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8ffe4"/>
+      <stop offset="38%" stop-color="#a5ffb8"/>
+      <stop offset="72%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00c943"/>
+    </linearGradient>
+
+    <linearGradient id="nrSurface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#08140b"/>
+      <stop offset="100%" stop-color="#020502"/>
+    </linearGradient>
+
+    <linearGradient id="nrMetalTop" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#33513c"/>
+      <stop offset="42%" stop-color="#1b3524"/>
+      <stop offset="100%" stop-color="#0b1c11"/>
+    </linearGradient>
+
+    <linearGradient id="nrMetalSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#172a1c"/>
+      <stop offset="100%" stop-color="#050d07"/>
+    </linearGradient>
+
+    <linearGradient id="nrEnergy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fff5"/>
+      <stop offset="30%" stop-color="#a5ffb8"/>
+      <stop offset="65%" stop-color="#19ff5b"/>
+      <stop offset="100%" stop-color="#00b843"/>
+    </linearGradient>
+
+    <filter id="nrGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feFlood flood-color="#19ff5b" flood-opacity="0.3" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="nrSoftGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer glow -->
+  <rect
+    x="24" y="23"
+    width="208" height="210"
+    rx="35"
+    fill="#19ff5b"
+    opacity="0.06"
+    filter="url(#nrGlow)"
+  />
+
+  <!-- Application window -->
+  <rect
+    x="24" y="23"
+    width="208" height="210"
+    rx="35"
+    fill="url(#nrSurface)"
+    stroke="url(#nrBorder)"
+    stroke-width="2.5"
+  />
+
+  <!-- Window title bar -->
+  <path
+    d="M25.5 68 V57
+       A32.5 32.5 0 0 1 58 24.5
+       H198 A32.5 32.5 0 0 1 230.5 57
+       V68 Z"
+    fill="#0b160d"
+  />
+
+  <!-- Window controls -->
+  <g>
+    <circle cx="49" cy="47" r="4" fill="#19ff5b" opacity="0.95"/>
+    <circle cx="64" cy="47" r="4" fill="#19ff5b" opacity="0.48"/>
+    <circle cx="79" cy="47" r="4" fill="#19ff5b" opacity="0.25"/>
+  </g>
+
+  <!-- Title bar separator -->
+  <path d="M25 69 H231" stroke="#19ff5b" stroke-opacity="0.3" stroke-width="1.5"/>
+
+  <!-- Ambient glow behind weapon -->
+  <ellipse cx="128" cy="152" rx="84" ry="44" fill="#19ff5b" opacity="0.055" filter="url(#nrGlow)"/>
+
+  <!-- HUD corner brackets -->
+  <g fill="none" stroke="#19ff5b" stroke-opacity="0.18" stroke-width="2" stroke-linecap="round">
+    <path d="M44 100 V88 H56"/>
+    <path d="M212 100 V88 H200"/>
+    <path d="M44 202 V214 H56"/>
+    <path d="M212 202 V214 H200"/>
+  </g>
+
+  <!-- ===== ENERGY RIFLE ===== -->
+  <g>
+    <!-- stock -->
+    <path
+      d="M46 134 L62 126 V166 L46 156 Z"
+      fill="url(#nrMetalTop)"
+      stroke="#19ff5b" stroke-opacity="0.3" stroke-width="1.5" stroke-linejoin="round"
+    />
+
+    <!-- receiver -->
+    <path
+      d="M62 126 H148 L158 134 V156 L148 164 H62 Z"
+      fill="url(#nrMetalSide)"
+      stroke="#19ff5b" stroke-opacity="0.32" stroke-width="1.5" stroke-linejoin="round"
+    />
+
+    <!-- top rail -->
+    <path
+      d="M94 117 H146 V126 H94 Z"
+      fill="url(#nrMetalTop)"
+      stroke="#19ff5b" stroke-opacity="0.28" stroke-width="1.5" stroke-linejoin="round"
+    />
+
+    <!-- front sight -->
+    <path
+      d="M134 106 H146 V117 H134 Z"
+      fill="url(#nrMetalTop)"
+      stroke="#19ff5b" stroke-opacity="0.28" stroke-width="1.5" stroke-linejoin="round"
+    />
+    <circle cx="140" cy="111.5" r="2.4" fill="url(#nrEnergy)" filter="url(#nrSoftGlow)"/>
+
+    <!-- barrel shroud -->
+    <path
+      d="M158 134 H196 V152 H158 Z"
+      fill="url(#nrMetalTop)"
+      stroke="#19ff5b" stroke-opacity="0.28" stroke-width="1.5" stroke-linejoin="round"
+    />
+
+    <!-- barrel energy slit -->
+    <rect x="164" y="140.5" width="26" height="5" rx="2.5"
+      fill="url(#nrEnergy)" filter="url(#nrSoftGlow)"/>
+
+    <!-- muzzle device -->
+    <path
+      d="M196 137 H210 V149 H196 Z"
+      fill="url(#nrMetalSide)"
+      stroke="#19ff5b" stroke-opacity="0.3" stroke-width="1.5" stroke-linejoin="round"
+    />
+    <rect x="204" y="140" width="7" height="6" rx="3"
+      fill="url(#nrEnergy)" filter="url(#nrSoftGlow)"/>
+
+    <!-- energy core window -->
+    <rect x="72" y="131" width="48" height="28" rx="6"
+      fill="#04120a" stroke="#19ff5b" stroke-opacity="0.5" stroke-width="1.5"/>
+    <rect x="77" y="136" width="38" height="18" rx="4"
+      fill="url(#nrEnergy)" opacity="0.92" filter="url(#nrSoftGlow)"/>
+    <rect x="77" y="136" width="38" height="6" rx="3"
+      fill="#ffffff" opacity="0.28"/>
+
+    <!-- under-barrel energy cell -->
+    <path
+      d="M126 164 H152 V184 A6 6 0 0 1 146 190 H132 A6 6 0 0 1 126 184 Z"
+      fill="url(#nrMetalSide)"
+      stroke="#19ff5b" stroke-opacity="0.3" stroke-width="1.5" stroke-linejoin="round"
+    />
+    <rect x="131" y="169" width="16" height="15" rx="3"
+      fill="url(#nrEnergy)" opacity="0.88" filter="url(#nrSoftGlow)"/>
+
+    <!-- trigger guard -->
+    <path d="M78 164 Q84 178 94 164"
+      fill="none" stroke="#19ff5b" stroke-opacity="0.45"
+      stroke-width="2" stroke-linecap="round"/>
+
+    <!-- grip -->
+    <path
+      d="M96 164 H114 L106 200 H88 Z"
+      fill="url(#nrMetalSide)"
+      stroke="#19ff5b" stroke-opacity="0.32" stroke-width="1.5" stroke-linejoin="round"
+    />
+    <g fill="none" stroke="#19ff5b" stroke-opacity="0.22" stroke-width="1.5" stroke-linecap="round">
+      <path d="M95 174 H110"/>
+      <path d="M93 182 H108"/>
+      <path d="M91 190 H106"/>
+    </g>
+
+    <!-- top edge highlights (volume) -->
+    <path d="M64 127.5 H147 L156 135" fill="none"
+      stroke="#8dffb0" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M160 135.5 H194" fill="none"
+      stroke="#8dffb0" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Bottom accent -->
+  <path d="M100 218 H156"
+    stroke="url(#nrBorder)" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+</svg>
+`;
+
+const SVG_PI = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="piGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Pi glyph -->
+  <g
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="22"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#piGlow)"
+  >
+    <!-- Crossbar -->
+    <path d="M56 74H200" />
+
+    <!-- Left stem -->
+    <path d="M88 74V180" />
+
+    <!-- Right stem with curved foot -->
+    <path d="M166 74V130C166 162 176 186 198 186" />
+  </g>
+
+  <!-- Edge highlight -->
+  <path
+    d="M70 67H148"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="5"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+</svg>
+`;
+
+const SVG_TIMELESS = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="timelessGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Photo frame body -->
+  <rect
+    x="40"
+    y="52"
+    width="176"
+    height="152"
+    rx="14"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#timelessGlow)"
+  />
+
+  <!-- Inner mat / image area -->
+  <rect
+    x="58"
+    y="70"
+    width="140"
+    height="116"
+    rx="6"
+    fill="none"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- Infinity symbol (timelessness) -->
+  <path
+    d="M88 128
+       C88 108, 118 108, 128 128
+       C138 148, 168 148, 168 128
+       C168 108, 138 108, 128 128
+       C118 148, 88 148, 88 128
+       Z"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Corner highlight -->
+  <path
+    d="M54 66C50 70 48 76 48 84"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="4"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+</svg>
+`;
+
+const SVG_PHOTO_SHREDDER = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="shredderGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="stripGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#32ed66"/>
+      <stop offset=".55" stop-color="#19ff5b"/>
+      <stop offset="1" stop-color="#0a5c29"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Photo frame body -->
+  <rect
+    x="40"
+    y="26"
+    width="176"
+    height="128"
+    rx="14"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#shredderGlow)"
+  />
+
+  <!-- Inner mat / image area -->
+  <rect
+    x="58"
+    y="44"
+    width="140"
+    height="92"
+    rx="6"
+    fill="#03150a"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- Photo strips: some still mounted, two feeding down -->
+  <g fill="url(#stripGrad)">
+    <rect x="64"  y="50" width="20" height="58"  rx="2"/>
+    <rect x="91"  y="50" width="20" height="126" rx="2"/>
+    <rect x="118" y="50" width="20" height="70"  rx="2"/>
+    <rect x="145" y="50" width="20" height="126" rx="2"/>
+    <rect x="172" y="50" width="20" height="64"  rx="2"/>
+    <!-- falling mid-air piece -->
+    <rect x="118" y="150" width="20" height="26" rx="2"/>
+  </g>
+
+  <!-- Shredder body -->
+  <rect
+    x="44"
+    y="198"
+    width="168"
+    height="40"
+    rx="10"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="6"
+    filter="url(#shredderGlow)"
+  />
+
+  <!-- Shredder head / top lip -->
+  <path
+    d="M56 176 H200 L212 198 H44 Z"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="6"
+    stroke-linejoin="round"
+    filter="url(#shredderGlow)"
+  />
+
+  <!-- Feed slot -->
+  <rect
+    x="96"
+    y="170"
+    width="64"
+    height="8"
+    rx="4"
+    fill="#041a0a"
+    stroke="#0a5c29"
+    stroke-width="2"
+  />
+
+  <!-- Output tray -->
+  <rect
+    x="84"
+    y="210"
+    width="88"
+    height="20"
+    rx="4"
+    fill="#03150a"
+    stroke="#0a5c29"
+    stroke-width="2"
+  />
+
+  <!-- Shredded output -->
+  <g fill="#19ff5b" opacity=".65">
+    <rect x="92"  y="216" width="7" height="12" rx="1"/>
+    <rect x="103" y="214" width="7" height="14" rx="1"/>
+    <rect x="114" y="217" width="7" height="11" rx="1"/>
+    <rect x="125" y="215" width="7" height="13" rx="1"/>
+    <rect x="136" y="216" width="7" height="12" rx="1"/>
+    <rect x="147" y="214" width="7" height="14" rx="1"/>
+  </g>
+
+  <!-- Corner highlight -->
+  <path
+    d="M54 40C50 44 48 50 48 58"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="4"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+</svg>
+`;
+
+const SVG_CLOCK_PAST = `
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <filter id="clockGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="handGrad" gradientUnits="userSpaceOnUse" x1="96" y1="142" x2="172" y2="66">
+      <stop offset="0" stop-color="#32ed66"/>
+      <stop offset=".55" stop-color="#19ff5b"/>
+      <stop offset="1" stop-color="#0a5c29"/>
+    </linearGradient>
+
+    <linearGradient id="bobGrad" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="210">
+      <stop offset="0" stop-color="#8cffb1"/>
+      <stop offset=".5" stop-color="#19ff5b"/>
+      <stop offset="1" stop-color="#0a5c29"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Case body -->
+  <rect
+    x="46"
+    y="28"
+    width="164"
+    height="200"
+    rx="20"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#clockGlow)"
+  />
+
+  <!-- Pendulum window -->
+  <rect
+    x="100"
+    y="176"
+    width="56"
+    height="38"
+    rx="8"
+    fill="#03150a"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- Pendulum rod -->
+  <line
+    x1="128"
+    y1="178"
+    x2="128"
+    y2="196"
+    stroke="#32ed66"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+
+  <!-- Pendulum bob -->
+  <circle cx="128" cy="200" r="10" fill="url(#bobGrad)"/>
+
+  <!-- Dial rim -->
+  <circle
+    cx="128"
+    cy="108"
+    r="56"
+    fill="#062d13"
+    stroke="#19ff5b"
+    stroke-width="7"
+    filter="url(#clockGlow)"
+  />
+
+  <!-- Dial face -->
+  <circle
+    cx="128"
+    cy="108"
+    r="48"
+    fill="#03150a"
+    stroke="#0a5c29"
+    stroke-width="3"
+  />
+
+  <!-- Cardinal ticks -->
+  <g stroke="#0a5c29" stroke-width="3" stroke-linecap="round">
+    <line x1="128" y1="68" x2="128" y2="62"/>
+    <line x1="168" y1="108" x2="174" y2="108"/>
+    <line x1="128" y1="148" x2="128" y2="154"/>
+    <line x1="88" y1="108" x2="82" y2="108"/>
+  </g>
+
+  <!-- Minor ticks -->
+  <g stroke="#0a5c29" stroke-width="2" stroke-linecap="round" opacity=".7">
+    <line x1="148" y1="73" x2="151" y2="68"/>
+    <line x1="163" y1="88" x2="168" y2="85"/>
+    <line x1="163" y1="128" x2="168" y2="131"/>
+    <line x1="148" y1="143" x2="151" y2="148"/>
+    <line x1="108" y1="143" x2="105" y2="148"/>
+    <line x1="93" y1="128" x2="88" y2="131"/>
+    <line x1="93" y1="88" x2="88" y2="85"/>
+    <line x1="108" y1="73" x2="105" y2="68"/>
+  </g>
+
+  <!-- Reverse (counter-clockwise) arc -->
+  <path
+    d="M185.2 75A66 66 0 0 0 70.8 75"
+    fill="none"
+    stroke="#19ff5b"
+    stroke-width="5"
+    stroke-linecap="round"
+    filter="url(#clockGlow)"
+  />
+
+  <!-- Reverse arrow head -->
+  <path d="M65.8 83.7L76.9 78.5L64.7 71.5Z" fill="#19ff5b"/>
+
+  <!-- Hour hand -->
+  <line
+    x1="128"
+    y1="108"
+    x2="105.5"
+    y2="95"
+    stroke="url(#handGrad)"
+    stroke-width="8"
+    stroke-linecap="round"
+  />
+
+  <!-- Minute hand -->
+  <line
+    x1="128"
+    y1="108"
+    x2="161"
+    y2="89"
+    stroke="url(#handGrad)"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+
+  <!-- Second hand -->
+  <line
+    x1="137"
+    y1="99"
+    x2="96"
+    y2="140"
+    stroke="#32ed66"
+    stroke-width="2"
+    stroke-linecap="round"
+    opacity=".9"
+  />
+
+  <!-- Center hub -->
+  <circle cx="128" cy="108" r="6.5" fill="#19ff5b"/>
+  <circle cx="128" cy="108" r="2.5" fill="#03150a"/>
+
+  <!-- Corner highlight -->
+  <path
+    d="M64 40C56 44 52 52 52 62"
+    fill="none"
+    stroke="#8cffb1"
+    stroke-width="4"
+    stroke-linecap="round"
+    opacity=".45"
+  />
+</svg>
+`;
+
+
+
+/* =========================================================
+   PROJECT DATA
+   Order = oldest → newest.
+   The LAST item is automatically the "Newest" featured card,
+   and the 5 before it fill the "Recent" row.
+   ========================================================= */
+const PROJECTS = [
+  { n:00, title:"THE GENESIS", href:"genesis/index.html", icon:SVG_GENESIS,
+    desc:"From nothing to creation, by Allah’s command the beginning of all beneath His mighty hand.",
+    cta:"LEARN" },
+
+  { n:1,  title:"Academic Journey", href:"404.html", icon:SVG_ACADEMIC_JOURNEY,
+    desc:"A serious academic tracker for subjects, grades and progress — with Firebase syncing and a Gemini assistant.",
+    warning:"NOT AVAILABLE.",
+    cta:"OPEN PROJECT" },
+
+  { n:2,  title:"Lying Internet Speed Test", href:"lying-speed-test/index.html", icon:SVG_INTERNET_SPEED,
+    desc:"It measures absolutely nothing and confidently reports your internet speed in potatoes per second.",
+    cta:"LIE TO ME" },
+
+  { n:3,  title:"The Excuse Is Crazy", href:"excuse/index.html", icon:SVG_EXCUSE,
+    desc:"A highly advanced excuse-generation laboratory for homework, school, responsibilities, and other unfortunate situations.",
+    cta:"MAKE AN EXCUSE" },
+
+  { n:4,  title:"Chair Detector", href:"chair-detector/index.html", icon:SVG_CHAIR,
+    desc:"Advanced technological infrastructure designed to determine whether something is, in fact, a chair.",
+    cta:"DETECT CHAIR" },
+
+  { n:5,  title:"Procrastination Timer", href:"procrastination/index.html", icon:SVG_TIMER,
+    desc:"A productivity timer designed to make you less productive the longer you use it.",
+    cta:"START WASTING TIME" },
+
+  { n:6,  title:"Bad Idea Generator", href:"bad-idea/index.html", icon:SVG_BULB,
+    desc:"A revolutionary machine for generating ideas that probably should not have been generated in the first place.",
+    cta:"GENERATE BAD IDEA" },
+
+  { n:7,  title:"The Useless Button", href:"useless-button/index.html", icon:SVG_BUTTON,
+    desc:"A completely unnecessary button engineered to accomplish absolutely nothing.",
+    cta:"PRESS FOR NO REASON" },
+
+  { n:8,  title:"AI Girlfriend Simulator", href:"ai-gf/index.html", icon:SVG_AI_GIRLFRIEND,
+    desc:"A chaotic conversational AI experiment. Probably not a great idea. That's the point.",
+    cta:"START CHATTING" },
+
+  { n:9,  title:"AURA", href:"aura/index.html", icon:SVG_AURA,
+    desc:"A mysterious little experiment that attempts to measure your aura using highly questionable science.",
+    cta:"CHECK YOUR AURA" },
+
+  { n:10, title:"Base Converter", href:"base-convert/index.html", icon:SVG_BASE_CONVERTER,
+    desc:"Convert numbers between binary, decimal, hexadecimal, octal, and other number systems.",
+    cta:"GET CONVERTING" },
+
+  { n:11, title:"Color Lab", href:"color-lab/index.html", icon:SVG_COLOR_LAB,
+    desc:"Experiment with HEX values, gradients, palettes, and colors that probably should not exist.",
+    cta:"ENTER COLOR LAB" },
+
+  { n:12, title:"Mouse Tracker", href:"mouse-tracker/index.html", icon:SVG_MOUSE_TRACKER,
+    desc:"Track cursor movement, speed, clicks, coordinates, and other completely unnecessary statistics.",
+    cta:"TRACK MOUSE" },
+
+  { n:13, title:"Note Pad", href:"note-pad/index.html", icon:SVG_NOTEPAD,
+    desc:"A simple browser notepad for ideas, notes, thoughts, plans, and random nonsense.",
+    cta:"OPEN NOTE PAD" },
+
+  { n:14, title:"System Diagnostics", href:"system-diags/index.html", icon:SVG_SYSTEM_DIAGNOSTICS,
+    desc:"Inspect your browser, screen, device, network, and other system information.",
+    cta:"RUN DIAGNOSTICS" },
+
+  { n:15, title:"Fake Loading", href:"fake-loading/index.html", icon:SVG_FAKE_LOADING,
+    desc:"A completely unnecessary loading simulator that takes you through progress bars, fake system messages, and absolutely nothing useful.",
+    cta:"START LOADING" },
+
+  { n:16, title:"Internet Explorer Sim", href:"internet-explorer-sim/index.html", icon:SVG_INTERNET_EXPLORER,
+    desc:"Experience the timeless art of waiting for a browser to do something while questioning every life choice that led you here.",
+    cta:"LAUNCH BROWSER" },
+
+  { n:17, title:"Life Decisions Spinner", href:"life-decisions/index.html", icon:SVG_LIFE_DECISIONS,
+    desc:"A spinning wheel for those moments when you have absolutely no idea what to do next.",
+    cta:"SPIN THE WHEEL" },
+
+  { n:18, title:"The IP Leaker", href:"ip-leaker/index.html", icon:SVG_IP_LEAKER,
+    desc:"A deliberately suspicious network experiment that attempts to reveal your IP address and other network information.",
+    warning:"⚠ WARNING: DO NOT STREAM, RECORD, OR SCREENSHOT THIS EXPERIMENT.",
+    cta:"RISK IT" },
+
+  { n:19, title:"The Fake Hack", href:"fake-hack/index.html", icon:EMOJI("💻"),
+    desc:"A completely fake hacking experience designed to make you question whether your computer has just been compromised.",
+    cta:"INITIATE HACK" },
+
+  { n:20, title:"The Website That Hates You", href:"hatred/index.html", icon:EMOJI("😡"),
+    desc:"A website with one simple goal: making you regret opening it. It doesn't like you. It makes sure you know that.",
+    cta:"ENTER AT YOUR OWN RISK" },
+
+  { n:21, title:"The Void", href:"void/index.html", icon:EMOJI("🌌"),
+    desc:"A journey into something that should contain nothing. The deeper you go, the less certain you become that you're alone.",
+    cta:"ENTER THE VOID" },
+
+  { n:22, title:"The Button", href:"button/index.html", icon:SVG_BUTTON,
+    desc:"There is a button. You can press it. What happens afterward is entirely your problem.",
+    cta:"PRESS THE BUTTON" },
+
+  { n:23, title:"Code Engine", href:"code-engine/index.html", icon:EMOJI("🧪"),
+    desc:"A tiny programming language where simple commands make things happen.",
+    warning:"PC RECOMMENDED",
+    cta:"CODE" },
+
+  { n:24, title:"Password Generator", href:"password/index.html", icon:EMOJI("🔐"),
+    desc:"A generator that generates passwords for you.",
+    cta:"GENERATE" },
+
+  { n:25, title:"File Inspector", href:"file-inspector/index.html", icon:EMOJI("🔍"),
+    desc:"Drop it in, see what's within.",
+    cta:"INSPECT" },
+
+  { n:26, title:"Goliath Siphonophore Simulator", href:"siphonophore/index.html", icon:SVG_SIPHONOPHORE,
+    desc:"Grow it long, prove them wrong.",
+    warning:"PC RECOMMENDED.",
+    cta:"MAKE IT LONGER" },
+
+  { n:27, title:"Astral Observatory", href:"astral/index.html", icon:EMOJI("🔭"),
+    desc:"Explore the universe from a digital observatory.",
+    warning:"PC RECOMMENDED.",
+    cta:"OBSERVE" },
+
+  { n:28, title:"Singularity Research", href:"black-hole/index.html", icon:SVG_BLACKHOLE,
+    desc:"Researching the singularity.",
+    cta:"EXPLORE" },
+
+  { n:29, title:"Magic 8 Ball", href:"magic-ball/index.html", icon:EMOJI("🎱"),
+    desc:"Ask the call, shake the ball, know it all.",
+    cta:"ASK" },
+
+  { n:30, title:"Audio Visualizer", href:"audio/index.html", icon:EMOJI("🎧"),
+    desc:"Hear the beat, watch it fleet.",
+    cta:"HEAR" },
+
+  { n:31, title:"The Circuit", href:"circuit/index.html", icon:EMOJI("🔌"),
+    desc:"Connect the flow, watch the current glow, build the circuit, and let the electrons go.",
+    warning:"PC RECOMMENDED.",
+    cta:"CONNECT" },
+
+  { n:32, title:"The Neural Network", href:"neural/index.html", icon:EMOJI("🧠"),
+    desc:"Train the brain, refine the chain, learn from the loss, and optimize the gain.",
+    warning:"PC RECOMMENDED.",
+    cta:"TRAIN" },
+
+  { n:33, title:"The Network", href:"network/index.html", icon:SVG_NETWORK,
+    desc:"Connect the nodes, route the flow, build the network, and watch the system grow.",
+    warning:"PC RECOMMENDED.",
+    cta:"NETWORK" },
+
+  { n:34, title:"The Hologram", href:"hologram/index.html", icon:SVG_HOLOGRAM,
+    desc:"Shapes of light, shining bright — enter the holographic sight.",
+    cta:"ACTIVATE" },
+
+  { n:35, title:"The Audio Lab", href:"audio-lab/index.html", icon:SVG_AUDIOLAB,
+    desc:"Shape the wave, bend the tone, turn raw sound into your own.",
+    cta:"MAKE YOUR OWN" },
+
+  { n:36, title:"The Microscope", href:"microscope/index.html", icon:EMOJI("🔬"),
+    desc:"Zoom it tight, reveal the sight — tiny worlds brought into light.",
+    warning:"PC RECOMMENDED.",
+    cta:"ZOOM" },
+
+  { n:37, title:"The Ads", href:"ads/index.html", icon:SVG_ADS,
+    desc:"THE ADS are everywhere.",
+    cta:"ADVERTISE" },
+
+  { n:38, title:"The Terminal", href:"terminal/index.html", icon:SVG_TERMINAL,
+    desc:"Type what you know, and watch the unknown grow.",
+    cta:"TYPE" },
+
+  { n:39, title:"The No Machine", href:"no-machine/index.html", icon:SVG_NOMACHINE,
+    desc:"No gears, no brain, just chaos in a machine-less domain.",
+    cta:"NO" },
+
+  { n:40, title:"The YouTube Clone", href:"youtube-clone/index.html", icon:SVG_YOUTUBE,
+    desc:"Watch random stuff that feeds your soul.",
+    cta:"WATCH" },
+
+  { n:41, title:"The Search Engine", href:"search-engine/index.html", icon:SVG_SEARCH,
+    desc:"Search the web, cast the net — find what you seek, no regrets.",
+    cta:"SEARCH" },
+
+  { n:42, title:"The Deep Equation", href:"deep-equation/index.html", icon:SVG_DEEPEQUATION,
+    desc:"Discover the answer.",
+    cta:"???" },
+
+  { n:43, title:"The Oracle", href:"oracle/index.html", icon:SVG_ORACLE,
+    desc:"Ask the unknown, unveil the lore — one answer waits behind the door.",
+    cta:"???" },
+
+  { n:44, title:"The Archive", href:"archive/index.html", icon:SVG_ARCHIVE,
+    desc:"Where broken things remain, and forgotten traces still retain — the Archive preserves what time was meant to erase.",
+    cta:"OPEN" },
+
+  { n:45, title:"The Observer", href:"observer/index.html", icon:SVG_OBSERVER,
+    desc:"It watches from afar, yet leaves no scar — the Observer knows where the others are.",
+    cta:"SEE" },
+
+  { n:46, title:"The Dice", href:"dice/index.html", icon:SVG_DICE,
+    desc:"Roll the dice, pay the price one tiny toss can change it twice.",
+    cta:"ROLL" },
+
+  { n:47, title:"Draw a Perfect Square", href:"square/index.html", icon:SVG_PERFECT_SQUARE,
+    desc:"Four sides aligned, perfection confined draw it true, or lose your mind.",
+    cta:"DRAW" },
+
+  { n:48, title:"Neonic OS", href:"os/index.html", icon:SVG_NEONIC_OS,
+    desc:"A custom browser based operating system built for experimentation, chaos, and everything in between.",
+    warning:"⚠ IN DEVELOPMENT.",
+    cta:"BOOT" },
+
+  { n:49, title:"QR FORGE", href:"qr/index.html", icon:SVG_QR_FORGE,
+    desc:"A forge that forges QR codes.",
+    cta:"FORGE" },
+
+  { n:50, title:"The Supervisor", href:"supervisor/index.html", icon:SVG_SUPERVISOR,
+    desc:"The project that supervises the previous.",
+    cta:"SUPERVISE" },
+
+  { n:51, title:"The Editor", href:"editor/index.html", icon:SVG_THE_EDITOR,
+    desc:"A code editor for editing HTML, CSS and JS built with HTML, CSS and JS.",
+    warning:"⚠ Doesn't work on phones.",
+    cta:"EDIT" },
+
+  { n:52, title:"The Mathew", href:"mathew/index.html", icon:SVG_MATHEW,
+    desc:"A all-in-one calculator that actually explains what it did.",
+    cta:"MATH" },
+
+  { n:53, title:"KAITC.EXE", href:"KAITC-APP/index.html", icon:SVG_KAITC_LOGO,
     desc:"Get KAITC for your PC.",
     cta:"GET" },
 
